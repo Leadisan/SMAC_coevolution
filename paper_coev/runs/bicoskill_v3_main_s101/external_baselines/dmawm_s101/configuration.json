@@ -1,0 +1,214 @@
+{
+  "seed": 101,
+  "name": "dmawm_protoss_main_s101",
+  "logdir": "/home/ubuntu/yunpan/RSI-STAR/paper_coev/runs/bicoskill_v3_main_s101/external_baselines/dmawm_s101",
+  "device": {
+    "cuda": true,
+    "cuda_deterministic": true,
+    "torch_threads": 1
+  },
+  "replay": {
+    "capacity": 250000,
+    "offload": false
+  },
+  "train": {
+    "n_rollout_threads": 8,
+    "parallel_rollout": true,
+    "num_env_steps": 400000,
+    "train_ratio": 128,
+    "imagination_steps": 4,
+    "prefill_steps": 5000,
+    "batch_size": 16,
+    "batch_length": 64,
+    "burn_in_length": 4,
+    "stoch_dyn_scale": 1.0,
+    "stoch_rep_scale": 0.1,
+    "free_bits": 1.0,
+    "obs_scale": 1.0,
+    "reward_scale": 1.0,
+    "cont_scale": 1.0,
+    "act_mask_scale": 1.0,
+    "entropy_coef": 0.01,
+    "target_update_tau": 1.0,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "share_actors": true,
+    "share_critics": true,
+    "ppo_epochs": 5,
+    "clip_param": 0.2,
+    "optim": {
+      "world_model": {
+        "lr": 0.0001,
+        "eps": 1e-05,
+        "use_max_grad_norm": true,
+        "max_grad_norm": 1000.0
+      },
+      "critic": {
+        "lr": 3e-05,
+        "eps": 1e-08,
+        "use_max_grad_norm": true,
+        "max_grad_norm": 100.0
+      },
+      "actor": {
+        "lr": 3e-05,
+        "eps": 1e-08,
+        "use_max_grad_norm": true,
+        "max_grad_norm": 100.0
+      }
+    },
+    "checkpoint": {
+      "save_interval": 50000,
+      "from_checkpoint": ""
+    }
+  },
+  "use_eval": true,
+  "eval": {
+    "parallel_rollout": true,
+    "n_rollout_threads": 2,
+    "eval_interval": 20000,
+    "eval_episode_num": 32
+  },
+  "logging": {
+    "log_interval": 5000,
+    "rewards_reduce": "mean",
+    "terminal_filter": "^((?!timer).)*$",
+    "use_wandb": false,
+    "wandb_filter": ".*",
+    "wandb_config": {
+      "project": "ma-dreamer",
+      "job_type": "dreamer",
+      "entity": "",
+      "notes": "",
+      "save_code": true
+    },
+    "log_keys_sum": "^$",
+    "log_keys_avg": "^log_battle_won$",
+    "log_keys_max": "^$",
+    "timer": true
+  },
+  "world_model": {
+    "encoder": {
+      "act": "SiLU",
+      "hidden_dim": 1024,
+      "hidden_layers": 2,
+      "use_layernorm": true,
+      "use_symlog": false,
+      "kernel": 4,
+      "depth": 32,
+      "mults": [
+        2,
+        3,
+        4,
+        4
+      ]
+    },
+    "rssm": {
+      "deterministic_dim": 512,
+      "stochastic_dim": 32,
+      "classes": 32,
+      "unimix": 0.01,
+      "hidden_dim": 1024,
+      "act": "SiLU",
+      "use_layernorm": true,
+      "obs_layers": 2,
+      "mlp": {
+        "act": "SiLU",
+        "hidden_dim": 1024,
+        "hidden_layers": 1,
+        "use_layernorm": true
+      },
+      "rnn": {
+        "act": "SiLU",
+        "use_layernorm": true
+      },
+      "use_img_stoch_transformer": true,
+      "img_stoch_transformer": {
+        "num_layers": 3,
+        "nhead": 8,
+        "activation": "gelu",
+        "norm_first": true
+      },
+      "obs_predictor": {
+        "act": "SiLU",
+        "hidden_dim": 1024,
+        "hidden_layers": 2,
+        "use_layernorm": true,
+        "output": "symlog_mse",
+        "depth": 32,
+        "mults": [
+          4,
+          4,
+          3,
+          2
+        ],
+        "kernel": 4
+      },
+      "use_global_agent_embedding_transformer": true,
+      "global_agent_embedding_transformer": {
+        "num_layers": 3,
+        "nhead": 8,
+        "activation": "gelu",
+        "norm_first": true
+      },
+      "reward_predictor": {
+        "act": "SiLU",
+        "hidden_dim": 1024,
+        "hidden_layers": 2,
+        "use_layernorm": true,
+        "out_scale": 0.0,
+        "output": "symexp_twohot",
+        "enable_feat_grad": true
+      },
+      "use_cont_predictor": true,
+      "cont_predictor": {
+        "act": "SiLU",
+        "hidden_dim": 1024,
+        "hidden_layers": 2,
+        "use_layernorm": true,
+        "output": "binary",
+        "enable_feat_grad": true
+      },
+      "use_act_mask_predictor": true,
+      "act_mask_predictor": {
+        "act": "SiLU",
+        "hidden_dim": 1024,
+        "hidden_layers": 2,
+        "use_layernorm": true,
+        "output": "binary",
+        "enable_feat_grad": true
+      }
+    }
+  },
+  "actor": {
+    "act": "SiLU",
+    "hidden_dim": 256,
+    "hidden_layers": 2,
+    "use_layernorm": true,
+    "out_scale": 0.01
+  },
+  "critic": {
+    "act": "SiLU",
+    "hidden_dim": 256,
+    "hidden_layers": 2,
+    "use_layernorm": true,
+    "out_scale": 0.0,
+    "output": "symexp_twohot",
+    "gradient_accumulation_steps": 1,
+    "use_critic_transformer": true,
+    "critic_transformer": {
+      "num_layers": 1,
+      "nhead": 8,
+      "activation": "gelu",
+      "norm_first": true
+    }
+  },
+  "env_args": {
+    "map_name": "protoss_5_vs_5",
+    "use_absorbing_state": true,
+    "trailing_absorbing_state_length": 2,
+    "race": "protoss",
+    "study": "main"
+  },
+  "env": "smacv2",
+  "trainer": "dreamer"
+}

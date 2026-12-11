@@ -1,0 +1,139 @@
+pair_probe on arm k_kiteafter: dev1-3 (600 games) + sh1 first 600; outcomes: {'win': 1025, 'loss': 171, 'draw': 4}
+
+=== candidate B: zealot block + ranged rescue (scattered spawns with at least one zealot of ours)
+scope: 816 games (676 wins, 136 losses)
+   opportunity unit-beat = a visible enemy zealot is walking toward one of our stalkers (between melee reach and 6 units away)
+   result  games our zealot within 3 of enemy Z | our zealot within 3 of stalker | our zealot on the line Z-S  | our zealot within 2 of the line Z-S
+   win      676  621 games ( 92%)  11.5/g   |  532 games ( 79%)   7.3/g   |  565 games ( 84%)   7.5/g   |  625 games ( 92%)  11.5/g  
+   loss     136  112 games ( 82%)   7.0/g   |  107 games ( 79%)   6.5/g   |  106 games ( 78%)   5.7/g   |  124 games ( 91%)   8.7/g  
+   (per class: games with at least one such unit-beat, then such unit-beats per game)
+   win   per 100 game-beats: 17.26 | 10.90 | 11.16 | 17.24
+   loss  per 100 game-beats: 9.24 | 8.54 | 7.50 | 11.55
+
+   charging events: 5975 (win 5075, loss 873). Does a friendly zealot nearby delay the enemy zealot's first swing on a stalker?
+   group                              events  mean len   hit <= 2 b hit <= 5 beats   no hit in 15
+   near3 = yes                          3403       2.6          13%            27%            14%
+   near3 = no                           2572       3.3          29%            48%            12%
+   near_s = yes                         1980       2.9          10%            25%            14%
+   near_s = no                          3995       2.9          25%            42%            13%
+   line2 = yes                          3242       2.8           5%            19%            16%
+   line2 = no                           2733       3.0          38%            57%            11%
+   on_line = yes                        2253       2.6           3%            16%            14%
+   on_line = no                         3722       3.1          30%            48%            13%
+   end of the charging window: no zealot nearby: no swing (n=989); no zealot nearby: first swing after median 3 beats (n=1583); zealot nearby: no swing (n=2032); zealot nearby: first swing after median 4 beats (n=1371)
+   reasons the window ended: {'no hit within 15 beats': 791, 'zealot lost from sight': 2230, 'zealot within melee reach': 2954}
+
+   the same comparison inside roster classes (own zealots 1 / 2 / 3), to separate the effect from roster difficulty:
+   own zealots  on line   events  mean len hit <= 2 beats hit <= 5 beats
+   1            yes          514       2.8           3%            17%
+   1            no          1356       3.1          31%            51%
+   2            yes         1342       2.5           4%            18%
+   2            no          2005       3.1          31%            50%
+   3            yes          315       2.6           3%             9%
+   3            no           295       2.9          22%            31%
+
+   what the skill could act on: charging windows that do NOT open with our zealot on the line, by how far our nearest zealot is from the block point
+   (block point = one melee reach in front of the enemy zealot, on its way to the stalker; a zealot moves about 1.12 per beat)
+   nearest own zealot to the block point         events   of all hit <= 2 beats hit <= 5 beats
+   0.0 .. 1.2                                        64       1%           5%            14%
+   1.2 .. 2.3                                      1057      18%          21%            38%
+   2.3 .. 3.4                                       761      13%          24%            39%
+   3.4 .. 5.0                                       681      11%          36%            57%
+   > 5.0                                            770      13%          40%            58%
+   windows not blocked on opening but reachable by a zealot within 3 beats: 1882 of 5975 (31%); they are in 648 of the 816 games (79%)
+      win: 2.5 such windows per game
+      loss: 1.6 such windows per game
+
+   ranged cover at the opening of the window (a stalker or colossus of ours ready within a beat, able to attack the enemy zealot now or after one step):
+   on line      cover     events hit <= 2 beats hit <= 5 beats
+   yes          yes         1745           4%            19%
+   yes          no           508           1%             7%
+   no           yes         2979          32%            51%
+   no           no           743          23%            39%
+   windows with ranged cover available: 79% of all
+
+   five typical games: the longest windows that open with one of our zealots on the line between the charging enemy zealot and our stalker
+
+   -- dev1/064 loss, roster S1 Z2 C2; enemy zealot e4 charging stalker u4 from beat 19
+      beat |  Z->S dist  our zealot: id  dist to Z  dist to S  on line (lateral) | Z step: along  sideways | stalker HP%  Z HP% | event
+         19 |       5.35   3        1.10       4.69   yes (0.81)         |  +0.98    0.56 |        52%     100% | 
+         20 |       4.23   3        1.28       3.64   no                 |  +1.12    0.05 |        52%     100% | 
+         21 |       3.11   3        1.20       3.78   no                 |  +1.12    0.01 |        41%     100% | 
+         22 |       2.59   2        1.44       1.46   yes (0.65)         |  +1.11    0.12 |        41%     100% |   our zealot hits Z (-16)
+         23 |       1.66   2        0.95       1.62   yes (0.90)         |  +1.07    0.12 |        41%      89% |   our zealot hits Z (-30)
+         24 |       1.71   2        1.40       3.05   no                 |  +0.95    0.59 |        30%      69% |   our zealot hits Z (-35)
+         25 |       2.02   2        2.48       4.51   no                 |  +1.11    0.16 |        30%      46% | 
+         26 |       1.42   2        3.79       4.47   no                 |  +1.05    0.30 |        30%      46% | 
+         27 |       1.67   2        4.42       4.85   no                 |  +0.43    1.01 |        30%      27% | 
+         28 |       2.01   2        4.62       5.38   no                 |  +0.00    1.12 |        19%      27% | 
+         29 |       2.36   2        5.95       7.24   no                 |  -0.12    1.12 |        19%      27% | 
+         30 |       2.71   2        6.49       8.26   no                 |  -0.16    1.11 |        19%       9% | 
+         31 | enemy zealot or stalker gone from view
+      first swing of the enemy zealot on that stalker: not within the printed window
+
+   -- sh1/011 loss, roster S3 Z1 C1; enemy zealot e0 charging stalker u4 from beat 23
+      beat |  Z->S dist  our zealot: id  dist to Z  dist to S  on line (lateral) | Z step: along  sideways | stalker HP%  Z HP% | event
+         23 |       5.26   1        1.21       4.22   yes (0.57)         |  +0.78    0.78 |        32%      83% | 
+         24 |       4.26   1        1.20       3.21   yes (0.51)         |  +1.02    0.46 |        32%      83% |   our zealot hits Z (-13)
+         25 |       4.61   1        1.20       3.51   yes (0.44)         |  +1.07    0.34 |        21%      74% | 
+         26 |       3.58   1        1.21       2.56   yes (0.54)         |  +1.08    0.30 |        21%      74% |   our zealot hits Z (-12)
+         27 |       2.23   1        1.18       1.06   yes (0.10)         |  +1.09    0.29 |        21%      66% |   our zealot hits Z (-12)
+         28 |       2.58   1        1.18       1.41   yes (0.09)         |  +1.09    0.29 |        10%      58% |   our zealot hits Z (-19)
+         29 |       2.02   1        0.98       1.06   yes (0.13)         |  +0.54    0.14 |        10%      45% | 
+         30 |       2.02   1        0.99       1.06   yes (0.17)         |  +0.00    0.00 |        10%      45% |   our zealot hits Z (-12)
+         31 | enemy zealot or stalker gone from view
+      first swing of the enemy zealot on that stalker: not within the printed window
+
+   -- dev2/043 win, roster S1 Z3 C1; enemy zealot e2 charging stalker u4 from beat 13
+      beat |  Z->S dist  our zealot: id  dist to Z  dist to S  on line (lateral) | Z step: along  sideways | stalker HP%  Z HP% | event
+         13 |       5.05   1        1.07       4.05   yes (0.37)         |  +1.07    0.29 |        89%      80% |   our zealot hits Z (-16)
+         14 |       4.24   1        0.95       4.05   yes (0.90)         |  +0.84    0.57 |        78%      69% | 
+         15 |       3.12   1        2.11       4.84   no                 |  +1.12    0.08 |        78%      69% | 
+         16 |       2.57   1        2.91       4.78   no                 |  +1.07    0.32 |        78%      69% | 
+         17 |       1.44   1        3.64       4.78   no                 |  +0.88    0.70 |        65%      69% | Z HITS STALKER (-18)
+         18 |       1.67   3        4.58       6.15   no                 |  +0.95    0.59 |        54%      69% | 
+         19 |       1.47   3        5.04       5.57   no                 |  +0.96    0.54 |        54%      51% | 
+         20 |       1.78   3        5.32       5.80   no                 |  +0.38    1.05 |        54%      51% | 
+         21 |       2.13   3        5.54       6.37   no                 |  +0.10    1.12 |        54%      51% | 
+         22 |       2.48   3        5.89       7.21   no                 |  +0.02    1.12 |        54%      51% | 
+         23 |       2.83   1        5.67       7.75   no                 |  -0.01    1.12 |        54%      51% | 
+         24 |       3.18   3        6.09       8.42   no                 |  -0.02    1.12 |        54%      51% | 
+         25 |       3.54   3        7.30      10.02   no                 |  -0.03    1.12 |        54%      51% | 
+         26 |       3.89   3        7.30      10.32   no                 |  -0.03    1.12 |        54%      51% | 
+      first swing of the enemy zealot on that stalker: beat 4 after the window opened
+
+   -- dev3/171 win, roster S2 Z2 C1; enemy zealot e4 charging stalker u4 from beat 5
+      beat |  Z->S dist  our zealot: id  dist to Z  dist to S  on line (lateral) | Z step: along  sideways | stalker HP%  Z HP% | event
+          5 |       5.62   1        0.95       4.94   yes (0.62)         |  +1.12    0.11 |        78%      91% |   our zealot hits Z (-29)
+          6 |       4.65   1        0.98       4.94   no                 |  +0.98    0.32 |        65%      72% |   our zealot hits Z (-12)
+          7 |       3.53   1        0.96       3.84   no                 |  +1.12    0.07 |        65%      64% |   our zealot hits Z (-7)
+          8 |       2.40   1        1.62       3.84   no                 |  +1.12    0.08 |        65%      59% | 
+          9 |       1.28   1        2.51       3.79   no                 |  +1.12    0.08 |        52%      51% | 
+         10 |       1.63   1        3.69       5.30   no                 |  +1.12    0.06 |        52%      51% | 
+         11 |       1.98   1        5.91       7.88   no                 |  +1.12    0.03 |        52%      51% | 
+         12 |       2.33   1        5.91       8.23   no                 |  +1.12    0.02 |        52%      43% | 
+         13 |       1.78   1        7.14       8.21   no                 |  +1.08    0.24 |        52%      43% | 
+         14 |       1.92   1        8.05       9.81   no                 |  +0.90    0.66 |        52%      43% | 
+         15 |       2.24   1        9.09      11.29   no                 |  +1.07    0.33 |        52%      43% | 
+         16 |       1.83   1       10.12      11.34   no                 |  +1.04    0.38 |        52%      43% | 
+         17 |       2.04   1       10.61      11.45   no                 |  +0.61    0.93 |        52%      43% | 
+         18 |       2.37   1       10.88      11.53   no                 |  +0.25    1.09 |        52%      43% | 
+      first swing of the enemy zealot on that stalker: not within the printed window
+
+   -- sh1/104 win, roster S3 Z1 C1; enemy zealot e3 charging stalker u3 from beat 20
+      beat |  Z->S dist  our zealot: id  dist to Z  dist to S  on line (lateral) | Z step: along  sideways | stalker HP%  Z HP% | event
+         20 |       4.47   1        3.00       1.67   yes (0.65)         |  +1.12    0.04 |        76%     100% | 
+         21 |       3.37   1        0.94       2.67   yes (0.55)         |  +1.10    0.17 |        76%      71% |   our zealot hits Z (-14)
+         22 |       2.82   1        1.04       3.48   no                 |  +0.99    0.42 |        64%      62% | 
+         23 |       3.05   1        1.84       4.65   no                 |  +1.09    0.25 |        64%      62% | 
+         24 |       2.70   1        2.17       4.87   no                 |  +1.09    0.25 |        64%      43% | 
+         25 |       2.81   1        2.61       5.42   no                 |  +0.88    0.68 |        64%      35% | 
+         26 |       3.08   1        2.76       5.73   no                 |  +0.64    0.92 |        64%      35% | 
+         27 |       3.41   1        2.89       6.06   no                 |  +0.48    1.02 |        64%      35% | 
+         28 |       3.75   1        2.98       6.38   no                 |  +0.38    1.06 |        64%      35% | 
+         29 |       4.10   1        4.63       8.19   no                 |  +0.33    1.07 |        64%      35% | 
+         30 |       4.45   1        5.53       9.54   no                 |  +0.30    1.08 |        64%      35% | 
+         31 |       4.80   1        6.49      10.93   no                 |  +0.28    1.09 |        64%      35% | 
+         32 |       5.15   1        7.49      12.34   no                 |  +0.27    1.09 |        64%      35% | 
+         33 |       4.03   1        7.50      11.26   no                 |  +0.26    1.09 |        64%      35% | 
+      first swing of the enemy zealot on that stalker: not within the printed window

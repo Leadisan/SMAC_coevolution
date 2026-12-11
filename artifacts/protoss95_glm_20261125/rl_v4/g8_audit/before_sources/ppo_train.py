@@ -1,0 +1,410 @@
+"""Latent-PPO / PPO+RND, with frozen-generation recurrent replay checks.
+
+K=0 -> K>0 initialization is a separate, data-free command. Collect new on-policy
+episodes from that exported snapshot before optimization. Optional bonuses are
+computed once before PPO epochs and never change evaluation outcomes.
+"""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from rl_v4.paths import configure_runtime, output_path
+configure_runtime()
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from rl_v3.ppo_train import (gae, load_rollout as legacy_load_rollout,
+                             normalize_policy_advantages)
+from rl_v3.learning_extensions import blend_group_baseline
+from rl_v4.data import content_hash, discover_shards, shard_files, tensor_batch
+from rl_v4.model import load_checkpoint, save_checkpoint
+
+
+def primitive_log_probs(out, batch):
+    # Match the collector's float64 categorical probabilities; the network
+    # K=0 retains the legacy arithmetic; K>0 uses portable float64 accumulation.
+    mask = batch.get('effective_legal', batch['legal']).bool()
+    return F.log_softmax(out['logits'].double().masked_fill(~mask, -1e9), -1)
+
+
+def joint_statistics(out, batch):
+    control = batch['control_mask'].bool() & batch['alive'].bool() & batch['valid'][..., None]
+    logp = primitive_log_probs(out, batch)
+    chosen = logp.gather(-1, batch['actions'].long()[..., None]).squeeze(-1)
+    entropy = -(logp.exp() * logp).sum(-1)
+    if batch.get('termination_mask', torch.zeros_like(batch['valid'])).any():
+        raise ValueError('G-7 full-team collectors do not sample option termination')
+    return (torch.where(control, chosen, 0.).sum(-1),
+            torch.where(control, entropy, 0.).sum(-1), control.any(-1))
+
+
+def selected_policy_kl(out, reference, batch):
+    """Same 11 legal action heads; a K=0 reference needs no latent labels."""
+    logp, logq = primitive_log_probs(out, batch), primitive_log_probs(reference, batch).detach()
+    control = batch['control_mask'].bool() & batch['alive'].bool() & batch['valid'][..., None]
+    divergence = (logp.exp() * (logp-logq)).sum(-1)
+    return torch.where(control, divergence, 0.).sum(-1)
+
+
+def load_rollout(item, expected_hash, gamma, lam, terminal_hp_coef=0., num_latents=0):
+    ep, meta = legacy_load_rollout(item, expected_hash, gamma, lam, terminal_hp_coef)
+    with np.load(item.path, allow_pickle=False) as d:
+        z = d['latent_z'].copy() if 'latent_z' in d else np.full(len(ep['valid']), -1, np.int64)
+        # Keep observed real outcomes separate from every training-only reward.
+        ep['environment_rewards'] = d['rewards'].copy()
+        if 'behavior_probabilities' in d:
+            ep['behavior_probabilities'] = d['behavior_probabilities'].copy()
+    if z.shape != ep['valid'].shape or not np.issubdtype(z.dtype, np.integer):
+        raise ValueError('latent_z must be one integer per decision')
+    if num_latents == 0:
+        if np.any(z != -1) or meta.get('num_latents', 0) != 0:
+            raise ValueError('K=0 requires unconditioned trajectories')
+    elif (np.any((z < 0) | (z >= num_latents)) or meta.get('num_latents') != num_latents):
+        raise ValueError('latent labels do not match frozen behavior policy')
+    if meta['mode'] not in ('full_team', 'combat_after_muster'):
+        raise ValueError('G-7 supports recurrent whole-team policy trajectories')
+    ep['latent_z'] = z.astype(np.int64)
+    if 'behavior_probabilities' in ep:
+        probability = ep['behavior_probabilities']
+        if (probability.shape != ep['legal'].shape or not np.isfinite(probability).all()
+                or np.any(probability < 0) or np.any(probability > 1)
+                or not np.allclose(probability.sum(-1), 1., rtol=0., atol=1e-10)
+                or np.any(probability[~ep['effective_legal']] != 0.)):
+            raise ValueError('invalid recorded behavior probabilities')
+        chosen = np.take_along_axis(probability, ep['actions'][..., None], -1).squeeze(-1)
+        controlled = ep['control_mask']
+        if np.any(chosen[controlled] <= 0.):
+            raise ValueError('executed action has zero behavior probability')
+        selected = np.log(np.where(controlled, chosen, 1.)).sum(-1)
+        if not np.allclose(selected, ep['old_log_prob'], rtol=0., atol=1e-6):
+            raise ValueError('behavior probabilities disagree with stored joint log probability')
+    return ep, meta
+
+
+def verify_behavior_artifact(model, saved, source):
+    """Bind training weights to the exact exported behavior artifact."""
+    from rl_v4.numpy_inference import NumpyLatentPolicy
+    source = Path(source)
+    bundle = source if source.suffix == '.npz' else source.with_suffix('.npz')
+    actual_hash = content_hash(bundle)
+    if source.suffix != '.npz' and saved.get('numpy_sha256') != actual_hash:
+        raise ValueError('checkpoint companion NumPy artifact hash mismatch')
+    behavior = NumpyLatentPolicy.load(bundle)
+    state = model.state_dict()
+    if set(state) != set(behavior.w) or any(
+            not np.array_equal(value.detach().cpu().numpy(), behavior.w[name]) for name, value in state.items()):
+        raise ValueError('checkpoint and behavior artifact have different weights')
+    if behavior.metadata['config'].get('race', 'protoss') != model.config.race or behavior.num_latents != model.config.num_latents:
+        raise ValueError('behavior artifact configuration mismatch')
+    saved['numpy_sha256'] = actual_hash
+    return actual_hash
+
+
+@torch.no_grad()
+def replay_check(model, episodes, batch_size=4, device='cpu', tolerance=1e-6):
+    model.eval()
+    errors = dict(max_joint_logp_error=0., max_value_error=0.)
+    for start in range(0, len(episodes), batch_size):
+        batch = tensor_batch(episodes[start:start+batch_size], device)
+        out = model(batch)
+        logp, _, _ = joint_statistics(out, batch)
+        valid = batch['valid']
+        for name, actual, expected in (
+                ('max_joint_logp_error', logp, batch['old_log_prob']),
+                ('max_value_error', out['values'], batch['old_values'])):
+            if actual.shape != valid.shape or not torch.isfinite(actual).all():
+                raise ValueError('malformed replay estimate')
+            error = float((actual[valid].double()-expected[valid].double()).abs().max())
+            errors[name] = max(errors[name], error)
+    if max(errors.values()) >= tolerance:
+        raise ValueError(f'behavior replay mismatch, tolerance={tolerance}: {errors}')
+    return errors
+
+
+def update_minibatch(model, optimizer, batch, clip=.2, entropy_coef=.01, value_coef=.5,
+                     max_grad=.5, ref_model=None, kl_coef=0.):
+    model.train()
+    out = model(batch)
+    logp, entropy, active = joint_statistics(out, batch)
+    zero = out['values'].new_zeros(())
+    policy = ent = approx_kl = fraction = reference_kl = zero
+    if active.any():
+        delta = logp[active] - batch['old_log_prob'][active]
+        ratio, advantage = delta.exp(), batch['policy_advantage'][active]
+        policy = -torch.minimum(ratio*advantage, ratio.clamp(1-clip, 1+clip)*advantage).mean()
+        ent = entropy[active].mean()
+        approx_kl, fraction = (ratio-1-delta).mean(), ((ratio-1).abs()>clip).double().mean()
+        if kl_coef:
+            if ref_model is None:
+                raise ValueError('positive KL coefficient requires reference checkpoint')
+            with torch.no_grad():
+                reference = ref_model(batch)
+            reference_kl = selected_policy_kl(out, reference, batch)[active].mean()
+    valid = batch['valid']
+    value_loss = .5*F.mse_loss(out['values'][valid], batch['returns'][valid].to(out['values'].dtype))
+    loss = policy - entropy_coef*ent + value_coef*value_loss + kl_coef*reference_kl
+    if not torch.isfinite(loss):
+        raise FloatingPointError('nonfinite PPO objective')
+    optimizer.zero_grad(set_to_none=True)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad, error_if_nonfinite=True)
+    optimizer.step()
+    return dict(policy_loss=float(policy.detach()), value_loss=float(value_loss.detach()),
+                reference_kl=float(reference_kl.detach()), entropy=float(ent.detach()),
+                approx_kl=float(approx_kl.detach()), clip_fraction=float(fraction.detach()),
+                decisions=int(active.sum()), valid_steps=int(valid.sum()))
+
+
+def apply_auxiliary_rewards(episodes, metadata, gamma=1., lam=.95, rnd=None, rnd_coef=0.,
+                            mi=None, mi_coef=0., sandbox=None):
+    """Freeze auxiliary targets once per rollout generation, before PPO updates."""
+    metrics = dict(rnd_loss=0., intrinsic_mean=0., mi_loss=0., mi_bonus_mean=0.,
+                   reward_hook_abs_sum=0., unshaped_win_rate=float(np.mean([m['outcome']=='win' for m in metadata])))
+    rnd_x, rnd_rewards = None, [None]*len(episodes)
+    if rnd_coef:
+        from rl_v4.rnd import public_relative_features
+        vectors = [public_relative_features(ep) for ep in episodes]
+        selectors = [ep['control_mask'].any(-1) & ep['valid'] for ep in episodes]
+        rnd_x = np.concatenate([x[active] for x, active in zip(vectors, selectors)])
+        if not len(rnd_x):
+            raise ValueError('RND requires at least one controlled decision')
+        # RND novelty is measured before fitting the predictor to this generation.
+        raw = rnd.intrinsic(rnd_x, update_stats=True)
+        offset = 0
+        for i, (x, active) in enumerate(zip(vectors, selectors)):
+            count = int(active.sum())
+            rnd_rewards[i] = np.zeros(len(x), np.float32)
+            rnd_rewards[i][active] = raw[offset:offset+count]
+            offset += count
+        metrics['intrinsic_mean'] = float(np.mean(raw))
+    mi_rewards = [None]*len(episodes)
+    if mi_coef:
+        with torch.no_grad():
+            _, mi_rewards, info = mi.loss_and_bonus(episodes)
+        metrics.update({k: float(v) for k, v in info.items()})
+    for i, ep in enumerate(episodes):
+        reward = ep['rewards'].copy()
+        control = ep['control_mask'].any(-1) & ep['valid']
+        if rnd_coef:
+            ep['rnd_reward'] = np.where(control, rnd_rewards[i], 0.).astype(np.float32)
+            reward += rnd_coef*ep['rnd_reward']
+        if mi_coef:
+            ep['mi_reward'] = np.where(control, np.asarray(mi_rewards[i]), 0.).astype(np.float32)
+            reward += mi_coef*ep['mi_reward']
+        if sandbox is not None:
+            from rl_v4.reward_sandbox import public_reward_steps
+            bonus = sandbox.episode_rewards(public_reward_steps(ep), active=control)
+            ep['hook_reward'] = np.where(control, bonus, 0.).astype(np.float32)
+            reward += ep['hook_reward']
+            metrics['reward_hook_abs_sum'] += float(np.abs(ep['hook_reward']).sum())
+        if not np.isfinite(reward).all():
+            raise FloatingPointError('nonfinite shaped reward')
+        ep['training_rewards'] = reward
+        bootstrap = float(metadata[i].get('bootstrap_value', 0.))
+        ep['advantage'], ep['returns'] = gae(reward, ep['old_values'], ep['terminated'],
+                                           ep['truncated'], bootstrap, gamma, lam)
+    return metrics, rnd_x
+
+
+def parser():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--race', choices=('protoss', 'zerg'), default='protoss')
+    sources = p.add_mutually_exclusive_group(required=True)
+    sources.add_argument('--checkpoint')
+    sources.add_argument('--init-checkpoint')
+    p.add_argument('--num-latents', type=int, default=None)
+    p.add_argument('--latent-init-scale', type=float, default=.05)
+    p.add_argument('--ref-checkpoint')
+    p.add_argument('--kl-coef', type=float, default=0.)
+    p.add_argument('--group-baseline', nargs='?', const=.5, default=0., type=float)
+    p.add_argument('--terminal-hp-coef', type=float, default=0.)
+    p.add_argument('--rnd-coef', type=float, default=0.)
+    p.add_argument('--rnd-clip', type=float, default=1.)
+    p.add_argument('--mi-coef', type=float, default=0.)
+    p.add_argument('--reward-hook', default=None)
+    p.add_argument('--reward-cap', type=float, default=.25)
+    p.add_argument('--lr', type=float, default=1e-4)
+    p.add_argument('--epochs', type=int, default=2)
+    p.add_argument('--batch-size', type=int, default=4)
+    p.add_argument('--entropy-coef', type=float, default=.01)
+    p.add_argument('--value-coef', type=float, default=.5)
+    p.add_argument('--gamma', type=float, default=1.)
+    p.add_argument('--lam', type=float, default=.95)
+    p.add_argument('--clip', type=float, default=.2)
+    p.add_argument('--max-grad', type=float, default=.5)
+    p.add_argument('--seed', type=int, default=17)
+    p.add_argument('--device', default='cpu')
+    p.add_argument('--shards', action='append', default=[])
+    p.add_argument('--output', required=True)
+    p.add_argument('--dry-run', action='store_true', help='validate inputs without optimizer or environment work')
+    return p
+
+
+def main(args=None):
+    p = parser()
+    cfg = p.parse_args(args)
+    for key in ('kl_coef', 'terminal_hp_coef', 'rnd_coef', 'mi_coef', 'entropy_coef',
+                'value_coef', 'latent_init_scale', 'reward_cap'):
+        value = getattr(cfg, key)
+        if not np.isfinite(value) or value < 0:
+            p.error(key+' must be finite and nonnegative')
+    if (cfg.epochs < 1 or cfg.batch_size < 1 or not np.isfinite(cfg.lr) or cfg.lr <= 0
+            or not 0 < cfg.clip < 1 or not np.isfinite(cfg.max_grad) or cfg.max_grad <= 0
+            or not 0 <= cfg.gamma <= 1 or not 0 <= cfg.lam <= 1
+            or not 0 <= cfg.group_baseline <= 1 or not 0 < cfg.rnd_clip < float('inf')
+            or (cfg.num_latents is not None and cfg.num_latents < 0)):
+        p.error('invalid optimization parameters')
+    if cfg.kl_coef and not cfg.ref_checkpoint:
+        p.error('--kl-coef requires --ref-checkpoint')
+    if cfg.init_checkpoint and cfg.shards:
+        p.error('hotstart must export a frozen snapshot before collecting on-policy shards')
+    if cfg.checkpoint and not cfg.shards:
+        p.error('--checkpoint requires --shards; use --init-checkpoint to export initialization')
+    destination = output_path(cfg.output)
+    if destination.suffix != '.pt':
+        p.error('--output must be a new .pt path')
+    if not cfg.dry_run and (destination.exists() or destination.with_suffix('.npz').exists()):
+        raise FileExistsError('checkpoint outputs are immutable')
+    sandbox = None
+    if cfg.reward_hook:
+        from rl_v4.reward_sandbox import RewardSandbox
+        sandbox = RewardSandbox.from_spec(cfg.reward_hook, cap=cfg.reward_cap)
+    torch.manual_seed(cfg.seed)
+    rng = np.random.default_rng(cfg.seed)
+    runtime_device = 'cpu' if cfg.dry_run else cfg.device
+    model, saved = load_checkpoint(cfg.checkpoint or cfg.init_checkpoint, runtime_device,
+                                   num_latents=cfg.num_latents if cfg.init_checkpoint else None,
+                                   latent_init_scale=cfg.latent_init_scale, seed=cfg.seed)
+    if model.config.race != cfg.race:
+        raise ValueError('checkpoint race mismatch')
+    K = model.config.num_latents
+    if cfg.checkpoint and cfg.num_latents is not None and cfg.num_latents != K:
+        raise ValueError('--checkpoint cannot change the frozen latent cardinality')
+    if cfg.mi_coef and K < 2:
+        raise ValueError('trajectory discrimination requires at least two latents')
+    if cfg.init_checkpoint:
+        report = dict(method='Latent-PPO' if K else 'PPO', stage='initialization_only',
+                      options=vars(cfg), parent_sha256=content_hash(cfg.init_checkpoint),
+                      sc2_games=0, optimizer_steps=0)
+        if not cfg.dry_run:
+            save_checkpoint(model, destination, report)
+        print(json.dumps(report), flush=True)
+        return report
+    verify_behavior_artifact(model, saved, cfg.checkpoint)
+    reference, ref_sha = None, None
+    if cfg.kl_coef:
+        reference, _ = load_checkpoint(cfg.ref_checkpoint, runtime_device)
+        if reference.config.race != cfg.race or reference.config.num_latents not in (0, K):
+            raise ValueError('reference must share race/action semantics and have K=0 or matching K')
+        reference.eval().requires_grad_(False)
+        ref_sha = content_hash(cfg.ref_checkpoint)
+    files = shard_files(discover_shards(cfg.shards), cfg.race)
+    if not files:
+        raise ValueError('no complete training shards')
+    data = [load_rollout(item, saved['numpy_sha256'], cfg.gamma, cfg.lam,
+                         cfg.terminal_hp_coef, K) for item in files]
+    episodes, metadata = map(list, zip(*data))
+    for item, meta in zip(files, metadata):
+        with np.load(item.path, allow_pickle=False) as d:
+            meta['bootstrap_value'] = float(d['bootstrap_value'].item())
+    if len({m['mode'] for m in metadata}) != 1:
+        raise ValueError('one generation must use one deployment mode')
+    identities = [(m['initial_state_sha256'], m['sample_seed']) for m in metadata]
+    if len(set(identities)) != len(identities):
+        raise ValueError('duplicate trajectory identity')
+    replay = replay_check(model, episodes, cfg.batch_size, runtime_device)
+    if cfg.dry_run:
+        report = dict(dry_run=True, episodes=len(episodes), replay=replay, sc2_games=0,
+                      optimizer_steps=0, options=vars(cfg))
+        print(json.dumps(report), flush=True)
+        return report
+    optimizer = torch.optim.Adam(model.parameters(), lr=cfg.lr)
+    if saved.get('training', {}).get('method') in ('Latent-PPO', 'PPO+RND', 'PPO') and 'optimizer_state' in saved:
+        optimizer.load_state_dict(saved['optimizer_state'])
+        for group in optimizer.param_groups:
+            group['lr'] = cfg.lr
+    auxiliary_state = saved.get('auxiliary_state', {})
+    rnd = rnd_opt = mi = mi_opt = None
+    if cfg.rnd_coef or cfg.mi_coef:
+        from rl_v4.rnd import public_relative_features
+        feature_dim = public_relative_features(episodes[0]).shape[-1]
+    if cfg.rnd_coef:
+        from rl_v4.rnd import RND
+        rnd = RND(feature_dim, seed=cfg.seed, clip=cfg.rnd_clip).to(cfg.device)
+        rnd_opt = torch.optim.Adam(rnd.predictor.parameters(), lr=cfg.lr)
+        if 'rnd' in auxiliary_state:
+            rnd.load_state_dict(auxiliary_state['rnd'])
+            rnd_opt.load_state_dict(auxiliary_state['rnd_optimizer'])
+            for group in rnd_opt.param_groups:
+                group['lr'] = cfg.lr
+    if cfg.mi_coef:
+        from rl_v4.mi import TrajectoryDiscriminator
+        observed = np.unique(np.concatenate([ep['latent_z'][ep['control_mask'].any(-1)] for ep in episodes]))
+        if len(observed) < 2:
+            raise ValueError('trajectory discrimination needs at least two observed controlled latent labels')
+        mi = TrajectoryDiscriminator(feature_dim, K, seed=cfg.seed).to(cfg.device)
+        mi_opt = torch.optim.Adam(mi.parameters(), lr=cfg.lr)
+        if 'mi' in auxiliary_state:
+            mi.load_state_dict(auxiliary_state['mi'])
+            mi_opt.load_state_dict(auxiliary_state['mi_optimizer'])
+            for group in mi_opt.param_groups:
+                group['lr'] = cfg.lr
+    bonus_metrics, rnd_x = apply_auxiliary_rewards(episodes, metadata, cfg.gamma, cfg.lam,
+            rnd, cfg.rnd_coef, mi, cfg.mi_coef, sandbox)
+    grouped = blend_group_baseline(episodes, metadata, cfg.group_baseline, cfg.gamma)
+    decisions = normalize_policy_advantages(episodes)
+    history = []
+    for epoch in range(1, cfg.epochs+1):
+        order, metrics = rng.permutation(len(episodes)), []
+        for start in range(0, len(order), cfg.batch_size):
+            batch = tensor_batch([episodes[i] for i in order[start:start+cfg.batch_size]], cfg.device)
+            metrics.append(update_minibatch(model, optimizer, batch, cfg.clip, cfg.entropy_coef,
+                           cfg.value_coef, cfg.max_grad, reference, cfg.kl_coef))
+        row = dict(epoch=epoch, **bonus_metrics)
+        for key in ('policy_loss', 'value_loss', 'reference_kl', 'entropy', 'approx_kl', 'clip_fraction'):
+            weight = 'valid_steps' if key == 'value_loss' else 'decisions'
+            row[key] = sum(x[key]*x[weight] for x in metrics)/max(1, sum(x[weight] for x in metrics))
+        if rnd is not None:
+            # Bound auxiliary minibatches by decisions rather than loading a
+            # potentially large generation onto the accelerator at once.
+            losses = []
+            for start in range(0, len(rnd_x), 1024):
+                rnd_opt.zero_grad(set_to_none=True)
+                loss = rnd.loss(rnd_x[start:start+1024])
+                loss.backward()
+                rnd_opt.step()
+                losses.append(float(loss.detach()))
+            row['rnd_loss'] = float(np.mean(losses))
+        if mi is not None:
+            mi_opt.zero_grad(set_to_none=True)
+            loss, _, _ = mi.loss_and_bonus(episodes)
+            loss.backward()
+            mi_opt.step()
+            row['mi_loss'] = float(loss.detach())
+        history.append(row)
+        print(json.dumps(row), flush=True)
+    auxiliary = {}
+    if rnd is not None:
+        auxiliary.update(rnd=rnd.state_dict(), rnd_optimizer=rnd_opt.state_dict())
+    if mi is not None:
+        auxiliary.update(mi=mi.state_dict(), mi_optimizer=mi_opt.state_dict())
+    report = dict(method='Latent-PPO' if K else ('PPO+RND' if cfg.rnd_coef else 'PPO'),
+                  options=vars(cfg), mode=metadata[0]['mode'], episodes=len(episodes),
+                  replay=replay, history=history, controlled_decisions=decisions,
+                  grouped_episodes=grouped, parent_sha256=content_hash(cfg.checkpoint),
+                  reference_sha256=ref_sha, unshaped_win_rate=bonus_metrics['unshaped_win_rate'])
+    if sandbox is not None:
+        report['reward_hook'] = dict(source_path=sandbox.source_path, sha256=sandbox.source_sha256,
+                                     cap=sandbox.cap, cap_kind='sum_absolute_per_episode')
+    save_checkpoint(model, destination, report, optimizer, auxiliary_state=auxiliary)
+    destination.with_suffix('.training.json').write_text(json.dumps(report, indent=2, ensure_ascii=False)+'\n')
+    return report
+
+
+if __name__ == '__main__':
+    main()

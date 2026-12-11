@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-17",
+  "stage": "llm_tactical_reward_guidance_ablation",
+  "environment": "SC2 4.10 native SMACv2 Protoss 5v5, 8 loops/step",
+  "training_seeds": [
+    1701,
+    1702,
+    1703
+  ],
+  "arms": [
+    "none",
+    "guided"
+  ],
+  "env_steps_per_arm_seed": 1024,
+  "batch_env_steps": 256,
+  "batches": 4,
+  "total_training_env_steps": 6144,
+  "evaluation_scenarios": 16,
+  "total_evaluation_games": 112,
+  "primary": "paired final guided-minus-none full-battle win rate, separately for each training seed",
+  "secondary": "unchanged original rule reference; learned-option handoff resets rule memory",
+  "task_contract": {
+    "task_id": "withdraw_cover_8step_v1",
+    "roles": {
+      "withdraw": "Lowest current HP+shield fraction living ally at entry; tie by numeric id.",
+      "cover": "All other living allies; roles fixed throughout this invocation."
+    },
+    "goal": "Withdraw the vulnerable ally while other allies preserve pressure on the bound visible threat.",
+    "target": "Nearest currently team-visible enemy to withdraw unit at entry; tie by numeric id.",
+    "initiation": {
+      "min_living_allies": 2,
+      "max_min_health_fraction": 0.8,
+      "min_visible_enemies": 1,
+      "require_any_legal_attack": true,
+      "max_invocations_per_episode": 1
+    },
+    "termination": {
+      "max_control_steps": 8,
+      "on_withdraw_death": true,
+      "on_target_unavailable": true,
+      "on_true_battle_terminal": true
+    },
+    "control": "All living allies choose native primitive actions; only physical action masks apply.",
+    "actor_information": "Local SMAC observation, own cooldown and previous action, broadcast role/target/protected-ally observations, bound identity onehots and remaining duration.",
+    "critic_information": "Training-only global state plus roles, bound identities and remaining duration.",
+    "learning_return": "Finite-option discounted environment and auxiliary reward only; no unobserved baseline continuation value.",
+    "bootstrap": "Zero at true option end; actual next-state critic at active-option rollout/time-limit truncation; traces stop at boundaries.",
+    "evaluation": "Deterministic final checkpoint inside the same fixed rule controller, full-episode battle wins."
+  },
+  "reward_templates": {
+    "withdraw_distance_gain": {
+      "description": "Change of protected-unit distance to bound visible target divided by 2, clipped [-1,1]; zero if either endpoint lacks that visible target. A geometry proxy, not verified threat reduction.",
+      "allowed_weights": [
+        0,
+        0.01,
+        0.025,
+        0.05
+      ]
+    },
+    "cover_target_attack_choice": {
+      "description": "Fraction of currently living cover units submitting a legal attack at the bound target, [0,1]. An action proxy, not proof of firing, damage, or suppression.",
+      "allowed_weights": [
+        0,
+        0.01,
+        0.025,
+        0.05
+      ]
+    },
+    "withdraw_health_loss": {
+      "description": "Negative decrease in protected unit HP+shield fraction across this transition, clipped [-1,0]. Regeneration receives no bonus.",
+      "allowed_weights": [
+        0,
+        0.01,
+        0.025,
+        0.05
+      ]
+    }
+  },
+  "max_total_weight": 0.1,
+  "train_scope": "Only option-active transitions; all prefix/suffix and final partial steps count in budget.",
+  "return_scope": "Finite-option reward. No credit through the subsequent rule continuation.",
+  "boundary": "Intrinsic option end -> bootstrap 0; active rollout/time-limit truncation -> bootstrap 1; traces stop at every boundary.",
+  "common_inputs": "Both arms receive same roles, explicit target IDs and visible team messages, never hidden enemies.",
+  "learner": "minimal_shared_actor_ctde_ppo; independently implemented, not official MAPPO reproduction",
+  "hyperparameters": {
+    "hidden_sizes": [
+      64,
+      64
+    ],
+    "epochs": 4,
+    "minibatch_size": 128,
+    "clip": 0.2,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "entropy_coef": 0.01,
+    "value_loss_coef": 0.5,
+    "learning_rate": 0.0003,
+    "max_grad_norm": 0.5,
+    "adam_eps": 1e-05,
+    "old_prediction_tolerance": 0.0001,
+    "cpu_threads": 1
+  },
+  "dimensions": {
+    "obs_dim": 124,
+    "state_dim": 151,
+    "n_actions": 11,
+    "n_agents": 5
+  },
+  "dimensions_source_sha256": "8268e8c99f9d3a538e2d2e97793b4275a39385476b8600bfff9e6e7de72fadc3",
+  "flags": [
+    "--method",
+    "adaptive-skill",
+    "--skill-version",
+    "current",
+    "--adaptive-window-fire",
+    "--adaptive-range-preserving-move",
+    "--adaptive-target-scoring",
+    "--pair-mode",
+    "off",
+    "--native-teacher-control",
+    "off",
+    "--skill-max-steps",
+    "4",
+    "--adaptive-posture",
+    "balanced"
+  ],
+  "execution_source_hashes": {
+    "SMAC_skills/sc2_skill_adapter/bridge/__init__.py": "5554f82590b4b96d6738546a6913ae36f98d5081de93f92231041bcb4b1a6ea0",
+    "SMAC_skills/sc2_skill_adapter/bridge/client.py": "10b5b20ecfb1d663bf49df0676c80cc23ca6b372306520ae6699520a7b3b9a57",
+    "SMAC_skills/sc2_skill_adapter/bridge/config.py": "4786c7f0679a90f3e60bf6691df15d1817e214284a152e97ebc4268bf71dd99d",
+    "SMAC_skills/sc2_skill_adapter/bridge/environment.py": "761abd44b20683a33ee563a757be53fbb309284dd26929f4a0b4a794b20057ee",
+    "SMAC_skills/sc2_skill_adapter/bridge/feedback.py": "8872a56951766d56b6738bd9364a99cecfbc4dbbd886953baa5bc965a74860ca",
+    "SMAC_skills/sc2_skill_adapter/bridge/keep_order.py": "58434e18306e9e3f17d56fe0f466c9df2977ffdc32b80ea50efc4154e7ee8d3c",
+    "SMAC_skills/sc2_skill_adapter/bridge/planner.py": "4142121ccbcec66e94bc5231a2cdb33db62ab91024aee59b7df1eea947acaf02",
+    "SMAC_skills/sc2_skill_adapter/bridge/policy.py": "3b846580eea0a5519aa54d95ea947aea14b2a7fa42b0a7174d42164fd6d4120d",
+    "SMAC_skills/sc2_skill_adapter/bridge/runner.py": "02e7da30f50406d0e2f7a5f310459141d60b34dc1e7ed20c868719532f5543ca",
+    "SMAC_skills/sc2_skill_adapter/bridge/scenarios.py": "2d787886e9c6086a9961848217a12a437e3e58641e51565984ccc6be405d3c54",
+    "SMAC_skills/sc2_skill_adapter/bridge/semantics.py": "66ca944d1ab0dc07ed9704a9f4dac39f37f2a3e8563e81aff2a22241ae1fbf80",
+    "SMAC_skills/sc2_skill_adapter/bridge/skill_runtime.py": "9216dc93c49736e6c949ade9fc5e6528d566ee1d58d212f2c1f1934c8c84202b",
+    "SMAC_skills/skills/current/__init__.py": "6a9b2fbb7a9a2db671dc16917068861086cdaa833dc399c20c0ad0a1733e8436",
+    "SMAC_skills/skills/current/client.py": "52474a4afbeae02962ff0b5a42bdbc5a4ea0dfe01aa0b157e5bc0f082b9a7e6e",
+    "SMAC_skills/skills/current/skill_manager.py": "12904daf466ce9ac405ec946ad8d3d5966522f6f3474d681ac72a3541563008b",
+    "SMAC_skills/skills/current/skill_policy.py": "90c56af8ff4bc7c6e435b7bf57815d0457499cfa97fb2ab109cabd2cd9543f55",
+    "SMAC_skills/skills/current/skills/__init__.py": "143db889ca6245631c6722ca8ae199c2ccaf1fd70bd5946b1f52c97b2688c294",
+    "SMAC_skills/skills/current/skills/adaptive_focus_fire.py": "5776ce4eea5c6c1f711e6f74f742c5281dc99d72b818f8dac62d58ecf7d7cba3",
+    "SMAC_skills/skills/current/skills/approach_progress.py": "2bdb8a3c535edb258c0fd13370287ef66c579db3ec48a7a2be311df023eeb0ff",
+    "SMAC_skills/skills/current/skills/cohesive_search.py": "6b14be35a4b1371bd5bf9d4cb3185b506f0242d9009d0ff2fb17821235096d03",
+    "SMAC_skills/skills/current/skills/combat_positioning.py": "d8283e3eb09d8bd18d04f7e810516d8edab658508b300fe63b5a7e87e2e62222",
+    "SMAC_skills/skills/current/skills/combat_timing.py": "d94e10928e27abe70def55f0f2d38a8bb9b734debbb4e54aa22b94d027cecde3",
+    "SMAC_skills/skills/current/skills/coordinated_approach.py": "e575f139085d0b78b00a9bcccf5703e3b6568759edd35ff0c46cb0f1371757e2",
+    "SMAC_skills/skills/current/skills/cover_retreat.py": "530af588581f08d554dbbfe83898c1e0e66bdd065d413e49d0e858f773081f62",
+    "SMAC_skills/skills/current/skills/damage_model.py": "45a93ac8f3d1ff090d52cd77bd54ea7e85d50f89c4c03a8449daa8ba3630903d",
+    "SMAC_skills/skills/current/skills/engagement_control.py": "9f11477589ab2f7dd04380f6925721df54ad5edb87cb9a2702edb40d1943a7a5",
+    "SMAC_skills/skills/current/skills/focus_fire.py": "6ef322c3f86416cf989f3526aa751c59fd5e45dc27ec7eb612d69c46f419178b",
+    "SMAC_skills/skills/current/skills/group_geometry.py": "1ec0f46b90f60ea895d64350dd6750fa0dccea7117697c8febc23a5465b0c3e1",
+    "SMAC_skills/skills/current/skills/heal_assign.py": "3f579fbe484339e9339c3122da89f608d7eeb93f931a86821df8be15526b02d3",
+    "SMAC_skills/skills/current/skills/heal_escort.py": "234d433132fe71bc36bfd754e7970dd23d59de63d3d7842efed286e477961ed0",
+    "SMAC_skills/skills/current/skills/movement_scoring.py": "4bb1b860c0cb48e50b717557486c3c641998ad2678e29584706cbd27b8edb9d0",
+    "SMAC_skills/skills/current/skills/race_movement_guard.py": "251bff6980347d94c160ddae6c4c9ceee4c5f94d8ab7ce8ea7ca324bd73cc566",
+    "SMAC_skills/skills/current/skills/regroup.py": "c20de6e29b98378ac21457dafeb53f9311135c2b42b1a92ba9c6fc3cb5cb1525",
+    "SMAC_skills/skills/current/skills/terran_combat.py": "fd2c82a7eada1faf0d26c47e5d37aaa8048f2700b7787370670cfc7793975b12",
+    "SMAC_skills/skills/current/skills/terran_motion.py": "3f7555bca090d8412b1ca584f8ab62baa4a6e9afb85cbb75a7f816acdc3a5103",
+    "SMAC_skills/skills/current/skills/zerg_combat.py": "d2003704136b4785cd096f1dae1022e28b0c9f9670c184d4ebce37670d38e717",
+    "SMAC_skills/skills/current/unit_value.py": "db391a037a25566560bc38170a9eb4fbe946f65f142c4137c09fdab0900f134f",
+    "StarCraftII/Versions/Base75689/SC2_x64": "115f65a49191c504f6336f7d5b7818b23dbba3d7a45cacf9142c86c959abaa41",
+    "hierarchical_coevolution/__init__.py": "8919693b8596d1860746a37dd631ebe7489b18bc73c11974f2820c65a03248d6",
+    "hierarchical_coevolution/llm_bridge.py": "4b833bdb958f1a6d09741fc34a4543a65648f7a8cca6b5d32e04737e29fdd48f",
+    "hierarchical_coevolution/runtime.py": "ca50f41ba19d4648aa7f041df63f8526fba5ce9c3589b298addc300f5902b663",
+    "hierarchical_coevolution/study.py": "e8ccb074dba71c5320c77ee2dba40f2095a6bd1a27618148414dfd3e2fce0bbe",
+    "smacv2/smacv2/env/starcraft2/distributions.py": "12a026cfcb871a334e17da9e10a25d665853a0a256e791b9e555cd1d09c64864",
+    "smacv2/smacv2/env/starcraft2/maps/SMAC_Maps/10gen_protoss.SC2Map": "6a59ede17ef20a4f1afe6a069a7d59989533cd7e8c8d7eec8e5f5213d1f5db13",
+    "smacv2/smacv2/env/starcraft2/starcraft2.py": "c057257ee7d154cabd9edab4251394b5e746364a6ecedf14d3ade0d9cad81594",
+    "smacv2/smacv2/env/starcraft2/wrapper.py": "c2cee7dd56aebc4e7e95feeb874792a3959e1b43199d5c6e4d5a41dfb29509e7",
+    "hierarchical_coevolution/lower_learning/__init__.py": "a8afdd737db8dd6c369ab29d814a0853611cc3a19dedd15795418ab5a653fe01",
+    "hierarchical_coevolution/lower_learning/contract.py": "47f93ee275ae34abd5c8ae7593bfd56d2cf5b144c3364844d3dd297e2860b3f2",
+    "hierarchical_coevolution/lower_learning/inference.py": "e6d8fc897fdd231d61e06346a61e6fca9514a1579d048c43185e85f3a7fb5022",
+    "hierarchical_coevolution/lower_learning/sampler.py": "ad0e3f64b68f185d86b8c52482e5b0dfd4b6167b9a7103f382348d546d998fca",
+    "hierarchical_coevolution/lower_learning/study.py": "579753262976b118283aa0b6b05708d0985f2ff6b74f249071d46656e92e0d3f",
+    "hierarchical_coevolution/lower_learning/learner.py": "1911c28e0185e540114168d6bfca368322d9efffc6deb7b6923446005b3bb92d",
+    "hierarchical_coevolution/lower_learning/task_spec.py": "43ec19b9a92215d9f24cac8dc86b254773b0375605e705cef43b183b06cd04da",
+    "hierarchical_coevolution/lower_learning/LOWER_TASK_INSTRUCTIONS.txt": "e0721a21f89f7dc32b5a24e5d82e9ef8ad50dc23be3343ac88aec6acf2ff38e8"
+  },
+  "manifests": {
+    "train_manifest_1701": {
+      "count": 128,
+      "sha256": "079a0cef9b18b53b90d85453cda1c7f24ffaa4d0359cc2a0325421760f7694cc"
+    },
+    "train_manifest_1702": {
+      "count": 128,
+      "sha256": "bb13a533a485a439aab8eb61b59b697f74ded9e3fdfb38582602c2de3b58f74c"
+    },
+    "train_manifest_1703": {
+      "count": 128,
+      "sha256": "022e814af480a91493c3f25a8339aebc817fd29ee217b28b0433350cb4309814"
+    },
+    "eval_manifest": {
+      "count": 16,
+      "sha256": "298beddc837276c64db4760c6e306aa8697058dd304051f0100b15e41e7b14fc"
+    }
+  },
+  "historical_manifests_checked": 148,
+  "new_scenarios_disjoint": true,
+  "llm_model": "gpt-6-astra",
+  "llm_effort": "medium",
+  "maximum_llm_requests": 2,
+  "llm_inputs": "Only fixed public task and prior development failures; never this study evaluation.",
+  "llm_parameters_trained": false,
+  "automatic_policy_promotion": false,
+  "selection": "Fixed final checkpoint after four batches; no holdout-based checkpoint selection or budget extension.",
+  "limitations": [
+    "Short training initiation study; not convergence evidence",
+    "One map family",
+    "Only reward-guidance contribution isolated; no hand-designed shaping control",
+    "16 unique evaluation scenarios, not 48 independent scenarios per arm",
+    "Three training seeds and one LLM proposal; no model-proposal variability estimate",
+    "Environment-step matching is not matching visited states or active actor samples",
+    "No automatic skill admission or upper model weight update"
+  ]
+}

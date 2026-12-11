@@ -1,0 +1,281 @@
+{
+  "phase": "deployment_after_exploration_test",
+  "previous_plan": {
+    "hypothesis": "All skills have 0/8 wins and identical aggregate metrics; specialization is unproven. Lower return and attack frequency alongside increased movement motivate testing lower entropy, without establishing causality. Reduce entropy from 0.02 to 0.01 for all skills; preserve reward weights, sampling, and routing to isolate this change.",
+    "skills": [
+      {
+        "skill_id": 0,
+        "name": "Balanced engagement",
+        "description": "Test engagement and damage delivery with allied public health-loss penalties and lower entropy.",
+        "training_weight": 0.34,
+        "entropy_coef": 0.01,
+        "damage_weight": 1.0,
+        "survival_weight": 0.1
+      },
+      {
+        "skill_id": 1,
+        "name": "Damage pressure",
+        "description": "Test damage progress with lower entropy and no additional health shaping.",
+        "training_weight": 0.33,
+        "entropy_coef": 0.01,
+        "damage_weight": 1.0,
+        "survival_weight": 0.0
+      },
+      {
+        "skill_id": 2,
+        "name": "Health preservation",
+        "description": "Test lower entropy with health shaping weaker than skill 0 and stronger than skill 1, retaining the same damage incentive.",
+        "training_weight": 0.33,
+        "entropy_coef": 0.01,
+        "damage_weight": 1.0,
+        "survival_weight": 0.05
+      }
+    ],
+    "routing": {
+      "default_skill": 0,
+      "low_health_skill": 2,
+      "low_health_threshold": 0.35,
+      "enemy_visible_skill": 1,
+      "option_horizon": 8
+    },
+    "expected_change": "Lower entropy may encourage more consistent actions but could impair exploration; improvement is uncertain. The unchanged bonus of 1 adds one native_scaled term on nonterminal steps, totaling twice native_scaled before health shaping. Every eight steps, route the whole team by low mean health first, then union enemy visibility, then default; dead allies count as zero health. Compare complete-game wins against unchanged guidance at equal budget; segment health and action fractions are secondary diagnostics. No test outcomes are available."
+  },
+  "development_evidence": {
+    "source": "independent development rollouts",
+    "skills": [
+      {
+        "skill_id": 0,
+        "hypothesis": "Test engagement and damage delivery with allied public health-loss penalties and lower entropy.",
+        "games": 8,
+        "wins": 1,
+        "win_rate": 0.125,
+        "attack_action_fraction": 0.38637545501820075,
+        "move_action_fraction": 0.4513780551222049,
+        "mean_native_return": 10.659579918032787,
+        "observed_failures": 7,
+        "limitations": "Whole-game latent skill evaluation; not yet proof of reusable local option or generalization."
+      },
+      {
+        "skill_id": 1,
+        "hypothesis": "Test damage progress with lower entropy and no additional health shaping.",
+        "games": 8,
+        "wins": 1,
+        "win_rate": 0.125,
+        "attack_action_fraction": 0.38637545501820075,
+        "move_action_fraction": 0.4513780551222049,
+        "mean_native_return": 10.659579918032787,
+        "observed_failures": 7,
+        "limitations": "Whole-game latent skill evaluation; not yet proof of reusable local option or generalization."
+      },
+      {
+        "skill_id": 2,
+        "hypothesis": "Test lower entropy with health shaping weaker than skill 0 and stronger than skill 1, retaining the same damage incentive.",
+        "games": 8,
+        "wins": 1,
+        "win_rate": 0.125,
+        "attack_action_fraction": 0.38637545501820075,
+        "move_action_fraction": 0.4513780551222049,
+        "mean_native_return": 10.659579918032787,
+        "observed_failures": 7,
+        "limitations": "Whole-game latent skill evaluation; not yet proof of reusable local option or generalization."
+      }
+    ],
+    "quality_metric": "complete game wins",
+    "test_data_used": false,
+    "observed_option_contracts": [
+      {
+        "skill_id": 0,
+        "observed_support": {
+          "low_health": {
+            "segments": 16,
+            "mean_health_change": -0.08385937500000001
+          },
+          "enemy_visible": {
+            "segments": 46,
+            "mean_health_change": -0.12692934782608695
+          },
+          "no_visible_enemy": {
+            "segments": 11,
+            "mean_health_change": -0.05881818181818181
+          }
+        },
+        "segments": 73,
+        "mean_health_change": -0.10722602739726027
+      },
+      {
+        "skill_id": 1,
+        "observed_support": {
+          "low_health": {
+            "segments": 16,
+            "mean_health_change": -0.08385937500000001
+          },
+          "enemy_visible": {
+            "segments": 46,
+            "mean_health_change": -0.12692934782608695
+          },
+          "no_visible_enemy": {
+            "segments": 11,
+            "mean_health_change": -0.05881818181818181
+          }
+        },
+        "segments": 73,
+        "mean_health_change": -0.10722602739726027
+      },
+      {
+        "skill_id": 2,
+        "observed_support": {
+          "low_health": {
+            "segments": 16,
+            "mean_health_change": -0.08385937500000001
+          },
+          "enemy_visible": {
+            "segments": 44,
+            "mean_health_change": -0.1281534090909091
+          },
+          "no_visible_enemy": {
+            "segments": 13,
+            "mean_health_change": -0.06515384615384615
+          }
+        },
+        "segments": 73,
+        "mean_health_change": -0.10722602739726027
+      }
+    ]
+  },
+  "previous_evidence": {
+    "source": "independent development rollouts",
+    "skills": [
+      {
+        "skill_id": 0,
+        "hypothesis": "Test learning engagement and damage delivery while penalizing allied public health loss.",
+        "games": 8,
+        "wins": 0,
+        "win_rate": 0.0,
+        "attack_action_fraction": 0.35386277687736356,
+        "move_action_fraction": 0.48730415991356024,
+        "mean_native_return": 9.63422131147541,
+        "observed_failures": 8,
+        "limitations": "Whole-game latent skill evaluation; not yet proof of reusable local option or generalization."
+      },
+      {
+        "skill_id": 1,
+        "hypothesis": "Test native positive damage progress without additional allied health shaping.",
+        "games": 8,
+        "wins": 0,
+        "win_rate": 0.0,
+        "attack_action_fraction": 0.35386277687736356,
+        "move_action_fraction": 0.48730415991356024,
+        "mean_native_return": 9.63422131147541,
+        "observed_failures": 8,
+        "limitations": "Whole-game latent skill evaluation; not yet proof of reusable local option or generalization."
+      },
+      {
+        "skill_id": 2,
+        "hypothesis": "Test whether allied public health shaping, weaker than skill 0 but stronger than skill 1, reduces losses while retaining damage incentives.",
+        "games": 8,
+        "wins": 0,
+        "win_rate": 0.0,
+        "attack_action_fraction": 0.35386277687736356,
+        "move_action_fraction": 0.48730415991356024,
+        "mean_native_return": 9.63422131147541,
+        "observed_failures": 8,
+        "limitations": "Whole-game latent skill evaluation; not yet proof of reusable local option or generalization."
+      }
+    ],
+    "quality_metric": "complete game wins",
+    "test_data_used": false,
+    "observed_option_contracts": [
+      {
+        "skill_id": 0,
+        "contract": {
+          "actors": "all living allied agents, shared skill ID",
+          "targets": "selected by neural local-observation policy within each agent legal target mask",
+          "initiation": "any nonterminal state; measured support below is narrower",
+          "primitive_actions": "only per-agent legal SMACv2 actions",
+          "termination": {
+            "horizon": 8,
+            "early": "environment terminal"
+          },
+          "success_check": "report full-game wins separately from segment health/reward changes"
+        },
+        "observed_support": {
+          "low_health": {
+            "segments": 15,
+            "mean_health_change": -0.07558333333333334
+          },
+          "enemy_visible": {
+            "segments": 43,
+            "mean_health_change": -0.13349418604651161
+          },
+          "no_visible_enemy": {
+            "segments": 14,
+            "mean_health_change": -0.08042857142857142
+          }
+        },
+        "segments": 72,
+        "mean_health_change": -0.1111111111111111
+      },
+      {
+        "skill_id": 1,
+        "contract": {
+          "actors": "all living allied agents, shared skill ID",
+          "targets": "selected by neural local-observation policy within each agent legal target mask",
+          "initiation": "any nonterminal state; measured support below is narrower",
+          "primitive_actions": "only per-agent legal SMACv2 actions",
+          "termination": {
+            "horizon": 8,
+            "early": "environment terminal"
+          },
+          "success_check": "report full-game wins separately from segment health/reward changes"
+        },
+        "observed_support": {
+          "low_health": {
+            "segments": 15,
+            "mean_health_change": -0.07558333333333334
+          },
+          "enemy_visible": {
+            "segments": 43,
+            "mean_health_change": -0.13349418604651161
+          },
+          "no_visible_enemy": {
+            "segments": 14,
+            "mean_health_change": -0.08042857142857142
+          }
+        },
+        "segments": 72,
+        "mean_health_change": -0.1111111111111111
+      },
+      {
+        "skill_id": 2,
+        "contract": {
+          "actors": "all living allied agents, shared skill ID",
+          "targets": "selected by neural local-observation policy within each agent legal target mask",
+          "initiation": "any nonterminal state; measured support below is narrower",
+          "primitive_actions": "only per-agent legal SMACv2 actions",
+          "termination": {
+            "horizon": 8,
+            "early": "environment terminal"
+          },
+          "success_check": "report full-game wins separately from segment health/reward changes"
+        },
+        "observed_support": {
+          "low_health": {
+            "segments": 15,
+            "mean_health_change": -0.07558333333333334
+          },
+          "enemy_visible": {
+            "segments": 43,
+            "mean_health_change": -0.13349418604651161
+          },
+          "no_visible_enemy": {
+            "segments": 14,
+            "mean_health_change": -0.08042857142857142
+          }
+        },
+        "segments": 72,
+        "mean_health_change": -0.1111111111111111
+      }
+    ]
+  },
+  "request": "Use the actual new development outcomes to update deployment routing if warranted and propose the next training hypothesis. Exploratory parameter changes need not be validated improvements; clearly distinguish speculation from observed capabilities. Test outcomes are not supplied."
+}

@@ -1,0 +1,12 @@
+DEPLOY。请为星际争霸 II 追猎者选上层启动时机。P1 injured只在有效血盾≤80%时允许启动；P0 old取消受伤条件。每种库分别选old或injured。首要比较仍是各库同时固定在P1。父库只有冻结的v8/172一个走位器；control与revised共享它，仅在冷却期已移动且原目标重新可攻时分别由普通PPO头、额外CE权重0.05的头选动作，各有171、172、173三个种子。不要只看条件分数，结合整局胜负、移动与实际接回，并保留证据不足的解释。不同轨迹的总移动机会会不同；相同状态第一次移动前各组都被锁定原策略。
+以下全为本轮8个开发场景。字段依次为：胜局列表（每项/8），技能调用数，曾冷却移动调用数，随后原目标可攻调用数，首次机会选原目标攻击的调用数，曾提交原目标攻击且观察到自身冷却重置的调用数，同一调用首次移动前及该步有严格降暴露路线的决策数/其中接受移动/其中选严格改善方向/其中实际位移。重置不能证明命中。开发纯规则胜局=6/8。
+injured_parent [5] 73,63,45,0,0 29/29/13/11
+injured_control [6, 6, 6] 237,201,147,0,0 81/81/36/30
+injured_revised [6, 6, 5] 244,205,153,59,52 91/90/43/38
+old_parent [5] 90,80,52,0,0 34/32/16/15
+old_control [6, 6, 6] 267,234,147,0,0 102/96/45/42
+old_revised [6, 6, 6] 277,244,150,52,49 113/95/45/43
+冻结父策略原轨迹逐步原生重放，各头看到了完全相同的可攻掩码和循环记忆。固定每次调用的首个可攻状态，各策略会选择原目标的计数（eligible为共同分母；本项不预测实际重置或后续胜负）：{"eligible":45,"parent":0,"control_171":0,"control_172":0,"control_173":0,"revised_171":35,"revised_172":2,"revised_173":10}
+原版轨迹 scene-002 调用1：u3在第6步发出冷却移动，实际位移0.94；第9步原目标e4可攻、冷却0.62，选停止，下一观测冷却22.22。说明停止也可能伴随重置。
+同前缀首次动作分岔例（动作1停止，2–5移动，6+目标编号攻击）；终局差异不可单归因此步：{"scene":8,"seed":171,"invocation":1,"owner":4,"target":0,"move_step":4,"move":2,"lower_routes":[2,5],"move_displaced":true,"step":5,"cd":7.26,"old_action":2,"new_action":1,"bound":6,"old_reset":false,"new_reset":false,"old_outcome":"loss","new_outcome":"win"}
+仅回复JSON：{"parent":"injured或old","control":"injured或old","revised":"injured或old","witness":{"rule_wins":整数,"revised_injured_opportunity":整数,"revised_injured_return":整数},"reason":"短句，说明依据及同分处理","uncertainty":"短句"}。相等胜局请准确写持平，允许维持原调度。

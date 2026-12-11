@@ -1,0 +1,106 @@
+actor: {act: SiLU, hidden_dim: 256, hidden_layers: 2, out_scale: 0.01, use_layernorm: true}
+critic:
+  act: SiLU
+  critic_transformer: {activation: gelu, nhead: 8, norm_first: true, num_layers: 1}
+  gradient_accumulation_steps: 1
+  hidden_dim: 256
+  hidden_layers: 2
+  out_scale: 0.0
+  output: symexp_twohot
+  use_critic_transformer: true
+  use_layernorm: true
+device: {cuda: true, cuda_deterministic: true, torch_threads: 1}
+env: smacv2
+env_args: {map_name: protoss_5_vs_5, race: protoss, study: main, trailing_absorbing_state_length: 2,
+  use_absorbing_state: true}
+eval: {eval_episode_num: 32, eval_interval: 20000, n_rollout_threads: 2, parallel_rollout: true}
+logdir: /home/ubuntu/yunpan/RSI-STAR/paper_coev/runs/bicoskill_v3_main_s101/external_baselines/dmawm_s101
+logging:
+  log_interval: 5000
+  log_keys_avg: ^log_battle_won$
+  log_keys_max: ^$
+  log_keys_sum: ^$
+  rewards_reduce: mean
+  terminal_filter: ^((?!timer).)*$
+  timer: true
+  use_wandb: false
+  wandb_config: {entity: '', job_type: dreamer, notes: '', project: ma-dreamer, save_code: true}
+  wandb_filter: .*
+name: dmawm_protoss_main_s101
+replay: {capacity: 250000, offload: false}
+seed: 101
+train:
+  act_mask_scale: 1.0
+  batch_length: 64
+  batch_size: 16
+  burn_in_length: 4
+  checkpoint: {from_checkpoint: '', save_interval: 50000}
+  clip_param: 0.2
+  cont_scale: 1.0
+  entropy_coef: 0.01
+  free_bits: 1.0
+  gae_lambda: 0.95
+  gamma: 0.99
+  imagination_steps: 4
+  n_rollout_threads: 8
+  num_env_steps: 400000
+  obs_scale: 1.0
+  optim:
+    actor: {eps: 1e-08, lr: 3e-05, max_grad_norm: 100.0, use_max_grad_norm: true}
+    critic: {eps: 1e-08, lr: 3e-05, max_grad_norm: 100.0, use_max_grad_norm: true}
+    world_model: {eps: 1e-05, lr: 0.0001, max_grad_norm: 1000.0, use_max_grad_norm: true}
+  parallel_rollout: true
+  ppo_epochs: 5
+  prefill_steps: 5000
+  reward_scale: 1.0
+  share_actors: true
+  share_critics: true
+  stoch_dyn_scale: 1.0
+  stoch_rep_scale: 0.1
+  target_update_tau: 1.0
+  train_ratio: 128
+trainer: dreamer
+use_eval: true
+world_model:
+  encoder:
+    act: SiLU
+    depth: 32
+    hidden_dim: 1024
+    hidden_layers: 2
+    kernel: 4
+    mults: [2, 3, 4, 4]
+    use_layernorm: true
+    use_symlog: false
+  rssm:
+    act: SiLU
+    act_mask_predictor: {act: SiLU, enable_feat_grad: true, hidden_dim: 1024, hidden_layers: 2,
+      output: binary, use_layernorm: true}
+    classes: 32
+    cont_predictor: {act: SiLU, enable_feat_grad: true, hidden_dim: 1024, hidden_layers: 2,
+      output: binary, use_layernorm: true}
+    deterministic_dim: 512
+    global_agent_embedding_transformer: {activation: gelu, nhead: 8, norm_first: true,
+      num_layers: 3}
+    hidden_dim: 1024
+    img_stoch_transformer: {activation: gelu, nhead: 8, norm_first: true, num_layers: 3}
+    mlp: {act: SiLU, hidden_dim: 1024, hidden_layers: 1, use_layernorm: true}
+    obs_layers: 2
+    obs_predictor:
+      act: SiLU
+      depth: 32
+      hidden_dim: 1024
+      hidden_layers: 2
+      kernel: 4
+      mults: [4, 4, 3, 2]
+      output: symlog_mse
+      use_layernorm: true
+    reward_predictor: {act: SiLU, enable_feat_grad: true, hidden_dim: 1024, hidden_layers: 2,
+      out_scale: 0.0, output: symexp_twohot, use_layernorm: true}
+    rnn: {act: SiLU, use_layernorm: true}
+    stochastic_dim: 32
+    unimix: 0.01
+    use_act_mask_predictor: true
+    use_cont_predictor: true
+    use_global_agent_embedding_transformer: true
+    use_img_stoch_transformer: true
+    use_layernorm: true

@@ -1,0 +1,17 @@
+diff --git a/smacv2/env/starcraft2/starcraft2.py b/smacv2/env/starcraft2/starcraft2.py
+--- a/smacv2/env/starcraft2/starcraft2.py
++++ b/smacv2/env/starcraft2/starcraft2.py
+@@ -1536,3 +1536,6 @@ class StarCraft2Env(MultiAgentEnv):
+                 )
+-                if enemy_visible:
++                # A dead unit is never a valid observer-registration event.
++                # Registering it can make the EPO mask persist even though the
++                # corresponding feature row must remain empty.
++                if enemy_visible and e_unit.health > 0:
+                     if self.enemy_tags[e_id] is None:
+@@ -1581,5 +1584,2 @@ class StarCraft2Env(MultiAgentEnv):
+                         enemy_feats[e_id, ind + type_id] = 1  # unit type
+-
+-                if self.obs_enemies[e_id, agent_id] == 0:
+-                    enemy_feats = np.zeros(enemy_feats_dim, dtype=np.float32)
+             # Ally features

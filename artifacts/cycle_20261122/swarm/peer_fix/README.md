@@ -1,0 +1,1 @@
+参考版本在爆虫候选动作中对每条延迟记录都读取了 `point`。其中 `positive_exchange_not_forced` 只有原因和净血差，导致对局在该分支抛出 KeyError。实验副本仅在记录包含实际落点时才增加该方向，其余候选生成保留原语义。`peerfix_` 对照从第一个开局重新运行。原始来源保存在 references/yszywj-SMAC_skills/skills/tactical_v1。

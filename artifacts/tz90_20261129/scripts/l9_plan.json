@@ -1,0 +1,371 @@
+[
+ {
+  "name": "a_trace_zdev",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_trace_eval.py",
+   "--split",
+   "z_dev",
+   "--workers",
+   "20"
+  ],
+  "cwd": "{TZ}",
+  "sc2": true,
+  "gpu": false,
+  "on_fail": "stop"
+ },
+ {
+  "name": "a_trace_zdev2",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_trace_eval.py",
+   "--split",
+   "z_dev2",
+   "--workers",
+   "20"
+  ],
+  "cwd": "{TZ}",
+  "sc2": true,
+  "gpu": false,
+  "on_fail": "stop"
+ },
+ {
+  "name": "a_audit",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_zerg_bane_audit.py"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": false,
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "b0_g8test",
+  "cmd": [
+   "bash",
+   "scripts/l9_g8_retest.sh"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": false,
+  "on_fail": "continue"
+ },
+ {
+  "name": "b1_bc_protoss",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_bc_train.py",
+   "--name",
+   "colossus2x_lw025",
+   "--race",
+   "protoss",
+   "--out",
+   "rl_v4/runs/l9_bc_protoss/colossus2x_lw025/model.pt",
+   "--init",
+   "rl_v3/runs/bc_s3_dagger1/model_best.pt",
+   "--gdemo-root",
+   "data_g_demo/nat",
+   "--gdemo-root",
+   "data_g_demo/hard",
+   "--loss-weight",
+   "0.25",
+   "--cell-weight-json",
+   "rl_v4/runs/l9_bc_protoss/cells_colossus2x.json",
+   "--epochs",
+   "8",
+   "--lr",
+   "0.0001",
+   "--device",
+   "cuda:0",
+   "--cache-dir",
+   "rl_v4/runs/l9_bc_protoss/cache",
+   "--cache-copy-from",
+   "rl_v3/runs/gdemo_cache_s3"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": true,
+  "on_fail": "continue",
+  "timeout_min": 90
+ },
+ {
+  "name": "b1_eval_nat1",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_eval.py",
+   "--race",
+   "protoss",
+   "--weights",
+   "{S}/rl_v4/runs/l9_bc_protoss/colossus2x_lw025/model.npz",
+   "--manifest",
+   "{S}/trials/manifests/nat1.json",
+   "--start",
+   "0",
+   "--count",
+   "1000",
+   "--out",
+   "{S}/rl_v4/runs/l9_bc_protoss/colossus2x_lw025/eval_nat1"
+  ],
+  "cwd": "{TZ}",
+  "sc2": true,
+  "gpu": false,
+  "on_fail": "continue",
+  "timeout_min": 60
+ },
+ {
+  "name": "b1_table",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_nat1_table.py",
+   "--out",
+   "{STATE}/parts/b1_nat1_table.md",
+   "colossus2x_lw025=rl_v4/runs/l9_bc_protoss/colossus2x_lw025/eval_nat1",
+   "bc_s3_dagger1(L-8)=rl_v3/runs/r0_nat1/bc_dagger1",
+   "ppo_g10(L-8)=rl_v3/runs/r0_nat1/ppo_g10",
+   "g22(L-7)=rl_v3/runs/hybrid_g22/nat1_g22_neural"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": false,
+  "on_fail": "continue"
+ },
+ {
+  "name": "b2_base_zdev2",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_eval.py",
+   "--race",
+   "zerg",
+   "--weights",
+   "{TZ}/zerg_rl/runs/bc_s3_h128/model_best.npz",
+   "--manifest",
+   "{TZ}/manifests/z_dev2.json",
+   "--start",
+   "0",
+   "--count",
+   "300",
+   "--out",
+   "{S}/rl_v4/runs/l9_bc_zerg/base_bc_s3_h128/eval_z_dev2"
+  ],
+  "cwd": "{TZ}",
+  "sc2": true,
+  "gpu": false,
+  "on_fail": "continue",
+  "timeout_min": 40
+ },
+ {
+  "name": "b2_bc_wins_only",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_bc_train.py",
+   "--name",
+   "wins_only",
+   "--race",
+   "zerg",
+   "--out",
+   "rl_v4/runs/l9_bc_zerg/wins_only/model_best.pt",
+   "--init",
+   "../tz90_20261129/zerg_rl/runs/bc_s3_h128/model_best.pt",
+   "--shards",
+   "../tz90_20261129/zerg_rl/runs/demo_4k",
+   "--wins-only",
+   "--epochs",
+   "8",
+   "--lr",
+   "0.0001",
+   "--device",
+   "cuda:0"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": true,
+  "on_fail": "continue",
+  "timeout_min": 60
+ },
+ {
+  "name": "b2_bc_lw025",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_bc_train.py",
+   "--name",
+   "lw025",
+   "--race",
+   "zerg",
+   "--out",
+   "rl_v4/runs/l9_bc_zerg/lw025/model_best.pt",
+   "--init",
+   "../tz90_20261129/zerg_rl/runs/bc_s3_h128/model_best.pt",
+   "--shards",
+   "../tz90_20261129/zerg_rl/runs/demo_4k",
+   "--loss-weight",
+   "0.25",
+   "--epochs",
+   "8",
+   "--lr",
+   "0.0001",
+   "--device",
+   "cuda:0"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": true,
+  "on_fail": "continue",
+  "timeout_min": 60
+ },
+ {
+  "name": "b2_evals",
+  "cmd": [
+   "bash",
+   "scripts/l9_b2_evals.sh"
+  ],
+  "cwd": "{TZ}",
+  "sc2": true,
+  "gpu": false,
+  "on_fail": "continue",
+  "timeout_min": 60
+ },
+ {
+  "name": "b2_table",
+  "cmd": [
+   "bash",
+   "scripts/l9_b2_table.sh"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": false,
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "b2_demo_part2",
+  "cmd": [
+   "bash",
+   "scripts/l9_demo_part2.sh"
+  ],
+  "cwd": "{TZ}",
+  "sc2": true,
+  "gpu": false,
+  "on_fail": "continue",
+  "max_h": 2.5,
+  "timeout_min": 90
+ },
+ {
+  "name": "c_stage1",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_round1.py",
+   "--stage",
+   "1"
+  ],
+  "cwd": "{TZ}",
+  "sc2": true,
+  "gpu": true,
+  "on_fail": "continue",
+  "timeout_min": 200
+ },
+ {
+  "name": "c_diag",
+  "cmd": [
+   "{TRAINPY}",
+   "scripts/l9_latent_diag.py"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": false,
+  "on_fail": "continue",
+  "after_stop": true,
+  "timeout_min": 30
+ },
+ {
+  "name": "c_stage2",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_round1.py",
+   "--stage",
+   "2"
+  ],
+  "cwd": "{TZ}",
+  "sc2": true,
+  "gpu": true,
+  "on_fail": "continue",
+  "max_h": 4.2,
+  "timeout_min": 150
+ },
+ {
+  "name": "c_diag2",
+  "cmd": [
+   "{TRAINPY}",
+   "scripts/l9_latent_diag.py"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": false,
+  "on_fail": "continue",
+  "after_stop": true,
+  "timeout_min": 30
+ },
+ {
+  "name": "d_trace",
+  "cmd": [
+   "bash",
+   "scripts/l9_d_trace.sh"
+  ],
+  "cwd": "{TZ}",
+  "sc2": true,
+  "gpu": false,
+  "on_fail": "continue",
+  "timeout_min": 40
+ },
+ {
+  "name": "d_audit",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_terran_audit.py"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": false,
+  "on_fail": "continue",
+  "after_stop": true,
+  "timeout_min": 20
+ },
+ {
+  "name": "z_ledger",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_wrapup.py",
+   "ledger"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": false,
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "z_check",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_wrapup.py"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": false,
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "z_report",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l9_report.py"
+  ],
+  "cwd": "{TZ}",
+  "sc2": false,
+  "gpu": false,
+  "on_fail": "continue",
+  "after_stop": true
+ }
+]

@@ -1,0 +1,42 @@
+{
+  "claim_scope": "llm_tactical_reward_guidance_ablation",
+  "contract_sha256": "afeb6624cae6b3b44e83c67186ecf9d74d6fb1c1251b8e0a658eab98b63633d2",
+  "execution_mode": "primitive_joint_actions",
+  "expected_benefit": "Hypothesis: modest shaping will encourage withdrawal with less protected-unit health loss while cover units continue choosing legal attacks on the bound target. Any performance benefit must be established by real held-out full-episode wins against the zero-weight control.",
+  "fixed_task_contract": {
+    "actor_information": "Local SMAC observation, own cooldown and previous action, broadcast role/target/protected-ally observations, bound identity onehots and remaining duration.",
+    "bootstrap": "Zero at true option end; actual next-state critic at active-option rollout/time-limit truncation; traces stop at boundaries.",
+    "control": "All living allies choose native primitive actions; only physical action masks apply.",
+    "critic_information": "Training-only global state plus roles, bound identities and remaining duration.",
+    "evaluation": "Deterministic final checkpoint inside the same fixed rule controller, full-episode battle wins.",
+    "goal": "Withdraw the vulnerable ally while other allies preserve pressure on the bound visible threat.",
+    "initiation": {
+      "max_invocations_per_episode": 1,
+      "max_min_health_fraction": 0.8,
+      "min_living_allies": 2,
+      "min_visible_enemies": 1,
+      "require_any_legal_attack": true
+    },
+    "learning_return": "Finite-option discounted environment and auxiliary reward only; no unobserved baseline continuation value.",
+    "roles": {
+      "cover": "All other living allies; roles fixed throughout this invocation.",
+      "withdraw": "Lowest current HP+shield fraction living ally at entry; tie by numeric id."
+    },
+    "target": "Nearest currently team-visible enemy to withdraw unit at entry; tie by numeric id.",
+    "task_id": "withdraw_cover_8step_v1",
+    "termination": {
+      "max_control_steps": 8,
+      "on_target_unavailable": true,
+      "on_true_battle_terminal": true,
+      "on_withdraw_death": true
+    }
+  },
+  "possible_harm": "Distance and health shaping may encourage fleeing without output, expose cover allies, or move toward other threats. Cover units may exploit the action proxy by repeatedly choosing legal attacks without firing or dealing damage, sacrificing useful movement. Target visibility loss can end the option and obscure subsequent costs. Better auxiliary returns may therefore accompany fewer full-episode wins.",
+  "rationale": "Choose weights totaling 0.06, keeping geometry weaker than health preservation and cover attack choice because distance alone does not establish safety. The falsifiable tactical hypothesis is that these weights reduce protected-unit health loss while maintaining cover attack choices relative to zero shaping; full-game improvement requires held-out wins. The supplied development arms each won 4 of 8 episodes and evaluated different selector behavior, so they do not establish an advantage for these weights. This is an untested reward proposal for the researcher-fixed task, not a learned skill; the environment reward remains unchanged and primary.",
+  "reward_weights": {
+    "cover_target_attack_choice": 0.025,
+    "withdraw_distance_gain": 0.01,
+    "withdraw_health_loss": 0.025
+  },
+  "schema_version": 1
+}

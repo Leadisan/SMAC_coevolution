@@ -1,0 +1,53 @@
+{
+  "utc": "2026-11-19T05:32:44.576545+00:00",
+  "prior": {
+    "files": 252,
+    "distinct_sc2_seeds": 3297,
+    "distinct_scenario_configs": 3297
+  },
+  "nonoverlap_train_manifest_sha256": {
+    "171": "39ccb58053acf3e159858186cb6c9b4606c6d630eb4f7954c14f1dbf35c85e2d",
+    "172": "37def4bfc9bda10c3d5ae60a8ed7f9745c4a975572dc7c44703d23982751f688",
+    "173": "e55133acc5b131d2320fa9b5280d57e635693d2efcbfe54b07f9c04716ea552f"
+  },
+  "splits": {
+    "development": {
+      "n": 8,
+      "master": 77621011,
+      "sha256": "19fb01c99c04456dc7630d91be1073d8f864e63c8336aab5d017abf23285db4b",
+      "scenario_manifest_sha256": "6c4ef3ddd1bf41502e58b6e6177e2179f0f388289e7c84b7c9f78ca5a7bdd76f"
+    },
+    "fresh": {
+      "n": 48,
+      "master": 77631211,
+      "sha256": "14e7ad359b3e84788387be64d763e512a10172e764c102255ee558c05be2d7b8",
+      "scenario_manifest_sha256": "f537654767d692a2f21ffc670426c82344a742e029045794b9517cefc7b7cb02"
+    }
+  },
+  "arms": [
+    "parent_172",
+    "human_172",
+    "strong_172",
+    "control_171",
+    "control_172",
+    "control_173",
+    "revised_171",
+    "revised_172",
+    "revised_173"
+  ],
+  "actor_seed_selection": "All three fixed heads per learning condition on the common parent, equal training budgets. Greedy native play; P1 max hp+shield ratio .8, existing bindings and <=4 steps.",
+  "rule_choice": "Development only: maximize pooled joint actual decrease & explicit return / all first eligible opportunities; then maximize actual decrease / all first eligible opportunities; then prefer existing human minimum-exposure heuristic. If denominator zero rank below coverage, both zero -> human. Freeze before fresh play.",
+  "short": "First pre-accepted-cold-movement decision per invocation with at least one legal strict predicted exposure reduction and cooldown>8. Unknown exposure after death/visible-roster change stays in denominator. Require an accepted move, actual displacement and fewer enemies covering owner at the next observation on same enemy roster, then within same call on a later ready/legal step explicit action to bound enemy, accepted with observed cooldown reset. Reset alone does not establish a hit on this enemy.",
+  "safety": "Relative effective hp at opportunity opening, same unit at +4th simulation decision observation (including the chosen action), clipped to terminal. Loss=max(0,start_fraction-end_fraction), death=end_fraction==0. Denominator = all first eligible opportunities, even if option exits earlier.",
+  "reports": "Primary joint, actual lower, valid exposure, returns with legal-ready opportunity, accepted explicit submission, cooldown reset, health and deaths, all-scene complete wins incl zero invocation, individual seed and gained/lost, basic support and matched first route divergence per game.",
+  "uncertainty": "20,000 bootstrap resamples of entire paired scenes with all arm replicates; 95% percentile intervals; pooled window counts for behavior, equal weight for the three heads within each whole-game scene. Same base reused. Report finite replications when ratios lack denominator.",
+  "gates": {
+    "joint_minus_selected_rule_lower95_must_exceed": 0.0,
+    "actual_lower_minus_selected_rule_lower95_min": -0.05,
+    "deaths_minus_selected_rule_upper95_max": 0.03,
+    "loss_minus_selected_rule_upper95_max": 0.03,
+    "win_minus_parent_and_selected_rule_lower95_must_exceed": 0.0
+  },
+  "decision": "Competence = all 4 prespecified local tests pass. Admission = competence plus win gain lower 95% strictly greater than zero against both manual reference and parent. Report every seed; no post hoc training seed or benchmark replacement. With insufficient precision, mark unconfirmed. 48 independent fresh games per checkpoint is preliminary.",
+  "integrity": "Seal sources for development runs; all model hashes + development rule selection + actual train manifest hashes required before explicit fresh authorization. No fresh trajectories are shown to GLM."
+}

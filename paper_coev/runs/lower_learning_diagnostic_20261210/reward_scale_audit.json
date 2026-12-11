@@ -1,0 +1,45 @@
+{
+  "formula": "scaled_terminal_win_bonus = reward_win * reward_scale_rate / (n_enemies*reward_death_value + reward_win + initial_enemy_max_health_and_shield_sum)",
+  "constants": {
+    "reward_win": 200,
+    "reward_scale_rate": 20,
+    "n_enemies": 5,
+    "reward_death_value": 10,
+    "default_shaping_episode_L1_cap": 2
+  },
+  "examples": {
+    "5 zealots": {
+      "first_roster_max_reward": 1000,
+      "scaled_terminal_win_bonus": 4.0,
+      "cap_fraction_of_terminal_win_bonus": 0.5
+    },
+    "3 stalkers + 2 zealots": {
+      "first_roster_max_reward": 1030,
+      "scaled_terminal_win_bonus": 3.883495145631068,
+      "cap_fraction_of_terminal_win_bonus": 0.515
+    },
+    "1 colossus + 2 stalkers + 2 zealots": {
+      "first_roster_max_reward": 1220,
+      "scaled_terminal_win_bonus": 3.278688524590164,
+      "cap_fraction_of_terminal_win_bonus": 0.61
+    },
+    "5 colossi": {
+      "first_roster_max_reward": 2000,
+      "scaled_terminal_win_bonus": 2.0,
+      "cap_fraction_of_terminal_win_bonus": 1.0
+    }
+  },
+  "scope": "Analytic roster examples, not measurements of these particular run workers. Official max_reward is initialized from the first roster and retained across warm resets.",
+  "source": [
+    "paper_coev/ppo_trainer.py:84-93",
+    "baselines/repos/smacv2/smacv2/env/starcraft2/starcraft2.py:338",
+    "baselines/repos/smacv2/smacv2/env/starcraft2/starcraft2.py:693",
+    "baselines/repos/smacv2/smacv2/env/starcraft2/starcraft2.py:718",
+    "baselines/repos/smacv2/smacv2/env/starcraft2/starcraft2.py:2409"
+  ],
+  "findings": [
+    "20 is the normalization rate, not the terminal win bonus",
+    "2 is not bounded to 10 percent of the scaled terminal win bonus",
+    "annealing extra reward to zero retains native damage/kill/win reward, not pure binary win objective"
+  ]
+}

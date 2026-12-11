@@ -1,0 +1,157 @@
+{
+  "version": 3,
+  "objective": "complete-episode paired win difference for enabling each behavior package",
+  "date": "2026-11-09",
+  "environment": "SC2 4.10 / SMACv2 10gen_protoss / native Protoss 5v5 / shared legal allied observations",
+  "flags": [
+    "--method",
+    "adaptive-skill",
+    "--skill-version",
+    "current",
+    "--adaptive-window-fire",
+    "--adaptive-range-preserving-move",
+    "--adaptive-target-scoring",
+    "--pair-mode",
+    "off",
+    "--native-teacher-control",
+    "off"
+  ],
+  "candidates": {
+    "cooldown_kite": {
+      "behavior": "Cold ranged attack -> strictly safer legal move that retains current target range.",
+      "event": "First legal differing proposal, not restricted to first retreat.",
+      "scope": "Initial eligible ranged attackers only; respect original retreat-step cap.",
+      "end": "No eligible original actor, four slots, or episode end."
+    },
+    "shot_commit": {
+      "behavior": "Lock one retreating actor to its initial legal in-range target until a cooldown-reset firing proxy.",
+      "event": "HP fraction >= .30, cooldown in (one, three] control windows; choose lowest actor ID.",
+      "scope": "One fixed actor and target; other actions remain baseline.",
+      "end": "Cooldown-reset proxy after submitted attack, actor death, target invisible/illegal/out of range, four slots, or episode end."
+    },
+    "precision_volley": {
+      "behavior": "Reallocate current attack group using known attribute/shield-aware damage estimates.",
+      "event": "Accurate budget allocation changes a legal attack target.",
+      "scope": "Initial attack group; preserve all nonattack actions/roles.",
+      "end": "No changed allocation, a new attacker outside initial group, four slots, or episode end."
+    }
+  },
+  "candidate_order": [
+    "cooldown_kite",
+    "shot_commit",
+    "precision_volley"
+  ],
+  "budget": {
+    "max_activations_per_episode": 3,
+    "max_slots_per_activation": 4,
+    "minimum_baseline_steps_between_windows": 2,
+    "max_window_slots_per_episode": 12
+  },
+  "activation": "First eligible proposal, then earliest eligible after each bounded window and two baseline-only steps. Initial actor membership fixed within each window.",
+  "native_skill_boundary": "External windows survive native four-step adaptive reselection; actual role/target histories remain aligned with executed allocator actions.",
+  "label": "One ITT terminal delta_win per independent scene. Never duplicate episode labels onto later policy-induced calls.",
+  "offline_coverage": {
+    "path": "/home/ubuntu/yunpan/RSI-STAR/artifacts/skill_evolution/round3_coverage_v2_20261109.json",
+    "sha256": "e3399695e18428289dadb244a0230993d4dbde45338a46ff23dfd167da6ece24",
+    "purpose": "prior developmental trace replay and behavior diversity only; no counterfactual win evidence"
+  },
+  "splits": {
+    "smoke": {
+      "count": 2,
+      "sha256": "d40849124718a96587f2d52e5c0517ab3c48443fdf61d17aa8574d9b217aea3b",
+      "generation_seed": 250000
+    },
+    "screen": {
+      "count": 32,
+      "sha256": "53f316ef06a4cd05f97dd8136aae27841624eb17c73dbbc417f47ac9c403e0db",
+      "generation_seed": 251000
+    },
+    "confirmation": {
+      "count": 48,
+      "sha256": "99ed3592f14f542d82a361b7a78985528180f199f599c764ec025b1fbb408033",
+      "generation_seed": 252000
+    }
+  },
+  "smoke": "plain/BASE full observation-action-feedback-result identity; all candidate complete paired audits",
+  "screen": {
+    "net_wins_min": 2,
+    "ranking": "net wins descending, lost wins ascending, fixed candidate order; select at most one"
+  },
+  "confirmation": {
+    "net_wins_min": 2,
+    "combined_net_wins_min": 6,
+    "execution_failure_games_max": 0,
+    "stronger_claim": "confirmation-only one-sided exact McNemar p <= 0.05, in addition to repeated-positive gate",
+    "sealed": "No confirmation outcome access before selection.json freeze. No runner-up retry on this set."
+  },
+  "training": "No invocation-tree fit in this behavior-formation study; repeat-call episode labels do not identify individual invocation benefit.",
+  "promotion": "Research candidate only; no default policy replacement. Confirmed point estimate does not establish cross-race/scale generalization.",
+  "no_qualifier": "Stop at screen gate; retain negative and neutral evidence; do not change thresholds/candidates in this study.",
+  "source_hashes": {
+    "SMAC_skills/sc2_skill_adapter/bridge/__init__.py": "5554f82590b4b96d6738546a6913ae36f98d5081de93f92231041bcb4b1a6ea0",
+    "SMAC_skills/sc2_skill_adapter/bridge/client.py": "10b5b20ecfb1d663bf49df0676c80cc23ca6b372306520ae6699520a7b3b9a57",
+    "SMAC_skills/sc2_skill_adapter/bridge/config.py": "4786c7f0679a90f3e60bf6691df15d1817e214284a152e97ebc4268bf71dd99d",
+    "SMAC_skills/sc2_skill_adapter/bridge/environment.py": "761abd44b20683a33ee563a757be53fbb309284dd26929f4a0b4a794b20057ee",
+    "SMAC_skills/sc2_skill_adapter/bridge/feedback.py": "8872a56951766d56b6738bd9364a99cecfbc4dbbd886953baa5bc965a74860ca",
+    "SMAC_skills/sc2_skill_adapter/bridge/keep_order.py": "58434e18306e9e3f17d56fe0f466c9df2977ffdc32b80ea50efc4154e7ee8d3c",
+    "SMAC_skills/sc2_skill_adapter/bridge/planner.py": "4142121ccbcec66e94bc5231a2cdb33db62ab91024aee59b7df1eea947acaf02",
+    "SMAC_skills/sc2_skill_adapter/bridge/policy.py": "3b846580eea0a5519aa54d95ea947aea14b2a7fa42b0a7174d42164fd6d4120d",
+    "SMAC_skills/sc2_skill_adapter/bridge/runner.py": "02e7da30f50406d0e2f7a5f310459141d60b34dc1e7ed20c868719532f5543ca",
+    "SMAC_skills/sc2_skill_adapter/bridge/scenarios.py": "2d787886e9c6086a9961848217a12a437e3e58641e51565984ccc6be405d3c54",
+    "SMAC_skills/sc2_skill_adapter/bridge/semantics.py": "66ca944d1ab0dc07ed9704a9f4dac39f37f2a3e8563e81aff2a22241ae1fbf80",
+    "SMAC_skills/sc2_skill_adapter/bridge/skill_runtime.py": "9216dc93c49736e6c949ade9fc5e6528d566ee1d58d212f2c1f1934c8c84202b",
+    "SMAC_skills/skills/current/__init__.py": "6a9b2fbb7a9a2db671dc16917068861086cdaa833dc399c20c0ad0a1733e8436",
+    "SMAC_skills/skills/current/client.py": "52474a4afbeae02962ff0b5a42bdbc5a4ea0dfe01aa0b157e5bc0f082b9a7e6e",
+    "SMAC_skills/skills/current/skill_manager.py": "12904daf466ce9ac405ec946ad8d3d5966522f6f3474d681ac72a3541563008b",
+    "SMAC_skills/skills/current/skill_policy.py": "90c56af8ff4bc7c6e435b7bf57815d0457499cfa97fb2ab109cabd2cd9543f55",
+    "SMAC_skills/skills/current/skills/__init__.py": "143db889ca6245631c6722ca8ae199c2ccaf1fd70bd5946b1f52c97b2688c294",
+    "SMAC_skills/skills/current/skills/adaptive_focus_fire.py": "5776ce4eea5c6c1f711e6f74f742c5281dc99d72b818f8dac62d58ecf7d7cba3",
+    "SMAC_skills/skills/current/skills/approach_progress.py": "2bdb8a3c535edb258c0fd13370287ef66c579db3ec48a7a2be311df023eeb0ff",
+    "SMAC_skills/skills/current/skills/cohesive_search.py": "6b14be35a4b1371bd5bf9d4cb3185b506f0242d9009d0ff2fb17821235096d03",
+    "SMAC_skills/skills/current/skills/combat_positioning.py": "d8283e3eb09d8bd18d04f7e810516d8edab658508b300fe63b5a7e87e2e62222",
+    "SMAC_skills/skills/current/skills/combat_timing.py": "d94e10928e27abe70def55f0f2d38a8bb9b734debbb4e54aa22b94d027cecde3",
+    "SMAC_skills/skills/current/skills/coordinated_approach.py": "e575f139085d0b78b00a9bcccf5703e3b6568759edd35ff0c46cb0f1371757e2",
+    "SMAC_skills/skills/current/skills/cover_retreat.py": "530af588581f08d554dbbfe83898c1e0e66bdd065d413e49d0e858f773081f62",
+    "SMAC_skills/skills/current/skills/damage_model.py": "45a93ac8f3d1ff090d52cd77bd54ea7e85d50f89c4c03a8449daa8ba3630903d",
+    "SMAC_skills/skills/current/skills/engagement_control.py": "9f11477589ab2f7dd04380f6925721df54ad5edb87cb9a2702edb40d1943a7a5",
+    "SMAC_skills/skills/current/skills/focus_fire.py": "6ef322c3f86416cf989f3526aa751c59fd5e45dc27ec7eb612d69c46f419178b",
+    "SMAC_skills/skills/current/skills/group_geometry.py": "1ec0f46b90f60ea895d64350dd6750fa0dccea7117697c8febc23a5465b0c3e1",
+    "SMAC_skills/skills/current/skills/heal_assign.py": "3f579fbe484339e9339c3122da89f608d7eeb93f931a86821df8be15526b02d3",
+    "SMAC_skills/skills/current/skills/heal_escort.py": "234d433132fe71bc36bfd754e7970dd23d59de63d3d7842efed286e477961ed0",
+    "SMAC_skills/skills/current/skills/movement_scoring.py": "4bb1b860c0cb48e50b717557486c3c641998ad2678e29584706cbd27b8edb9d0",
+    "SMAC_skills/skills/current/skills/race_movement_guard.py": "251bff6980347d94c160ddae6c4c9ceee4c5f94d8ab7ce8ea7ca324bd73cc566",
+    "SMAC_skills/skills/current/skills/regroup.py": "c20de6e29b98378ac21457dafeb53f9311135c2b42b1a92ba9c6fc3cb5cb1525",
+    "SMAC_skills/skills/current/skills/terran_combat.py": "fd2c82a7eada1faf0d26c47e5d37aaa8048f2700b7787370670cfc7793975b12",
+    "SMAC_skills/skills/current/skills/terran_motion.py": "3f7555bca090d8412b1ca584f8ab62baa4a6e9afb85cbb75a7f816acdc3a5103",
+    "SMAC_skills/skills/current/skills/zerg_combat.py": "d2003704136b4785cd096f1dae1022e28b0c9f9670c184d4ebce37670d38e717",
+    "SMAC_skills/skills/current/unit_value.py": "db391a037a25566560bc38170a9eb4fbe946f65f142c4137c09fdab0900f134f",
+    "StarCraftII/Versions/Base75689/SC2_x64": "115f65a49191c504f6336f7d5b7818b23dbba3d7a45cacf9142c86c959abaa41",
+    "skill_evolution/batch.py": "5cf13b9a6de7667c9b137d1a30f651178f250428266083d2edf28c59d5f956d2",
+    "skill_evolution/pilot.py": "afc457b388ed3de04e856d2f7b3d6cf6297cac5518a020b724c6d797e26a153b",
+    "skill_evolution/test_pilot.py": "37ca379ca03251d8e7607bf35098862ef9d660e3ff8eae5e6016d729231f08a0",
+    "smacv2/smacv2/env/starcraft2/distributions.py": "12a026cfcb871a334e17da9e10a25d665853a0a256e791b9e555cd1d09c64864",
+    "smacv2/smacv2/env/starcraft2/maps/SMAC_Maps/10gen_protoss.SC2Map": "6a59ede17ef20a4f1afe6a069a7d59989533cd7e8c8d7eec8e5f5213d1f5db13",
+    "smacv2/smacv2/env/starcraft2/starcraft2.py": "c057257ee7d154cabd9edab4251394b5e746364a6ecedf14d3ade0d9cad81594",
+    "smacv2/smacv2/env/starcraft2/wrapper.py": "c2cee7dd56aebc4e7e95feeb874792a3959e1b43199d5c6e4d5a41dfb29509e7",
+    "skill_evolution/round2/audit.py": "b4ff8ff302ba686a68a57d1813afd6974b36346fb8d5c1bda11e1a0b839d0c1c",
+    "skill_evolution/round2/diagnostics.py": "f62c0bab023806e5b09bd4f2c3931df060c916d360233534e9cd741c4876e2b2",
+    "skill_evolution/round2/executors.py": "6ec542dd9121e8f3ec21ada56ae6fc0493fc63315526ba15e380386ccfe26380",
+    "skill_evolution/round2/features.py": "fe02ae1e9f9b0c0750ad49da12b16ec71406ef10c60857175e9bc1695e8e808a",
+    "skill_evolution/round2/runtime.py": "70e6143a2844a99620734d68da2d22f16e5c65feea468b884d3252221b32a5d0",
+    "skill_evolution/round2/study.py": "cb1129b7d4510f9366c334da45d3f8542dd41d7a44d0aa6aea5a5bd07cbe605e",
+    "skill_evolution/round2/test_audit.py": "62675fb142bc5add1d4e762af05b98df4a2003bfe3361327b02b223df3f3f79c",
+    "skill_evolution/round2/test_executors.py": "2242acda6f51c4a6e8ef2c4e88487c75e38e2ff1fd832a3a470368ae554d4aeb",
+    "skill_evolution/round2/test_features.py": "a306144f885b92536793f2cf15047dd166108427d8bc79add25eca850c5de45d",
+    "skill_evolution/round2/test_runtime.py": "c07832cf5b9c5ea0a4f492f5f133c615004fcb2d1e156e60f5299bcc0fd05fb6",
+    "skill_evolution/round2/test_study.py": "a940f9af77a7aca39e690b7b7f0b73fd4cd64e5a194c64cc25da41db164b25e4",
+    "skill_evolution/round3/audit.py": "a2e9ad73af9904e2c2677ca794da7aa7f53605392ed075ca6b2539052648e10b",
+    "skill_evolution/round3/executors.py": "95b1cb8414ffa90975e4e1b443d0c8ca8216203321a7d98f98c3f8ed98ba99f8",
+    "skill_evolution/round3/offline.py": "41f152e8a249a00dbf326dc85930e16471afcafd0926fc69cf15e80fcaeb3d50",
+    "skill_evolution/round3/runtime.py": "593c81513692eed242a4f58703e2d75f1a902edabb857f69f89a0998caafe73f",
+    "skill_evolution/round3/study.py": "460d5f4c8f8ef5e79ecefaaccc61e60081ad7f32e48f9c0c017ab321a498cf86",
+    "skill_evolution/round3/test_audit.py": "623f49230b8ee5e50d3313f75d9c7a110845ed8af14f44ca06090f8724f0ecef",
+    "skill_evolution/round3/test_executors.py": "3f88018208ad6d73818267590d741277d16ff052afa976f16e34e7dbe725d331",
+    "skill_evolution/round3/test_runtime.py": "f48e2125e412517eccb5424cbe6bc326ff3217c4bdff1a743c380d1fa0322b35",
+    "skill_evolution/round3/test_study.py": "3997900bd36396434c2244d7e32b5759889762b80cf46a01e82086bf654246f9"
+  }
+}

@@ -1,0 +1,53 @@
+Choose auxiliary reward weights for ONE frozen primitive-action SMAC learning task.
+Return exactly the supplied JSON schema. Do not call tools or generate executable code.
+
+This is an LLM tactical reward-guidance ablation. Both arms use identical roles,
+target selection, observations, actor/critic architecture, initialization,
+entry/termination conditions, training scenarios, and environment-step budget.
+Only auxiliary reward weights differ. The control arm uses all-zero weights.
+The task contract is researcher-defined. Copy its complete fixed fields and
+contract hash exactly. You are not allowed to change the task or claim that
+the model invented its roles, target, termination conditions, or a new skill.
+
+The learned policy chooses raw primitive actions for all living friendly units.
+This is not an old-skill selector, skill ordering plan, rule patch, or generated
+neural checkpoint. No tactical action mask is added beyond native legality.
+
+Fixed shared task:
+- At most one activation per episode.
+- Entry requires at least two living allies, minimum ally HP+shield ratio at
+  most 0.8, at least one currently team-visible enemy, and at least one ally
+  with a legal attack action.
+- The lowest-HP+shield-ratio living ally is withdraw; ties use unit ID.
+  Other living allies are cover. The roles remain bound during the option.
+- Bind the enemy nearest to withdraw among currently team-visible enemies;
+  ties use enemy ID. Keep that target fixed.
+- End on withdraw death, bound target becoming invisible or dying, episode
+  termination, or eight executed primitive-action steps. Do not add role swaps,
+  dynamic target switching, new termination rules, or skill reordering.
+
+Only the following already-implemented reward templates may be weighted:
+1. withdraw_distance_gain: adjacent-observation increase in distance between
+   withdraw and the same visible bound target, divided by 2, clipped to [-1,1].
+   Missing required observations contribute zero. This is a geometric proxy;
+   greater distance does not prove reduced damage or a better full-game result.
+2. cover_target_attack_choice: fraction of cover units submitting a legal attack
+   action on the bound target, in [0,1]. This measures an action choice, not a hit,
+   damage, firing, successful cover, or causal suppression of enemy behavior.
+3. withdraw_health_loss: negative decrease of withdraw's HP+shield ratio between
+   adjacent observations, in [-1,0]. A nonnegative weight penalizes this loss.
+
+Each weight must be exactly one of 0, 0.01, 0.025, 0.05. The sum must be <= 0.1.
+All-zero weights are allowed and must be recorded honestly if selected. Do not
+force nonzero weights merely to make the two arms behave differently. The
+underlying SMAC environment reward is unchanged and remains the primary signal.
+Never normalize, rescale, add, rename or negate reward templates.
+
+Explain the weight choice as a falsifiable tactical hypothesis and identify
+possible harm, including fleeing without output and exploiting an action proxy.
+Only real held-out full-episode wins can establish performance. Do not invent
+expected win rates, outcomes, training results, or claims of learned skills.
+Use only supplied past development evidence, if present. Future and held-out
+evaluation outcomes are unavailable. If any prose here conflicts with the
+machine-readable frozen contract, preserve that contract and flag the concern
+in the rationale rather than altering a fixed field.

@@ -1,0 +1,321 @@
+[
+ {
+  "name": "p0_baseline",
+  "cmd": [
+   "{PY}",
+   "{BASE}/scripts/l15_wrapup.py",
+   "baseline"
+  ],
+  "on_fail": "stop"
+ },
+ {
+  "name": "p0_check_env",
+  "cmd": [
+   "{PY}",
+   "{BASE}/check_env.py"
+  ],
+  "on_fail": "continue"
+ },
+ {
+  "name": "p0_lock",
+  "cmd": [
+   "{PY}",
+   "{BASE}/scripts/l15_wrapup.py",
+   "lock"
+  ],
+  "on_fail": "stop"
+ },
+ {
+  "name": "p0_panels",
+  "cmd": [
+   "{PY}",
+   "-m",
+   "paper_coev.run_coev_stage",
+   "init-panels",
+   "--run-dir",
+   "{RUNDIR}",
+   "--race",
+   "protoss"
+  ],
+  "cwd": "{ROOT}",
+  "env": {
+   "PYTHONPATH": "{ROOT}"
+  },
+  "timeout_min": 10,
+  "on_fail": "stop"
+ },
+ {
+  "name": "p0_panels_chk",
+  "cmd": [
+   "{PY}",
+   "{BASE}/scripts/l15_wrapup.py",
+   "panels"
+  ],
+  "on_fail": "stop"
+ },
+ {
+  "name": "p1_qmix_in_dist",
+  "cmd": [
+   "{PY}",
+   "{BASE}/eval_official_on_panel.py",
+   "--algorithm",
+   "qmix",
+   "--checkpoint",
+   "{QMIX_CKPT}",
+   "--panel",
+   "{PDIR}/test_in_dist_200.json",
+   "--output",
+   "{EDIR}/test_in_dist_200__qmix_s101_300k.json",
+   "--device",
+   "cuda:0"
+  ],
+  "cwd": "{ROOT}",
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 30,
+  "on_fail": "continue"
+ },
+ {
+  "name": "p1_qmix_spawn",
+  "cmd": [
+   "{PY}",
+   "{BASE}/eval_official_on_panel.py",
+   "--algorithm",
+   "qmix",
+   "--checkpoint",
+   "{QMIX_CKPT}",
+   "--panel",
+   "{PDIR}/test_ood_spawn_120.json",
+   "--output",
+   "{EDIR}/test_ood_spawn_120__qmix_s101_300k.json",
+   "--device",
+   "cuda:0"
+  ],
+  "cwd": "{ROOT}",
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 25,
+  "on_fail": "continue"
+ },
+ {
+  "name": "p1_qmix_roster",
+  "cmd": [
+   "{PY}",
+   "{BASE}/eval_official_on_panel.py",
+   "--algorithm",
+   "qmix",
+   "--checkpoint",
+   "{QMIX_CKPT}",
+   "--panel",
+   "{PDIR}/test_ood_roster_120.json",
+   "--output",
+   "{EDIR}/test_ood_roster_120__qmix_s101_300k.json",
+   "--device",
+   "cuda:0"
+  ],
+  "cwd": "{ROOT}",
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 25,
+  "on_fail": "continue"
+ },
+ {
+  "name": "p2_smoke_mappo",
+  "cmd": [
+   "{PY}",
+   "{BASE}/launch_baseline.py",
+   "mappo",
+   "--race",
+   "protoss",
+   "--study",
+   "main",
+   "--steps",
+   "2000",
+   "--seed",
+   "101",
+   "--device",
+   "0",
+   "--workers",
+   "8",
+   "--output",
+   "{RUNS}/_smoke_mappo_2k"
+  ],
+  "cwd": "{ROOT}",
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 15,
+  "on_fail": "continue"
+ },
+ {
+  "name": "p2_smoke_chk",
+  "cmd": [
+   "{PY}",
+   "{BASE}/scripts/l15_wrapup.py",
+   "smoke"
+  ],
+  "on_fail": "continue"
+ },
+ {
+  "name": "p2_mappo",
+  "cmd": [
+   "{PY}",
+   "{BASE}/launch_baseline.py",
+   "mappo",
+   "--race",
+   "protoss",
+   "--study",
+   "main",
+   "--steps",
+   "405000",
+   "--seed",
+   "101",
+   "--device",
+   "0",
+   "--workers",
+   "8",
+   "--output",
+   "{RUNS}/mappo_s101_405k"
+  ],
+  "cwd": "{ROOT}",
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 135,
+  "on_fail": "continue",
+  "requires": [
+   "SMOKE_OK"
+  ]
+ },
+ {
+  "name": "p2_pick",
+  "cmd": [
+   "{PY}",
+   "{BASE}/scripts/l15_wrapup.py",
+   "pick"
+  ],
+  "requires": [
+   "SMOKE_OK"
+  ],
+  "on_fail": "continue"
+ },
+ {
+  "name": "p2_mappo_in_dist",
+  "cmd": [
+   "{PY}",
+   "{BASE}/eval_official_on_panel.py",
+   "--algorithm",
+   "mappo",
+   "--checkpoint",
+   "{MAPPO_CKPT}",
+   "--panel",
+   "{PDIR}/test_in_dist_200.json",
+   "--output",
+   "{EDIR}/test_in_dist_200__mappo_s101_400k.json",
+   "--device",
+   "cuda:0"
+  ],
+  "cwd": "{ROOT}",
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 30,
+  "on_fail": "continue",
+  "requires": [
+   "MAPPO_OK"
+  ]
+ },
+ {
+  "name": "p2_mappo_spawn",
+  "cmd": [
+   "{PY}",
+   "{BASE}/eval_official_on_panel.py",
+   "--algorithm",
+   "mappo",
+   "--checkpoint",
+   "{MAPPO_CKPT}",
+   "--panel",
+   "{PDIR}/test_ood_spawn_120.json",
+   "--output",
+   "{EDIR}/test_ood_spawn_120__mappo_s101_400k.json",
+   "--device",
+   "cuda:0"
+  ],
+  "cwd": "{ROOT}",
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 25,
+  "on_fail": "continue",
+  "requires": [
+   "MAPPO_OK"
+  ]
+ },
+ {
+  "name": "p2_mappo_roster",
+  "cmd": [
+   "{PY}",
+   "{BASE}/eval_official_on_panel.py",
+   "--algorithm",
+   "mappo",
+   "--checkpoint",
+   "{MAPPO_CKPT}",
+   "--panel",
+   "{PDIR}/test_ood_roster_120.json",
+   "--output",
+   "{EDIR}/test_ood_roster_120__mappo_s101_400k.json",
+   "--device",
+   "cuda:0"
+  ],
+  "cwd": "{ROOT}",
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 25,
+  "on_fail": "continue",
+  "requires": [
+   "MAPPO_OK"
+  ]
+ },
+ {
+  "name": "p3_round0",
+  "cmd": [
+   "{PY}",
+   "-m",
+   "paper_coev.run_coev_stage",
+   "run-round0",
+   "--run-dir",
+   "{RUNDIR}",
+   "--race",
+   "protoss",
+   "--total-budget",
+   "400000",
+   "--demo-episodes",
+   "250",
+   "--n-envs",
+   "12",
+   "--seed",
+   "101",
+   "--arch",
+   "entity",
+   "--device",
+   "cuda"
+  ],
+  "cwd": "{ROOT}",
+  "env": {
+   "CUDA_VISIBLE_DEVICES": "0",
+   "PYTHONPATH": "{ROOT}"
+  },
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 95,
+  "max_h": 3.0,
+  "on_fail": "continue"
+ },
+ {
+  "name": "z_wrapup",
+  "cmd": [
+   "{PY}",
+   "{BASE}/scripts/l15_wrapup.py",
+   "final",
+   "--allow-running"
+  ],
+  "after_stop": true,
+  "on_fail": "continue"
+ }
+]

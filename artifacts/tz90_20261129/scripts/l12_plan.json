@@ -1,0 +1,267 @@
+[
+ {
+  "name": "p0_verify",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_wrapup.py",
+   "baseline"
+  ],
+  "on_fail": "stop",
+  "after_stop": true
+ },
+ {
+  "name": "p0_smoke",
+  "cmd": [
+   "bash",
+   "scripts/l12_phase0.sh",
+   "smoke"
+  ],
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 20,
+  "on_fail": "stop"
+ },
+ {
+  "name": "p0_demo",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_collect.py",
+   "--tool",
+   "rollout",
+   "--mode",
+   "expert_combat_collect",
+   "--manifest",
+   "/home/ubuntu/yunpan/RSI-STAR/artifacts/tz90_20261129/manifests/z_train_8k.json",
+   "--start",
+   "0",
+   "--count",
+   "3200",
+   "--purpose",
+   "training",
+   "--weights",
+   "../tz90_20261129/zerg_rl/runs/bc_s3_h128/model_best.npz",
+   "--output",
+   "/home/ubuntu/yunpan/RSI-STAR/artifacts/protoss95_glm_20261125/rl_v4/runs/l12_g11_stageA/zerg_demo"
+  ],
+  "sc2": true,
+  "timeout_min": 60,
+  "on_fail": "stop"
+ },
+ {
+  "name": "p0_bc",
+  "cmd": [
+   "bash",
+   "scripts/l12_phase0.sh",
+   "bc"
+  ],
+  "gpu": true,
+  "timeout_min": 45,
+  "on_fail": "stop"
+ },
+ {
+  "name": "p0_g00",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_collect.py",
+   "--tool",
+   "evaluate",
+   "--mode",
+   "combat_after_muster",
+   "--manifest",
+   "/home/ubuntu/yunpan/RSI-STAR/artifacts/tz90_20261129/manifests/z_dev12.json",
+   "--start",
+   "0",
+   "--count",
+   "600",
+   "--purpose",
+   "evaluation",
+   "--greedy",
+   "--weights",
+   "/home/ubuntu/yunpan/RSI-STAR/artifacts/protoss95_glm_20261125/rl_v4/runs/l12_g11_stageA/zerg_cam_bc/model_best.npz",
+   "--output",
+   "/home/ubuntu/yunpan/RSI-STAR/artifacts/protoss95_glm_20261125/rl_v4/runs/l12_g11_stageA/zerg_cam_bc/eval_g00"
+  ],
+  "sc2": true,
+  "timeout_min": 30,
+  "on_fail": "stop"
+ },
+ {
+  "name": "p0_table",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_tables.py",
+   "g00"
+  ],
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "a_m_obs_sparse_s101",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_arms.py",
+   "--arm",
+   "m_obs_sparse_s101"
+  ],
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 130,
+  "on_fail": "continue"
+ },
+ {
+  "name": "a_m_ctde_sparse_s101",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_arms.py",
+   "--arm",
+   "m_ctde_sparse_s101"
+  ],
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 130,
+  "on_fail": "continue"
+ },
+ {
+  "name": "a_m_obs_native_s101",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_arms.py",
+   "--arm",
+   "m_obs_native_s101"
+  ],
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 130,
+  "on_fail": "continue"
+ },
+ {
+  "name": "a_m_ctde_native_s101",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_arms.py",
+   "--arm",
+   "m_ctde_native_s101"
+  ],
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 130,
+  "on_fail": "continue"
+ },
+ {
+  "name": "s101_table",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_tables.py",
+   "arms"
+  ],
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "gate1",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_tables.py",
+   "gate",
+   "1"
+  ],
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "a_m_obs_sparse_s202",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_arms.py",
+   "--arm",
+   "m_obs_sparse_s202"
+  ],
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 130,
+  "on_fail": "continue"
+ },
+ {
+  "name": "a_m_ctde_native_s202",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_arms.py",
+   "--arm",
+   "m_ctde_native_s202"
+  ],
+  "sc2": true,
+  "gpu": true,
+  "timeout_min": 130,
+  "on_fail": "continue"
+ },
+ {
+  "name": "s202_table",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_tables.py",
+   "arms"
+  ],
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "gate2",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_tables.py",
+   "gate",
+   "2"
+  ],
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "s303_table",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_tables.py",
+   "arms"
+  ],
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "gate3",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_tables.py",
+   "gate",
+   "3"
+  ],
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "z_ledger",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_wrapup.py",
+   "ledger"
+  ],
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "z_check",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_wrapup.py"
+  ],
+  "on_fail": "continue",
+  "after_stop": true
+ },
+ {
+  "name": "z_report",
+  "cmd": [
+   "{SC2PY}",
+   "scripts/l12_report.py"
+  ],
+  "on_fail": "continue",
+  "after_stop": true
+ }
+]

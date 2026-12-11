@@ -1,0 +1,59 @@
+{
+  "actor": "Local obs92 plus goal-relative dx,dy/16, goal absolute x,y/32 and remaining fraction (97); previous action and agent ID in existing flat recurrent actor.",
+  "author": "Codex assistant in this user session; no separate external model request",
+  "critic": "Global state plus goal x,y/32 and remaining fraction; no global state used in actor, reward or target binding.",
+  "deployment": "Learned checkpoint chooses every primitive action; terminate and hand state/control back to upper at success/failure. Training resets then begin an independent new task.",
+  "eventual_system_metric": "Whole-game paired win rate after upper integration; not this skill admission score.",
+  "excluded": [
+    "BC labels",
+    "teacher actions at runtime",
+    "native damage/kill/win reward",
+    "claim of autonomous discovery of the known source tactic"
+  ],
+  "failure": [
+    "any ally dead",
+    "mean normalized HP/shield below 0.85",
+    "native battle ends before task success",
+    "24-step deadline"
+  ],
+  "goal_binding": "At invocation, allied position centroid clamped to x=[3,8], y=[4,28]; fixed until termination. This is an explicit upper goal, not a primitive controller.",
+  "horizon": 24,
+  "initiation": "Five living healthy allies; sampled initial maximum distance to goal >=7 map units.",
+  "next_upper_knowledge": [
+    "success probability by starting spread/roster",
+    "steps to handover",
+    "health cost",
+    "failure conditions"
+  ],
+  "numeric_thresholds": "Proposed here from behavioral pattern, not fitted to confirmation outcomes; no claim of exact recovery of the historical controller.",
+  "objective": "Bring all five allies within radius 3.5 of the upper-specified rally point for two consecutive steps while retaining at least 0.85 mean normalized HP/shield.",
+  "origin": "LLM abstraction of existing FrozenG training trajectories; historical rule origin retained",
+  "reference_files": {
+    "artifacts/protoss95_glm_20261125/data_g_demo/hard/part_00_000.npz": "7cb7d8e65f0f8ac75936a2acedf9ebd3c4fd253e133ea6214429a2aa6455d0cb",
+    "artifacts/protoss95_glm_20261125/data_g_demo/hard/part_00_001.npz": "35713aa858be35af8fd7dfec6cf10a8079369731314a9ea3b55683f8bb0159b0",
+    "artifacts/protoss95_glm_20261125/data_g_demo/hard/part_00_002.npz": "2b4128a13c38c2bc76cb4fa05970e1fe1493a5569299b9c67020bf0a62109946",
+    "artifacts/protoss95_glm_20261125/data_g_demo/hard/part_00_003.npz": "e3d2a39adf38df50c21077caffb07616ab4f44307451dd4e93ac005ca1051fad",
+    "artifacts/protoss95_glm_20261125/data_g_demo/nat/part_00_000.npz": "08ac7d5fe2601954a4b1a74eed91e6b4dd35ca5ab675a6003d1db0af2d69cc34",
+    "artifacts/protoss95_glm_20261125/data_g_demo/nat/part_00_001.npz": "024ae6d79ff90f0164d3c50879eb3e58ac7c8dd95c59975fc49114ecbeef7447",
+    "artifacts/protoss95_glm_20261125/data_g_demo/nat/part_00_002.npz": "49eca43efe7026b4f5321a237319cb2beb2160a3e1810f564685168835663b10",
+    "artifacts/protoss95_glm_20261125/data_g_demo/nat/part_00_003.npz": "ff2728535e295af222f99cf428dc45b59c60efa357ec608fe058cff47321158d"
+  },
+  "reward": {
+    "D": "mean(max(distance_to_goal-3.5,0))/16 over all five fixed slots; dead distance=32",
+    "H": "mean of normalized HP and shield over all five fixed slots",
+    "dense": "4*(D_prev-D_next)-4*max(0,H_prev-H_next)-0.01+2*success-1*failure",
+    "native_battle_reward_coefficient": 0,
+    "note": "Designed task objective, not policy-invariant shaping of native battle reward.",
+    "sparse_control": "-4*max(0,H_prev-H_next)-0.01+2*success-1*failure"
+  },
+  "schema": "llm-authored-skill-task-v1",
+  "scope": "First task: dispersed, initially healthy Protoss 5v5 reflect openings; not a full-battle policy.",
+  "skill": "low_damage_regroup",
+  "success": {
+    "all_alive": 5,
+    "consecutive_steps": 2,
+    "max_distance": 3.5,
+    "min_mean_hp_shield": 0.85
+  },
+  "timeout_semantics": "Contractual finite-horizon failure; done=1, bootstrap=0; recurrent memory cleared before next task."
+}
