@@ -37,3 +37,8 @@
 ## 第四批　原始主实验末态
 
 [extra 清单](20261227-extra.sha256) 追加 P9 神族六组末态权重、早期 SMAC P6、P7、P8 和 P10、P11 匹配到的留出 JSON。P10、P11 原始局部状态 NPZ、完整中间模型和调用系统日志未包含。涉及这些文件的全链审计需另取原件。P9 中给出配对表、起点和末态及二轮 112/open2 权重，不依赖 P10 或 P11。
+
+## 第五批　交叉实验与早期 Craft 逐局证据
+
+- [P9 交叉协议](../paper_coev/p9_exchange/PROTOCOL.md)及 [Craft 结果](../paper_coev/runs/p9_exchange/craft/REPORT.md)。从仓库根目录运行 python3 paper_coev/p9_exchange/score.py craft --recheck 可复算配对表。
+- [Craft P5 到 P7 的逐局矩阵](../paper_coev/reviews/20261227_recovery/README.md)按原始索引保存，含同一轨迹在不同别名下的引用。全量状态与动作未打包。
