@@ -1,3 +1,5 @@
+[BiCoSkill 交叉交换结果与证据](paper_coev/runs/p9_exchange/REPORT.md) · [2026-12-27 备份与复现说明](docs/BICOSKILL_20261227.md)
+
 # RSI-STAR
 
 SC2 三族微操、技能学习与上下层协同实验工作区。

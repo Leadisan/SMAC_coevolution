@@ -42,3 +42,18 @@
 
 - [P9 交叉协议](../paper_coev/p9_exchange/PROTOCOL.md)及 [Craft 结果](../paper_coev/runs/p9_exchange/craft/REPORT.md)。从仓库根目录运行 python3 paper_coev/p9_exchange/score.py craft --recheck 可复算配对表。
 - [Craft P5 到 P7 的逐局矩阵](../paper_coev/reviews/20261227_recovery/README.md)按原始索引保存，含同一轨迹在不同别名下的引用。全量状态与动作未打包。
+
+## P9 交叉交换完整归档
+
+[研究结论](../paper_coev/runs/p9_exchange/REPORT.md) · [配对结果图](../paper_coev/runs/p9_exchange/results.pdf) · [代码和复算](../paper_coev/p9_exchange/README.md) · [新增清单](20261227-exchange.sha256) · [局势和探索提示草案](../paper_coev/p9_exchange/next_smac/README.md)
+
+两环境 60 个新分支的终态、60 个复用分支的原权重、全部 104,064 局配对结果和每条轨迹留存。使用库内 P9 原提案和同轮原始预算。复算不需要密钥。实验之后才编写的 SMAC 候选提示与局势只做过离线检查。没有将它们用于选择实验结果。
+
+在干净仓库根目录核对 12 月 27 日各批清单和最终配对表。
+
+    sha256sum -c --quiet docs/20261227-*.sha256
+    OPENBLAS_NUM_THREADS=1 python3 paper_coev/p9_exchange/score.py craft --recheck
+    OPENBLAS_NUM_THREADS=1 python3 paper_coev/p9_exchange/score.py smac --recheck
+    OPENBLAS_NUM_THREADS=1 python3 paper_coev/p9_exchange/analysis/verify.py
+
+完整安装还需要游戏和对应环境。原服务器的缓存、系统日志、账号和认证文件不在仓库内。各批次哈希对应本次快照，历史清单继续反映原日期的内容。
