@@ -16,3 +16,11 @@
 研究工作利用本地的 SMACv2、StarCraft II 和 MA-Craftax。后者从 e1d94376eb1354342d3066849b7e045838419a50 工作树复制源码及许可证。环境包版本见 [bicoskill-env](bicoskill-env/)，仅记录版本。重建时检查 CUDA、SC2 路径和本地 worker 中的绝对路径。历史提案保存了可执行程序、部分输入输出和评估记录。不需要重发 LLM 请求来复核主表。新运行请另建结果目录。
 
 本次备份分批提交，核心文件对照 [core](20261227-core.sha256)。后续批次以各自清单和提交为准。保留失败和无显著增益的结果。
+
+## 第二批　交叉交换恢复材料
+
+[restore 清单](20261227-restore.sha256) 包含三个 SMAC 预训练底座、P9 首轮与第二轮 112/open2 的分支权重、Craft 训练与开发状态、两环境的 P9 留出轨迹和 P12 双波留出记录。配合第一批代码和提案，可复查逐局统计及待交换的 30 支队伍。通过下列命令复核，脚本将向复核子目录写出派生 CSV/JSON，请在工作副本执行。
+
+    sha256sum -c --quiet docs/20261227-restore.sha256
+    python3 paper_coev/reviews/20261227_bicoskill/evidence.py
+    python3 paper_coev/reviews/20261227_bicoskill/prepare_exchange.py
