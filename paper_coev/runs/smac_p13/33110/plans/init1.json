@@ -1,0 +1,32 @@
+{
+ "diagnosis": "All 64 teams linked intact, yet no vanguard survived to t20. Zealot leads went 0/32. Premature commitment may expose the lead, while delayed coordinated kills could independently explain losses despite successful reinforcement.",
+ "prediction": "Expect more vanguards alive at t20 and earlier first kills, particularly with Zealot leads. Excessive withdrawal could delay engagement against ranged fronts, while concentrating attacks could waste damage on nearly defeated enemies.",
+ "invent": [
+  {
+   "name": "Vanguard withdrawal",
+   "purpose": "An isolated vanguard ranks retreat above attacking so covering allies can intercept, then favors attacking once nearby allies can share contact.",
+   "gate": "lead == 1 and t < 20 and foes > 0",
+   "features": [
+    "-dx",
+    "-approach",
+    "where(friends > 0, dx * sign(ax) + dy * sign(ay), 0)",
+    "atk * (0.5 + 0.125 * focus)"
+   ],
+   "reward": "where(t == 0, -0.5 * (dx + approach), where(clump > 0 and shoot > 0 and fx >= 0, min(0, dx), 0))"
+  },
+  {
+   "name": "Shared target selection",
+   "purpose": "Rear units with multiple legal targets favor jointly reachable enemies so teammates can concentrate damage, switching to an isolated target when a finishing attack becomes available.",
+   "gate": "lead == 0 and shoot >= 2",
+   "features": [
+    "atk * min(1, 0.5 * focus)",
+    "atk * (1 - 0.5 * (th + ts))",
+    "same_prev",
+    "atk * where(th + ts <= 0.45, 1, 0)"
+   ],
+   "reward": "where(atk == 1 and same_prev == 0, where(weak <= 0.45, min(0, 0.5 * (weak - th - ts)), where(prev_tgt_vis == 1 and focus == 0, -0.5, 0)), 0)"
+  }
+ ],
+ "route": [],
+ "revise_gate": []
+}

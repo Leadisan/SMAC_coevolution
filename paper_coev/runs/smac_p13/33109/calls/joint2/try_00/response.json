@@ -1,0 +1,41 @@
+{
+  "diagnosis": "All 32 Stalker leads linked alive, yet none survived tick 20. Withdrawal favored west but produced zero Stalker flips or paired saves. Repeated attacks may prevent disengagement, although covering Zealots approaching too directly could also explain these losses.",
+  "invent": [
+    {
+      "features": [
+        "where(prev >= 6, -approach, 0)",
+        "where(friends > 0, dx * sign(ax - ex) + dy * sign(ay - ey), -dx)",
+        "same_prev * where(th + ts <= 0.25, 1, -1)",
+        "atk * where(dist >= 0.40 or th + ts <= 0.25, 1, -1)"
+      ],
+      "gate": "lead == 1 and stalker == 1 and t > 0 and t < 20 and foes > 0",
+      "name": "Stalker firing distance",
+      "purpose": "A pressured lead Stalker retreats instead of repeating attacks so Zealots can intercept. Resume firing with separation or a nearly dead target.",
+      "reward": "where(prev >= 6 and dist < 0.40 and weak > 0.25, -approach, where(prev < 6 and atk == 1 and (dist >= 0.40 or th + ts <= 0.25), 0.5, 0))"
+    },
+    {
+      "features": [
+        "dx",
+        "approach",
+        "dx * sign(wx) + dy * sign(wy)",
+        "max(-1, min(1, 2 * (dx * (wx + ex) + dy * (wy + ey))))"
+      ],
+      "gate": "lead == 0 and zealot == 1 and t < 16 and friends > 0 and foes > 0 and shoot == 0",
+      "name": "Zealot interception",
+      "purpose": "Rear Zealots turn toward the gap between a wounded ally and its pursuer instead of advancing east, enabling withdrawal. Pursue directly when allies are healthy.",
+      "reward": "where(t == 4, where(whp < 1.90, max(-1, min(1, 2 * (dx * (wx + ex) + dy * (wy + ey)))), approach), 0)"
+    }
+  ],
+  "prediction": "Expect Stalker lead survival at tick 20 to exceed 0/32 and mean first loss to pass tick 14. Excessive withdrawal could delay first kills beyond 20.25 ticks, while diverting covering Zealots could sacrifice wins in the 16/16 Zealot-led early-ZZ stratum.",
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "Vanguard withdrawal",
+      "scale": "where(stalker == 1 and dist < 0.40 and weak > 0.25, 2, 1)"
+    },
+    {
+      "name": "Concentrated opening fire",
+      "scale": "1"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "diagnosis": "All 64 teams linked intact, yet no lead survived t20. Withdrawal favored east on average for Zealot leads and flipped no moves. Delayed melee support could also explain early losses. Covering fire\u2019s single paired loss is inconclusive.",
+  "invent": [
+    {
+      "features": [
+        "where(clump == 0,-dx-atk,approach+atk)",
+        "where(clump == 0 and friends > 0,dy*sign(ay),0)",
+        "where(prev == 5 and clump == 0,-dx,0)",
+        "atk*where(focus > 0,1,-1)"
+      ],
+      "gate": "lead == 1 and zealot == 1 and t < 9 and foes > 0",
+      "name": "Zealot fallback and turn",
+      "purpose": "Unsupported Zealot leads favor west over attacking, then reverse toward shared attacks when allies arrive, allowing covering Zealots to engage pursuing enemies.",
+      "reward": "where(t < 3 and clump == 0,-dx-atk,where(clump > 0 and prev < 6,atk*min(1,focus),0))"
+    },
+    {
+      "features": [
+        "approach",
+        "where(friends > 0 and whp < 1.9 and wdist > 0.28,max(-1,min(1,2*(dx*wx+dy*wy))),0)",
+        "where(foes == 0,max(-1,min(1,2*(dx*fx+dy*fy))),0)",
+        "where(foes > 0 and dist < 0.45,approach,0)"
+      ],
+      "gate": "lead == 0 and zealot == 1 and t < 16 and shoot == 0 and (foes > 0 or (friends > 0 and fx > 0.28))",
+      "name": "Melee interception",
+      "purpose": "Rear Zealots favor lateral movement toward an offset wounded ally over marching east, then close directly on nearby enemies so the lead can counterattack.",
+      "reward": "where(friends > 0 and whp < 1.9 and wx > 0 and abs(wy) > wx and wdist > 0.35 and dist > 0.45,where(dy*sign(wy) > 0,0,-1),where(foes > 0,max(-1,approach-1),0))"
+    }
+  ],
+  "prediction": "Expect Zealot lead survival at t10 above 27/32 and earlier first kills against double Zealot fronts. Excessive withdrawal could delay shared attacks, while lateral interception could expose rear Zealots to approaching reserves.",
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and t < 20 and foes > 0 and (stalker == 1 or t >= 9)",
+      "name": "Vanguard withdrawal"
+    }
+  ],
+  "route": [
+    {
+      "name": "Vanguard withdrawal",
+      "scale": "where(clump == 0,0.6,1)"
+    },
+    {
+      "name": "Covering fire",
+      "scale": "where(shoot > 1,0.8,1)"
+    }
+  ]
+}

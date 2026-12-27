@@ -1,0 +1,41 @@
+{
+ "diagnosis": "All 64 teams linked intact, yet no vanguard survived tick 20. Vanguard withdrawal favored attacks on average and recorded zero flips. Continued exposure after linking is plausible, although delayed kills could also reflect divided fire.",
+ "prediction": "Expect Zealot vanguard survival at tick 10 above 26/32 and double-Zealot front wins above 1/32. Excessive withdrawal or lateral interception could delay first kills and reduce mixed-front wins below 11/32.",
+ "invent": [
+  {
+   "name": "Vanguard disengagement",
+   "purpose": "Pressured vanguards favor escaping toward the forward ally over attacking alone. Prefer shared or finishable attacks once cover arrives, letting teammates concentrate damage.",
+   "gate": "lead == 1 and foes > 0 and t <= 12",
+   "features": [
+    "-approach",
+    "max(-1,min(1,3*(dx*fx+dy*fy)))",
+    "atk*where(focus > 0,1,-1)",
+    "atk*where(th+ts <= 0.20,1,0)"
+   ],
+   "reward": "where(t == 0,where(atk == 1,-1,-approach),where(t == 5,where(atk == 1,where(focus > 0 or th+ts <= 0.20,1,-1),where(clump == 0,-approach,0)),0))"
+  },
+  {
+   "name": "Zealot interception",
+   "purpose": "Rear Zealots favor lateral interception over marching east when an enemy flanks a wounded ally, allowing withdrawal. Advance directly when aligned with the enemy.",
+   "gate": "lead == 0 and zealot == 1 and t <= 14 and shoot == 0 and friends > 0 and foes > 0 and whp < 2 and abs(ex-wx)+abs(ey-wy) <= 0.65",
+   "features": [
+    "approach",
+    "dx",
+    "dy*sign(ey)",
+    "max(-1,min(1,2*(dx*(wx+ex)+dy*(wy+ey))))"
+   ],
+   "reward": "where(t == 4 or t == 7,0.7*approach+0.3*max(-1,min(1,2*(dx*(wx+ex)+dy*(wy+ey)))),0)"
+  }
+ ],
+ "route": [
+  {
+   "name": "Vanguard withdrawal",
+   "scale": "where(atk == 1 and focus == 0 and th+ts > 0.20,0.15,1)"
+  },
+  {
+   "name": "Covering fire",
+   "scale": "1"
+  }
+ ],
+ "revise_gate": []
+}

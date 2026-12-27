@@ -1,0 +1,41 @@
+{
+ "diagnosis": "All 32 Zealot vanguards linked alive, yet none won or survived to tick 20. First losses preceded first kills by roughly five to six ticks. Cover may reach the vanguard without engaging effectively, although the vanguard’s initial advance could also explain the deficit.",
+ "prediction": "Expect earlier first kills in both Zealot-vanguard strata and improved survival at tick 20. Excessive sidestepping could delay melee contact, while diverting Stalkers toward threatening Zealots could reduce front_s wins below 10/32.",
+ "invent": [
+  {
+   "name": "Zealot interception",
+   "purpose": "Rear Zealots without legal attacks favor direct pursuit in open space and lateral clearance when crowded, allowing another teammate to enter melee.",
+   "gate": "lead == 0 and zealot == 1 and t < 22 and foes > 0 and shoot == 0",
+   "features": [
+    "approach",
+    "dx",
+    "dy * sign(ey)",
+    "where(clump > 0, -dy * sign(ay), 0)"
+   ],
+   "reward": "where(clump == 0, 0.5 * (approach - 1), where(a == 1, -0.5, min(0, approach)))"
+  },
+  {
+   "name": "Stalker protective fire",
+   "purpose": "Covering Stalkers prioritize melee enemies beside wounded allies over advancing or shooting shared ranged targets, enabling withdrawal. Without immediate pressure, favor shared ranged targets.",
+   "gate": "lead == 0 and stalker == 1 and friends > 0 and shoot > 0 and t < 24",
+   "features": [
+    "atk * melee * where(max(abs(tx - wx), abs(ty - wy)) <= 0.22, 1, 0)",
+    "atk * ranged * min(1, focus)",
+    "atk * where(prev < 6, 1, 0)",
+    "approach"
+   ],
+   "reward": "where(prev < 6 and whp < 1.8 and max(abs(ex - wx), abs(ey - wy)) <= 0.22, -0.5 * (1 - atk), 0)"
+  }
+ ],
+ "route": [
+  {
+   "name": "Vanguard withdrawal",
+   "scale": "where(zealot == 1 and t < 6 and clump == 0, 1.6, where(clump > 0 and fx >= 0, 0.65, 1))"
+  },
+  {
+   "name": "Shared target selection",
+   "scale": "1"
+  }
+ ],
+ "revise_gate": []
+}

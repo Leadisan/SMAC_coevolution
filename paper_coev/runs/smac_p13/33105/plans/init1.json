@@ -1,0 +1,32 @@
+{
+ "diagnosis": "All 64 teams linked intact, yet no vanguard survived to tick 20. First losses averaged 12–13 ticks versus 18–19 for first kills. Vanguard overcommitment and dispersed covering fire could both explain this gap. The empty library offers no deployment fix.",
+ "prediction": "Expect more vanguards alive at tick 20 and earlier first kills, especially against two Zealots. Excessive withdrawal could delay shared attacks and reduce the five mixed-front wins. Improved survival without earlier kills would implicate covering fire.",
+ "invent": [
+  {
+   "name": "Vanguard withdrawal",
+   "purpose": "An isolated vanguard favors withdrawing toward cover over advancing or attacking, letting teammates intercept pursuers. Favor attacking again when a teammate shares the target.",
+   "gate": "lead == 1 and t <= 16 and (foes > 0 or t <= 3)",
+   "features": [
+    "where(friends > 0, max(-1, min(1, 2 * (dx * ax + dy * ay))), -dx)",
+    "where(foes > 0, -approach, 0)",
+    "atk",
+    "atk * where(focus > 0, 1, -1)"
+   ],
+   "reward": "where(t == 0, -dx, 0)"
+  },
+  {
+   "name": "Shared target commitment",
+   "purpose": "Rear units with multiple legal targets switch from healthy opponents to wounded ones teammates can finish. Retain the previous target when damage and support are comparable.",
+   "gate": "lead == 0 and shoot >= 2",
+   "features": [
+    "same_prev",
+    "atk * (1 - th - ts)",
+    "atk * (0.5 * focus - 1)",
+    "atk * where(focus > 0, 1 - 0.5 * (th + ts), 0)"
+   ],
+   "reward": "where(atk == 1 and same_prev == 0, max(-1, min(0, 0.5 * (weak - th - ts))), 0)"
+  }
+ ],
+ "route": [],
+ "revise_gate": []
+}

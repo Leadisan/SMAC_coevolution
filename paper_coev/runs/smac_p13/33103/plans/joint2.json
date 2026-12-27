@@ -1,0 +1,46 @@
+{
+ "diagnosis": "All 64 teams linked alive, yet no vanguard survived t20. Zealot leads won 0/32. Withdrawal favored east with zero flips. Premature commitment competes with delayed melee reinforcement as the explanation. Convergence changed targets in 31 of 32 flips, leaving reinforcement movement largely untested.",
+ "prediction": "Expect Zealot-lead t10 survival above 27/32 and earlier first kills with two early Zealots. Failure would show continued eastward commitment or excessive withdrawal that delays shared attacks. Crowded sidesteps could also cost Stalker-led teams their existing wins.",
+ "invent": [
+  {
+   "name": "Zealot disengagement timing",
+   "purpose": "Zealot leads favor west over advancing or repeating unsupported attacks, but retain shared finishers so covering allies can intercept pursuers and complete kills.",
+   "gate": "lead == 1 and zealot == 1 and t <= 14 and foes > 0",
+   "features": [
+    "where(clump == 0,where(a == 5,1,where(a == 4 or atk == 1,-1,0)),0)",
+    "where(prev >= 6,where(a == 5,1,-same_prev),0)",
+    "where(prev == 5 and clump == 0,where(a == 5,1,-atk),0)",
+    "atk*where(focus > 0 and th+ts <= 0.6,1,-1)"
+   ],
+   "reward": "where(t == 0 or t == 5,where(atk == 1 and focus > 0 and th+ts <= 0.6,1,where(clump == 0,-dx,0)),0)"
+  },
+  {
+   "name": "Zealot approach lanes",
+   "purpose": "Rear Zealots close directly when clear but favor lateral movement toward an offset enemy behind a crowded approach, allowing another ally to enter melee.",
+   "gate": "lead == 0 and zealot == 1 and t <= 16 and foes > 0 and shoot == 0",
+   "features": [
+    "approach",
+    "dx*sign(ex)",
+    "dy*sign(ey)",
+    "where(clump > 0 and fx > 0 and fx <= 0.28 and abs(fy) < 0.15 and abs(ey) > 0.1,dy*sign(ey)-where(a == 4,1,0),0)"
+   ],
+   "reward": "where(t == 4 or t == 8,where(clump > 0 and fx > 0 and fx <= 0.28 and abs(fy) < 0.15 and abs(ey) > 0.1,dy*sign(ey),approach),0)"
+  }
+ ],
+ "route": [
+  {
+   "name": "Vanguard withdrawal",
+   "scale": "where(clump == 0,where(zealot == 1,0.15,0.4),0.8)"
+  },
+  {
+   "name": "Covering fire convergence",
+   "scale": "where(zealot == 1,0.65,1)"
+  }
+ ],
+ "revise_gate": [
+  {
+   "name": "Covering fire convergence",
+   "gate": "lead == 0 and t <= 26 and friends > 0 and shoot >= 2"
+  }
+ ]
+}

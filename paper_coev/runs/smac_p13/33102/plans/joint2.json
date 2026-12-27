@@ -1,0 +1,41 @@
+{
+ "diagnosis": "All 32 Stalker leads linked alive but died by t20. Withdrawal favored west yet recorded zero Stalker flips. Stronger routing might suffice, but repeated unsupported attacks may require a separate decision. Delayed Zealot engagement could also explain late first kills.",
+ "prediction": "Expect higher Stalker lead survival at t20 and earlier first kills in stalker_early_s. Check whether withdrawal actually changes attacks into moves. Excessive retreat could sacrifice finishing shots, while Zealots turning toward wounded allies could delay contact against opposite-flank reserves.",
+ "invent": [
+  {
+   "name": "Stalker firing window",
+   "purpose": "An exposed lead Stalker retreats instead of repeating unsupported attacks, letting allies intercept. It resumes firing when targets become shared or nearly dead.",
+   "gate": "lead == 1 and stalker == 1 and t < 16 and shoot > 0",
+   "features": [
+    "where(atk == 1,where(th+ts <= 0.45 or focus >= 2,1,-1),-approach)",
+    "where(prev >= 6 and prev_tgt_vis == 1,-approach-atk,approach+atk)",
+    "where(atk == 1,where(melee == 1 and td < 0.34,-1,1),-dx)",
+    "where(atk == 1,where(clump > 0,1,-1),where(friends > 0,dy*sign(ay),-dx))"
+   ],
+   "reward": "where(t == 0 or t == 4 or t == 8,where(dist < 0.34 and clump == 0 and weak > 0.45,-0.5*(dx+approach)-atk,where(weak <= 0.45 or dist > 0.36,atk*where(th+ts <= weak+0.05,1,-0.5),0)),0)"
+  },
+  {
+   "name": "Zealot interception angle",
+   "purpose": "A rear Zealot outside melee turns toward an exposed wounded ally before advancing east, allowing allied fire. With healthy allies it closes directly.",
+   "gate": "lead == 0 and zealot == 1 and t < 18 and friends > 0 and foes > 0 and shoot == 0",
+   "features": [
+    "approach",
+    "dx",
+    "dy*sign(wy)*min(1,5*abs(wy))",
+    "where(whp < 1.65 and wx >= 0,dy*sign(wy)-abs(dx),max(-1,min(1,4*(dx*ex+dy*ey))))"
+   ],
+   "reward": "where(t == 4 or t == 8 or t == 12,where(whp < 1.65 and wx >= 0 and abs(wy) > 0.12 and abs(wy) > 0.6*wx and dist > 0.32,0.65*dy*sign(wy)+0.35*approach,approach),0)"
+  }
+ ],
+ "route": [
+  {
+   "name": "Vanguard withdrawal",
+   "scale": "where(stalker == 1 and clump == 0 and dist < 0.34 and weak > 0.45,2,1)"
+  },
+  {
+   "name": "Covering target selection",
+   "scale": "1"
+  }
+ ],
+ "revise_gate": []
+}

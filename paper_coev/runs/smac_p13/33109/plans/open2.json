@@ -1,0 +1,46 @@
+{
+ "diagnosis": "All 64 teams linked intact, yet no vanguard survived t20. Zealot leads with early Stalker support went 0/16. Withdrawal may end prematurely, or arriving allies may engage the wrong enemy. Round 1 effects remain unmeasured.",
+ "prediction": "Expect higher Zealot lead survival at t10 and t20 and a smaller first-kill versus first-loss gap. Screening could delay melee contact, while rescue fire could split damage and reduce wins against mixed fronts.",
+ "invent": [
+  {
+   "name": "Zealot interception",
+   "purpose": "Rear Zealots favor intercepting between a wounded forward ally and its nearest visible threat over direct pursuit, letting that ally retreat. Pursue directly when support is safe.",
+   "gate": "lead == 0 and zealot == 1 and t < 20 and foes > 0 and friends > 0 and shoot == 0",
+   "features": [
+    "approach",
+    "where(abs(wx + ex) >= abs(wy + ey), dx * sign(wx + ex), dy * sign(wy + ey))",
+    "where(whp < 1.85 and wx > 0 and wdist > 0.28, dx * sign(wx) + dy * sign(wy), 0)",
+    "where(clump > 0, -dx * sign(ax) - dy * sign(ay), 0)"
+   ],
+   "reward": "where(whp < 1.85 and wx > 0 and wdist > 0.28, 0.6 * where(abs(wx + ex) >= abs(wy + ey), dx * sign(wx + ex), dy * sign(wy + ey)) + 0.4 * approach, 0.5 * approach)"
+  },
+  {
+   "name": "Stalker rescue fire",
+   "purpose": "Stalkers favor attacking a Zealot beside a wounded ally over a distant shared target so the ally can disengage. Reverse for an immediately finishable target.",
+   "gate": "stalker == 1 and friends > 0 and whp < 1.85 and shoot >= 2",
+   "features": [
+    "atk * max(0, 1 - abs(tx - wx) - abs(ty - wy))",
+    "atk * melee * where(abs(tx - wx) + abs(ty - wy) <= 0.32, 1, 0)",
+    "atk * where(th + ts <= 0.25, 1, 0)",
+    "atk * min(1, max(0, th + ts - weak))"
+   ],
+   "reward": "where(atk == 1 and (prev < 6 or prev_tgt_vis == 0), where(th + ts <= 0.25, 1, where(weak <= 0.25, -0.7, 0.7 * melee * max(0, 1 - 2 * (abs(tx - wx) + abs(ty - wy))))), 0)"
+  }
+ ],
+ "route": [
+  {
+   "name": "Vanguard withdrawal",
+   "scale": "where(clump == 0 and t < 6, 1.35, where(t >= 9, 0.85, 1))"
+  },
+  {
+   "name": "Concentrated opening fire",
+   "scale": "where(stalker == 1 and friends > 0 and whp < 1.85 and shoot >= 2 and weak > 0.25, 0.8, 1)"
+  }
+ ],
+ "revise_gate": [
+  {
+   "name": "Vanguard withdrawal",
+   "gate": "lead == 1 and foes > 0 and (t < 9 or (t < 19 and shield < 0.5 and dist < 0.38 and weak > 0.25))"
+  }
+ ]
+}

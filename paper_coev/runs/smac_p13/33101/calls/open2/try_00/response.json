@@ -1,0 +1,37 @@
+{
+  "diagnosis": "All 32 Zealot-led teams linked intact but lost, with first kills averaging 4.93\u20136 ticks after first losses. Delayed melee access competes with fragmented targeting as the explanation. Existing gates cannot add lateral separation or target continuity. Neither library skill has measured ablations yet.",
+  "invent": [
+    {
+      "features": [
+        "approach",
+        "where(clump > 0,-dy*sign(ay),0)",
+        "dy*sign(ey)",
+        "atk"
+      ],
+      "gate": "lead == 0 and zealot == 1 and foes > 0 and t < 24 and (shoot == 0 or (prev >= 2 and prev <= 5))",
+      "name": "Melee access",
+      "purpose": "Rear Zealots favor lateral separation over direct pursuit when crowded, reverse in open space, then strike so another Zealot can reach melee alongside them.",
+      "reward": "where(atk == 1 and prev >= 2 and prev <= 5,0.45,where((a == 2 and prev == 3) or (a == 3 and prev == 2),-0.25,0))"
+    },
+    {
+      "features": [
+        "atk*where((tx-fx)*(tx-fx)+(ty-fy)*(ty-fy) <= 0.0625,1,0)",
+        "same_prev",
+        "atk*where(th+ts <= 0.45,1,0)",
+        "atk*melee*where((tx-fx)*(tx-fx)+(ty-fy)*(ty-fy) <= 0.0625,1,0)"
+      ],
+      "gate": "stalker == 1 and friends > 0 and shoot >= 2",
+      "name": "Frontline target handoff",
+      "purpose": "Stalkers with multiple targets switch toward melee threatening the foremost ally unless their previous target is nearly dead, letting that ally sustain its attack.",
+      "reward": "where(atk == 1 and same_prev == 0 and prev_tgt_vis == 1 and th+ts > 0.45 and (tx-fx)*(tx-fx)+(ty-fy)*(ty-fy) > 0.0625,-0.3,0)"
+    }
+  ],
+  "prediction": "Expect earlier first kills and some wins in both Zealot-led strata. Excessive sidestepping could delay engagement, while switching to frontline threats could waste finishing shots and reduce the 7/16 Stalker-led early-ZZ wins.",
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "Covering fire",
+      "scale": "where(zealot == 1 and clump > 0 and shoot == 0,0.5,1)"
+    }
+  ]
+}

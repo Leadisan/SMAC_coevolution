@@ -1,0 +1,46 @@
+{
+  "diagnosis": "All 64 teams linked intact, yet every lead died before t20. Withdrawal produced zero movement flips and favored Zealot advances. Delayed covering melee contact could also explain the losses. Paired skill effects of \u22121 and +1 remain inconclusive.",
+  "invent": [
+    {
+      "features": [
+        "where(stalker == 1 and t == 0 and shoot > 0, atk, -approach)",
+        "where(friends > 0, max(-1, min(1, 1.5 * (dx * ax + dy * ay))), -dx)",
+        "-same_prev",
+        "where(stalker == 1 and t == 0, atk, -atk)"
+      ],
+      "gate": "lead == 1 and foes > 0 and clump == 0 and t < 5",
+      "name": "Opening disengagement",
+      "purpose": "Isolated leads favor retreat toward cover over advancing or repeating attacks, preserving an opening Stalker shot so approaching allies can intercept pursuers.",
+      "reward": "where(stalker == 1 and t == 0 and shoot > 0, atk, -0.5 * approach + 0.5 * where(friends > 0, max(-1, min(1, 1.5 * (dx * ax + dy * ay))), -dx) - 0.75 * atk)"
+    },
+    {
+      "features": [
+        "approach",
+        "where(abs(ey) > abs(ex), dy * sign(ey), dx * sign(ex))",
+        "where(clump > 0 and fx > 0 and fx < 0.28 and abs(fy) < 0.14, dy * sign(ey), 0)",
+        "where(clump > 0 and prev == 4, -dx, 0)"
+      ],
+      "gate": "lead == 0 and zealot == 1 and foes > 0 and shoot == 0 and t < 18",
+      "name": "Melee interception",
+      "purpose": "Rear Zealots without legal attacks favor closing directly, turning toward offset enemies when allies crowd their path so the lead gains melee support sooner.",
+      "reward": "where(clump > 0 and prev == 4 and fx > 0 and fx < 0.28 and abs(fy) < 0.14 and abs(ey) > 0.12, 0.7 * dy * sign(ey) + 0.3 * approach, approach)"
+    }
+  ],
+  "prediction": "Expect Zealot lead survival at t10 above 27/32 and earlier first kills in zealot_early_s than 18.12. Excessive retreat could delay Stalker-led kills, while crowded approaches could leave covering Zealots circling outside attack range.",
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and foes > 0 and t < 16 and (clump > 0 or t >= 5)",
+      "name": "Vanguard withdrawal"
+    }
+  ],
+  "route": [
+    {
+      "name": "Vanguard withdrawal",
+      "scale": "where(clump > 0, 1, 0.4)"
+    },
+    {
+      "name": "Shared target selection",
+      "scale": "1"
+    }
+  ]
+}

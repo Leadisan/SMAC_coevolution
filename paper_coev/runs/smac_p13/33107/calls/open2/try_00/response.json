@@ -1,0 +1,32 @@
+{
+  "diagnosis": "All 32 Zealot-led games linked with five alive but lost. First losses averaged near tick 12, kills near tick 18. Delayed melee support and poorly directed covering fire could both explain the gap. Baseline evidence cannot establish whether changing existing deployments alone would suffice.",
+  "invent": [
+    {
+      "features": [
+        "approach",
+        "dx",
+        "dy * sign(ey)",
+        "where(friends > 0 and whp < 1.8 and wx > 0, max(-1,min(1,2 * (dx * wx + dy * wy))),0)"
+      ],
+      "gate": "lead == 0 and zealot == 1 and foes > 0 and shoot == 0 and t < 20",
+      "name": "Melee interception",
+      "purpose": "Rear Zealots without legal attacks favor intercepting near wounded allies over chasing the nearest enemy, reverting to direct pursuit when allies recover or can disengage.",
+      "reward": "where(friends > 0 and whp < 1.8 and wx > 0 and wdist > 0.28,0.3 * approach + 0.7 * max(-1,min(1,2 * (dx * wx + dy * wy))),approach)"
+    },
+    {
+      "features": [
+        "atk * melee * where((tx - wx) * (tx - wx) + (ty - wy) * (ty - wy) <= 0.0484,1,0)",
+        "atk * max(0,1 - abs(tx - wx) - abs(ty - wy))",
+        "atk * where(th + ts <= 0.2,1,0)",
+        "approach"
+      ],
+      "gate": "lead == 0 and stalker == 1 and friends > 0 and whp < 1.8 and shoot >= 1 and t < 22",
+      "name": "Protective fire",
+      "purpose": "Rear Stalkers favor shooting melee threats beside wounded allies unless another enemy is nearly dead, giving the pressured teammate room to withdraw.",
+      "reward": "where(atk == 1 and prev_tgt_vis == 0,where(th + ts <= 0.2,1,where(melee == 1 and (tx - wx) * (tx - wx) + (ty - wy) * (ty - wy) <= 0.0484,0.75,0)),0)"
+    }
+  ],
+  "prediction": "Expect earlier first kills and more Zealot-led wins. Watch for covering Zealots detouring toward wounded allies and Stalkers abandoning nearly finished targets, potentially reducing Stalker-led wins against mixed enemy fronts.",
+  "revise_gate": [],
+  "route": []
+}

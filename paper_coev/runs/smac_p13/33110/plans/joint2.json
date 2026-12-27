@@ -1,0 +1,41 @@
+{
+ "diagnosis": "All 32 Stalker vanguards linked alive but died before t20. Withdrawal changed no Stalker movement decisions despite saving 23 Zealot games. Repeated attack orders may prevent escape, although covering Zealots could also be approaching from ineffective angles.",
+ "prediction": "Expect more Stalker movement flips, positive t20 survival and more than 9 Stalker wins. Excessive disengagement could delay first kills, while interception detours could reduce the 15 wins with Zealot vanguards and early Zealot pairs.",
+ "invent": [
+  {
+   "name": "Stalker attack recovery",
+   "purpose": "A pressured Stalker vanguard favors disengagement over repeating an attack so allies can intercept, reversing toward fire after moving or against finishable targets.",
+   "gate": "lead == 1 and stalker == 1 and t > 0 and t < 20 and shoot > 0",
+   "features": [
+    "where(prev_tgt_vis == 1, -approach, 0)",
+    "same_prev * where(dist < 0.34, -1, 1)",
+    "atk * where(th + ts <= 0.45, 1, 0)",
+    "where(prev >= 2 and prev <= 5, atk * min(1, 0.5 + 0.25 * focus), 0)"
+   ],
+   "reward": "where(prev_tgt_vis == 1 and dist < 0.34 and weak > 0.45, -0.5 * same_prev + 0.5 * min(0, -approach), 0)"
+  },
+  {
+   "name": "Zealot interception",
+   "purpose": "Rear Zealots favor moving between a wounded ally and its nearest visible threat over direct pursuit, allowing the ally to retreat. Healthy allies favor pursuit.",
+   "gate": "lead == 0 and zealot == 1 and t < 18 and friends > 0 and foes > 0 and shoot == 0",
+   "features": [
+    "approach",
+    "max(-1, min(1, dx * (wx + ex) + dy * (wy + ey)))",
+    "where(whp < 1.8, dx * sign(wx) + dy * sign(wy), 0)",
+    "where(clump > 0, -dy * sign(ay), 0)"
+   ],
+   "reward": "where(whp < 1.8 and wx > 0, max(-1, 0.5 * (dx * (wx + ex) + dy * (wy + ey) - max(abs(wx + ex), abs(wy + ey)))), 0)"
+  }
+ ],
+ "route": [
+  {
+   "name": "Vanguard withdrawal",
+   "scale": "where(stalker == 1 and dist < 0.4 and weak > 0.45 and (t == 0 or prev_tgt_vis == 1), where(atk == 1, 0.25, 2), 1)"
+  },
+  {
+   "name": "Shared target selection",
+   "scale": "1"
+  }
+ ],
+ "revise_gate": []
+}

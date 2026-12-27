@@ -1,0 +1,32 @@
+{
+ "diagnosis": "All 64 teams linked intact, yet no vanguard survived tick 20. First losses preceded first kills on average in every stratum. Excessive forward commitment may expose the lead, although scattered covering attacks could independently explain slow kills. The empty library cannot address either decision.",
+ "prediction": "Expect later first losses, more vanguards alive at tick 20 and earlier first kills against two Zealots. Excessive retreat could strand covering Zealots or delay damage against ranged fronts. Shared targeting could leave an isolated wounded enemy alive.",
+ "invent": [
+  {
+   "name": "Vanguard withdrawal",
+   "purpose": "An isolated vanguard favors westward withdrawal over advancing or attacking so covering allies can intercept. Resume attacking with nearby support or a nearly dead target.",
+   "gate": "lead == 1 and t < 9 and foes > 0",
+   "features": [
+    "-dx",
+    "-approach",
+    "where(friends > 0, dx * sign(ax) + dy * sign(ay), 0)",
+    "atk * where(clump > 0 or th + ts <= 0.25, 1, -1)"
+   ],
+   "reward": "where(t < 4 and clump == 0 and weak > 0.25, -0.5 * (dx + approach), 0)"
+  },
+  {
+   "name": "Concentrated opening fire",
+   "purpose": "Covering and reserve units favor a shared target over a slightly weaker private target so teammates can finish together. Reverse for a nearly dead private target.",
+   "gate": "lead == 0 and t < 25 and shoot > 0",
+   "features": [
+    "atk * min(1, focus)",
+    "atk * max(0, 1 - 2 * abs(th + ts - weak))",
+    "atk * where(th + ts <= 0.25, 1, 0)",
+    "same_prev"
+   ],
+   "reward": "where(atk == 1 and (prev < 6 or prev_tgt_vis == 0), where(th + ts <= 0.25, 1, 0.6 * min(1, focus) - 0.4 * min(1, abs(th + ts - weak))), 0)"
+  }
+ ],
+ "route": [],
+ "revise_gate": []
+}

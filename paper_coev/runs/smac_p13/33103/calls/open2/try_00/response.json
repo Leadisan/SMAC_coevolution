@@ -1,0 +1,32 @@
+{
+  "diagnosis": "All 64 teams linked intact, yet no vanguard survived tick 20. Zealot leads with early Stalker cover won 0/16. Delayed melee interception and ineffective target selection both fit the loss-before-kill pattern. Existing skills remain unmeasured, so retain their deployments.",
+  "invent": [
+    {
+      "features": [
+        "approach",
+        "dx",
+        "dy*sign(wy)",
+        "max(-1,min(1,2*(dx*(wx+ex)+dy*(wy+ey))))"
+      ],
+      "gate": "lead == 0 and zealot == 1 and t <= 20 and friends > 0 and foes > 0 and shoot == 0",
+      "name": "Zealot interception",
+      "purpose": "Rear Zealots favor intercepting enemies near wounded allies over advancing east, reverting to direct pursuit when allies are healthy so the vanguard can disengage.",
+      "reward": "where(t <= 8 and whp < 1.8 and prev == 4,0.25*approach+0.35*max(-1,min(1,2*(dx*(wx+ex)+dy*(wy+ey)))),0)"
+    },
+    {
+      "features": [
+        "atk*max(-1,1-4*(abs(tx-wx)+abs(ty-wy)))",
+        "atk*where(melee == 1 and abs(tx-wx)+abs(ty-wy) <= 0.30,1,0)",
+        "atk*min(1,max(0,th+ts-weak))",
+        "atk*where(weak <= 0.25 and th+ts <= weak+0.02,1,0)"
+      ],
+      "gate": "lead == 0 and stalker == 1 and t <= 26 and friends > 0 and whp < 1.8 and shoot >= 2",
+      "name": "Stalker protective fire",
+      "purpose": "Rear Stalkers favor melee threats near wounded allies over distant shared targets, reversing for imminent kills so allied Zealots can survive contact and finish enemies.",
+      "reward": "where(atk == 1 and (prev < 6 or prev_tgt_vis == 0),where(th+ts <= 0.25,0.5,where(melee == 1 and abs(tx-wx)+abs(ty-wy) <= 0.30,0.35,0)),0)"
+    }
+  ],
+  "prediction": "Expect Zealot-lead survival at tick 10 to exceed 26/32 and first kills to arrive earlier. Watch for lateral interception delaying melee contact against mixed fronts or Stalkers abandoning finishable targets. Multiple-target opportunities may be scarce.",
+  "revise_gate": [],
+  "route": []
+}

@@ -1,0 +1,41 @@
+{
+ "diagnosis": "All 64 teams linked intact, yet no vanguard survived t20. Zealot leads with early Stalker cover went 0/16, losing first at 12.12 versus killing at 18.75. Delayed melee interception and poorly concentrated fire both fit. Existing skill effects remain unmeasured.",
+ "prediction": "Expect earlier first kills and more t20 vanguard survivors in zealot_early_s. If Zealots follow retreating allies too far or Stalkers abandon wounded targets, first kills could become later against mixed fronts.",
+ "invent": [
+  {
+   "name": "Zealot interception",
+   "purpose": "Rear Zealots turn toward a wounded ally ahead over chasing a divergent enemy, allowing withdrawal. Once abreast, favor closing directly on the enemy.",
+   "gate": "lead == 0 and zealot == 1 and foes > 0 and friends > 0 and shoot == 0 and t <= 16",
+   "features": [
+    "approach",
+    "where(whp < 1.8 and wx > 0.1, max(-1, min(1, 2 * (dx * wx + dy * wy))), 0)",
+    "where(whp < 1.8 and wx > 0.1, dy * sign(wy), 0)",
+    "where(a == prev and a >= 2 and a <= 5, 1, 0)"
+   ],
+   "reward": "where(lead == 0 and zealot == 1 and foes > 0 and friends > 0 and shoot == 0 and t <= 8, where(whp < 1.8 and wx > 0.1, 0.4 * approach + 0.6 * max(-1, min(1, 2 * (dx * wx + dy * wy))), approach), 0)"
+  },
+  {
+   "name": "Stalker protective fire",
+   "purpose": "Rear Stalkers switch to a Zealot beside a wounded ally so that ally can withdraw. Retain the previous target when a kill looks imminent.",
+   "gate": "lead == 0 and stalker == 1 and friends > 0 and whp < 1.8 and shoot >= 2 and t <= 20",
+   "features": [
+    "melee * max(0, 1 - 3 * max(abs(tx - wx), abs(ty - wy)))",
+    "where(melee == 1 and max(abs(tx - wx), abs(ty - wy)) <= 0.25, 0.25 * focus, 0)",
+    "where(th + ts <= 0.35, atk, 0)",
+    "where(th + ts <= 0.35, same_prev, 0)"
+   ],
+   "reward": "where(lead == 0 and stalker == 1 and friends > 0 and whp < 1.8 and shoot >= 2 and t <= 20 and atk == 1 and prev_tgt_vis == 0, where(weak <= 0.35, where(th + ts <= 0.35, 1, -0.5), melee * max(0, 1 - 3 * max(abs(tx - wx), abs(ty - wy)))), 0)"
+  }
+ ],
+ "route": [
+  {
+   "name": "Vanguard withdrawal",
+   "scale": "where(t <= 6 and clump == 0, 1.3, 1)"
+  },
+  {
+   "name": "Covering fire coordination",
+   "scale": "1"
+  }
+ ],
+ "revise_gate": []
+}

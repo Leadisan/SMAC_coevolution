@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Withdrawal saved 42 games without paired losses. Yet Stalker leads with early Stalker cover linked 16/16 and survived to tick 20 in 0/16. Premature reengagement may explain the gap, although slow concentrated damage could also expose the lead.",
+  "prediction": "Stronger withdrawal with limited nearby support should raise Stalker-lead survival at tick 20 above 0/16 with early Stalker cover. Excess retreat could delay first kills beyond 14.81 ticks with early Zealot cover and reduce its 15/16 wins.",
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and t <= 16 and (t <= 3 or (foes > 0 and (clump == 0 or (dist <= 0.30 and weak > 0.25) or (stalker == 1 and t <= 12 and clump <= 1 and dist <= 0.50 and weak > 0.50))))",
+      "name": "Vanguard withdrawal"
+    },
+    {
+      "gate": "lead == 0 and shoot >= 2",
+      "name": "Shared target commitment"
+    },
+    {
+      "gate": "lead == 0 and zealot == 1 and t <= 16 and friends > 0 and foes > 0 and whp < 1.95 and (shoot == 0 or (prev >= 2 and prev <= 5))",
+      "name": "Zealot interception"
+    },
+    {
+      "gate": "lead == 0 and stalker == 1 and t <= 22 and friends > 0 and whp < 1.95 and shoot >= 2",
+      "name": "Stalker protective fire"
+    }
+  ],
+  "route": [
+    {
+      "name": "Vanguard withdrawal",
+      "scale": "where(stalker == 1 and t >= 4 and t <= 12 and clump <= 1 and dist <= 0.50 and weak > 0.50 and (atk == 0 or focus <= 1), 2, where(atk == 1 and focus > 0, 0.6, where(foes > 0 and dist <= 0.30, 2, 1.25)))"
+    },
+    {
+      "name": "Shared target commitment",
+      "scale": "where(stalker == 1 and friends > 0 and whp < 1.95 and t <= 22, 0.8, 1.25)"
+    },
+    {
+      "name": "Zealot interception",
+      "scale": "1"
+    },
+    {
+      "name": "Stalker protective fire",
+      "scale": "1"
+    }
+  ]
+}

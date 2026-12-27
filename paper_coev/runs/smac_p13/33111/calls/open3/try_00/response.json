@@ -1,0 +1,40 @@
+{
+  "diagnosis": "All 64 vanguards linked alive, yet none survived t20. First losses preceded first kills by roughly six ticks. Continued exposure competes with split fire as the explanation, especially against double-Zealot fronts (0/32 wins). Only baseline outcomes are available, so skill effects remain uncertain.",
+  "prediction": "Expect improved t20 vanguard survival and a smaller first-loss-to-kill gap versus baseline. Excessive withdrawal could delay first kills beyond tick 19 with double-Zealot cover, while stronger focus fire could expose Stalkers to approaching melee enemies.",
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and foes > 0 and (t < 16 or (t < 20 and clump == 0 and hp + shield < 1))",
+      "name": "Vanguard withdrawal"
+    },
+    {
+      "gate": "shoot >= 2 and friends > 0 and (lead == 0 or clump > 0 or t >= 16)",
+      "name": "Shared target selection"
+    },
+    {
+      "gate": "lead == 0 and zealot == 1 and foes > 0 and shoot == 0",
+      "name": "Zealot interception"
+    },
+    {
+      "gate": "lead == 0 and stalker == 1 and shoot > 0",
+      "name": "Stalker covering fire"
+    }
+  ],
+  "route": [
+    {
+      "name": "Vanguard withdrawal",
+      "scale": "where(clump == 0, 1.7, where(shoot > 0 and hp + shield > 0.9, 0.6, 1.1))"
+    },
+    {
+      "name": "Shared target selection",
+      "scale": "where(weak <= 0.35, 1.45, where(clump > 0, 1.25, 1))"
+    },
+    {
+      "name": "Zealot interception",
+      "scale": "where(t < 14 and friends > 0 and whp < 1.9 and clump == 0, 1.3, where(t >= 20, 0.85, 1))"
+    },
+    {
+      "name": "Stalker covering fire",
+      "scale": "where(dist < 0.34 and prev >= 6, 1.25, where(shoot >= 2, 0.85, 1.1))"
+    }
+  ]
+}

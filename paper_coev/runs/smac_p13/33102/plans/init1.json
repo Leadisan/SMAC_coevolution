@@ -1,0 +1,32 @@
+{
+ "diagnosis": "All 64 games reached linkage intact, yet no vanguard survived tick 20. First losses preceded first kills by roughly six ticks. Excessive vanguard exposure competes with inefficient covering fire as the explanation. The 0/32 against two front Zealots favors testing both.",
+ "prediction": "Expect higher vanguard survival at tick 20 and earlier first kills, especially against two front Zealots. Excessive retreat could delay kills against ranged fronts, while shared targeting could waste attacks on nearly defeated enemies. Compare paired outcomes and attack flips.",
+ "invent": [
+  {
+   "name": "Vanguard withdrawal",
+   "purpose": "An exposed vanguard favors retreat toward covering allies over attacking, then resumes firing when protected so teammates can engage pursuing enemies.",
+   "gate": "lead == 1 and t < 18 and foes > 0",
+   "features": [
+    "-approach",
+    "where(friends > 0, max(-1,min(1,2*(dx*ax+dy*ay))),-dx)",
+    "atk*where(clump > 0 or (stalker == 1 and dist > 0.32),1,-1)",
+    "atk*where(th+ts < 0.4,1,min(1,0.5*focus))"
+   ],
+   "reward": "where(t == 0,-0.5*(dx+approach),where(t == 8 and clump > 0 and shoot > 0,0.5*atk-0.25,0))"
+  },
+  {
+   "name": "Covering target selection",
+   "purpose": "Rear attackers switch from healthy isolated targets to wounded shared targets when several shots are legal, retaining near kills so teammates can redirect sooner.",
+   "gate": "lead == 0 and shoot >= 2",
+   "features": [
+    "atk*min(1,0.5*focus)",
+    "atk*(1-th-ts)",
+    "same_prev*where(th+ts < 0.45,1,-0.5)",
+    "atk*where(focus > 0,1,-1)*max(0,1-2*(th+ts-weak))"
+   ],
+   "reward": "where(prev < 6 or prev_tgt_vis == 0,atk*(0.5*sign(focus)+0.5*where(th+ts <= weak+0.05,1,-1)),0)"
+  }
+ ],
+ "route": [],
+ "revise_gate": []
+}
