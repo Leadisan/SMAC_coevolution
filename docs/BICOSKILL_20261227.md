@@ -33,3 +33,7 @@
 2. 新建 baselines/.venv-marl，原运行 Python 3.11.16，Torch 2.6.0+cu124、NumPy 1.26.4、protobuf 3.20.3、PySC2 4.0.0，确保解释器可导入根目录、baselines/repos/smacv2 及 pysc2。旧配置通过 research_sources.pth 引入了额外 .conda 包。优先把活动依赖装到同一解释器。
 3. Craft 使用 paper_coev/craft_coop/.venv，Python 3.11.15、JAX 0.4.35。重建 CUDA 库和 cuda_nvcc，注意 craft_coop/env.sh 中 LD_LIBRARY_PATH 依赖 /home/ubuntu/yunpan/miniconda3/envs/competition。核实版本后创建 paper_coev/.tmp、paper_coev/.cache、paper_coev/craft_coop/tmp 和 paper_coev/craft_coop/cache。新环境如调整了路径或脚本，保留封存原件并单独记录改动。
 4. 无 GPU 可先用 NumPy 复算主表和交换结果。上述恢复说明按原机核对，尚未实际在另一台主机从零部署。
+
+## 第四批　原始主实验末态
+
+[extra 清单](20261227-extra.sha256) 追加 P9 神族六组末态权重、早期 SMAC P6、P7、P8 和 P10、P11 匹配到的留出 JSON。P10、P11 原始局部状态 NPZ、完整中间模型和调用系统日志未包含。涉及这些文件的全链审计需另取原件。P9 中给出配对表、起点和末态及二轮 112/open2 权重，不依赖 P10 或 P11。
