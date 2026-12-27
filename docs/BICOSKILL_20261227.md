@@ -24,3 +24,12 @@
     sha256sum -c --quiet docs/20261227-restore.sha256
     python3 paper_coev/reviews/20261227_bicoskill/evidence.py
     python3 paper_coev/reviews/20261227_bicoskill/prepare_exchange.py
+
+## 第三批　运行环境恢复
+
+基于 baselines/repos/smacv2 的 577ab5a2cff2391f8df582da5731ea9cd6adf3c6 补齐原快照遗漏的 smacv2/env 源文件和仓库内地图，保留上游 LICENSE。见 [运行清单](20261227-runtime.sha256)。原先生成的包全集可能包含继承环境的多份版本，以 bicoskill-env 目录的 *-active.txt 为实际解释器优先解析的包版本参考，包含平台相关包，不能直接视作跨平台安装命令。
+
+1. 在 Linux 保留路径 /home/ubuntu/yunpan/RSI-STAR 或建立对应软链接。另装 StarCraft II Linux 4.10 Base75689 到 StarCraftII，程序使用 baselines/repos/smacv2/smacv2/env/starcraft2/maps/SMAC_Maps 中的地图。游戏本体不在仓库内。
+2. 新建 baselines/.venv-marl，原运行 Python 3.11.16，Torch 2.6.0+cu124、NumPy 1.26.4、protobuf 3.20.3、PySC2 4.0.0，确保解释器可导入根目录、baselines/repos/smacv2 及 pysc2。旧配置通过 research_sources.pth 引入了额外 .conda 包。优先把活动依赖装到同一解释器。
+3. Craft 使用 paper_coev/craft_coop/.venv，Python 3.11.15、JAX 0.4.35。重建 CUDA 库和 cuda_nvcc，注意 craft_coop/env.sh 中 LD_LIBRARY_PATH 依赖 /home/ubuntu/yunpan/miniconda3/envs/competition。核实版本后创建 paper_coev/.tmp、paper_coev/.cache、paper_coev/craft_coop/tmp 和 paper_coev/craft_coop/cache。新环境如调整了路径或脚本，保留封存原件并单独记录改动。
+4. 无 GPU 可先用 NumPy 复算主表和交换结果。上述恢复说明按原机核对，尚未实际在另一台主机从零部署。
