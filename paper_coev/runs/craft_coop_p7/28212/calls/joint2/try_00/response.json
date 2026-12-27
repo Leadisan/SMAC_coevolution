@@ -1,0 +1,96 @@
+{
+  "diagnosis": "Greedy wins rose from 348 to 679. Iron delivery reached 1003, leaving 324 failures after delivery. Simultaneous wood gifts lost all 125 overlaps (997, 543, 756). Successful runs 575 and 851 show that early warrior supply followed by replenishment works. The improved supply chain now exposes costly forge detours and reversals (114, 672). Reliable upgrades also open time for miner positioning before wood arrives. Capability-specific gains remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "fw*((a==2)-(a==1))*sign(tx+ux)+fw*((a==4)-(a==3))*sign(ty+uy)",
+        "fw and (a==0 or a==7)",
+        "a==10 and not fw and slowM",
+        "a==10 and fw and not reserve"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick and not win and (fw or (fReady and faceF and not fc))",
+      "name": "retain_timber",
+      "purpose": "Teach the warrior to use a competing supplier's arrival to advance toward forging while retaining wood. Distinguish imminent supply from actual availability.",
+      "reward": "where(fw,where(n_mwQty==1 and n_wood,1,-1),slowM*n_mw)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))==1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))==1",
+        "(a==1 or a==2) and max(wdown*max(ty,uy),wup*max(-ty,-uy))>1",
+        "(a==3 or a==4) and max(wright*max(tx,ux),wleft*max(-tx,-ux))>1",
+        "((a==2)-(a==1))*sign(tx+ux)*(max(abs(tx),abs(ux))==1)+((a==4)-(a==3))*sign(ty+uy)*(max(abs(ty),abs(uy))==1)",
+        "((a==1 or a==2) and tx==ux and abs(tx)==1) or ((a==3 or a==4) and ty==uy and abs(ty)==1)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_detour",
+      "purpose": "Learn lateral escape from blocked approaches and recognize moves that enter a usable forge square. Penalize entering a blocked final approach through a signed change in obstruction.",
+      "reward": "2*((max(abs(tx),abs(ux))==1 and max(wdown*max(ty,uy),wup*max(-ty,-uy))>1 or max(abs(ty),abs(uy))==1 and max(wright*max(tx,ux),wleft*max(-tx,-ux))>1)-(max(abs(n_tx),abs(n_ux))==1 and max(n_wdown*max(n_ty,n_uy),n_wup*max(-n_ty,-n_uy))>1 or max(abs(n_ty),abs(n_uy))==1 and max(n_wright*max(n_tx,n_ux),n_wleft*max(-n_tx,-n_ux))>1))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))<=1",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a==0 and bench",
+        "a==11",
+        "slowM and (a==1 or a==2 or a==3 or a==4) and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))<=1 and abs(my-(a==4)+(a==3))+abs(mx-(a==2)+(a==1))<dm"
+      ],
+      "gate": "role==2 and not pick and not win and (reqM or mw)",
+      "name": "bench_position",
+      "purpose": "Use the miner's waiting ticks to shorten the subsequent ore approach while preserving immediate upgrade access, especially before movement cooldowns.",
+      "reward": "where(n_pick,1,where(mw,-1,dm-n_dm+n_faceM-faceM-(not n_bench)))",
+      "success": "n_pick and (n_dm<i_dm or n_faceM)"
+    }
+  ],
+  "prediction": "Next-round greedy completion will exceed 740/1024 if overlap falls below 60 and forge navigation improves. Regression is plausible if miner positioning delays upgrades, especially with slowM, or warrior deferral sacrifices an early uncontested transfer.",
+  "priority": [
+    {
+      "score": "where(fw,1-3*(a==10),(a==10)*(slowF or slowM or reserve))",
+      "when": "role==0 and reqM and wood and not mw and not pick and not win"
+    },
+    {
+      "score": "2*(a==10)-1",
+      "when": "role==1 and fw and reqM and not mw and not pick and not win"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and not win and (fc and not fw or wood and (mw or pick) or reqI and mi)"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and not reqI and not win and (wood or (reqW and fw and (mw or pick))) and (mi or faceM or (pick and t>=8))"
+    },
+    {
+      "score": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),-2,where(a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))==1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))==1,2,-1*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))))",
+      "when": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)))"
+    },
+    {
+      "score": "-1*(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (cut or reserve) and not (wood and iron)"
+    },
+    {
+      "score": "2*(a==11)",
+      "when": "role==2 and slowM and bench and mw and not pick and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and not mw and not pick,2,1)"
+    },
+    {
+      "name": "hold_forge",
+      "scale": "2"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "where(role==0 and fw and not reqI,2,1)"
+    },
+    {
+      "name": "iron_handoff",
+      "scale": "where(role==0 and reqW and fw and not mw and not pick,0,1)"
+    }
+  ]
+}

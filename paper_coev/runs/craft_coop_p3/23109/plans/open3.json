@@ -1,0 +1,30 @@
+{
+  "diagnosis": "Round 0 remains the only measured round. Success 430 combined a stone request with local wood. Failure 961 had the same opportunity despite its stalled forager. Execute askS, left, do, right, right, up, wait, wait, wait, craft, with the miner giving on tick 9 after its observed tick 8 harvest. For learning, reinforce this fallback and the last viable two-request sequence missed in 550 and 14. Retain the existing routing and delivery skills.",
+  "invent": [
+    {
+      "features": [
+        "where(not stone and not reqS,where(a==askS,1,-1),0)",
+        "where((stone or reqS) and not faceL,where((a==left and lx<0) or (a==right and lx>0) or (a==up and ly<0) or (a==down and ly>0),1,-1),0)",
+        "where(faceL and (stone or reqS),where(a==do,1,-1),0)"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not reqW and t+dt+(not stone and not reqS)<=where(faceL,8,6) and (faceL or (not stone and not fw and df>=3 and dl<=2 and ly*lx==0 and ((lx<0 and not wleft) or (lx>0 and not wright) or (ly<0 and not wup) or (ly>0 and not wdown))))",
+      "name": "local_wood_while_waiting",
+      "purpose": "Request stone first and collect nearby local wood while the miner works when the forager is distant. Allow enough time to return to the table.",
+      "reward": "0.25*(a==askS and n_reqS)+0.3*(a==do and n_cut)+where(not faceL and n_faceL,where(n_dt>dt,0.5,where(n_dt==dt,0.2,0)),0)-0.6*(a==askW)",
+      "success": "a==do and n_cut and n_wood and (n_reqS or n_stone)"
+    },
+    {
+      "features": [
+        "where(t==6,where((a==askW and (fw or faceF)) or (a==askS and (ms or faceM)),1,-1),0)",
+        "where(t==7,where((a==askW and reqS) or (a==askS and reqW),1,-1),0)"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and not faceL and dt<=1 and ((t==6 and not reqW and not reqS and (fw or ms or faceF or faceM)) or (t==7 and ((reqW and fw) or (reqS and ms))))",
+      "name": "last_two_requests",
+      "purpose": "With both materials missing, reserve an available or harvesting supplier on tick 7 and switch during the first transfer on tick 8, leaving tick 9 for receipt and tick 10 for crafting.",
+      "reward": "where(t==6,where((a==askW and n_fw) or (a==askS and n_ms),0.3,-0.7),where((a==askW and reqS) or (a==askS and reqW),0,-0.8))",
+      "success": "(t==6 and ((n_reqW and n_fw) or (n_reqS and n_ms))) or (t==7 and ((n_wood and n_reqS) or (n_stone and n_reqW)))"
+    }
+  ],
+  "prediction": "After round 3, greedy crafting by tick 10 will exceed 150 of 1024 fresh layouts, up from 69 at round 0.",
+  "revise": []
+}

@@ -1,0 +1,142 @@
+{
+  "diagnosis": "The latest measured team won 5/16, including 4/8 near and 1/8 far. Joint attacks occurred in 14/16, yet only one of six far joint games was won. Both sampled far losses surrendered the lead at tick 13 before killing an enemy at tick 20. Rear advance and common-target attacks still work. The opportunity is to shorten unsupported exposure and get more allies dealing damage sooner. One far win survived an even worse first exchange, so preserve finishing and late combat. The four newest skills have no reported evaluation yet.",
+  "invent": [
+    {
+      "features": [
+        "(a==5)*(friends==0)",
+        "(a==5)*(friends>0)*(3*ax< -2)",
+        "atk*(friends>=2)",
+        "atk*(shoot>0)*(2*ax>=-1)",
+        "dy*sign(ay)*(abs(ay)>abs(ax))",
+        "(a==4)*(foes>0)*(shoot==0)"
+      ],
+      "gate": "lead and t<11 and prev==5",
+      "name": "rally_turn",
+      "purpose": "Learn when to end a westward withdrawal, resume firing or correct vertical separation as support appears. Avoid immediately undoing a successful retreat.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex))",
+        "(a==prev)*(dx*ex+dy*ey>0)",
+        "(a==2 and prev==3) or (a==3 and prev==2) or (a==4 and prev==5) or (a==5 and prev==4)",
+        "(dx*ex+dy*ey<0)*(2*dist>1)",
+        "(dx*ex+dy*ey>0)*(friends>=2)*(2*dist<=1)"
+      ],
+      "gate": "foes>0 and shoot==0 and (lead==0 or t>=7 or friends>=2)",
+      "name": "direct_entry",
+      "purpose": "Let approaching units learn to close along the larger displacement, maintain productive movement and avoid costly reversals before reaching attack range.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "(atk-max(0,dx*sign(ex)+dy*sign(ey)))*(ax*ex+ay*ey<0)",
+        "atk*(prev<6)*(2*dist>=1)",
+        "(a==prev)*atk*(td==close)",
+        "atk*melee*(3*td<1)",
+        "max(0,dx*ex+dy*ey)*(prev>=6)*(foes>=2)"
+      ],
+      "gate": "stalker and shoot>0 and friends>0",
+      "name": "stalker_fireline",
+      "purpose": "Learn when a Stalker already in range should keep firing instead of advancing past its allies, including while its shields are still healthy.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(4*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay))<=1)",
+        "atk*(th+ts==weak)*(4*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay))<=1)",
+        "atk*(a==prev)*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay)>1)",
+        "atk*(ts==0)*(td==close)"
+      ],
+      "gate": "shoot>1 and friends>=2",
+      "name": "volley_overlap",
+      "purpose": "Learn whether a wounded target is accessible to the visible group using its squared distance from the allied centroid. Allow a switch when the previous target is poorly positioned for concentrated fire.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 on a fresh balanced 16-game sample, I predict 7 wins, approximately 5 near and 2 far. I expect near layouts to remain stronger. Excessive withdrawal could erase the gain by postponing allied attacks, especially with a Zealot lead.",
+  "priority": [
+    {
+      "score": "atk-max(0,dx)",
+      "when": "lead and t==0 and stalker and shoot>0"
+    },
+    {
+      "score": "-2*dx-11e-1*atk-5e-1*(a==1)",
+      "when": "lead and t<5 and (zealot or t>0 or shoot==0) and (friends==0 or (2*ax< -1 and (prev!=5 or friends<2))) and (foes==0 or ex>0) and weak>1"
+    },
+    {
+      "score": "7e-1*atk-6e-1*abs(dx)",
+      "when": "lead and t<10 and prev==5 and friends>=2 and shoot>0"
+    },
+    {
+      "score": "where(t<4,12e-1,6e-1)*dx+3e-1*dy*sign(ay)*(3*abs(ay)>1)-4e-1*(a==1)",
+      "when": "lead==0 and t<9 and foes==0 and shoot==0"
+    },
+    {
+      "score": "11e-1*(dx*ex+dy*ey)+3e-1*(dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex)))-6e-1*(a==1)",
+      "when": "foes>0 and shoot==0 and (lead==0 or t>=5 or ex<=0 or (friends>0 and 2*ax>=-1) or (prev==5 and friends>=2))"
+    },
+    {
+      "score": "-12e-1*max(0,dx)",
+      "when": "stalker and shoot>0 and ex>0 and (lead or (friends>0 and ax<0))"
+    },
+    {
+      "score": "-dx+3e-1*dy*sign(ay)*(4*abs(ay)>1)",
+      "when": "t<16 and friends>=2 and foes>0 and prev>=6 and 3*shield<=1 and 3*ax< -1 and ex>0 and weak>1"
+    },
+    {
+      "score": "atk*(th+ts==weak)*where(weak<=1,1,4e-1)",
+      "when": "shoot>0 and weak<2"
+    },
+    {
+      "score": "atk*(3e-1*(td==close)-4e-1*tx)",
+      "when": "shoot>1 and friends>0 and weak==2"
+    },
+    {
+      "score": "atk*(2e-1*(a==prev)*(5*(th+ts-weak)<=1)-2e-1*max(0,td-close))",
+      "when": "shoot>1 and friends>0 and weak<2 and weak>1"
+    }
+  ],
+  "route": [
+    {
+      "name": "western_lure",
+      "scale": "where(prev==5 and friends>=2,2e-1,where(t>=5 and friends>0,5e-1,1))"
+    },
+    {
+      "name": "rear_advance",
+      "scale": "1"
+    },
+    {
+      "name": "intercept",
+      "scale": "1"
+    },
+    {
+      "name": "shared_reach",
+      "scale": "1"
+    },
+    {
+      "name": "finish_together",
+      "scale": "1"
+    },
+    {
+      "name": "stalker_relief",
+      "scale": "where(4*weak<=3,0,1)"
+    },
+    {
+      "name": "zealot_rotation",
+      "scale": "where(4*weak<=3,0,where(friends>=3,1,7e-1))"
+    },
+    {
+      "name": "approach_lane",
+      "scale": "where(t<9 and 2*dist>1,5e-1,1)"
+    },
+    {
+      "name": "front_target",
+      "scale": "where(weak<=1,6e-1,1)"
+    },
+    {
+      "name": "duel_spacing",
+      "scale": "where(weak<=5e-1,4e-1,1)"
+    }
+  ]
+}

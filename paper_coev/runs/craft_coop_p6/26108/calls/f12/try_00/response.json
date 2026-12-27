@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Greedy wins rose from 150 to 399. All 1024 miners upgrade, opening time for better positioning and parallel forge travel. Yet 347 never mine, and 267 receive iron without forging. Trace 714 shows miner reversals, 73 shows warrior oscillation, and 974 delivers too late. Wins 278 and 928 show that travel during trading works. All 156 overlapping donations lose. Preserve harvesting, upgrades and final forging. Strengthen donor arbitration and destination movement. Excessive reversal penalties could obstruct necessary detours.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "a==10 and not reqW"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "yield_to_forager",
+      "purpose": "Keep warrior wood when both suppliers can serve the miner, especially when the forager has no alternative recipient.",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(abs(mx)>=abs(my) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright))) or (abs(my)>=abs(mx) and ((a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))",
+        "(a==1 and bx==-1 and by==0) or (a==2 and bx==1 and by==0) or (a==3 and by==-1 and bx==0) or (a==4 and by==1 and bx==0)",
+        "(a==1 or a==2) and ((my<0 and (mup or (by==-1 and bx==0))) or (my>0 and (mdown or (by==1 and bx==0))))",
+        "(a==3 or a==4) and ((mx<0 and (mleft or (bx==-1 and by==0))) or (mx>0 and (mright or (bx==1 and by==0))))",
+        "dm==2 and ((a==1 and mx==-2) or (a==2 and mx==2) or (a==3 and my==-2) or (a==4 and my==2))",
+        "a==0"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win",
+      "name": "iron_alignment",
+      "purpose": "Use scarce movable ticks to close the longer axis, bypass obstructions and establish final facing.",
+      "reward": "0-(a==0 or (n_dm==dm and not n_faceM))",
+      "success": "n_faceM and not faceM"
+    },
+    {
+      "features": [
+        "where(tx==ux,abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1),abs(tx)+abs(ux)-abs(tx+(a==1)-(a==2))-abs(ux+(a==1)-(a==2)))",
+        "where(ty==uy,abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1),abs(ty)+abs(uy)-abs(ty+(a==3)-(a==4))-abs(uy+(a==3)-(a==4)))",
+        "(ty==uy and abs(ty)==1 and ((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright))) or (tx==ux and abs(tx)==1 and ((a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)))",
+        "(a==1 and ((tx==-1 and ty==0) or (ux==-1 and uy==0))) or (a==2 and ((tx==1 and ty==0) or (ux==1 and uy==0))) or (a==3 and ((ty==-1 and tx==0) or (uy==-1 and ux==0))) or (a==4 and ((ty==1 and tx==0) or (uy==1 and ux==0)))",
+        "a==0"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_alignment",
+      "purpose": "Aim for an accessible tile beside both stations and maintain the correct approach row or column while trades resolve.",
+      "reward": "0-(a==0)",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "not win and ((role==0 and not near and (cut or (reserve and (wood or fw or not fc)))) or (role==2 and pick and mMove and not faceM and not mi and not iron))",
+      "name": "avoid_retracing",
+      "purpose": "Discourage repeated two-tile cycles during committed travel while allowing reversals that reach the destination.",
+      "reward": "0-(((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and not where(role==0,n_near,n_faceM))",
+      "success": "a>=1 and a<=4 and where(role==0,n_dt<dt,n_dm<dm)"
+    }
+  ],
+  "prediction": "Next-round greedy evaluation will produce at least 470 swords per 1024 plays as fewer double donations and earlier arrivals improve conversion.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "iron_route",
+      "reward": "where(n_mi,1,where(faceM,-1,where(n_faceM,1,dm-n_dm)))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_route",
+      "reward": "where(n_win,1,dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))"
+    }
+  ]
+}

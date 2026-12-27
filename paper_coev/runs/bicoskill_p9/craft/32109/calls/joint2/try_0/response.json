@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Wins rose from 212 to 564. Forge positioning saved 154 and lost 8 in the probe, yet 341 deliveries missed completion. Supplier logits flipped no choices and all 141 overlaps failed. In 218 the miner left the bench on receipt.",
+  "invent": [
+    {
+      "features": [
+        "abs(mx)-abs(mx-(a==2)+(a==1))+abs(my)-abs(my-(a==4)+(a==3))",
+        "db-max(0,abs(bx-(a==2)+(a==1))-1)-max(0,abs(by-(a==4)+(a==3))-1)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown+(bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "(a==11)+(a==6)*(not mw and not reqM)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_staging",
+      "purpose": "Use wood transit time to approach ore while preserving immediate upgrade access.",
+      "reward": "0.2*(dm-n_dm)+0.4*(db-n_db)-0.12-0.3*(mw and not n_pick)+0.9*n_pick",
+      "success": "n_pick and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*(tx==ux)*(abs(ty-uy)==1)*((tx==0)-(tx==(a==2)-(a==1)))+(a==3 or a==4)*(ty==uy)*(abs(tx-ux)==1)*((ty==0)-(ty==(a==4)-(a==3)))",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown+(tx==(a==2)-(a==1) and ty==(a==4)-(a==3))+(ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "(a==1)*(prev==2)+(a==2)*(prev==1)+(a==3)*(prev==4)+(a==4)*(prev==3)",
+        "max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1"
+      ],
+      "gate": "role==0 and (cut or (reserve and wood and (mw or pick))) and not near and not win",
+      "name": "forge_access",
+      "purpose": "Find an accessible approach around stations and escape repeated blocked moves.",
+      "reward": "-0.12-0.55*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "Expect fewer than 70 overlaps and more than 564 swords per 1024 episodes. Miners should move more before upgrading and less afterward, benefiting slowM teams at the cost of occasional delayed upgrades when wood arrives early.",
+  "priority": [
+    {
+      "score": "where(role==1,2*(a==10)-1,1-2*(a==10))",
+      "when": "role!=2 and reqM and not mw and not pick and fw and wood"
+    },
+    {
+      "score": "2*(a==11)-1",
+      "when": "role==2 and mw and bench and not pick"
+    },
+    {
+      "score": "2*(a==6)-1",
+      "when": "role==0 and (mw or pick) and cut and not wood and not reqW and (fw or not fc)"
+    },
+    {
+      "score": "2*(a==7)-1",
+      "when": "role==0 and wood and not iron and not reqI and (mi or (pick and dm<=3))"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "1+wood"
+    }
+  ]
+}

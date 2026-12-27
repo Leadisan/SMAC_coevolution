@@ -1,0 +1,81 @@
+{
+  "diagnosis": "Greedy wins rose from 249 to 595. All 595 equipped arrivals forge, but 319 deliveries still fail. Double donation persists at 130 episodes with zero wins (102, 802). Warrior wall pushing and oscillation strand viable runs (740, 782), while 541 shows late simultaneous exchange can still win. Reliable upgrades (1023) now make miner positioning during the wood wait valuable, especially with slowM. Exploring still loses 64 upgraded miners before extraction. Preserve both successful supply routes and improve their coordination.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "a==7",
+        "a==0 and near",
+        "a>=1 and a<=4 and not near"
+      ],
+      "gate": "role==0 and not win and reqM and not mw and not pick and wood and fw",
+      "name": "single_supplier",
+      "purpose": "Break simultaneous donation ties in favor of the forager, freeing the warrior to move or preorder iron.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft or a==2 and not wright) and ((wup and where(not cut and not reserve,ly<0,min(ty,uy)<-1)) or (wdown and where(not cut and not reserve,ly>0,max(ty,uy)>1)))",
+        "(a==3 and not wup or a==4 and not wdown) and ((wleft and where(not cut and not reserve,lx<0,min(tx,ux)<-1)) or (wright and where(not cut and not reserve,lx>0,max(tx,ux)>1)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "a>=1 and a<=4 and ((tx+(a==1)==(a==2) and ty+(a==3)==(a==4)) or (ux+(a==1)==(a==2) and uy+(a==3)==(a==4)))"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+      "name": "warrior_detour",
+      "purpose": "Escape blocked tree and forge approaches and suppress unproductive reversals.",
+      "reward": "0-(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (n_faceL and not cut))",
+      "success": "a>=1 and a<=4 and ((not cut and n_faceL and not faceL) or (n_near and not near))"
+    },
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "reqM and not mw and a>=1 and a<=4 and abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1 and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))",
+        "bench and a>=1 and a<=4 and (abs(by+(a==3)-(a==4))>1 or abs(bx+(a==1)-(a==2))>1)",
+        "a>=1 and a<=4 and by+(a==3)==(a==4) and bx+(a==1)==(a==2)",
+        "slowM and reqM and not mw and a==0"
+      ],
+      "gate": "role==2 and not win and not pick",
+      "name": "stage_miner",
+      "purpose": "Request promptly, then approach iron while retaining immediate upgrade access. Save scarce post-upgrade moves when slowM is active.",
+      "reward": "where(n_pick,1,where(not reqM and not mw,0-(a!=6),where(mw and bench,-1,where(not n_bench,-1,where(bench,sign(dm-n_dm+n_faceM-faceM),0)))))",
+      "success": "n_pick and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0)",
+        "a==5",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a>=1 and a<=4 and by+(a==3)==(a==4) and bx+(a==1)==(a==2)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==1 or a==2) and ((mup and my<0) or (mdown and my>0))",
+        "(a==3 or a==4) and ((mleft and mx<0) or (mright and mx>0))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "extract_iron",
+      "purpose": "Convert upgrades into earlier mining through directed movement, obstacle avoidance and immediate extraction even on cooldown ticks.",
+      "reward": "where(n_mi,1,where(faceM,-1,where(a>=1 and a<=4 and n_dm==dm and not n_faceM,-1,sign(dm-n_dm+n_faceM-faceM))))",
+      "success": "not mi and n_mi"
+    }
+  ],
+  "prediction": "After three more batches, greedy native sword completion will reach at least 650/1024 on fresh layouts drawn from the same capability mix.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and not fc))",
+      "name": "secure_local_wood_B",
+      "reward": "where(role==0,where(n_cut,1,sign(dl-n_dl+n_faceL-faceL)),where(n_fc,1,where(a>=1 and a<=4 and n_df==df and not n_faceF,-1,sign(df-n_df+n_faceF-faceF))))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc))) and not (near and wood and iron)",
+      "name": "reach_and_hold_forge_B",
+      "reward": "where(near,0-(not n_near),where(a<=4 and n_tx==tx and n_ty==ty,-1,sign(dt-n_dt+((tx==0 and ux==0) or (ty==0 and uy==0))-(not n_near and ((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))))))"
+    },
+    {
+      "gate": "not win and (mw or pick) and ((role==0 and (not wood or not iron)) or (role==1 and fw and not wood))",
+      "name": "complete_orders_B",
+      "reward": "where((not wood and n_wood) or (role==0 and not iron and n_iron),1,0-((a==6 and (wood or (fc and not fw))) or (a==7 and reqW and not wood and not fw and not fc and (cut or reserve)) or (role==0 and mi and not reqI and wood and a!=7)))"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Greedy wins rose to 813/1024 and iron delivery reached 1022. Double donations account for 174 of 211 losses, despite the previous tie rule. Traces 31 and 640 receive iron without forge wood, while 411 and 21 complete complementary transfers. Reliable harvesting now makes simultaneous cuts predictable. Stagger those cuts and strengthen the warrior's conditional donation decision. Preserve immediate solo supply during forager delays and use waiting time to face iron before miner cooldowns. Early iron requests risk expiring before delivery.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "fw*((a==7)-(a==10))",
+        "fw*((a==0)-(a==10))",
+        "fw*((a>=1 and a<=4)-(a==10))"
+      ],
+      "gate": "role==0 and not win and reqM and not mw and not pick and wood",
+      "name": "Conditional warrior donation",
+      "purpose": "Learn opposite donation preferences from frequent solo opportunities and costly ties. Retain the forge log when the forager can supply the miner.",
+      "reward": "where(fw,where(a==10,-1,n_mwQty==1 and n_wood),where(a==10 and n_mwQty==1,1,-1))",
+      "success": "n_mwQty==1 and ((fw and n_wood and a!=10) or (not fw and a==10))"
+    },
+    {
+      "features": [
+        "(a==7)-(a==5)",
+        "(a==0)-(a==5)",
+        "a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not win and reqM and not mw and not pick and not reserve and not cut and faceL and fReady and not fc and faceF",
+      "name": "Stagger simultaneous harvests",
+      "purpose": "When both gatherers face their trees, let the forager harvest first. The warrior can request iron or hold facing, then harvest alongside the forager's donation.",
+      "reward": "where(n_fw and n_faceL and not n_cut,1,-1)",
+      "success": "n_fw and n_faceL and not n_cut"
+    }
+  ],
+  "prediction": "After round 3, at least 900 of 1024 fresh greedy episodes with the same capability mix will forge within 18 ticks.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not cut and not reserve and not (faceL and fReady and not fc and faceF and reqM and not mw and not pick)) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM)))",
+      "name": "Resource approach",
+      "reward": "where(role==0,where(n_cut,1,sign(dl-n_dl)),where(role==1,where(n_fc,1,sign(df-n_df)),where(n_mi,1,sign(dm-n_dm))))"
+    },
+    {
+      "gate": "role==0 and not win and not iron and not reqI and (((mi or (pick and (dm<=2 or t>=8))) and (wood or (not cut and not reserve) or (reqW and fw))) or (reqM and not mw and not pick and ((wood and fw) or (not reserve and not cut and faceL and fReady and not fc and faceF))))",
+      "name": "Timely iron call",
+      "reward": "-1*(pick and not n_reqI and not n_iron)"
+    },
+    {
+      "gate": "not win and ((role==0 and not cut and not reserve and dl==1 and not faceL) or (role==2 and not mi and not iron and dm==1 and not faceM and ((pick and mMove) or (not pick and bench and reqM and not mw))))",
+      "name": "Face the resource",
+      "reward": "where(role==0,n_faceL,n_faceM)"
+    }
+  ]
+}

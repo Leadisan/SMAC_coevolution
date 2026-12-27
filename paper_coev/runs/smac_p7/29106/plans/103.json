@@ -1,0 +1,94 @@
+{
+ "diagnosis": "Wins progressed from 8 to 8 to 9 of 16. Stalker leads improved from 6/8 to 8/8. Their westward withdrawal, rear interception and concentrated attacks remain worth preserving. Zealot leads won only 1/8 despite eight links and seven joint attacks. Far Zealot deaths by tick 12 fell from two to zero, opening a chance to improve the first exchange. Both illustrated losses sacrificed the lead before the first kill. The illustrated win secured that kill one tick before losing the lead. All three Zealot examples advanced east initially despite the existing west preference. The next opportunity is to interrupt exposed melee commitment and bring fresh attackers into range sooner.",
+ "prediction": "For round 3 I forecast 10/16 wins on a balanced fresh sample, approximately 7/8 with Stalker leads and 3/8 with Zealot leads. I expect at least two Zealot leads to move west within their first five decisions and at least three Zealot teams to score the first kill before losing an ally. Confidence is low. The learned rally coefficients have unknown signs, and excessive withdrawal could delay the first kill or expose another ally.",
+ "invent": [
+  {
+   "name": "ContactRelease",
+   "purpose": "Learn to disengage after an exposed first swing while allies are still behind. The existing rally has little opportunity to correct sustained attacking after tick five. Preserve reachable finishes and allow lateral movement toward offset support.",
+   "gate": "lead and zealot and t<10 and x>0.30 and foes>0 and weak>0.65 and (friends==0 or ax< -0.18) and (shoot>0 or prev>=6)",
+   "features": [
+    "(prev>=6)*((a==5)-atk)",
+    "(1-shield)*((a==5)-atk)",
+    "atk*(a==prev)*(th+ts>1.1)",
+    "dy*sign(ay)*min(1,3*abs(ay))",
+    "(a==5)*(friends==0)"
+   ],
+   "reward": "where(t==3,(a==5)-0.55*atk,0)"
+  },
+  {
+   "name": "MeleeEntry",
+   "purpose": "Help fresh melee reinforcements resolve diagonal approaches, avoid immediate reversals and convert movement into their first legal attack. Learn whether a secondary approach direction helps when the group is clustered.",
+   "gate": "zealot and friends>0 and foes>0 and shield>0.35 and prev>=2 and prev<=5 and shoot<=1 and (lead==0 or t>=10 or (t>=3 and ax>= -0.18))",
+   "features": [
+    "atk",
+    "atk*(td<0.2)",
+    "where(abs(ex)>=abs(ey),dy*sign(ey),dx*sign(ex))*(min(abs(ex),abs(ey))>0.1)",
+    "(a==2)*(prev==3)+(a==3)*(prev==2)+(a==4)*(prev==5)+(a==5)*(prev==4)",
+    "(dx*ex+dy*ey>0)*(dx*ax+dy*ay<0)",
+    "(shoot==1)*(dx*ex+dy*ey)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "MeleeRelief",
+   "purpose": "Let a wounded melee fighter briefly yield contact to nearby teammates after attacking, regardless of its starting role. Learn whether preserving its remaining health outweighs another swing. Exclude vulnerable targets because abandoning a finish is costly.",
+   "gate": "zealot and friends>=2 and foes>=2 and prev>=6 and shield<0.15 and hp<0.75 and weak>0.55 and dist<0.38 and (lead==0 or t>=10 or ax>= -0.18)",
+   "features": [
+    "-4*(dx*ex+dy*ey)",
+    "3*(dx*ax+dy*ay)",
+    "atk*(a==prev)",
+    "atk*(th+ts<1)",
+    "(1-hp)*(dx*ex+dy*ey<0)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "ZealotRally",
+   "scale": "where(x<=0.30,0,where(shoot==0,2,where(weak>0.65,where(atk,0,1.7),0)))"
+  },
+  {
+   "name": "MeleeIntercept",
+   "scale": "where(lead and t<10 and (t<3 or friends==0 or ax< -0.18),0,1)"
+  },
+  {
+   "name": "FinishTogether",
+   "scale": "where(lead and zealot and t<10 and x>0.30 and weak>0.65 and (t<3 or friends==0 or ax< -0.18),0,1)"
+  },
+  {
+   "name": "CoveredStep",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and zealot and t<10 and x>0.30 and (t<3 or friends==0 or ax< -0.18) and weak>0.65",
+   "score": "where(a==5,1.25,-1.25)"
+  },
+  {
+   "when": "lead and zealot and t<10 and x<=0.30 and shoot==0 and (friends==0 or ax< -0.18)",
+   "score": "0.65*dy*sign(ay)+0.3*(a==1)-0.5*abs(dx)"
+  },
+  {
+   "when": "zealot and t<15 and shield>0.35 and friends>0 and foes>0 and shoot==0 and (lead==0 or t>=10 or (t>=3 and ax>= -0.18))",
+   "score": "0.75*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))+0.25*(dx*ex+dy*ey)"
+  },
+  {
+   "when": "lead and zealot and t>=3 and t<12 and friends>=2 and ax>= -0.18 and shoot>0 and (hp>=0.75 or weak<=0.65)",
+   "score": "0.45*atk"
+  },
+  {
+   "when": "lead and zealot and t<10 and shoot>0 and weak<=0.65",
+   "score": "0.65*atk*(th+ts<=weak+0.06)"
+  },
+  {
+   "when": "lead==0 and zealot and t<15 and friends>0 and shoot>0 and prev>=2 and prev<=5 and shield>0.35",
+   "score": "0.45*atk"
+  },
+  {
+   "when": "shoot>=2 and friends>0 and weak<=1.2 and (lead==0 or stalker or t>=10 or x<=0.30 or weak<=0.65 or (t>=3 and ax>= -0.18))",
+   "score": "atk*where(th+ts<=weak+0.06,0.28,-0.12)"
+  }
+ ]
+}

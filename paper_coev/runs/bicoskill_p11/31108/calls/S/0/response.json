@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk*(prev < 6)",
+        "atk*max(0,5*(close-0.4))",
+        "where(a == prev and a >= 2 and a <= 5,1,0)",
+        "where(prev < 6,abs(dx*ey-dy*ex),0)"
+      ],
+      "gate": "stalker and t < 24 and shoot > 0 and friends >= 2 and backup >= 1 and shield >= 0.5 and pressure <= 1",
+      "name": "Plant",
+      "purpose": "Once allies arrive alongside healthy Stalkers, take the available opening shot before another approach step consumes firing time or melee space.",
+      "reward": "where(atk,where(prev < 6,0.25,0),where(prev < 6,-0.4,-0.25))",
+      "success": "atk and prev < 6"
+    },
+    {
+      "features": [
+        "atk*ranged",
+        "ranged*where(beside == 0,1,-1)",
+        "melee*min(1,0.5*beside)",
+        "ranged*repeat"
+      ],
+      "gate": "stalker and shoot >= 2 and friends >= 2 and backup >= 1 and weak >= 0.8 and t < 30",
+      "name": "Lance",
+      "purpose": "When allies occupy the front and no easy kill exists, Stalkers exploit armored damage against enemy Stalkers beyond allied melee reach.",
+      "reward": "where(atk,where(ranged,where(prev < 6 and beside == 0,0.3,0),where(beside > 0,-0.12,0)),-0.35)",
+      "success": "atk and ranged and beside == 0"
+    },
+    {
+      "features": [
+        "atk*min(1,0.5*beside)",
+        "atk*(allygap > 0.24)",
+        "dx*where(ex <= 0,1,-1)",
+        "where(a == 4,min(1,0.5*(foes-pressure)),0)"
+      ],
+      "gate": "zealot and t < 24 and shoot == 1 and foes >= 3 and foes > pressure and backup >= 1 and shield >= 0.5 and weak >= 0.8 and ex <= 0.1",
+      "name": "Pass",
+      "purpose": "When a healthy Zealot reaches an already crowded opponent, continue east toward incoming enemies instead of adding another attacker to that contact.",
+      "reward": "where(atk,where(beside >= 2,-0.35,where(beside == 0 and prev < 6,0.15,0)),where(a == 4,-0.15,-0.4))",
+      "success": "a == 4 and backup >= 2 and ex <= 0.1"
+    }
+  ],
+  "counterexample": "Win 5\u2019s unanimous volley could fail if Lance splits damage or Pass bypasses its victim. Plant could strand Stalkers beyond subsequent targets. Ally proximity and previous attack orders establish neither damage nor weapon readiness.",
+  "dependency": "If Fan spreads melee contact, expect earlier Stalker attacks and kills. Removing Fan may reduce Plant and Lance gains but increase Pass opportunities. Compare paired win gains with and without Fan, weighting fresh strata equally.",
+  "deploy": {
+    "gate": "lead == 0 and t < 12 and shoot == 0",
+    "name": "reinforce",
+    "reason": "Reduce direct pursuit where Fan can separate approaching Zealots. Preserve blind movement priority and other approaches. Wider paths risk delaying contact.",
+    "scale": "where(foes == 0 and friends < 4,0,where(zealot and foes > 0 and backup > 0 and abs(ex) >= 0.12 and abs(ey) >= 0.12 and abs(ex*ay-ey*ax) > 0.01,0.55,1))"
+  },
+  "diagnosis": "All 32 reached rear intact, 31 shared targets, yet only 16 won. Win 5 killed at rear, loss 20 seven ticks later. No far team entered first kill intact (Stalker 4/8 wins, Zealot 0/8)."
+}

@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Greedy iron deliveries reached 1024/1024, but only 789 swords followed. Simultaneous donations lost all 158 cases, accounting for two thirds of failures. Traces 539, 436 and 695 spend both logs together. Successful 489 and 609 demonstrate that either supplier works alone. Reliable mining makes preserving forge wood the highest-value improvement. SingleSupplier still penalizes both suppliers for collisions, obscuring who should yield. Trace 666 also exposes a blocked tree approach. Preserve successful forging and exploit supply latency before miner cooldowns begin.",
+  "invent": [
+    {
+      "features": [
+        "fw*((a!=10)-(a==10))",
+        "where(fw,1,-1)*((a>=1 and a<=4)-(a==10))",
+        "where(fw,1,-1)*((a==0 or a==7)-(a==10))",
+        "(a==10)*(not fw and (reserve or not fReady or slowM))"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "WarriorYield",
+      "purpose": "Learn complementary donation choices from both solo and contested supply opportunities. Keep the warrior log whenever the forager can supply immediately.",
+      "reward": "0",
+      "success": "fw and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "(lx==0)*((a==1)-(a==2))*sign(tx+ux)+(ly==0)*((a==3)-(a==4))*sign(ty+uy)",
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and dl>1 and (lx==0 or ly==0) and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown) or (tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)))",
+      "name": "TreeDetour",
+      "purpose": "Step sideways around a blocked direct tree approach, favoring the side clear of the second station.",
+      "reward": "-0.6*(a>=1 and a<=4 and n_lx==lx and n_ly==ly)",
+      "success": "(lx==0 and n_lx!=0) or (ly==0 and n_ly!=0)"
+    },
+    {
+      "features": [
+        "(a==7)-(a==0)",
+        "(a==7)*(mi or faceM)",
+        "(a==7)*(reqW and fw)"
+      ],
+      "gate": "role==0 and not iron and not reqI and (wood or (fw and reqW)) and (mi or (pick and dm<=3))",
+      "name": "IronCall",
+      "purpose": "Have the iron request ready by mining, including during a pending replacement wood transfer.",
+      "reward": "-0.45*((mi or n_mi) and not n_reqI and not n_iron)",
+      "success": "n_reqI and (mi or n_mi)"
+    }
+  ],
+  "prediction": "Fresh greedy evaluation at the measured settings will exceed 850 swords per 1024 plays through fewer simultaneous donations. The main risk is that a hesitant forager delays the upgrade when the warrior yields, especially with slowM.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "SingleSupplier",
+      "reward": "where(role==0 and fw,where(a==10,-1,where(n_mwQty==1 and n_wood,1,-0.2)),where(a==10 and n_mw,0.7,-0.25))"
+    },
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "BenchFootwork",
+      "reward": "where(not n_bench,where(n_mw,-1,-0.45),(0.2+0.15*slowM)*(dm-n_dm)+0.18*(n_faceM-faceM))"
+    }
+  ]
+}

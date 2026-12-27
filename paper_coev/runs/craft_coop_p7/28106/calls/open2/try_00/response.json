@@ -1,0 +1,140 @@
+{
+  "diagnosis": "Warm-start greedy wins 127/1024. Of 1011 upgrades, 618 never reach mining. Another 224 deliveries fail to become swords. Trace 459 shows miner oscillation, 279 shows forge oscillation, and 1011 loses both wood donations simultaneously. All 101 overlapping donations lose. Successful 656 and 173 demonstrate complementary supply routes. Round-one learning is unmeasured. Faster mining should increase the value of early iron requests, replacement wood and precise forge positioning. Preserve both donors and the reliable final forge action.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 or a==2) and mx==0 and (where(my<0,mup,mdown) or (bx==0 and by*my>0 and abs(by)<abs(my)))",
+        "(a==3 or a==4) and my==0 and (where(mx<0,mleft,mright) or (by==0 and bx*mx>0 and abs(bx)<abs(mx)))",
+        "(bx==mx and mx==(a==2)-(a==1) and by*my>0 and abs(by)<abs(my)) or (by==my and my==(a==4)-(a==3) and bx*mx>0 and abs(bx)<abs(mx))",
+        "where(abs(mx)>abs(my),((a==2)-(a==1))*sign(mx),((a==4)-(a==3))*sign(my))"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win",
+      "name": "ore_clearance",
+      "purpose": "Learn to leave blocked ore approaches and avoid entering a line obstructed by the miner's table.",
+      "reward": "0-((n_mx==0 and n_bx==0 and n_by*n_my>0 and abs(n_by)<abs(n_my)) or (n_my==0 and n_by==0 and n_bx*n_mx>0 and abs(n_bx)<abs(n_mx)))",
+      "success": "not faceM and n_faceM"
+    },
+    {
+      "features": [
+        "where(ty==uy,abs(ty+(a==3)-(a==4))==1 and abs(tx+ux+2*((a==1)-(a==2)))==1,abs(tx+(a==1)-(a==2))==1 and abs(ty+uy+2*((a==3)-(a==4)))==1)",
+        "where(ty==uy,abs(ty)-abs(ty+(a==3)-(a==4)),abs(tx)-abs(tx+(a==1)-(a==2)))*where((ty==0 and uy==0) or (tx==0 and ux==0),-1,1)",
+        "((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0)"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_access",
+      "purpose": "Learn which side of the station pair permits docking and make progress around occupied station tiles.",
+      "reward": "dt-n_dt+((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "where(faceF,a==5,(a==1)*(fx<0)*(1-fleft)+(a==2)*(fx>0)*(1-fright)+(a==3)*(fy<0)*(1-fup)+(a==4)*(fy>0)*(1-fdown))",
+        "((a==1 or a==2) and fx==0 and where(fy<0,fup,fdown)) or ((a==3 or a==4) and fy==0 and where(fx<0,fleft,fright))",
+        "(a==5)*slowF"
+      ],
+      "gate": "role==1 and fReady and not fc and not win",
+      "name": "forager_access",
+      "purpose": "Recover delayed or obstructed forager harvests before the second wood becomes critical.",
+      "reward": "where(n_fc,1,where(df==n_df,n_faceF-faceF,df-n_df))",
+      "success": "not fc and n_fc"
+    },
+    {
+      "features": [
+        "abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4))==0 or abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4))==0",
+        "(a==1 or a==2) and lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))",
+        "(a==3 or a==4) and ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))"
+      ],
+      "gate": "role==0 and not cut and not reserve and not faceL and not win",
+      "name": "tree_station_bypass",
+      "purpose": "Recognize station collisions while the warrior still needs the local tree, before forge positioning activates.",
+      "reward": "0-(a>=1 and a<=4 and n_dl==dl and not n_faceL)",
+      "success": "not faceL and n_faceL"
+    },
+    {
+      "features": [
+        "(a==6)*(fw or (fReady and df<=2))",
+        "(a==6)*reqI*mi",
+        "(a==7)*reqW*(not fw)*(not mi)",
+        "(a==6)*slowF*(not fReady)"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "replacement_delivery",
+      "purpose": "Learn replacement wood timing after miner supply, including switching back to wood during incoming iron delivery.",
+      "reward": "n_wood",
+      "success": "not wood and n_wood and n_fc and not n_fw"
+    }
+  ],
+  "prediction": "After round two, greedy mining should exceed 500/1024 and swords exceed 200/1024 on fresh layouts. Regression is plausible if stronger direct approaches amplify obstacle stalls or iron requests cancel pending replacement wood.",
+  "priority": [
+    {
+      "score": "1.1*(a==6)",
+      "when": "role==2 and not pick and not mw and not reqM and not win"
+    },
+    {
+      "score": "0-1.25*(abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick and (wood or fw)"
+    },
+    {
+      "score": "where(fw,-1.25,1.15)*(a==10)",
+      "when": "role==0 and reqM and wood and not mw and not pick"
+    },
+    {
+      "score": "1.25*((a==10)-(a==8))",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "1.2*(a==8)",
+      "when": "role==1 and fw and reqW and (mw or pick) and not wood"
+    },
+    {
+      "score": "0-1.2*(a==6)",
+      "when": "role==0 and not win and ((fc and not fw) or (not reserve and not cut and (mw or pick)))"
+    },
+    {
+      "score": "1.2*(a==6)",
+      "when": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not reqW and (not reqI or mi or iron) and (fw or (fReady and df<=3) or (reqI and mi))"
+    },
+    {
+      "score": "1.25*(a==7)",
+      "when": "role==0 and not win and not iron and not reqI and (mi or (pick and dm<=3 and (wood or (not reserve and not cut) or (reqW and fw) or (fc and not fw))))"
+    },
+    {
+      "score": "0-1.15*(a==7)",
+      "when": "role==0 and reqW and not wood and not fw and not fc and (cut or reserve) and not mi"
+    },
+    {
+      "score": "0-1.15*(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (cut or (reserve and (wood or fw or not fc)))"
+    }
+  ],
+  "route": [
+    {
+      "name": "ore_approach",
+      "scale": "where(faceM,1.25,where((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))),0.45,1.35))"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(wood or fw,0.65,where(slowM,1.35,1))"
+    },
+    {
+      "name": "exclusive_supply",
+      "scale": "where(role==0 and fw,0.5,1.2)"
+    },
+    {
+      "name": "warrior_harvest",
+      "scale": "where(faceL,1.1,1.25)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near,1,where((tx==0 and ux==0) or (ty==0 and uy==0),0.8,1.35))"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(not wood and (cut or reserve) and not fc and not mi,0.7,1.15)"
+    },
+    {
+      "name": "obstacle_recovery",
+      "scale": "where((role==2 and pick and dm==1) or (role==1 and df==1) or (role==0 and not cut and dl==1),0.6,1.25)"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "diagnosis": "Round 2 won 5/16 despite 14 joint attacks. Near Stalker leads retained 3/4 wins, but far Stalker leads converted none of three joint attacks. Both Zealot groups finally won once. Their opening eastward charge still exposes them before reinforcements arrive. Preserve coordinated fire and the Stalker opening shot. Bring first contact west and let depleted fighters yield briefly. Excessive retreat risks losing attack time.",
+  "invent": [
+    {
+      "features": [
+        "(atk+dx)*where(friends==0,1,2*(max(abs(ax),abs(ay))-dist))",
+        "(a==5)*(shoot==0)*(prev<6)",
+        "atk*(friends>=2)*(ax*ax+ay*ay<0.12)",
+        "dy*sign(ay)*(ay*ey<0)"
+      ],
+      "gate": "lead and t<10 and foes>0 and x>0.26",
+      "name": "SupportMargin",
+      "purpose": "Learn when enemy contact is imminent relative to reinforcement distance, and turn from withdrawal to fighting as that margin changes.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "(prev==4 or prev==5)*dy*sign(ey)+(prev==2 or prev==3)*dx*sign(ex)",
+        "(a==prev)*(ax*ex+ay*ey>0)",
+        "(dx*ex+dy*ey>0)*(abs(ex-0.2*dx)+abs(ey-0.2*dy)<0.24)",
+        "(dx*ax+dy*ay<0)*(dx*ex+dy*ey>0)"
+      ],
+      "gate": "zealot and shoot==0 and foes>0 and friends>0 and dist<0.55 and (lead==0 or t>=7 or ax>= -0.25)",
+      "name": "MeleeCorner",
+      "purpose": "Help approaching Zealots turn around congestion and enter melee range after an unsuccessful straight approach. The projected step is approximate.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "(prev>=6)*(dx*ex+dy*ey<0)*((ex-0.2*dx)*(ex-0.2*dx)+(ey-0.2*dy)*(ey-0.2*dy)<0.4)",
+        "(prev>=6)*(dx*ex+dy*ey<0)*(dist<0.25)",
+        "atk*(prev>=2 and prev<=5)*(dist>0.28)",
+        "(prev>=6)*(friends>0)*(dx*ax+dy*ay<0)"
+      ],
+      "gate": "stalker and shoot>0 and close<0.55 and weak>0.5 and (lead==0 or t>=7 or friends>=2)",
+      "name": "RangeReserve",
+      "purpose": "Learn separation moves that approximately retain firing range, followed by renewed attacks. Previous commands provide an imperfect firing timing cue.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 I forecast 6/16 wins on a fresh balanced sample, including at least two Zealot-lead wins and at least two near Stalker-lead wins. I expect fewer than four leads dead by tick 12. The largest uncertainty is whether earlier withdrawal improves the first kill exchange.",
+  "priority": [
+    {
+      "score": "1.25*(a==5)-1.25*(a==4 or atk)-0.45*(a==1)+0.35*dy*sign(ay)*(abs(ay)>0.35)",
+      "when": "lead and t<7 and x>0.32 and weak>0.55 and (friends==0 or ax< -0.32 or (friends<2 and ax< -0.12)) and (zealot or t>0 or shoot==0)"
+    },
+    {
+      "score": "0.65*atk",
+      "when": "lead and stalker and t==0 and shoot>0"
+    },
+    {
+      "score": "1.05*dx+0.25*dy*sign(0.5-y)*(abs(y-0.5)>0.1)",
+      "when": "lead==0 and t<9 and foes==0 and x<0.46"
+    },
+    {
+      "score": "0.8*(dx*ex+dy*ey)+0.38*(dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex)))",
+      "when": "foes>0 and shoot==0 and friends>0 and (lead==0 or t>=7 or x<=0.32 or (friends>=2 and ax>= -0.32))"
+    },
+    {
+      "score": "atk*(0.28+0.24*(prev<6)+0.44*(weak<=0.6))",
+      "when": "shoot>0 and (lead==0 or t>=7 or weak<=0.55 or x<=0.32 or (friends>=2 and ax>= -0.32))"
+    },
+    {
+      "score": "atk*(0.44*(th+ts<=weak+0.06)-0.6*min(1,th+ts-weak)-0.35*tx-0.18*(td-close))",
+      "when": "shoot>=2 and (friends>0 or t>=7)"
+    },
+    {
+      "score": "0.85*(dx*sign(ax)*(abs(ax)>=abs(ay))+dy*sign(ay)*(abs(ay)>abs(ax)))-0.55*(dx*ex+dy*ey)-0.65*atk",
+      "when": "prev>=6 and foes>0 and weak>0.6 and shield<0.18 and friends>=2 and ax*ex+ay*ey< -0.01 and (stalker or hp<0.8)"
+    }
+  ],
+  "route": [
+    {
+      "name": "RearAdvance",
+      "scale": "1.15"
+    },
+    {
+      "name": "SupportedApproach",
+      "scale": "where(lead and t<7 and x>0.32 and ax< -0.32,0.2,1)"
+    },
+    {
+      "name": "SupportedFire",
+      "scale": "where(prev>=6 and shield<0.18 and weak>0.6 and friends>=2 and ax*ex+ay*ey< -0.01,0.45,1)"
+    },
+    {
+      "name": "FrontlineRelief",
+      "scale": "where(hp<0.8 and prev>=6,1.25,1)"
+    },
+    {
+      "name": "SharedTarget",
+      "scale": "where(weak<0.8,1.15,1)"
+    }
+  ]
+}

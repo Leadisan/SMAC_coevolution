@@ -1,0 +1,94 @@
+{
+  "diagnosis": "Greedy reached both materials by tick nine in 288/1024 plays but never crafted. In 784, the tick-seven request switch correctly overlapped wood delivery, stone arrived on tick eight, then the warrior moved twice. Exploring 42 used the same handoff and eventually crafted. Greedy 421 switched requests repeatedly, while 998 and 837 show suppliers repeatedly moving without harvesting. Immediately exploit overlapping transfers and craft at the first opportunity. For learning, give these decisions distinct action features and reinforce completed transitions, including supplier collection.",
+  "invent": [
+    {
+      "features": [
+        "2*where(faceF,a==5,(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown))-1",
+        "2*(a==5)-1",
+        "df==1 and ((a==1 and fx<0) or (a==2 and fx>0) or (a==3 and fy<0) or (a==4 and fy>0))",
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)"
+      ],
+      "gate": "role==1 and not fw and not wood and not win and t<8",
+      "name": "forager_collect",
+      "purpose": "Approach the tree, turn into it when adjacent, then harvest immediately.",
+      "reward": "0.75*n_fw+0.25*(n_faceF-faceF)",
+      "success": "a==5 and n_fw"
+    },
+    {
+      "features": [
+        "2*where(faceM,a==5,(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))-1",
+        "2*(a==5)-1",
+        "dm==1 and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)"
+      ],
+      "gate": "role==2 and not ms and not stone and not win and t<8",
+      "name": "miner_collect",
+      "purpose": "Secure the mandatory stone early enough for delivery and crafting.",
+      "reward": "0.75*n_ms+0.25*(n_faceM-faceM)",
+      "success": "a==5 and n_ms"
+    },
+    {
+      "features": [
+        "2*(a==8)-1"
+      ],
+      "gate": "not win and t<9 and ((role==1 and fw and reqW and not wood) or (role==2 and ms and reqS and not stone))",
+      "name": "send_on_request",
+      "purpose": "Deliver against the active request even while the warrior changes it.",
+      "reward": "0.6*(a==8 and ((role==1 and n_wood) or (role==2 and n_stone)))",
+      "success": "a==8 and ((role==1 and n_wood) or (role==2 and n_stone))"
+    },
+    {
+      "features": [
+        "2*where(reqW or reqS,where(fw or ms,(reqW and a==7) or (reqS and a==6),a!=6 and a!=7),where(ms or (not fw and dm-faceM<=df-faceF),a==7,a==6))-1",
+        "2*((reqW and fw and a==7) or (reqS and ms and a==6))-1",
+        "(a==6 or a==7) and not reqW and not reqS",
+        "(reqW and not fw and ms and a==7) or (reqS and not ms and fw and a==6)"
+      ],
+      "gate": "role==0 and not wood and not stone and not win and t<8",
+      "name": "pipeline_requests",
+      "purpose": "Request the supplier likely to finish first. Preserve the request while both are empty and switch as soon as either is stocked, allowing simultaneous receipt and ordering.",
+      "reward": "0.25*((a==6 or a==7) and not reqW and not reqS)+0.65*((a==7 and reqW and n_wood) or (a==6 and reqS and n_stone))-0.2*((reqW or reqS) and not fw and not ms and (a==6 or a==7))",
+      "success": "(a==7 and reqW and n_wood and n_reqS) or (a==6 and reqS and n_stone and n_reqW)"
+    },
+    {
+      "features": [
+        "2*where(near,a==0 or a>=5,(a==1 and tx<-1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty<-1 and not wup) or (a==4 and ty>1 and not wdown))-1",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "not wood and not cut and not fw and dl==1 and (stone or reqS) and ((a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0))",
+        "near and a==0 and ((reqW and not wood) or (reqS and not stone))"
+      ],
+      "gate": "role==0 and not win and t<9 and (not near or not wood or not stone)",
+      "name": "table_position",
+      "purpose": "Use travel time between requests to reach crafting range and stay there. Recognize adjacent local wood as an alternative while waiting for stone.",
+      "reward": "-0.3*(near and not n_near)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "2*where(wood and stone,a==9,where(not wood and not cut and faceL,a==5,where(wood,a==7,a==6)))-1",
+        "2*(a==9)-1",
+        "2*(a==5)-1",
+        "(a==6 and stone) or (a==7 and wood)"
+      ],
+      "gate": "role==0 and not win and ((wood and stone and near) or (t<8 and ((wood and not stone and not reqS) or (stone and not wood and not reqW))) or (t<9 and not wood and not cut and faceL and not (reqW and fw)))",
+      "name": "complete_warrior_step",
+      "purpose": "Share a productive interaction feature across local harvesting, ordering the remaining material and crafting so frequent intermediate successes can help train the rare finish.",
+      "reward": "n_win+0.7*(a==5 and not cut and n_cut)+0.35*((a==6 and stone and not reqW and n_reqW) or (a==7 and wood and not reqS and n_reqS))",
+      "success": "n_win"
+    },
+    {
+      "features": [
+        "2*(a==9)-1",
+        "(a>=1 and a<=4)",
+        "a==0"
+      ],
+      "gate": "role==0 and near and wood and stone and not win",
+      "name": "craft_now",
+      "purpose": "Give the warrior a dedicated final decision whenever crafting is legal, including the last tick.",
+      "reward": "-0.2*(not n_win)",
+      "success": "a==9 and n_win"
+    }
+  ],
+  "prediction": "After three PPO batches, greedy play will craft at least 50 swords in 1024 fresh layouts, up from zero.",
+  "revise": []
+}

@@ -1,0 +1,38 @@
+{
+  "diagnosis": "If supply and mining accelerate, the warrior has less time to arrange iron delivery. Trace 830 already demonstrates switching requests during wood receipt. Trace 234 mines without a timely iron request, while 136 shows repeated blocked moves. Preserve the learned supply priorities and forge positioning. Target request timing and movement reversals that can survive collision avoidance.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==3 or a==4) and ((prev==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (prev==2 and where(role==0,wright,where(role==1,fright,mright))))",
+        "(a==1 or a==2) and ((prev==3 and where(role==0,wup,where(role==1,fup,mup))) or (prev==4 and where(role==0,wdown,where(role==1,fdown,mdown))))"
+      ],
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1))",
+      "name": "B_route_recovery",
+      "purpose": "Break immediate backtracking and learn perpendicular escapes from blocked approaches across all three rooms.",
+      "reward": "-0.2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "(role==0 and (n_near or n_faceL)) or (role==1 and n_faceF) or (role==2 and n_faceM)"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw and (t>=6 or mi or (pick and dm<=3))",
+        "a==7 and not reqI and t>=6",
+        "a==7 and pick and faceM",
+        "a==6 and reqI and wood"
+      ],
+      "gate": "role==0 and not iron and not win and (mw or pick) and (wood or (reqW and fw))",
+      "name": "B_transfer_timing",
+      "purpose": "Use the wood receipt tick to request iron and preserve the final useful delivery window when mining finishes early.",
+      "reward": "0.55*(reqW and fw and n_wood and n_reqI)+0.35*(not reqI and n_reqI and mi)",
+      "success": "reqW and fw and n_wood and n_reqI"
+    }
+  ],
+  "prediction": "On matched fresh layouts with slowM=1, round 3 will increase the fraction of plays mined by tick 15 that deliver iron by tick 16 relative to round 2.",
+  "revise": [
+    {
+      "gate": "role==0 and not iron and not win and (mi or (pick and dm<=3) or ((mw or pick) and t>=6)) and (wood or (reqW and fw) or (fc and not fw and not cut))",
+      "name": "B_iron_window",
+      "reward": "0.6*n_iron-0.2*(not n_reqI and not n_iron and (wood or n_wood or mi))"
+    }
+  ]
+}

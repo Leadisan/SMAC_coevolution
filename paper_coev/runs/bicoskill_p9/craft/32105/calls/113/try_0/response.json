@@ -1,0 +1,76 @@
+{
+  "diagnosis": "All miners upgraded, but simultaneous wood deliveries lost all 145 episodes, nearly half the failures. The successful relay in 547 preserved forge wood. In 957 duplicate delivery stranded iron. Repeated movement in 84 and 647 suggests blocked paths.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1,-1)*(1-2*(a==giveM))",
+        "fw*(a>=left and a<=down)",
+        "fw*(a==askI)"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "single_supplier",
+      "purpose": "Let a ready forager supply the miner while the warrior retains forge wood. Dispatch immediately when alone.",
+      "reward": "where(fw and a==giveM,-1,n_mwQty==1)",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "a==where(role==0,wdir,mdir)",
+        "a>=left and a<=down and ((a<=right)!=(where(role==0,wdir,mdir)<=right))",
+        "(a==left)*where(role==0,wleft,mleft)+(a==right)*where(role==0,wright,mright)+(a==up)*where(role==0,wup,mup)+(a==down)*where(role==0,wdown,mdown)"
+      ],
+      "gate": "(role==0 and not win and not near and where(wdir==left,wleft,where(wdir==right,wright,where(wdir==up,wup,wdown)))) or (role==2 and pick and mMove and not mi and not iron and where(mdir==left,mleft,where(mdir==right,mright,where(mdir==up,mup,mdown))))",
+      "name": "wall_recovery",
+      "purpose": "Learn clear sideways moves when facing a wall during gathering or station approach.",
+      "reward": "-(a==where(role==0,wdir,mdir))",
+      "success": "where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    }
+  ],
+  "prediction": "On fresh layouts, expect overlap below 8% and completion above 75%, with slightly later average upgrades under slowF if warriors become overly cautious. Expect fewer consecutive blocked moves, especially after miner upgrades.",
+  "priority": [
+    {
+      "score": "1-2*(a==giveM)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "(a==giveM)-(a==giveW)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "a==giveM",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick"
+    },
+    {
+      "score": "a==askI",
+      "when": "role==0 and wood and not iron and not reqI and (mi or (pick and dm<=2))"
+    },
+    {
+      "score": "where(faceL,a==do,((a==right)-(a==left))*lx+((a==down)-(a==up))*ly)",
+      "when": "role==0 and not cut and dl==1 and (not reserve or (fc and not fw and not wood))"
+    },
+    {
+      "score": "where(faceM,a==do,((a==right)-(a==left))*mx+((a==down)-(a==up))*my)",
+      "when": "role==2 and pick and not mi and not iron and dm==1"
+    },
+    {
+      "score": "-((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown))",
+      "when": "role==0 and not near and not win"
+    },
+    {
+      "score": "-((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or (bx==(a==right)-(a==left) and by==(a==down)-(a==up)))",
+      "when": "role==2 and pick and mMove and dm>1 and not mi and not iron"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "role==0 and not win and (cut or (wood and (mw or pick)) or (reserve and (wood or fw or not fc)))",
+      "name": "forge_approach"
+    }
+  ],
+  "route": [
+    {
+      "name": "forge_approach",
+      "scale": "1+(reqM and wood and fw and not near and a>=left and a<=down)"
+    }
+  ]
+}

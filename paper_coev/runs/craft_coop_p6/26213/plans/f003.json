@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy delivered 928 irons but forged 442 swords, with every timely two-material arrival converting. Earlier positioning and trade skills should make precise forge access more valuable. Trace 992 oscillates after delivery, 989 stalls against a forager wall, and 754 exposes a station-blocked tree. Overlapping donations lost all 132 games. Preserve supplier priority and strengthen individual credit. The main risk is rewarding repeated detours or replacing requests before delayed suppliers deliver.",
+  "invent": [
+    {
+      "features": [
+        "abs(ty)+abs(ux)<=abs(uy)+abs(tx) and ((a==1 and ux<0) or (a==2 and ux>0) or (a==3 and ty<0) or (a==4 and ty>0))",
+        "abs(uy)+abs(tx)<=abs(ty)+abs(ux) and ((a==1 and tx<0) or (a==2 and tx>0) or (a==3 and uy<0) or (a==4 and uy>0))"
+      ],
+      "gate": "role==0 and not win and not near and abs(ty-uy)==1 and abs(tx-ux)==1 and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_corners",
+      "purpose": "Approach either accessible shared corner when diagonal stations obstruct direct progress.",
+      "reward": "min(abs(ty)+abs(ux),abs(uy)+abs(tx))-min(abs(n_ty)+abs(n_ux),abs(n_uy)+abs(n_tx))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "fx==0 and where(fy<0,fup,fdown) and ((a==1 and not fleft) or (a==2 and not fright))",
+        "fy==0 and where(fx<0,fleft,fright) and ((a==3 and not fup) or (a==4 and not fdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==1 and fReady and not fc and df>1",
+      "name": "forager_detour",
+      "purpose": "Escape aligned walls without collecting progress rewards for returning to the obstruction.",
+      "reward": "((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))-2*(n_df>1 and ((n_fx==0 and where(n_fy<0,n_fup,n_fdown)) or (n_fy==0 and where(n_fx<0,n_fleft,n_fright))))",
+      "success": "df<n_df and ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))"
+    },
+    {
+      "features": [
+        "mx==0 and where(my<0,mup,mdown) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and where(mx<0,mleft,mright) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not win and dm>1",
+      "name": "miner_detour",
+      "purpose": "Spend scarce upgraded movement ticks clearing walls on the iron route.",
+      "reward": "((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)))-2*(n_dm>1 and ((n_mx==0 and where(n_my<0,n_mup,n_mdown)) or (n_my==0 and where(n_mx<0,n_mleft,n_mright))))",
+      "success": "dm<n_dm and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)))"
+    },
+    {
+      "features": [
+        "a==7 and not iron and (mi or (pick and faceM)) and (wood or not fw or reqW)",
+        "a==6 and not wood and (cut or reserve) and (fw or (fReady and faceF)) and (iron or (mi and reqI) or (not mi and not faceM))",
+        "a==7 and reqW and fw and not iron",
+        "a==6 and reqI and mi and not wood and (cut or reserve)"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (mi or (pick and faceM) or fw or (fReady and faceF)) and (not iron or not wood)",
+      "name": "ready_supplier",
+      "purpose": "Queue the available material during travel and switch requests on actual transfer opportunities when teammate speeds differ.",
+      "reward": "-((n_mi and not n_reqI and not (n_fw and n_reqW)) or (n_fw and not n_wood and (cut or reserve) and not n_reqW and not (n_mi and n_reqI)))",
+      "success": "(not iron and n_iron and (n_wood or n_reqW)) or (not wood and n_wood and (n_iron or n_reqI))"
+    }
+  ],
+  "prediction": "On the next comparable 1024 greedy plays, at least 65% of episodes delivering iron will forge by tick 17, versus 47.6% at warm start.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,where(a==10,-1,0),where(a==10,1,-1))"
+    },
+    {
+      "gate": "role==0 and not win and not cut and not wood and (not reserve or (fc and not fw)) and dl>1 and ((ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx*lx>0 and abs(tx)<abs(lx)) or (uy==0 and ux*lx>0 and abs(ux)<abs(lx)))) or (lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty*ly>0 and abs(ty)<abs(ly)) or (ux==0 and uy*ly>0 and abs(uy)<abs(ly)))))",
+      "name": "tree_bypass",
+      "reward": "where(n_lx!=0 and n_ly!=0,0,-1)"
+    },
+    {
+      "gate": "role==0 and not cut and not wood and not win and (not reserve or (fc and not fw))",
+      "name": "local_wood",
+      "reward": "where(n_cut,1,where(n_dl>1 and ((n_ly==0 and (where(n_lx<0,n_wleft,n_wright) or (n_ty==0 and n_tx*n_lx>0 and abs(n_tx)<abs(n_lx)) or (n_uy==0 and n_ux*n_lx>0 and abs(n_ux)<abs(n_lx)))) or (n_lx==0 and (where(n_ly<0,n_wup,n_wdown) or (n_tx==0 and n_ty*n_ly>0 and abs(n_ty)<abs(n_ly)) or (n_ux==0 and n_uy*n_ly>0 and abs(n_uy)<abs(n_ly))))),-1,where(n_dl>dl and (lx==0 or ly==0),0,dl-n_dl+n_faceL-faceL)))"
+    }
+  ]
+}

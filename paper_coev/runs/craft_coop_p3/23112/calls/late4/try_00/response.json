@@ -1,0 +1,33 @@
+{
+  "diagnosis": "Greedy won 1018/1024. In 124 and 95 the equipped warrior repeatedly walked into its uncut tree. In 961 and 300 both suppliers spent tick 7 turning, harvested on tick 8 and delivered the last material too late. Preserve the successful delivery switches seen in 575. Immediately reuse learned directional preferences for tree bypasses and earlier supplier alignment. Train the new alignment feature on both setup moves and successful facing approaches.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,where(fx==0 or abs(fy)==1,where(fy<0,a==up and not fup,a==down and not fdown),where(fx<0,a==left and not fleft,a==right and not fright)),where(mx==0 or abs(my)==1,where(my<0,a==up and not mup,a==down and not mdown),where(mx<0,a==left and not mleft,a==right and not mright)))"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and df<=3 and max(abs(fx),abs(fy))==2) or (role==2 and not stone and not ms and dm<=3 and max(abs(mx),abs(my))==2))",
+      "name": "straight_harvest_approach",
+      "purpose": "At offsets of two squares by one, clear the shorter axis first. The next move can reach harvesting position already facing the resource, saving a tick.",
+      "reward": "0.45*where(role==1,df==3 and n_df==2 and ((n_fx==0 and not where(n_fy<0,n_fup,n_fdown)) or (n_fy==0 and not where(n_fx<0,n_fleft,n_fright))),dm==3 and n_dm==2 and ((n_mx==0 and not where(n_my<0,n_mup,n_mdown)) or (n_my==0 and not where(n_mx<0,n_mleft,n_mright))))",
+      "success": "(role==1 and df==2 and n_faceF) or (role==2 and dm==2 and n_faceM)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play will craft at least 1020 swords per 1024 fresh layouts.",
+  "revise": [
+    {
+      "gate": "role==0 and not near and not win and not (wood and not cut and dl==1 and ((ly*ty>1 and abs(tx)==1) or (lx*tx>1 and abs(ty)==1)))",
+      "name": "table_approach",
+      "reward": "0.25*(dt-n_dt)-0.65*((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown))"
+    },
+    {
+      "gate": "not win and ((role==0 and where(wood and not cut and dl==1 and ly*ty+lx*tx>1,ly==0 and ty!=0 and not where(ty<0,wup,wdown),abs(ty)>1 and (abs(tx)<=1 or ((where(tx<0,wleft,wright) or prev==where(tx<0,right,left)) and not where(ty<0,wup,wdown))))) or (role==1 and not wood and not fw and not faceF and fy!=0 and (fx==0 or ((where(fx<0,fleft,fright) or prev==where(fx<0,right,left) or (abs(fy)==1 and abs(fx)==2)) and not where(fy<0,fup,fdown)))) or (role==2 and not stone and not ms and not faceM and my!=0 and (mx==0 or ((where(mx<0,mleft,mright) or prev==where(mx<0,right,left) or (abs(my)==1 and abs(mx)==2)) and not where(my<0,mup,mdown)))))",
+      "name": "vertical_route",
+      "reward": "0"
+    },
+    {
+      "gate": "not win and ((role==0 and where(wood and not cut and dl==1 and ly*ty+lx*tx>1,lx==0 and tx!=0 and not where(tx<0,wleft,wright),abs(tx)>1 and (abs(ty)<=1 or ((where(ty<0,wup,wdown) or prev==where(ty<0,down,up)) and not where(tx<0,wleft,wright))))) or (role==1 and not wood and not fw and not faceF and fx!=0 and (fy==0 or ((where(fy<0,fup,fdown) or prev==where(fy<0,down,up) or (abs(fx)==1 and abs(fy)==2)) and not where(fx<0,fleft,fright)))) or (role==2 and not stone and not ms and not faceM and mx!=0 and (my==0 or ((where(my<0,mup,mdown) or prev==where(my<0,down,up) or (abs(mx)==1 and abs(my)==2)) and not where(mx<0,mleft,mright)))))",
+      "name": "horizontal_route",
+      "reward": "0"
+    }
+  ]
+}

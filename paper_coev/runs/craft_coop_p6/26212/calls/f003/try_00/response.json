@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Warm-start greedy play delivered iron in 897 episodes but forged only 352 swords. All timely arrivals with materials converted. Traces 61 and 576 show station collisions, 1014 shows stalled forge travel, and 428 shows a double donation. Successful traces 925 and 45 demonstrate both supply orders. Earlier training may now permit more parallel travel and miner positioning, but no intermediate gains are measured. Preserve supplier coordination and strengthen obstacle bypass, bench staging and timely requests. The main risk is delaying iron requests while waiting for replacement wood from a slow forager.",
+  "invent": [
+    {
+      "features": [
+        "lx==0 and (a==1 and not wleft or a==2 and not wright) or ly==0 and (a==3 and not wup or a==4 and not wdown)",
+        "a==1 and min(tx,ux)<0 or a==2 and max(tx,ux)>0 or a==3 and min(ty,uy)<0 or a==4 and max(ty,uy)>0",
+        "a==1 and lx<0 or a==2 and lx>0 or a==3 and ly<0 or a==4 and ly>0"
+      ],
+      "gate": "role==0 and not win and not cut and (not reserve or not wood and fc and not fw) and dl>1 and (lx==0 and (where(ly<0,wup,wdown) or tx==0 and ty==sign(ly) or ux==0 and uy==sign(ly)) or ly==0 and (where(lx<0,wleft,wright) or ty==0 and tx==sign(lx) or uy==0 and ux==sign(lx)))",
+      "name": "lumber_bypass",
+      "purpose": "Step around a station or wall blocking the indispensable warrior tree, choosing the side clear of the second station.",
+      "reward": "-0.3*(a>=1 and a<=4 and n_dl==dl)",
+      "success": "n_dl>dl and n_lx!=0 and n_ly!=0"
+    },
+    {
+      "features": [
+        "a==1 and not wleft and (tx==0 and ux==0 or min(tx,ux)<-1 and (ty!=0 or uy!=0)) or a==2 and not wright and (tx==0 and ux==0 or max(tx,ux)>1 and (ty!=0 or uy!=0)) or a==3 and not wup and (ty==0 and uy==0 or min(ty,uy)<-1 and (tx!=0 or ux!=0)) or a==4 and not wdown and (ty==0 and uy==0 or max(ty,uy)>1 and (tx!=0 or ux!=0))",
+        "a>=1 and a<=4 and (tx==ux and abs(tx)==1 and tx==(a==2)-(a==1) or ty==uy and abs(ty)==1 and ty==(a==4)-(a==3))",
+        "not cut and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)",
+        "a==0 and (iron or mi)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve and (wood or fw or not fc))",
+      "name": "forge_lane",
+      "purpose": "Resolve station-line collisions before closing the remaining distance and avoid stepping back onto the blocked line.",
+      "reward": "-0.2*(iron and wood and a!=9 and n_dt>=dt and not n_near and not (tx==0 and ux==0 or ty==0 and uy==0))",
+      "success": "n_near and (n_iron or n_mi)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1 and not (bx==(a==2)-(a==1) and by==(a==4)-(a==3)) and (a==1 and mx<0 and not mleft or a==2 and mx>0 and not mright or a==3 and my<0 and not mup or a==4 and my>0 and not mdown)",
+        "dm==1 and not faceM and a>=1 and a<=4 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "a==0 and (faceM or dm==1)",
+        "a>=1 and a<=4 and (a==1 and mx>=0 or a==2 and mx<=0 or a==3 and my>=0 or a==4 and my<=0)"
+      ],
+      "gate": "role==2 and not win and not pick and not mw and reqM and bench",
+      "name": "bench_staging",
+      "purpose": "Use supplier waiting time for safe iron approach or a facing turn, preserving immediate upgrade access under movement cooldown.",
+      "reward": "0.4*(n_mw and n_bench and (n_faceM or n_dm<i_dm))-0.2*(n_dm>dm)",
+      "success": "n_mw and n_bench and (n_faceM or n_dm<i_dm)"
+    },
+    {
+      "features": [
+        "a==7",
+        "a==7 and (mi or faceM or near)",
+        "a==7 and slowM and t>=6",
+        "a==6 or a==0"
+      ],
+      "gate": "role==0 and not win and not iron and wood and not reqI and (mi or pick and (faceM or t>=6 and (near or dm<=2+slowM)))",
+      "name": "iron_window",
+      "purpose": "Secure an iron request through the remaining deadline once sword wood is held, using cooldown and supplier readiness to anticipate delivery.",
+      "reward": "-0.35*((mi or faceM or near) and not n_reqI and not n_iron)",
+      "success": "n_reqI and (n_mi or n_faceM or n_near)"
+    }
+  ],
+  "prediction": "After round 3, at least 60% of greedy iron deliveries on 1024 fresh layouts with warm-start flags will convert to swords within 18 ticks, compared with 352 of 897 initially.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (not wood or not iron)",
+      "name": "request_sequence",
+      "reward": "-0.35*((a==6 and (fc and not fw or not cut and not reserve or reqI and not iron and not n_iron)) or (a==7 and (not pick and not n_pick or reqW and (cut or reserve) and not n_wood and (fw or not fc))))"
+    },
+    {
+      "gate": "role==0 and not win and (mw or pick) and (not wood or not iron)",
+      "name": "trade_handoff",
+      "reward": "0.4*(not mi and n_mi and n_reqI)+0.4*(not fw and n_fw and n_reqW and not n_wood)+0.35*((a==7 and reqW and fw and n_wood) or (a==6 and reqI and mi and n_iron))+0.4*(not wood and n_wood and iron and reqW)"
+    }
+  ]
+}

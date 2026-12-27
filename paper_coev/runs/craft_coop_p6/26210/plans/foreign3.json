@@ -1,0 +1,58 @@
+{
+  "diagnosis": "Greedy wins rose to 829, with 1021 iron deliveries and perfect conversion at both stations. Double donations still lost 160/160, accounting for 82% of failures. Traces 489 and 50 show synchronized harvests defeating the learned tie rule. Traces 630 and 481 confirm that solo warrior supply and replacement work. Reliable mining now makes an early iron order useful for separating harvests. Traces 318, 719 and 32 expose blocked straight approaches. Preserve solo supply during forager delays and bench positioning before miner cooldowns. The main risk is early iron requests expiring before delayed mining.",
+  "invent": [
+    {
+      "features": [
+        "where(wood and not fw,1,-1)*(where(wood,a==10,a==5)-(a==7))",
+        "wood*where(fw,-1,1)*((a==10)-where(near,a==0,a>=1 and a<=4))",
+        "(fw or not wood)*((a==7)-(a==6))"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and (wood or (not reserve and not cut and faceL and fReady and faceF and not fc and not reqI))",
+      "name": "coordinate_harvest",
+      "purpose": "Order iron during simultaneous harvest opportunities, yield to a loaded forager, and reinforce immediate solo supply.",
+      "reward": "where(wood,-1*(not fw and a!=10),where(a==7,n_fw*n_reqI,-1*(a==5)))",
+      "success": "where(wood,n_mwQty==1 and (not fw or n_wood),n_fw and n_reqI and not n_cut)"
+    },
+    {
+      "features": [
+        "where(where(role==0,ly,my)==0,(a==3 or a==4)-(a==1 or a==2),(a==1 or a==2)-(a==3 or a==4))",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "(role==0 and not cut and not reserve and dl>1 and ((ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))) or (lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))) or (mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my))))))",
+      "name": "sidestep_blocker",
+      "purpose": "Leave a blocked target axis so the warrior can reach the tree and the upgraded miner can reach iron.",
+      "reward": "where(role==0,n_ly*n_lx!=0,n_my*n_mx!=0)",
+      "success": "where(role==0,n_ly*n_lx!=0,n_my*n_mx!=0)"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0)",
+        "(a==5)-(a==6)",
+        "a==0"
+      ],
+      "gate": "role==0 and reserve and not wood and not cut and ((fc and not fw) or (not fReady and dl==1))",
+      "name": "reserve_recovery",
+      "purpose": "Use the remaining local tree when a donated reserve cannot be replaced remotely, or harvest immediately while the forager is delayed.",
+      "reward": "where(n_cut,1,dl-n_dl+n_faceL-faceL)",
+      "success": "n_cut and n_wood"
+    }
+  ],
+  "prediction": "After round 3, greedy play on 1024 fresh layouts with the round-2 capability mix will produce at least 865 native swords.",
+  "revise": [
+    {
+      "gate": "role==0 and not reserve and not cut and not wood and not (faceL and fReady and faceF and not fc and reqM and not mw and not pick and not reqI)",
+      "name": "local_log_first",
+      "reward": "-1*(a==6 or a==0 or (a==7 and not pick))"
+    },
+    {
+      "gate": "role==0 and not iron and ((pick and (wood or (reqW and fw) or (not cut and not reserve)) and (mi or dm<=4 or t>=10)) or (reqM and not mw and not pick and not reqI and ((wood and fw) or (not reserve and not wood and not cut and faceL and fReady and faceF and not fc))))",
+      "name": "iron_order",
+      "reward": "max(n_iron,n_reqI)-reqI"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_position",
+      "reward": "where(n_win,1,dt-n_dt)"
+    }
+  ]
+}

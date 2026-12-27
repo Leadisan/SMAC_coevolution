@@ -1,0 +1,32 @@
+{
+  "diagnosis": "Baseline wins 6/32 (10/32 reach W2 with >=4 allies, 1/32 with 5, mean HP 0.53-0.56). Even with 8/8 near linkups, focused units die early and 4/10 W2-4+ runs lose to the final Colossus.",
+  "invent": [
+    {
+      "features": [
+        "-approach",
+        "-dx * sign(ex)",
+        "atk",
+        "where(atk > 0 and th + ts <= 0.30, 1, 0)"
+      ],
+      "gate": "foes > 0 and friends >= 1 and not (lead == 1 and t < 15 and (friends <= 1 or (zealot == 0 and ax < -0.25) or ax < -0.35)) and ((zealot == 0 and shield < 0.12 and hp < 0.85 and hp + shield <= whp + 0.15 and (dist < 0.48 or (ex > 0 and fx < 0.15 and dist < 0.62))) or (zealot == 1 and shield < 0.08 and hp < 0.50 and hp + shield <= whp + 0.10 and dist < 0.42))",
+      "name": "wounded_kite_peel",
+      "purpose": "Pull low-shield wounded units behind healthier allies to prevent deaths and preserve Wave-2 army strength.",
+      "reward": "where(approach < -0.2, 0.8 * (-approach), where(atk > 0 and th + ts <= 0.30, 0.4, where(approach > 0.2, -0.8, where(atk > 0 or a == 1, -0.4, -0.1))))"
+    },
+    {
+      "features": [
+        "where(clump > 0, where(abs(ax) + abs(ay) > 0.06, max(-1, min(1, -4 * (dx * ax + dy * ay))), where(abs(ex) >= abs(ey), abs(dy), abs(dx))), 0)",
+        "where(clump == 0 and shoot == 0, approach, 0)",
+        "where(shoot > 0, atk, 0)",
+        "tcol"
+      ],
+      "gate": "ecol > 0 and (clump > 0 or shield >= 0.12 or hp + shield > whp + 0.15 or (zealot == 0 and hp >= 0.85) or (zealot == 1 and hp >= 0.50))",
+      "name": "colossus_anti_splash",
+      "purpose": "Spread out of Wave-2 Colossus splash when clumped, then close range and focus fire once separated.",
+      "reward": "where(clump > 0, where(abs(ax) + abs(ay) > 0.06, where(dx * ax + dy * ay < -0.04, 0.7, where(dx * ax + dy * ay > 0.04, -0.8, -0.2)), where(abs(dx) + abs(dy) > 0, 0.5, -0.2)), where(shoot == 0, where(a == 1, -0.4, 0.7 * approach), where(atk > 0, where(tcol > 0 or th + ts <= weak + 0.08, 0.7, 0.3), -0.5)))"
+    }
+  ],
+  "prediction": "Keeping Round-1 linkup and focus skills active while adding wounded peel-back and Wave-2 anti-Colossus spreading should raise w2_reach_4p/5p and team HP into Wave 2, and close the 40% Wave-2 Colossus conversion gap.",
+  "revise_gate": [],
+  "route": []
+}

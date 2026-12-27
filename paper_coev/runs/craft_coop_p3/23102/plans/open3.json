@@ -1,0 +1,32 @@
+{
+  "diagnosis": "Greedy won 56/1024. In 595 the warrior repeatedly moved right into a wall while the miner repeatedly moved down into one. In 15 the forager faced a blocked direct route and never harvested. In 181 the warrior could craft on tick 7 but waited until tick 10. Immediately replay 181 with craft on tick 7. For learning, teach detours and connect productive requests to finishing through a shared action feature. Existing skills have no measured training results yet.",
+  "invent": [
+    {
+      "features": [
+        "role == 0 and ((((tx < -1 and wleft) or (tx > 1 and wright)) and ((a == up and not wup and ty <= 0) or (a == down and not wdown and ty >= 0))) or (((ty < -1 and wup) or (ty > 1 and wdown)) and ((a == left and not wleft and tx <= 0) or (a == right and not wright and tx >= 0))))",
+        "role == 1 and ((((fx < 0 and fleft) or (fx > 0 and fright)) and ((a == up and not fup and fy <= 0) or (a == down and not fdown and fy >= 0))) or (((fy < 0 and fup) or (fy > 0 and fdown)) and ((a == left and not fleft and fx <= 0) or (a == right and not fright and fx >= 0))))",
+        "role == 2 and ((((mx < 0 and mleft) or (mx > 0 and mright)) and ((a == up and not mup and my <= 0) or (a == down and not mdown and my >= 0))) or (((my < 0 and mup) or (my > 0 and mdown)) and ((a == left and not mleft and mx <= 0) or (a == right and not mright and mx >= 0))))",
+        "a == prev and ((a == left and where(role == 0,wleft,where(role == 1,fleft,mleft))) or (a == right and where(role == 0,wright,where(role == 1,fright,mright))) or (a == up and where(role == 0,wup,where(role == 1,fup,mup))) or (a == down and where(role == 0,wdown,where(role == 1,fdown,mdown))))"
+      ],
+      "gate": "(role == 0 and not near and ((tx < -1 and wleft) or (tx > 1 and wright) or (ty < -1 and wup) or (ty > 1 and wdown))) or (role == 1 and not wood and not fw and df > 1 and ((fx < 0 and fleft) or (fx > 0 and fright) or (fy < 0 and fup) or (fy > 0 and fdown))) or (role == 2 and not stone and not ms and dm > 1 and ((mx < 0 and mleft) or (mx > 0 and mright) or (my < 0 and mup) or (my > 0 and mdown)))",
+      "name": "perpendicular_detour",
+      "purpose": "When a targetward direction is blocked, learn to take an open perpendicular step, including when temporarily increasing target distance is necessary.",
+      "reward": "where(a >= left and a <= down and where(role == 0,n_tx == tx and n_ty == ty and not n_faceL,where(role == 1,n_fx == fx and n_fy == fy,n_mx == mx and n_my == my)),-0.45,0)",
+      "success": "where(role == 0,n_tx != tx or n_ty != ty,where(role == 1,n_fx != fx or n_fy != fy,n_mx != mx or n_my != my))"
+    },
+    {
+      "features": [
+        "a == craft or (a == askS and not stone and not reqS and (wood or ms or (reqW and fw))) or (a == askW and not wood and not reqW and (stone or (fw and (reqS or not ms)) or (reqS and ms)))",
+        "a >= left and a <= down and ((wood and stone) or (not stone and not reqS and (wood or ms or (reqW and fw))) or (not wood and not reqW and (stone or fw or (reqS and ms))))",
+        "a == wait and ((wood and reqS and not stone) or (stone and reqW and not wood))"
+      ],
+      "gate": "role == 0 and near and not win",
+      "name": "table_sequence",
+      "purpose": "Share learning across frequent productive requests and rare craft opportunities. At the table, request stocked materials, switch during delivery, and finish immediately when ready.",
+      "reward": "where(n_win,0,where(not n_near,-0.45,where(a <= down and ((wood and stone) or (wood and not stone and not reqS) or (stone and not wood and not reqW) or (not wood and not stone and ((reqW and fw) or (reqS and ms)))),-0.3,0)))",
+      "success": "n_win or (n_near and ((a == askS and n_reqS and (n_wood or ms)) or (a == askW and n_reqW and (n_stone or fw))))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play will craft at least 110 swords in 1024 fresh layouts.",
+  "revise": []
+}

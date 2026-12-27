@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Greedy wins rose from 29 to 756 to 859. All 1,024 miners upgrade, and all 859 warriors ready before the deadline forge. Of 165 losses, 99 received iron by tick 16 but failed to finish, while 60 had yet to mine by tick 15. Trace 24 repeatedly bumps after delivery. Traces 444 and 298 deliver one tick too late. Successful trace 36 overlaps travel with supply. Reliable supply now makes pre-upgrade movement valuable, yet bench_position records only 33 progress transitions in 3,662 greedy ticks. Preserve dispatch, ordering and finishing. Strengthen early miner positioning and obstacle-aware warrior travel across capability combinations.",
+  "invent": [
+    {
+      "features": [
+        "2*where(dm==1,(a==2)-(a==1)==mx and (a==4)-(a==3)==my,(a==1 and mx<0 and bx<=0 and by!=0 and not mleft) or (a==2 and mx>0 and bx>=0 and by!=0 and not mright) or (a==3 and my<0 and by<=0 and bx!=0 and not mup) or (a==4 and my>0 and by>=0 and bx!=0 and not mdown))-1",
+        "2*(a!=0)-1",
+        "((a==2)-(a==1))*sign(mx)*(abs(mx)>abs(my))+((a==4)-(a==3))*sign(my)*(abs(my)>abs(mx))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM and not win and (dm==1 or (by!=0 and mx!=0 and bx*mx>=0 and where(mx<0,not mleft,not mright)) or (bx!=0 and my!=0 and by*my>=0 and where(my<0,not mup,not mdown)))",
+      "name": "early_iron_approach",
+      "purpose": "Use available bench-safe moves before wood arrives, especially before slow-miner cooldowns begin.",
+      "reward": "-0.8*(not n_bench or (n_dm>=dm and not n_faceM))",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "2*where(ty==0 and uy==0,(a==3 and not wup) or (a==4 and not wdown),where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),(a==1 and min(tx,ux)< -1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)< -1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)))-1",
+        "2*(a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and (tx!=ux or tx!=(a==2)-(a==1)) and (ty!=uy or ty!=(a==4)-(a==3)))-1",
+        "where(max(abs(ty),abs(uy))<=1 and ((tx<0 and wleft) or (tx>0 and wright)),2*(a==3 or a==4)-1,where(max(abs(tx),abs(ux))<=1 and ((ty<0 and wup) or (ty>0 and wdown)),2*(a==1 or a==2)-1,0))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_approach",
+      "purpose": "Approach the shared forge squares from beside the station pair. Sidestep when aligned with both stations and recognize a finishing move.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "2*where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))-1",
+        "2*(a>=1 and a<=4 and where(role==0,(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)),bx==(a==2)-(a==1) and by==(a==4)-(a==3)))-1",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "not win and ((role==0 and ((not reserve and not cut and dl>1) or ((reserve or cut) and not near))) or (role==2 and pick and mMove and not mi and not iron and dm>1))",
+      "name": "clear_path",
+      "purpose": "Break repeated collisions and immediate reversals during tree, forge and iron travel while preserving intentional harvest turns and requests.",
+      "reward": "-0.7*(a<=4 and where(role==0,n_ty==ty and n_tx==tx,n_my==my and n_mx==mx))",
+      "success": "a>=1 and a<=4 and where(role==0,n_ty!=ty or n_tx!=tx,n_my!=my or n_mx!=mx)"
+    }
+  ],
+  "prediction": "After round 4, at least 890 of 1,024 greedy dev episodes will forge by tick 17, up from 859.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick and not mw and reqM and bench and not win",
+      "name": "bench_position",
+      "reward": "where(not n_bench,-1,-0.7*(n_dm>dm or (faceM and not n_faceM)))"
+    }
+  ]
+}

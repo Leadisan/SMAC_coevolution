@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Greedy wins rose from 589 to 769. All 1024 miners upgrade, 965 deliver iron and every forge-ready team wins. Double donations now cost 141 games. The existing single_donor skill recorded zero successes in both greedy and sampled play. In 230 and 414 simultaneous harvests precede duplicate transfers, while 108 succeeds when the warrior harvests during the forager's transfer. Intervene one tick earlier and reinforce donor priority through common supply decisions. The remaining 56 mining failures include repeated blocked approaches in 166. Similar warrior collisions strand 839 and delay 377. Preserve successful trade sequencing and forging.",
+  "invent": [
+    {
+      "features": [
+        "where(fReady and faceF and not fc,1-2*(a==5),2*(a==5)-1)",
+        "fReady and faceF and not fc and (a==7 or a==0)",
+        "fReady and faceF and not fc and a==7",
+        "fw and a==5"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and not wood and not reserve and not cut and faceL",
+      "name": "stagger_harvest",
+      "purpose": "When both harvests are imminent, let the warrior request iron or wait while the forager cuts. Harvest during the forager's donation. Preserve immediate harvesting against a delayed forager.",
+      "reward": "where(fReady and faceF and not fc,where(n_fw and n_faceL and not n_cut,1,-1),6e-1*n_cut)",
+      "success": "faceF and fReady and not fc and n_fw and not n_cut and n_faceL"
+    },
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "fw and (a==1 and min(tx,ux)<-1 or a==2 and max(tx,ux)>1 or a==3 and min(ty,uy)<-1 or a==4 and max(ty,uy)>1)",
+        "fw and (a==7 or a==0)",
+        "not fw and (slowF or slowM or reserve) and a==10"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "conditional_donation",
+      "purpose": "Train the warrior's opposite decisions jointly. Send immediately as sole supplier, especially with reserve or delayed teammates. When both hold wood, leave delivery to the forager and continue toward the forge.",
+      "reward": "where(n_mwQty>1,-1,where(fw,where(n_mwQty==1 and n_wood,1,-4e-1),where(n_mwQty==1,6e-1,-4e-1)))",
+      "success": "fw and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "2*((a==1 and not mleft and mx<=0) or (a==2 and not mright and mx>=0) or (a==3 and not mup and my<=0) or (a==4 and not mdown and my>=0))-1",
+        "(a==1 and mleft and mx<0) or (a==2 and mright and mx>0) or (a==3 and mup and my<0) or (a==4 and mdown and my>0)",
+        "(mx==0 and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and ((a==3 and not mup) or (a==4 and not mdown)))",
+        "not pick and a>=1 and a<=4 and abs(bx-(a==2)+(a==1))<=1 and abs(by-(a==4)+(a==3))<=1",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and not mi and not iron and not faceM and ((pick and mMove) or (bench and reqM and not mw)) and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown))",
+      "name": "miner_detour",
+      "purpose": "Use open lateral steps when a wall blocks the iron approach. Allow an early sidestep within bench range while awaiting wood, saving movement opportunities under cooldown.",
+      "reward": "-1*(a>=1 and a<=4 and n_mx==mx and n_my==my and not n_faceM)-5e-1*(not pick and not n_bench)",
+      "success": "(n_mx!=mx or n_my!=my) and (pick or n_bench) and not ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright) or (n_my<0 and n_mup) or (n_my>0 and n_mdown))"
+    },
+    {
+      "features": [
+        "2*((a==1 and not wleft and lx<=0) or (a==2 and not wright and lx>=0) or (a==3 and not wup and ly<=0) or (a==4 and not wdown and ly>=0))-1",
+        "(a==1 and wleft and lx<0) or (a==2 and wright and lx>0) or (a==3 and wup and ly<0) or (a==4 and wdown and ly>0)",
+        "(lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and not cut and not reserve and not faceL and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown))",
+      "name": "warrior_detour",
+      "purpose": "Break repeated moves into walls on the indispensable tree route. Learn open perpendicular moves even when they temporarily increase Manhattan distance.",
+      "reward": "-1*(a>=1 and a<=4 and n_lx==lx and n_ly==ly and not n_faceL)",
+      "success": "(n_lx!=lx or n_ly!=ly) and not ((n_lx<0 and n_wleft) or (n_lx>0 and n_wright) or (n_ly<0 and n_wup) or (n_ly>0 and n_wdown))"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy layouts with the same capability mix, double donations will fall below 90 and sword completions will exceed 810.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (reqM and not mw and not pick and not wood and not reserve and not cut and faceL and fReady and faceF and not fc)",
+      "name": "B_warrior_route",
+      "reward": "where(cut or reserve,4e-1*(dt-n_dt)+3e-1*(n_near-near),5e-1*(dl-n_dl)+2e-1*(n_faceL-faceL)+6e-1*n_cut)-3e-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and (cut or not n_faceL))"
+    },
+    {
+      "gate": "not mw and not pick and ((role==0 and not (wood and fw) and not (reqM and faceL and faceF and fReady and not fc and not cut and not wood and not reserve)) or (role==1 and fReady))",
+      "name": "B_first_supply",
+      "reward": "where(role==0 and n_mwQty>1,-1,(n_mwQty==1)*(4e-1+2e-1*n_bench+2e-1*(t<=4)+1e-1*slowM)-1e-1*(not n_mw))"
+    }
+  ]
+}

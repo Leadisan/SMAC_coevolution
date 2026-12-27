@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Greedy iron deliveries rose from 918 to 1012 and swords from 340 to 699. All 699 fully positioned teams forged. Reliable supply now makes conserving the second wood critical. Both suppliers sent in 150 losses, including 301, while 557 and 918 demonstrate complementary deliveries. Warriors repeatedly pushed into walls in 954, 696 and 908. Miner 929 did likewise. Directional progress can overpower collision avoidance. Preserve both supply routes and exploit bench waiting time for slower miners. The main risk is delaying upgrade if both suppliers yield.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "where(near,a==0,a>=1 and a<=4)-(a==10)",
+        "(a==7)-(a==10)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "contested_wood",
+      "purpose": "When both suppliers are ready, train the warrior to retain wood and let the forager supply the miner.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "1-2*where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)",
+        "where(role==0,((wleft or wright) and ((a==3 and not wup) or (a==4 and not wdown))) or ((wup or wdown) and ((a==1 and not wleft) or (a==2 and not wright))),((mleft or mright) and ((a==3 and not mup) or (a==4 and not mdown))) or ((mup or mdown) and ((a==1 and not mleft) or (a==2 and not mright))))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==0 and not win and where(cut or reserve,not near and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1) or (wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1)),not faceL and ((wleft and lx<0) or (wright and lx>0) or (wup and ly<0) or (wdown and ly>0)))) or (role==2 and pick and mMove and not mi and not faceM and ((mleft and mx<0) or (mright and mx>0) or (mup and my<0) or (mdown and my>0)))",
+      "name": "wall_detour",
+      "purpose": "Learn open perpendicular moves when a wall obstructs the current harvest or forge route.",
+      "reward": "0",
+      "success": "where(role==0,ty!=n_ty or tx!=n_tx,my!=n_my or mx!=n_mx)"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==0)-1,2*((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))-1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm==1",
+      "name": "bench_facing",
+      "purpose": "Use the supply wait to face adjacent iron before upgrading, saving a movement opportunity under cooldown.",
+      "reward": "n_faceM-faceM",
+      "success": "not faceM and n_faceM and n_bench"
+    }
+  ],
+  "prediction": "After round 2, fewer than 90 of 1024 greedy fresh-layout plays with the measured capability mix will have simultaneous wood donations, down from 150.",
+  "revise": [
+    {
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and mMove and not mi))",
+      "name": "avoid_blockers",
+      "reward": "-1*(a>=1 and a<=4 and where(role==0,ty==n_ty and tx==n_tx and not (n_faceL and not faceL and not cut),where(role==1,fy==n_fy and fx==n_fx and not (n_faceF and not faceF),my==n_my and mx==n_mx and not (n_faceM and not faceM))))-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve and not (wood and reqM and not fw)) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and (mMove or faceM))",
+      "name": "harvest_alignment",
+      "reward": "where(role==0,dl-n_dl+n_faceL-faceL+2*n_cut,where(role==1,df-n_df+n_faceF-faceF+2*n_fc,dm-n_dm+n_faceM-faceM+2*n_mi))"
+    }
+  ]
+}

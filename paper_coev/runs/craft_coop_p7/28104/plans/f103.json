@@ -1,0 +1,86 @@
+{
+  "diagnosis": "Greedy wins rose 263\u2192554\u2192853. All 1024 upgraded, 983 received iron and every timely forge opportunity converted. Reliable harvesting now exposes simultaneous supply as the largest recoverable loss. All 83 overlaps failed, including 56 and 443. In 522 and 920 the warrior funded the pick before receiving replacement wood. Repeated blocked moves still strand both travelers in 546, 582 and 332. Bench positioning produced only 112 improvements in 3327 active ticks. Capability-specific gains remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5 and not wood)",
+        "(a==0 and reqI)-(a==10 and fw)",
+        "wood*((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+wood*((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1))"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and ((not reserve and not wood and not cut and faceL and fReady and faceF and not fc) or (wood and fw))",
+      "name": "stagger_supply",
+      "purpose": "Let the warrior request iron while the forager harvests on a tie, then harvest during the miner transfer. Learn useful alternatives to duplicate giving if both already hold wood.",
+      "reward": "where(wood,where(n_mwQty>1,-1,n_mw and n_wood and (n_dt<dt or n_reqI or near)),where(n_fw,where(n_cut,-1,n_faceL and n_reqI),0))",
+      "success": "where(wood,n_mwQty==1 and n_wood,n_fw and not n_cut and n_faceL and n_reqI)"
+    }
+  ],
+  "prediction": "With both interventions I predict at least 895 greedy swords per 1024 fresh plays, with fewer than 45 overlaps. Regression is plausible if early iron requests expire during slow mining or detours consume the remaining travel budget.",
+  "priority": [
+    {
+      "score": "a==6",
+      "when": "role==2 and not reqM and not mw and not pick"
+    },
+    {
+      "score": "where(a>=1 and a<=4,where(faceM,-1,where(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-2)),0)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "where(a==7 or (reqI and a==0),2,-2)",
+      "when": "role==0 and not reserve and not wood and not cut and faceL and fReady and faceF and not fc and reqM and not mw and not pick"
+    },
+    {
+      "score": "where(role==0,2-4*(a==10),4*(a==10)-2)",
+      "when": "reqM and not mw and not pick and wood and fw and (role==0 or role==1)"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (slowF or slowM or reserve or not fReady or (faceF and not fc))"
+    },
+    {
+      "score": "where(mi and not iron and not fw,where(reqI,a==6,(a==7)-(a==6)),where(fw and reqW and not iron,a==7,(a==6 and not reqW)-(a==7)))",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc)"
+    },
+    {
+      "score": "0-(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (wood or cut or (reserve and (fw or not fc)))"
+    },
+    {
+      "score": "0-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4))==0 or abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4))==0)",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "0-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0)",
+      "when": "role==2 and not mi and not iron and mMove"
+    },
+    {
+      "score": "2*(a>=1 and a<=4 and (a<=2)!=(prev<=2) and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)))",
+      "when": "role==0 and not win and not (faceL and not cut) and (not near or (not cut and not wood and not reserve)) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown))"
+    },
+    {
+      "score": "2*(a>=1 and a<=4 and (a<=2)!=(prev<=2) and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)))",
+      "when": "role==2 and pick and mMove and not faceM and not mi and not iron and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown))"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "forge_return",
+      "scale": "where(not near and ((tx==0 and ux==0) or (ty==0 and uy==0) or (wood and fw and reqM and not mw and not pick)),2,1)"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "where(mi and not iron and not fw,0,where(fw and not wood,2,1))"
+    },
+    {
+      "name": "tree_access",
+      "scale": "where(role==0 and not reserve and faceL and fReady and faceF and not fc and reqM and not mw and not pick,0,1)"
+    },
+    {
+      "name": "break_oscillation",
+      "scale": "where((role==0 and (faceL or (prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown))) or (role==1 and faceF) or (role==2 and (faceM or (prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown))),0,1)"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "diagnosis": "Greedy wins rose from 615 to 703, with 999 iron deliveries. Reliable harvesting and upgrades now expose a costly supply race. Both suppliers sent wood in 142 episodes, all losses, up from 117. Trace 479 loses the last wood this way. Preserve the 541 wins with forager-to-warrior delivery. Traces 66, 582 and 477 show repeated blocked approaches, while 332 stalls against the forge stations. Earlier miner positioning also creates an opportunity to face ore before upgrade, especially with slowM.",
+  "invent": [
+    {
+      "features": [
+        "(a==5)*where(fw,1,-1)",
+        "(a==7)*(1-fw)",
+        "(a==0)*(1-fw)*reqI"
+      ],
+      "gate": "role==0 and not cut and not wood and faceL and reqM and not mw and not pick and (fw or (fReady and faceF and not fc))",
+      "name": "stagger_harvest",
+      "purpose": "Learn to spend a simultaneous harvest opportunity requesting iron, then cut while the forager delivers to the miner.",
+      "reward": "where(not fw and n_fw,where(n_cut,-1,a==7 or a==0),0)",
+      "success": "n_cut and n_wood and n_mwQty==1"
+    },
+    {
+      "features": [
+        "a==where(role==0,wdir,mdir)",
+        "a>=1 and a<=4 and (a<=2)!=(where(role==0,wdir,mdir)<=2)",
+        "(a==1 or a==2)*where(role==0 and not cut and not reserve,sign(lx),where(role==2,sign(mx),sign(tx+ux)))*((a==2)-(a==1))",
+        "((a==4)-(a==3))*where(role==0 and not cut and not reserve,sign(ly),where(role==2,sign(my),sign(ty+uy)))"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve)) and (faceT or (ux==(wdir==2)-(wdir==1) and uy==(wdir==4)-(wdir==3)) or (wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))) or (role==2 and pick and mMove and not mi and not iron and ((bx==(mdir==2)-(mdir==1) and by==(mdir==4)-(mdir==3)) or (mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown)))",
+      "name": "obstacle_exit",
+      "purpose": "Learn a lateral escape when facing a wall or occupied station, including the miner's own bench.",
+      "reward": "0",
+      "success": "where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(abs(ly)==1 and abs(lx)>1)*((a==2)-(a==1))*sign(lx)+(abs(lx)==1 and abs(ly)>1)*((a==4)-(a==3))*sign(ly)",
+        "(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not cut and not reserve and dl>1 and prev>=1 and prev<=4",
+      "name": "timber_bypass",
+      "purpose": "Continue around an obstruction instead of immediately undoing a sidestep on the warrior's tree route.",
+      "reward": "0-((n_dl<dl) and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+      "success": "n_dl<dl and ((prev<=2 and a>=3 and a<=4) or (prev>=3 and a>=1 and a<=2))"
+    },
+    {
+      "features": [
+        "(a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1)",
+        "(a==0)*faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not pick and not mw and dm==1",
+      "name": "preorient_ore",
+      "purpose": "Use supply latency to face adjacent ore while staying at the bench, saving a post-upgrade move.",
+      "reward": "n_faceM-faceM",
+      "success": "not faceM and n_faceM and n_bench"
+    }
+  ],
+  "prediction": "With both interventions, predict at least 760 greedy wins per 1024 fresh layouts and fewer than 100 double transfers. Regression is plausible if staggering delays supply or lateral moves interrupt otherwise clear approaches.",
+  "priority": [
+    {
+      "score": "where(a==10,-2,2)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "(a==10)-(a==8)",
+      "when": "role==1 and reqM and not mw and not pick and fw and wood"
+    },
+    {
+      "score": "2*((a==7)+(a==0)*reqI-(a==5))",
+      "when": "role==0 and reqM and not mw and not pick and not wood and not cut and faceL and fReady and faceF and not fc"
+    },
+    {
+      "score": "0-3*((a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown+(tx==(a==2)-(a==1) and ty==(a==4)-(a==3))+(ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "a>=1 and a<=4 and (a<=2)!=(wdir<=2)",
+      "when": "role==0 and not win and (not near or (not cut and not reserve)) and prev==wdir and (faceT or (ux==(wdir==2)-(wdir==1) and uy==(wdir==4)-(wdir==3)) or (wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))"
+    },
+    {
+      "score": "0-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "when": "role==0 and not cut and not reserve and dl>1"
+    },
+    {
+      "score": "0-2*((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown+(bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+      "when": "role==2 and pick and mMove and not mi and not iron"
+    },
+    {
+      "score": "(a==1 and mx<0 and bx<1 and not mleft)+(a==2 and mx>0 and bx>-1 and not mright)+(a==3 and my<0 and by<1 and not mup)+(a==4 and my>0 and by>-1 and not mdown)",
+      "when": "role==2 and bench and reqM and not mw and not pick and slowM and not faceM"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where(bench and reqM and not mw and slowM,2,1)"
+    }
+  ]
+}

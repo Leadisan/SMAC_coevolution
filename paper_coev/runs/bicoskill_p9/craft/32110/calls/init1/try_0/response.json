@@ -1,0 +1,48 @@
+{
+  "diagnosis": "All 308 teams reaching both stations with materials in time forged successfully. Yet 548 stalled after iron delivery. Warrior navigation and 133 winless duplicate transfers waste opportunities. Win 166 demonstrates effective wood replacement and advance iron ordering. Failure 152 shows why securing personal wood matters.",
+  "invent": [
+    {
+      "features": [
+        "(1*(a==right)-(a==left))*where(role==0,lx,where(role==1,fx,mx))+(1*(a==down)-(a==up))*where(role==0,ly,where(role==1,fy,my))",
+        "a==do",
+        "(a==left)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==right)*where(role==0,wright,where(role==1,fright,mright))+(a==up)*where(role==0,wup,where(role==1,fup,mup))+(a==down)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "where(role==0,(tx+(a==left)-(a==right)==0 and ty+(a==up)-(a==down)==0) or (ux+(a==left)-(a==right)==0 and uy+(a==up)-(a==down)==0),role==2 and bx+(a==left)-(a==right)==0 and by+(a==up)-(a==down)==0)"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "harvest_approach",
+      "purpose": "Reach and face each remaining harvest target, including newly accessible iron.",
+      "reward": "where(role==0,0.4*(dl-n_dl)+0.3*n_faceL-0.3*faceL+n_cut,where(role==1,0.4*(df-n_df)+0.3*n_faceF-0.3*faceF+n_fc,0.4*(dm-n_dm)+0.3*n_faceM-0.3*faceM+n_mi))",
+      "success": "where(role==0,n_cut,where(role==1,n_fc,n_mi))"
+    },
+    {
+      "features": [
+        "(a==right)*(max(tx,ux)>1)+(a==left)*(min(tx,ux)<-1)+(a==down)*(max(ty,uy)>1)+(a==up)*(min(ty,uy)<-1)",
+        "(a==right)*(min(tx,ux)<0)+(a==left)*(max(tx,ux)>0)+(a==down)*(min(ty,uy)<0)+(a==up)*(max(ty,uy)>0)",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown",
+        "(tx+(a==left)-(a==right)==0 and ty+(a==up)-(a==down)==0) or (ux+(a==left)-(a==right)==0 and uy+(a==up)-(a==down)==0)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_return",
+      "purpose": "Move the warrior into range of both stations while teammates finish supplies.",
+      "reward": "0.5*(dt-n_dt)+0.35*n_near-0.35*near+0.6*n_win",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "(role==0 and fw and reqM and wood)*(1-2*(a==giveM))",
+        "(a==giveM)*(role==1 or not fw)",
+        "(mw or pick)*((a==askW)*(cut or reserve)+(a==giveW))",
+        "(a==askI)*wood*(mi or (t>=6 and (mw or pick)))"
+      ],
+      "gate": "(role==0 and not win and (reqM or cut or reserve or mi)) or (role==1 and fw)",
+      "name": "wood_allocation",
+      "purpose": "Favor the stocked forager for contested deliveries, replace donated wood and order iron before arrival.",
+      "reward": "where(role==0,where(a==giveM,where(n_mwQty>1,-1,0.5),0.6*(fw and not wood and n_wood)+0.8*(not iron and n_iron)),0.6*(a==giveW or (a==giveM and n_mwQty==1)))",
+      "success": "(not mw and n_mwQty==1) or (fw and not wood and n_wood) or (not iron and n_iron and n_wood)"
+    }
+  ],
+  "prediction": "Next practice should raise wins above 308 and reduce duplicate transfers below 133 per 1,024 layouts. Preserving warrior wood should improve conversion after iron delivery, but yielding to a stocked forager may delay some miner upgrades.",
+  "priority": [],
+  "revise_gate": [],
+  "route": []
+}

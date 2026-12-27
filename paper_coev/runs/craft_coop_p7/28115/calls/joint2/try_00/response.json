@@ -1,0 +1,78 @@
+{
+  "diagnosis": "Greedy wins rose from 218 to 562. All 1024 upgraded, opening opportunities to position before upgrade and recover from blocked approaches. Of 462 losses, 217 stopped before mining and 225 after delivery. Traces 423 and 786 repeat blocked moves. All 130 double donations lost. Successful 927 and 700 show that direct forager supply and warrior donation followed by refill both work. Preserve those paths and the 562/562 conversion when forge-ready.",
+  "invent": [
+    {
+      "features": [
+        "(a>=1 and a<=4 and (a<=2)!=(where(role==2,mdir,wdir)<=2))-(a==where(role==2,mdir,wdir))",
+        "(a==1 and not where(role==2,mleft,wleft)) or (a==2 and not where(role==2,mright,wright)) or (a==3 and not where(role==2,mup,wup)) or (a==4 and not where(role==2,mdown,wdown))",
+        "(a==0)-(a>=1 and a<=4 and a!=where(role==2,mdir,wdir))"
+      ],
+      "gate": "not win and ((role==2 and pick and mMove and not mi and not iron and dm>1 and ((mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown) or ((mdir==2)-(mdir==1)==bx and (mdir==4)-(mdir==3)==by))) or (role==0 and ((not reserve and not cut and dl>1) or ((reserve or cut) and not near)) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown) or faceT or ((wdir==2)-(wdir==1)==ux and (wdir==4)-(wdir==3)==uy) or (reserve and not cut and faceL))))",
+      "name": "escape_obstruction",
+      "purpose": "Learn lateral exits from blocked approaches, including bench and station collisions, without rewarding repeated detours.",
+      "reward": "-(a<=4 and where(role==2,n_mx==mx and n_my==my,n_tx==tx and n_ty==ty))",
+      "success": "where(role==2,n_mx!=mx or n_my!=my,n_tx!=tx or n_ty!=ty)"
+    },
+    {
+      "features": [
+        "(a==2)-(a==1)==bx+sign(mx-bx) and (a==4)-(a==3)==by+sign(my-by)",
+        "dm==1 and where(faceM,a==0,(a==2)-(a==1)==mx and (a==4)-(a==3)==my)",
+        "(a==0 and dm==max(1,max(0,abs(mx-bx)-1)+max(0,abs(my-by)-1)) and (dm>1 or faceM))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_launch",
+      "purpose": "Use wood transit time to reach the iron-facing edge of the bench or face adjacent ore before cooldowns begin.",
+      "reward": "n_mw*where(n_bench,n_faceM or (n_dm>1 and n_dm==max(0,abs(mx-bx)-1)+max(0,abs(my-by)-1)),-1)",
+      "success": "n_mw and n_bench and (n_faceM or (n_dm>1 and n_dm==max(0,abs(mx-bx)-1)+max(0,abs(my-by)-1)))"
+    },
+    {
+      "features": [
+        "where(near,a==0,a>=1 and a<=4)-(a==10)",
+        "(a==7 and bench and dm<=3)-(a==10)",
+        "(a==1 and tx<0 and ux<0) or (a==2 and tx>0 and ux>0) or (a==3 and ty<0 and uy<0) or (a==4 and ty>0 and uy>0)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "retain_and_return",
+      "purpose": "Give the loaded warrior useful alternatives to donating when the forager can supply the miner immediately.",
+      "reward": "where(n_mwQty>1,-1,n_mw and n_wood and not n_fw and (n_near or n_dt<dt or n_reqI))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    }
+  ],
+  "prediction": "With T, I predict over 600 greedy wins and fewer than 65 double donations per 1024 comparable fresh layouts. Gains could regress if obstacle avoidance delays necessary positioning or a slow forager causes the warrior to postpone a sole available donation.",
+  "priority": [
+    {
+      "score": "(2*role-1)*(4*(a==10)-2)",
+      "when": "(role==0 or role==1) and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or ((a==2)-(a==1)==bx and (a==4)-(a==3)==by))",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or ((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy) or (reserve and not cut and (a==2)-(a==1)==lx and (a==4)-(a==3)==ly))",
+      "when": "role==0 and not win and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))"
+    },
+    {
+      "score": "(a==6)-(a==7 and reqW)",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and not fc"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and not reqI and (wood or (fw and reqW)) and (mi or faceM or (pick and dm<=3))"
+    }
+  ],
+  "route": [
+    {
+      "name": "bench_position",
+      "scale": "where(slowM and bench and reqM and not mw,2,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(wood and fw and reqM and not pick and not mw and not near,2,1)"
+    },
+    {
+      "name": "order_handover",
+      "scale": "where(mi or (fw and reqW and not wood),2,1)"
+    }
+  ]
+}

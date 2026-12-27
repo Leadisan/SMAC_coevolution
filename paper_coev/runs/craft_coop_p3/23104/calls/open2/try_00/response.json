@@ -1,0 +1,32 @@
+{
+  "diagnosis": "Round 1 has no measured results yet. In #438, the warrior could have requested stone as wood arrived and the miner harvested, saving two ticks. In #14, delivery on tick ten left no crafting tick. Immediately overlap requests with harvesting and delivery. For PPO, also teach suppliers to clear a one-square offset first. Miner #95 did this and harvested in three ticks, while #438 approached along the long axis first and needed an extra turn. Keep the existing skills learning.",
+  "invent": [
+    {
+      "features": [
+        "a == askS and not reqS and faceM and not ms",
+        "a == askW and not reqW and faceF and not fw and not faceL",
+        "near and ((a == askS and not reqS) or (a == askW and not reqW and not faceL))",
+        "near and a >= left and a <= down",
+        "(a == askS and reqW and fw and faceM) or (a == askW and reqS and ms and faceF and not faceL)"
+      ],
+      "gate": "role == 0 and not win and t < 8 and (not reqW or wood or fw) and (not reqS or stone or ms) and ((not stone and not reqS) or (not wood and not reqW and not faceL))",
+      "name": "anticipate_supply",
+      "purpose": "Request during the supplier's harvest or while waiting at the table. Preserve an outstanding order unless its supplier can deliver now.",
+      "reward": "0",
+      "success": "(a == askS and not ms and n_ms and n_reqS and (not reqW or n_wood)) or (a == askW and not fw and n_fw and n_reqW and (not reqS or n_stone))"
+    },
+    {
+      "features": [
+        "role == 1 and ((a == left and fx == -1) or (a == right and fx == 1) or (a == up and fy == -1) or (a == down and fy == 1))",
+        "role == 2 and ((a == left and mx == -1) or (a == right and mx == 1) or (a == up and my == -1) or (a == down and my == 1))"
+      ],
+      "gate": "not win and ((role == 1 and not wood and not fw and df >= 3 and ((fx == -1 and not fleft) or (fx == 1 and not fright) or (fy == -1 and not fup) or (fy == 1 and not fdown))) or (role == 2 and not stone and not ms and dm >= 3 and ((mx == -1 and not mleft) or (mx == 1 and not mright) or (my == -1 and not mup) or (my == 1 and not mdown))))",
+      "name": "straight_approach",
+      "purpose": "Clear an open one-square offset before advancing along the longer axis, allowing the final approach step to establish harvest facing.",
+      "reward": "0 - ((role == 1 and df == 3 and abs(n_fx) == 1 and abs(n_fy) == 1) or (role == 2 and dm == 3 and abs(n_mx) == 1 and abs(n_my) == 1))",
+      "success": "(role == 1 and n_df < df and (n_fx == 0 or n_fy == 0)) or (role == 2 and n_dm < dm and (n_mx == 0 or n_my == 0))"
+    }
+  ],
+  "prediction": "After the next three PPO batches, at least 120 of 1024 fresh greedy episodes will craft by tick ten, compared with 62 at baseline.",
+  "revise": []
+}

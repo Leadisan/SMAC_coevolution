@@ -1,0 +1,49 @@
+{
+ "diagnosis": "Split_regroup inverted on lead==1 (atk +1.3, west -0.66, LOO -1), stranding stalker_far leads (1/8 w2_4p). Focus_fire's +2.2 attack bias prevented kiting and anti-splash spreading, while foes>0,shoot==0 lacked an engage skill, causing 10/23 Wave-2 losses.",
+ "prediction": "Gating split_regroup to rear advance and adding lead_peel_kite will raise stalker_far w2_4p and lead survival; routing focus_fire down under Colossus splash with concave_engage_spread will close Wave-2 gaps in stalker_near and zealot_far.",
+ "invent": [
+  {
+   "features": [
+    "-approach",
+    "where(lead == 1 and t < 14 and friends <= 2, -dx, max(-1, min(1, 2 * (ax * dx + ay * dy))))",
+    "max(0, min(1, 1.4 - (hp + shield))) * max(0, -approach)"
+   ],
+   "gate": "(lead == 1 and t < 14 and (friends <= 2 or ax < -0.22) and (stalker == 1 or colossus == 1 or hp + shield < 1.35)) or (foes > 0 and (stalker == 1 or colossus == 1) and hp + shield < 1.05 and hp + shield <= whp + 0.02 and dist < 0.56 and friends >= 1)",
+   "name": "lead_peel_kite",
+   "purpose": "Pull isolated forward leads west to link up and kite most-wounded ranged units out of focus.",
+   "reward": "max(-1, min(1, where(lead == 1 and t < 14 and friends <= 2, 0.55 * (-dx) + 0.45 * (-approach), 0.55 * (-approach) + 0.35 * max(-1, min(1, 2 * (ax * dx + ay * dy)))) - where(a == 1, 0.2, 0)))"
+  },
+  {
+   "features": [
+    "where(shoot == 0, approach, 0)",
+    "where(clump >= 1, max(-1, min(1, -2.5 * (ax * dx + ay * dy))), 0)",
+    "where(ecol > 0 and clump >= 1 and shoot > 0 and abs(dx) + abs(dy) > 0, 1 - abs(approach), 0)",
+    "where(ecol > 0 and wdist < 0.30 and whp < 1.30, max(-1, min(1, -2.5 * (wx * dx + wy * dy))), 0)"
+   ],
+   "gate": "foes > 0 and not (lead == 1 and t < 14 and (friends <= 2 or ax < -0.22) and (stalker == 1 or colossus == 1 or hp + shield < 1.35)) and not ((stalker == 1 or colossus == 1) and hp + shield < 1.05 and hp + shield <= whp + 0.02 and dist < 0.56 and friends >= 1) and (shoot == 0 or (ecol > 0 and (clump >= 1 or (wdist < 0.30 and whp < 1.30))))",
+   "name": "concave_engage_spread",
+   "purpose": "Close out-of-range units into combat and fan clumped allies perpendicularly against Wave-2 Colossus splash.",
+   "reward": "max(-1, min(1, where(shoot == 0, 0.65 * approach + 0.35 * where(clump >= 1, max(-1, min(1, -2.5 * (ax * dx + ay * dy))), 0), 0.45 * max(-1, min(1, -2.5 * (ax * dx + ay * dy))) + 0.35 * where(abs(dx) + abs(dy) > 0, 1 - abs(approach), 0) + 0.2 * where(wdist < 0.30 and whp < 1.30, max(-1, min(1, -2.5 * (wx * dx + wy * dy))), 0)) - where(a == 1, 0.2, 0)))"
+  }
+ ],
+ "route": [
+  {
+   "name": "split_regroup",
+   "scale": "where(t < 18, 1.25, 0.9)"
+  },
+  {
+   "name": "focus_fire",
+   "scale": "where(ecol > 0 and clump >= 2, 0.25, where(ecol > 0 and clump >= 1, 0.45, where(stalker == 1, 0.85, 1.15)))"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "foes == 0 and not (lead == 1 and t < 14 and (friends <= 2 or ax < -0.25)) and (t < 28 or fx > 0.1 or x < 0.55)",
+   "name": "split_regroup"
+  },
+  {
+   "gate": "shoot > 0 and not (lead == 1 and t < 14 and (friends <= 2 or ax < -0.22) and (stalker == 1 or colossus == 1 or hp + shield < 1.35)) and not ((stalker == 1 or colossus == 1) and hp + shield < 1.05 and hp + shield <= whp + 0.02 and dist < 0.56 and friends >= 1)",
+   "name": "focus_fire"
+  }
+ ]
+}

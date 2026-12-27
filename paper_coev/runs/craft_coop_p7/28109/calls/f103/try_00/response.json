@@ -1,0 +1,93 @@
+{
+  "diagnosis": "Greedy wins rose from 273 to 702 to 861. Mining now succeeds in 1021 episodes and iron arrives in 1017. The dominant remaining failure is simultaneous wood donation, with 135 overlaps and zero wins. Trace 23 reaches the forge with iron but no wood. By contrast, 674 of 681 forager-to-warrior transfers lead to wins. Reliable harvesting has made simultaneous readiness costly, and silencing single_supplier on the warrior's contested donation removes its learned inhibition. Trace 935 also exposes repeated miner reversals around a wall. Preserve the successful handover in 375 and the existing finish behavior.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1,-1)*(where(near,a==wait,a>=left and a<=down)-(a==giveM))",
+        "where(fw,1,-1)*(((a==right and max(tx,ux)>1) or (a==left and min(tx,ux)<-1) or (a==down and max(ty,uy)>1) or (a==up and min(ty,uy)<-1))-(a==giveM))"
+      ],
+      "gate": "role==0 and not win and wood and reqM and not mw and not pick",
+      "name": "retain_forge_wood",
+      "purpose": "Teach the warrior to switch from donating when alone to returning or holding position when the forager can supply immediately.",
+      "reward": "where(n_mwQty==1,n_wood==fw,-1)",
+      "success": "n_mwQty==1 and n_wood==fw and (not fw or not n_fw)"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(where(role==0,lx,mx))*(abs(where(role==0,lx,mx))>abs(where(role==0,ly,my)))+((a==down)-(a==up))*sign(where(role==0,ly,my))*(abs(where(role==0,ly,my))>abs(where(role==0,lx,mx)))",
+        "a>=left and a<=down and prev>=left and prev<=down and (a*prev==2 or a*prev==12) and where(a<=right,abs(where(role==0,lx,mx)),abs(where(role==0,ly,my)))==1",
+        "a==prev and a>=left and a<=down and where(a<=right,abs(where(role==0,lx,mx)),abs(where(role==0,ly,my)))==1"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and dl>2) or (role==2 and pick and mMove and not mi and not iron and dm>2))",
+      "name": "pass_obstacle",
+      "purpose": "Learn to advance along the longer remaining axis after stepping sideways around an obstruction. Offset the existing Manhattan reward for immediately undoing a detour.",
+      "reward": "where(role==0,max(abs(lx),abs(ly))-max(abs(n_lx),abs(n_ly))+n_dl-dl,max(abs(mx),abs(my))-max(abs(n_mx),abs(n_my))+n_dm-dm)",
+      "success": "where(role==0,max(abs(n_lx),abs(n_ly))<max(abs(lx),abs(ly)),max(abs(n_mx),abs(n_my))<max(abs(mx),abs(my)))"
+    }
+  ],
+  "prediction": "With both interventions, I predict at least 930 greedy wins per 1024 fresh comparable layouts and fewer than 60 overlaps. Regression is plausible if both suppliers defer or reversal suppression traps miners in dead ends, especially under movement cooldowns.",
+  "priority": [
+    {
+      "score": "where(role==0,2*where(near,a==wait,a>=left and a<=down)-3*(a==giveM),4*(a==giveM)-2)",
+      "when": "not win and reqM and not mw and not pick and fw and wood and (role==0 or role==1)"
+    },
+    {
+      "score": "a==giveM",
+      "when": "role==0 and not win and reqM and not mw and not pick and wood and not fw"
+    },
+    {
+      "score": "2*(a==giveW)",
+      "when": "role==1 and fw and reqW and (mw or pick) and not wood and not win"
+    },
+    {
+      "score": "2*(a==askW)",
+      "when": "role==0 and not win and (cut or reserve) and not wood and not reqW and (fw or not fc) and (mw or pick)"
+    },
+    {
+      "score": "2*(a==askI)",
+      "when": "role==0 and not win and not iron and not reqI and (wood or (reqW and fw and (mw or pick)) or (fc and not fw and not cut)) and (mi or (pick and (dm<=2 or t>=7)))"
+    },
+    {
+      "score": "-2*(a==askW)",
+      "when": "role==0 and not win and fc and not fw"
+    },
+    {
+      "score": "-4*((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (a>=left and a<=down and ((ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left)))))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "-3*((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or (a>=left and a<=down and by==(a==down)-(a==up) and bx==(a==right)-(a==left)))",
+      "when": "role==2 and not win and pick and mMove and not mi and not iron"
+    },
+    {
+      "score": "(abs(mx)>1)*((a==right and mx>0) or (a==left and mx<0))+(abs(my)>1)*((a==down and my>0) or (a==up and my<0))-(a>=left and a<=down and prev>=left and prev<=down and (a*prev==2 or a*prev==12) and where(a<=right,abs(mx),abs(my))==1)",
+      "when": "role==2 and not win and pick and mMove and not mi and not iron and dm>2 and (abs(mx)==1 or abs(my)==1)"
+    },
+    {
+      "score": "(abs(by+(a==up)-(a==down))<=1 and abs(bx+(a==left)-(a==right))<=1)*((a==left and mx<0 and not mleft and (by!=0 or bx!=-1)) or (a==right and mx>0 and not mright and (by!=0 or bx!=1)) or (a==up and my<0 and not mup and (bx!=0 or by!=-1)) or (a==down and my>0 and not mdown and (bx!=0 or by!=1)))",
+      "when": "role==2 and not win and slowM and bench and reqM and not mw and not pick and not faceM"
+    },
+    {
+      "score": "2*(a==forge)-2*(a>=left and a<=down)",
+      "when": "role==0 and not win and near and (cut or reserve)"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and a==giveM,2,1)"
+    },
+    {
+      "name": "wood_harvest",
+      "scale": "where(role==0 and ((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (a>=left and a<=down and ((ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left))))),0,1)"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "where((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or (a>=left and a<=down and by==(a==down)-(a==up) and bx==(a==right)-(a==left)),0,where(dm>2 and a>=left and a<=down and prev>=left and prev<=down and (a*prev==2 or a*prev==12) and where(a<=right,abs(mx),abs(my))==1,0,1))"
+    },
+    {
+      "name": "forge_return",
+      "scale": "where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (a>=left and a<=down and ((ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left)))),0,where(wood and fw and reqM and not mw and not pick,2,where(near and a==wait and not iron and not reqI and wood and (mi or (pick and t>=7)),0,1)))"
+    }
+  ]
+}

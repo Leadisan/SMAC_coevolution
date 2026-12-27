@@ -1,0 +1,73 @@
+{
+  "diagnosis": "Single donation preserved wood in win 36. All 136 double donations lost. Iron arrived in 902 episodes, yet only 404 won. Warrior 361 repeatedly walked into the table. Miner 487 abandoned the bench before receiving wood and never upgraded.",
+  "invent": [
+    {
+      "features": [
+        "max(abs(tx+(a==left)-(a==right)),abs(ux+(a==left)-(a==right)))<=1 and max(abs(ty+(a==up)-(a==down)),abs(uy+(a==up)-(a==down)))<=1",
+        "(a==left or a==right)*((tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))+(a==up or a==down)*((ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1))",
+        "(tx==ux)*((a==left)*(tx==-1)+(a==right)*(tx==1))+(ty==uy)*((a==up)*(ty==-1)+(a==down)*(ty==1))",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown"
+      ],
+      "gate": "role==0 and not near and not win and (cut or wQty>1 or ((mw or pick) and (wood or (reserve and (fw or not fc)))))",
+      "name": "ForgeEntry",
+      "purpose": "Find a walkable final approach around blocking stations and recognize immediate forge access.",
+      "reward": "-0.4*(a>=left and a<=down and n_tx==tx and n_ty==ty)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "a==upgrade",
+        "a==askW",
+        "a==wait",
+        "(a==left)*(mx<0 and bx<1)+(a==right)*(mx>0 and bx>-1)+(a==up)*(my<0 and by<1)+(a==down)*(my>0 and by>-1)"
+      ],
+      "gate": "role==2 and bench and not pick",
+      "name": "BenchSetup",
+      "purpose": "Preserve upgrade access while positioning toward iron during wood delivery delays.",
+      "reward": "where(n_pick,1,-0.5*(not n_bench))",
+      "success": "not pick and n_pick"
+    }
+  ],
+  "prediction": "Expect fewer than 136 double donations and more than 404 wins per 1024 episodes. Bench retention should improve upgrade reliability, but reduced pre-positioning may increase upgrade-to-mine time on long slowM layouts.",
+  "priority": [
+    {
+      "score": "where(fw,-0.85,0.85)*where(a==giveM,1,-1)",
+      "when": "role==0 and reqM and wood and not (mw or pick)"
+    },
+    {
+      "score": "where(a==giveM,0.85,-0.85)",
+      "when": "role==1 and reqM and fw and not (mw or pick)"
+    },
+    {
+      "score": "0.8*(a==askW)",
+      "when": "role==0 and not wood and (cut or reserve) and (fw or not fc) and not reqW"
+    },
+    {
+      "score": "0.85*(a==askI)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and (dm<=5 or near or t>=8))) and (wood or (reqW and fw) or (fc and not fw))"
+    },
+    {
+      "score": "0.85*where(mw or not reqM,where(a==upgrade or a==askW,1,-1),-((a==left)*(bx==1)+(a==right)*(bx==-1)+(a==up)*(by==1)+(a==down)*(by==-1)))",
+      "when": "role==2 and bench and not pick"
+    },
+    {
+      "score": "-0.85*((a==left)*(wleft or (tx==-1 and ty==0) or (ux==-1 and uy==0))+(a==right)*(wright or (tx==1 and ty==0) or (ux==1 and uy==0))+(a==up)*(wup or (ty==-1 and tx==0) or (uy==-1 and ux==0))+(a==down)*(wdown or (ty==1 and tx==0) or (uy==1 and ux==0)))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "0.85*where(tx==ux,(a==left and not wleft) or (a==right and not wright),(a==up and not wup) or (a==down and not wdown))",
+      "when": "role==0 and not near and (wood or cut) and ((tx==0 and ux==0) or (ty==0 and uy==0)) and min(abs(ty)+abs(tx),abs(uy)+abs(ux))==1"
+    },
+    {
+      "score": "0.85*(a==forge)-0.75*(a>=left and a<=down)",
+      "when": "role==0 and near and (cut or (wood and (mw or pick or iron or wQty>1)))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "role==0 and not win and (cut or wQty>1 or ((mw or pick) and (wood or (reserve and (fw or not fc)))))",
+      "name": "ForgeReturn"
+    }
+  ],
+  "route": []
+}

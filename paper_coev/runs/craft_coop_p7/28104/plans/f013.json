@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Greedy wins rose from 554 to 801. All 1024 upgraded and all 992 mined iron deliveries succeeded, exposing wood allocation as the main bottleneck. All 132 double donations lost. In 994 both suppliers harvested together, donated together and left no forge wood. In 612 the warrior funded the pick and received replacement wood successfully. Preserve that sequence. The remaining 32 mining failures include repeated blocked moves in 893. Earlier requests now offer time to separate simultaneous harvests and reposition before upgrade.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-where(wood,a==10,a==5)",
+        "wood*((a>=1 and a<=4 and not near)-(a==10))",
+        "wood and near and a==0"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and ((wood and fw) or (not wood and not cut and faceL and fReady and not fc and faceF and not reqI))",
+      "name": "stagger_supply",
+      "purpose": "Use an imminent harvest tie to request iron first. If both already hold wood, let the forager fund the pick while the warrior starts returning.",
+      "reward": "where(wood,0,(n_fw and n_reqI and not n_cut)-(n_fw and n_cut))",
+      "success": "where(wood,n_mwQty==1 and n_wood,n_fw and n_reqI and not n_cut)"
+    },
+    {
+      "features": [
+        "((mx==0 and (a==1 or a==2)) or (my==0 and (a==3 or a==4))) and (mx*mright==dm or 0-mx*mleft==dm or my*mdown==dm or 0-my*mup==dm or (abs(bx)+abs(by)==1 and bx*mx+by*my==dm))",
+        "not pick and a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1",
+        "(a==1 and not mleft and mx==0) or (a==2 and not mright and mx==0) or (a==3 and not mup and my==0) or (a==4 and not mdown and my==0)"
+      ],
+      "gate": "role==2 and not mi and not iron and not faceM and dm>1 and ((pick and mMove) or (not pick and bench and reqM and not mw))",
+      "name": "ore_sidestep",
+      "purpose": "Learn a lateral escape when the only distance-reducing direction is blocked. Practice safe escapes before upgrade as well as on scarce upgraded moves.",
+      "reward": "(mx*mright==dm or 0-mx*mleft==dm or my*mdown==dm or 0-my*mup==dm or (abs(bx)+abs(by)==1 and bx*mx+by*my==dm))-(n_dm>1 and (n_mx*n_mright==n_dm or 0-n_mx*n_mleft==n_dm or n_my*n_mdown==n_dm or 0-n_my*n_mup==n_dm or (abs(n_bx)+abs(n_by)==1 and n_bx*n_mx+n_by*n_my==n_dm)))",
+      "success": "mx*my==0 and n_mx*n_my!=0 and (pick or n_bench)"
+    }
+  ],
+  "prediction": "With arbitration alone, predict over 850 greedy swords per 1024 fresh comparable layouts and fewer than 65 double donations. Regression is plausible if early iron requests expire under slowM or delaying the warrior prevents timely sole supply under slowF.",
+  "priority": [
+    {
+      "score": "2*((a==7)-(a==5))",
+      "when": "role==0 and not wood and not cut and faceL and fReady and faceF and not fc and reqM and not mw and not pick and not reqI"
+    },
+    {
+      "score": "where(role==0,2-4*(a==10),4*(a==10)-2)",
+      "when": "role!=2 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and not mw and not pick and wood and not fw and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "0-2*(a>=1 and a<=4)",
+      "when": "role==0 and near and (mw or pick) and (wood or cut) and not win"
+    },
+    {
+      "score": "2*((reqW and a==7)+(reqI and a==6))",
+      "when": "role==0 and (mw or pick) and not wood and not iron and (cut or reserve) and (fw or not fc) and ((fw and reqW) or (mi and reqI))"
+    },
+    {
+      "score": "where(a==0 or (a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0,-2,2*((mx==0 and (a==1 or a==2)) or (my==0 and (a==3 or a==4))))",
+      "when": "role==2 and pick and mMove and not faceM and not mi and not iron and dm>1 and (mx*mright==dm or 0-mx*mleft==dm or my*mdown==dm or 0-my*mup==dm or (abs(bx)+abs(by)==1 and bx*mx+by*my==dm))"
+    }
+  ],
+  "route": [
+    {
+      "name": "tree_access",
+      "scale": "where(role==0 and faceL and fReady and faceF and not fc and reqM and not mw and not pick and not reqI,0,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "forge_return",
+      "scale": "where(wood and ((fw and reqM and not mw and not pick) or (near and (mw or pick))),2,1)"
+    },
+    {
+      "name": "ore_axis_choice",
+      "scale": "where(dm>1 and (mx*mright==dm or 0-mx*mleft==dm or my*mdown==dm or 0-my*mup==dm or (abs(bx)+abs(by)==1 and bx*mx+by*my==dm)),0,1)"
+    }
+  ]
+}

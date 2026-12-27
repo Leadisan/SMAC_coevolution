@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Warm-start greedy play lost 361 episodes after upgrading and 341 after iron delivery. Trace 17 hits a station blocking the tree, 42 leaves forge range, and all 134 double supplies fail. Successful 690 and 251 demonstrate parallel mining and restocking. Earlier navigation and supply skills may now expose more opportunities to request materials one tick before collection. Preserve exclusive supply and immediate forging. The main risk is displacing useful movement with premature requests when teammates are delayed.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0,((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)),(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown))",
+        "where(role==0,(abs(lx)==1 and abs(ly)>1 and lx==(a==2)-(a==1)) or (abs(ly)==1 and abs(lx)>1 and ly==(a==4)-(a==3)),(abs(fx)==1 and abs(fy)>1 and fx==(a==2)-(a==1)) or (abs(fy)==1 and abs(fx)>1 and fy==(a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and dl>1 and not (wood and (mw or pick or fw))) or (role==1 and fReady and not fc and df>1))",
+      "name": "Tree routing",
+      "purpose": "Choose unobstructed approaches and finish along a straight line to save a facing turn, especially after delayed foraging.",
+      "reward": "0-(a>=1 and a<=4 and where(role==0,n_dl==dl or (n_dl==1 and not n_faceL),n_df==df or (n_df==1 and not n_faceF)))",
+      "success": "where(role==0,n_faceL,n_faceF)"
+    },
+    {
+      "features": [
+        "where(ty==0 and uy==0,(a==3 and not wup) or (a==4 and not wdown),where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)))",
+        "(((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright)) and ((a==3 and not wup) or (a==4 and not wdown))) or (((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown)) and ((a==1 and not wleft) or (a==2 and not wright)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick or fw))) and not (wood and reqM and not mw and not pick and not fw)",
+      "name": "Forge detour",
+      "purpose": "Combine station geometry with wall observations to find a usable approach while remote supplies are in flight.",
+      "reward": "0-(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "where(wood or (reqW and fw),2*(a==7)-1,2*(a==6)-1)",
+        "a==7 and (faceM or mi)",
+        "a==6 and (fw or faceF)"
+      ],
+      "gate": "role==0 and not win and ((pick and not iron and not reqI and (wood or (reqW and fw)) and (mi or faceM or (near and t>=6) or (reqW and fw))) or (not wood and (cut or reserve) and not reqW and (fw or (fReady and faceF and not fc)) and (iron or (not reqI and not mi) or (reqI and mi))))",
+      "name": "Collection timing",
+      "purpose": "Open the next request as a supplier faces its resource or transfers the preceding material. Adapt to actual readiness under either delay.",
+      "reward": "where(wood or (reqW and fw),n_reqI-1,n_reqW-1)",
+      "success": "(n_reqI and (n_mi or n_wood)) or (n_reqW and (n_fw or n_iron))"
+    }
+  ],
+  "prediction": "After round 3, greedy play on 1024 fresh layouts with the warm-start capability mix will convert at least 65% of iron deliveries into swords, versus 220/561 initially.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (near and wood and iron) and (cut or reserve or (wood and (mw or pick or fw))) and not (wood and reqM and not mw and not pick and not fw)",
+      "name": "Forge positioning",
+      "reward": "dt-n_dt"
+    },
+    {
+      "gate": "role==0 and not win and not cut and ((not reserve and not (wood and (mw or pick or fw))) or (reserve and not wood and faceL and not fw and (not fReady or df>2 or fc)))",
+      "name": "Local wood",
+      "reward": "where(n_cut,1,dl-n_dl+(dl==1 and not faceL)-(n_dl==1 and not n_faceL))"
+    },
+    {
+      "gate": "role==1 and fReady and not fc and not win",
+      "name": "Forager approach",
+      "reward": "where(n_fc,1,df-n_df+(df==1 and not faceF)-(n_df==1 and not n_faceF))"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "Ore approach",
+      "reward": "where(n_mi,1,dm-n_dm+(dm==1 and not faceM)-(n_dm==1 and not n_faceM))"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+ "diagnosis": "8/16 wins despite 16/16 links and joint attacks. Stalker leads won 6/8, including 4/4 near, so preserve their opening withdrawal and regrouping. Zealot leads won 2/8. Both illustrated far Zealots charged east and died before the first kill. Earlier withdrawal could buy time for melee support. Split targeting after the first kill is another opportunity, though the traces cannot establish causality.",
+ "prediction": "For round 1 on 16 fresh equally stratified layouts, I forecast 9/16 wins, with 3/8 Zealot leads and 6/8 Stalker leads. I expect at most one far Zealot death by tick 12. Confidence is low. Excessive withdrawal could surrender attack time, and the short PPO round may barely change the opening.",
+ "invent": [
+  {
+   "name": "ZealotRally",
+   "purpose": "Give an isolated melee vanguard a short opportunity to draw the incoming pair west toward support. Stop encouraging withdrawal once allies catch up.",
+   "gate": "lead and zealot and t<6 and x>0.28 and (friends==0 or ax< -0.3)",
+   "features": [
+    "-dx",
+    "where(friends==0,a==5,dx*ax+dy*ay)",
+    "-dx*ex-dy*ey",
+    "atk",
+    "(prev==5)*(a==5)"
+   ],
+   "reward": "where(t<3,-0.95*dx-0.35*atk,0)"
+  },
+  {
+   "name": "MeleeIntercept",
+   "purpose": "Help supporting Zealots close the remaining gap along the dominant enemy offset while learning when to stay with the group. A rallied lead can take this role too.",
+   "gate": "zealot and friends>0 and foes>0 and shoot==0 and (lead==0 or t>=6 or ax>= -0.15)",
+   "features": [
+    "where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))",
+    "dx*ex+dy*ey",
+    "dx*ax+dy*ay",
+    "(a==prev)*(a>=2)*(a<=5)",
+    "a==1"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "FinishTogether",
+   "purpose": "Learn a common preference for vulnerable opponents, retain productive focus, and distinguish targets accessible to nearby allies. Allow switching when a better victim appears.",
+   "gate": "shoot>=2",
+   "features": [
+    "atk*where(th+ts<=weak+0.04,1,-1)",
+    "atk*(th+ts-weak)",
+    "atk*(th<0.35)",
+    "atk*(a==prev)*(th+ts<=weak+0.15)",
+    "atk*(friends>0)*(1-2*(abs(tx-ax)+abs(ty-ay)))",
+    "atk*(td<=close+0.04)",
+    "atk*ranged"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "CoveredStep",
+   "purpose": "Let a pressured Stalker learn a brief reposition after an attack when teammates are present. Avoid interrupting easy finishes. The previous attack is only a timing proxy, so unnecessary movement remains a risk.",
+   "gate": "stalker and friends>=2 and foes>0 and prev>=6 and shield<0.4 and dist<0.45 and weak>0.4",
+   "features": [
+    "-3*(dx*ex+dy*ey)",
+    "2*(dx*ax+dy*ay)",
+    "atk",
+    "atk*(a==prev)",
+    "-dx*(ex>0)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [],
+ "priority": []
+}

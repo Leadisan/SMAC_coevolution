@@ -1,0 +1,38 @@
+{
+  "diagnosis": "Faster extraction should expose delivery and positioning losses. Warm-start greedy has 81 mined without delivery and 223 delivered without forging. Trace 937 delivers too late, 117 oscillates away from the forge, and 676 succeeds by arriving early. All 144 timely fully equipped arrivals forge. Preserve supplier priority and wood replacement, especially with delayed foraging or spare wood.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)",
+        "(a==1)*where(role==0,wleft,fleft)+(a==2)*where(role==0,wright,fright)+(a==3)*where(role==0,wup,fup)+(a==4)*where(role==0,wdown,fdown)",
+        "role==0 and not cut and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc)",
+      "name": "C_navigation",
+      "purpose": "Break repeated reversals and blocked approaches during harvesting and forge travel. Retain the learned target directions.",
+      "reward": "0",
+      "success": "(role==0 and ((n_cut and not cut) or (n_near and not near))) or (role==1 and n_fc and not fc)"
+    },
+    {
+      "features": [
+        "a==8 or a==9",
+        "a==0 and not iron and (reqI or reqW)",
+        "a==7 and wood and not iron",
+        "a>=1 and a<=4"
+      ],
+      "gate": "(role==2 and mi and reqI) or (role==0 and near and not win and (wood or (reqW and (cut or reserve))))",
+      "name": "C_handoff",
+      "purpose": "Send available iron immediately and hold the forge intersection through outstanding trades, including delayed replacement wood.",
+      "reward": "where(role==2,where(n_iron,1,-1),where(n_win,1,where(n_near,0,-1)))",
+      "success": "(role==2 and n_iron and not iron) or (role==0 and n_win and not win)"
+    }
+  ],
+  "prediction": "On matched fresh layouts with slowM=1, round 3 will increase greedy sword completion by at least 3 percentage points over round 2.",
+  "revise": [
+    {
+      "gate": "role==0 and (mw or pick) and wood and not iron and (t>=7 or mi or (pick and dm<=2))",
+      "name": "A_late_iron",
+      "reward": "where(n_iron,1,where(n_reqI,0,-1))"
+    }
+  ]
+}

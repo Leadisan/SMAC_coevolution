@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Greedy mining reached 1021/1024 and iron delivery 1020, yet only 838 swords finished. All 154 overlapping supplies failed, accounting for 83% of losses. In 316 and 654 both suppliers donate despite the existing tie rule. In 594 and 816 warrior donation followed by remote replacement works. Reliable harvesting now makes simultaneous readiness predictable one tick earlier. In 409, 754 and 954 the warrior also cycles requests after the forager's wood is spent. Preserve mining, solo donations and forge positioning.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==7)-1",
+        "1-2*(a==5)",
+        "a==0 or a==7"
+      ],
+      "gate": "role==0 and not win and not reserve and not wood and not cut and faceL and fReady and faceF and not fc and reqM and not mw and not pick and not reqI",
+      "name": "Stagger simultaneous harvests",
+      "purpose": "When both trees are ready together, the warrior requests iron while the forager harvests, then cuts locally as the forager supplies the miner.",
+      "reward": "where(n_fw and n_reqI and not n_cut,1,where(n_fw and n_cut,-1,0))",
+      "success": "n_fw and n_reqI and not n_cut"
+    },
+    {
+      "features": [
+        "where(wood and not fw,2*(a==10)-1,2*(a==7)-1)",
+        "where(fw,1,-1)*((a==7)-(a==10))",
+        "where(wood and not fw,2*(a==10)-1,1-2*(a==10 or a==6))",
+        "fw and wood and not reqI and a==7",
+        "fw and wood and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not win and not iron and ((wood and reqM and not mw and not pick) or (not wood and reqW and fw and (mw or pick)))",
+      "name": "Conditional wood dispatch",
+      "purpose": "Share learning across frequent solo donations, simultaneous supply and the switch from wood to iron during a remote replacement. Keep warrior wood when the forager can supply immediately.",
+      "reward": "where(wood,where(n_mwQty>1,-1,n_mwQty==1 and (n_wood or not fw)),where(n_wood and n_reqI,1,0))",
+      "success": "(wood and n_mwQty==1 and (n_wood or not fw)) or (not wood and n_wood and n_reqI)"
+    },
+    {
+      "features": [
+        "(fc and not fw)*(1-2*(a==6))",
+        "(dl>1 and ((lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))))))*(2*((lx==0 and (a==1 or a==2)) or (ly==0 and (a==3 or a==4)))-1)",
+        "2*(((a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)))-1"
+      ],
+      "gate": "role==0 and not win and not reserve and not wood and not cut and not faceL",
+      "name": "Recover local timber",
+      "purpose": "Stop ordering spent wood and sidestep a station or wall directly between the warrior and its remaining tree.",
+      "reward": "where(fc and not fw and a==6,-1,0)",
+      "success": "n_faceL and not faceL"
+    }
+  ],
+  "prediction": "After round 3, greedy simultaneous wood donations will fall below 80 per 1024 fresh layouts, from 154. Earlier iron requests risk expiring before a slow miner finishes.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not cut and not reserve and not (wood and (mw or pick or fw)) and not (not wood and faceL and fReady and faceF and not fc and reqM and not mw and not pick and not reqI)",
+      "name": "Local wood",
+      "reward": "where(n_cut,1,where(fc and not fw and not wood,where(n_faceL and not faceL,1,where(n_dl==dl and not n_faceL and a!=7,-1,0)),sign(dl-n_dl+n_faceL-faceL)))"
+    },
+    {
+      "gate": "role==0 and not win and ((not wood and (cut or reserve) and (fw or not fc)) or (pick and not iron and (wood or cut or reserve or mi)))",
+      "name": "Order sequencing",
+      "reward": "where(a==6 and fc and not fw,-1,where(mi and wood and not reqI and not n_reqI,-1,n_iron-iron+n_wood-wood))"
+    }
+  ]
+}

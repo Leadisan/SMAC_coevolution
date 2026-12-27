@@ -1,0 +1,73 @@
+{
+  "diagnosis": "Round 1 greedy reached 1024 upgrades, 914 mines, 905 deliveries and 625 swords. All 155 duplicate supplies lost, including 395. Successful 127 and exploring 3 show both supply routes work. Reliable upgrades make advance positioning and parallel forge travel valuable. Traces 561 and 95 expose blocked approaches and reversals. Round 2 effects and capability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and (wleft or prev==2)) or (a==2 and (wright or prev==1)) or (a==3 and (wup or prev==4)) or (a==4 and (wdown or prev==3)) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),0-1,where(cut or (reserve and (wood or fw or not fc)),(a==1 and min(tx,ux)<0-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<0-1) or (a==4 and max(ty,uy)>1),sign(lx)*((a==2)-(a==1))+sign(ly)*((a==4)-(a==3))))",
+        "(a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)"
+      ],
+      "gate": "role==0 and not win and where(cut or (reserve and (wood or fw or not fc)),not near,not faceL)",
+      "name": "warrior_route",
+      "purpose": "Favor unobstructed progress toward the required tree or forge, continuing around obstacles after a sidestep.",
+      "reward": "0",
+      "success": "where(cut or (reserve and (wood or fw or not fc)),n_dt<dt,n_dl<dl or n_faceL)"
+    },
+    {
+      "features": [
+        "where((a==1 and (mleft or prev==2)) or (a==2 and (mright or prev==1)) or (a==3 and (mup or prev==4)) or (a==4 and (mdown or prev==3)) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)),0-1,sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3)))",
+        "(a==1 and not mleft and prev!=2) or (a==2 and not mright and prev!=1) or (a==3 and not mup and prev!=4) or (a==4 and not mdown and prev!=3)",
+        "(a>=1 and a<=4) and not pick and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))<dm",
+        "(a==1 and mx==0-1 and my==0) or (a==2 and mx==1 and my==0) or (a==3 and my==0-1 and mx==0) or (a==4 and my==1 and mx==0)"
+      ],
+      "gate": "role==2 and mMove and not mi and not iron and not faceM and (pick or (bench and reqM and not mw))",
+      "name": "miner_route",
+      "purpose": "Learn open approaches before and after upgrading, exploiting wood transit time and scarce movement ticks.",
+      "reward": "0",
+      "success": "(pick or n_bench) and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "2*(a>=1 and a<=5)-1",
+        "(a==6 and ((fc and not fw) or wood or (not cut and not reserve)))",
+        "(a==0)",
+        "(a==7 and not mi and (not pick or dm>4))"
+      ],
+      "gate": "role==0 and not win and not near and not (reqM and wood and not fw and not mw and not pick) and not ((mw or pick) and (cut or reserve) and not wood and (fw or not fc)) and not (not iron and not reqI and (mi or (pick and dm<=4)))",
+      "name": "productive_travel",
+      "purpose": "Spend spare warrior ticks on travel while preserving immediate supply, replacement wood and timely iron requests.",
+      "reward": "0-(a==0 or (a==6 and ((fc and not fw) or (wood and (mw or pick)))))",
+      "success": "n_cut>cut or where(cut or reserve,n_dt<dt,n_dl<dl)"
+    },
+    {
+      "features": [
+        "(a==6 and not reqW and (fw or (fReady and faceF)))",
+        "(a==6 and iron and not reqW)",
+        "(a==7 and reqW and fw and not iron)",
+        "(a==7 and not fw and not fc and not mi and not reqW)"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and not wood and (cut or reserve) and (fw or not fc)",
+      "name": "replacement_delivery",
+      "purpose": "Recover forge wood after an early warrior supply, including when iron arrives first or the forager is delayed.",
+      "reward": "n_wood and not wood",
+      "success": "n_wood and not wood and (n_reqI or n_iron)"
+    }
+  ],
+  "prediction": "Round 3 greedy will exceed 720 swords per 1024 comparable fresh layouts. Exclusive supply should preserve forge wood, but excessive avoidance of reversals could strand players in dead ends.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,0,a==10 and n_mwQty==1)"
+    },
+    {
+      "gate": "role==0 and (mw or pick) and not win and not iron and (wood or (not cut and not reserve) or (fc and not fw))",
+      "name": "request_sequence",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and (mw or pick) and (cut or reserve) and not wood and not iron and (fw or not fc) and not reqI",
+      "name": "wood_handoff",
+      "reward": "n_wood and n_reqI and fw and reqW"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "diagnosis": "Greedy won 1001/1024. All 23 losses obtained both materials, but 17 obtained them too late. In 587 and 1023 the warrior abandoned stone exactly when the miner harvested. Winner 213 held that request through harvest and switched during delivery. In 470 and 110 repeated wall collisions also exhausted the deadline. Immediately preserve the earlier harvest request, switch on delivery and sidestep blocked approaches. For PPO, share learning between correctly timed switches and request retention, and between clear approaches and detours. Preserve the existing skills.",
+  "invent": [
+    {
+      "features": [
+        "where(fw or ms or (reqW and faceM) or (reqS and faceF),1,-1)*((a==6)+(a==7))",
+        "not fw and not ms and ((reqW and faceF) or (reqS and faceM)) and (a==6 or a==7)",
+        "not fw and not ms and near and ((reqW and faceF) or (reqS and faceM)) and a==0"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and t<=7 and (reqW or reqS) and ((reqW and fw) or (reqS and ms) or (not fw and not ms and faceF!=faceM))",
+      "name": "harvest_handoff_timing",
+      "purpose": "Keep the request aligned with the supplier harvesting first, then switch during its delivery.",
+      "reward": "where(not fw and not ms and n_fw!=n_ms and not n_wood,where((n_fw and n_reqW) or (n_ms and n_reqS),0.75*(a==6 or a==7),-0.55),0)",
+      "success": "not fw and not ms and n_fw!=n_ms and ((n_fw and n_reqW) or (n_ms and n_reqS))"
+    },
+    {
+      "features": [
+        "role==0 and where(tx==0,where(where(ty<0,wup,wdown),(a==1 and not wleft) or (a==2 and not wright),a==where(ty<0,3,4)),where(where(tx<0,wleft,wright),(a==3 and not wup) or (a==4 and not wdown),a==where(tx<0,1,2)))",
+        "role==1 and where(fx==0,where(where(fy<0,fup,fdown),(a==1 and not fleft) or (a==2 and not fright),a==where(fy<0,3,4)),where(where(fx<0,fleft,fright),(a==3 and not fup) or (a==4 and not fdown),a==where(fx<0,1,2)))",
+        "role==2 and where(mx==0,where(where(my<0,mup,mdown),(a==1 and not mleft) or (a==2 and not mright),a==where(my<0,3,4)),where(where(mx<0,mleft,mright),(a==3 and not mup) or (a==4 and not mdown),a==where(mx<0,1,2)))"
+      ],
+      "gate": "not win and ((role==0 and not near and tx*ty==0) or (role==1 and not wood and not fw and df>1 and fx*fy==0) or (role==2 and not stone and not ms and dm>1 and mx*my==0))",
+      "name": "sidestep_blocked_axis",
+      "purpose": "Learn open perpendicular moves when a wall blocks a straight approach, using the same coefficient as successful unobstructed advances.",
+      "reward": "0",
+      "success": "(role==0 and n_tx*n_ty!=0 and where(tx==0,where(ty<0,wup,wdown),where(tx<0,wleft,wright))) or (role==1 and n_fx*n_fy!=0 and where(fx==0,where(fy<0,fup,fdown),where(fx<0,fleft,fright))) or (role==2 and n_mx*n_my!=0 and where(mx==0,where(my<0,mup,mdown),where(mx<0,mleft,mright)))"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 1012 of 1024 fresh greedy episodes will have both materials by tick nine, up from 1007.",
+  "revise": []
+}

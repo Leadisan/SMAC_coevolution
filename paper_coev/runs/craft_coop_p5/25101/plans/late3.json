@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Greedy upgrades reached 1024/1024, mining 909 and wins 702. All 125 duplicate donations failed despite the existing tie reward (509, 317). Successful 118 and 864 preserve both wood uses. Mining now leaves profitable preparation time at the bench. Repeated blocked moves still strand miners (612) and warriors (78, 895). Exploring mines 736 but wins only 386. Earlier mining also makes timely iron requests more valuable. Preserve harvesting, immediate upgrades and forging, which converted all 702 ready states.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "fw*((a==7)-(a==10))",
+        "fw*((a>=1 and a<=4)-(a==10))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "protect_forge_wood",
+      "purpose": "Teach the warrior a single supply decision across solo and simultaneous availability. Yield to a ready forager and immediately resume positioning or ordering iron.",
+      "reward": "0",
+      "success": "fw and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1)*(sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3)))",
+        "a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))!=1",
+        "a>=1 and a<=4 and mx==(a==2)-(a==1) and my==(a==4)-(a==3) and not faceM",
+        "a==0 and faceM",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_head_start",
+      "purpose": "Use spare miner turns before wood arrives to approach or face iron while retaining immediate upgrade access. This saves scarce upgraded moves under slowM and exploits longer waits under slowF.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where(where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3))),-1,1)",
+        "where(role==2,sign(mx),where(cut or reserve,(max(tx,ux)>1)-(min(tx,ux)<-1),sign(lx)))*((a==2)*(1-where(role==2,mright,wright))-(a==1)*(1-where(role==2,mleft,wleft)))+where(role==2,sign(my),where(cut or reserve,(max(ty,uy)>1)-(min(ty,uy)<-1),sign(ly)))*((a==4)*(1-where(role==2,mdown,wdown))-(a==3)*(1-where(role==2,mup,wup)))",
+        "((a==3 or a==4) and ((prev==1 and where(role==2,mleft,wleft)) or (prev==2 and where(role==2,mright,wright)))) or ((a==1 or a==2) and ((prev==3 and where(role==2,mup,wup)) or (prev==4 and where(role==2,mdown,wdown))))"
+      ],
+      "gate": "not win and ((role==0 and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))) or (role==2 and pick and mMove and not faceM and not mi and not iron))",
+      "name": "open_route",
+      "purpose": "Give warrior and miner a direct preference for unobstructed progress and lateral escape when a preferred heading repeatedly hits a wall or station.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==2,n_dm<dm or n_faceM,where(cut or reserve,n_dt<dt or n_near,n_dl<dl or n_faceL))"
+    }
+  ],
+  "prediction": "After round 3, greedy sword completion will reach at least 770/1024 on fresh layouts with the same capability distribution.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and (not iron or (not wood and (cut or reserve) and (fw or not fc)))) or (role==1 and fw and (mw or pick) and reqW))",
+      "name": "replacement_and_iron",
+      "reward": "where(role==1,n_wood and not wood,-1*((a==6 and (wood or (fc and not fw))) or (not iron and not reqI and (mi or (pick and (faceM or dm<=2))) and (wood or (reqW and fw and (mw or pick))) and a!=7) or (iron and not wood and not reqW and fw and (cut or reserve) and a!=6)))"
+    }
+  ]
+}

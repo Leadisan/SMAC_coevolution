@@ -1,0 +1,38 @@
+{
+  "diagnosis": "Round 0 remains the only measurement. In 482 the warrior switches requests during wood delivery as the miner harvests. In 722 the warrior instead cancels the stone request on the harvest tick, delaying delivery. Immediately preserve requests through harvest and switch during give. For learning, reinforce matching requests to newly available stock and extend the local wood fallback demonstrated in 798 to diagonal approaches.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==askS and not stone and (ms or faceM)) or (a==askW and not wood and (fw or faceF)))-1",
+        "(a==askW and reqS and faceM) or (a==askS and reqW and faceF)",
+        "(a==askS and reqW and not fw) or (a==askW and reqS and not ms)",
+        "(a==askS and faceM) or (a==askW and faceF)"
+      ],
+      "gate": "role==0 and not win and t<=7 and ((not stone and (ms or faceM) and not (ms and reqS) and (wood or (not fw and not faceF))) or (not wood and (fw or faceF) and not (fw and reqW) and (stone or (not ms and not faceM)) and (stone or t<=6)))",
+      "name": "match_next_delivery",
+      "purpose": "Request the uniquely available or imminent material, including when the other request is stalled. Preserve the request through harvest and release control on the give tick.",
+      "reward": "-0.6*((not stone and n_ms and not n_reqS) or (not wood and n_fw and not n_reqW))",
+      "success": "(not stone and n_ms and n_reqS) or (not wood and n_fw and n_reqW)"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*lx*(abs(ty)<=1 and abs(tx-lx)<=1 and (ty!=0 or tx!=lx))",
+        "((a==down)-(a==up))*ly*(abs(tx)<=1 and abs(ty-ly)<=1 and (tx!=0 or ty!=ly))",
+        "(a==askW and reqS and not stone)"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not fw and not faceF and (stone or reqS) and t<=6 and abs(ly)==1 and abs(lx)==1 and ((abs(ty)<=1 and abs(tx-lx)<=1 and (ty!=0 or tx!=lx) and not where(lx>0,wright,wleft)) or (abs(tx)<=1 and abs(ty-ly)<=1 and (tx!=0 or ty!=ly) and not where(ly>0,wdown,wup)))",
+      "name": "diagonal_local_approach",
+      "purpose": "When stone is secured or requested and the forager lags, move from a diagonal tree offset into table range beside the tree. The existing local wood skill can then turn and harvest.",
+      "reward": "-0.25*(not n_near or n_dl!=1)",
+      "success": "n_near and n_dl==1 and (n_stone or n_reqS)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy wins will exceed 450/1024 on fresh layouts, and fewer than 15% of transitions gated by match_next_delivery will leave the available material unrequested.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (near and wood and stone)",
+      "name": "table_and_request_retention",
+      "reward": "0.35*(dt-n_dt)-0.25*((a==askW and reqS and not stone and not ms and (n_ms or not n_fw)) or (a==askS and reqW and not wood and not fw and (n_fw or not n_ms)))"
+    }
+  ]
+}

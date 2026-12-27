@@ -1,0 +1,92 @@
+{
+  "second": {
+    "diagnosis": "Warm-start greedy upgraded 1004 miners, but 230 never mined. Exploring lost 432 at that stage. Trace 757 leaves the bench prematurely, 369 oscillates after upgrading, and 124 wins with immediate upgrade. Earlier single-log supply should open time for safe positioning before upgrade. Miner learning can now exploit it.",
+    "invent": [
+      {
+        "features": [
+          "a==6 and not mw and not reqM",
+          "a==11 and bench and mw",
+          "a==0 and bench and reqM and not mw",
+          "reqM and not mw and bench and a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))==1 and (a==1 and mx<0 and not mleft or a==2 and mx>0 and not mright or a==3 and my<0 and not mup or a==4 and my>0 and not mdown)",
+          "not bench and (a==1 and bx< -1 or a==2 and bx>1 or a==3 and by< -1 or a==4 and by>1)",
+          "bench and a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))>1"
+        ],
+        "gate": "role==2 and not pick",
+        "name": "M_prepare",
+        "purpose": "Request immediately, approach iron within bench range while awaiting supply, then upgrade immediately. Prepositioning saves scarce slowM moves.",
+        "reward": "6e-1*n_pick+4e-1*(db-n_db)+2e-1*(dm-n_dm)+1e-1*(n_faceM-faceM)-2e-1*(not mw and not reqM and a!=6)-2e-1*(mw and not n_pick)",
+        "success": "mw and bench and n_pick"
+      },
+      {
+        "features": [
+          "where(faceM,a==5,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+          "dm==1 and not faceM and (a==1 and mx<0 or a==2 and mx>0 or a==3 and my<0 or a==4 and my>0)",
+          "a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown",
+          "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+          "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3",
+          "mMove and not faceM and a==0",
+          "not mMove and faceM and a==5"
+        ],
+        "gate": "role==2 and pick and not mi and not iron and not win",
+        "name": "M_extract",
+        "purpose": "Navigate directly to ore, distinguish productive facing turns from collisions, break reversals and mine even during movement cooldown.",
+        "reward": "4e-1*(dm-n_dm)+3e-1*(n_faceM-faceM)+7e-1*n_mi-1e-1*(mMove or faceM)-2e-1*(a>=1 and a<=4 and n_mx==mx and n_my==my and not n_faceM)",
+        "success": "not mi and n_mi"
+      },
+      {
+        "features": [
+          "a==8"
+        ],
+        "gate": "not win and (role==2 and mi and reqI or role==1 and fReady and fw and reqW and not wood and (mw or pick))",
+        "name": "Ready_delivery",
+        "purpose": "Complete live requests immediately once the miner has secured its log. Preserve first-supply priority and support delayed foragers.",
+        "reward": "where(role==2,6e-1*n_iron,6e-1*(n_wood and not n_fw))-2e-1*(a!=8)",
+        "success": "a==8 and (role==2 and n_iron or role==1 and n_wood and not n_fw)"
+      }
+    ],
+    "prediction": "After round 2, more than 650 of 1024 fresh greedy plays will mine by tick 11, versus 508 initially.",
+    "revise": []
+  },
+  "third": {
+    "diagnosis": "Earlier mining should expose warrior travel and request timing more often. Initially 369 greedy plays delivered iron without finishing, while all 299 reaching both stations with materials in time won. Trace 173 delays its iron request and 422 loses both logs to simultaneous donation. Retain first-supply arbitration and miner skills. Exploit predictable deliveries to overlap requests and shorten the warrior's return.",
+    "invent": [
+      {
+        "features": [
+          "not cut and not reserve and (a==1 and lx<0 and min(tx,ux)< -1 or a==2 and lx>0 and max(tx,ux)>1 or a==3 and ly<0 and min(ty,uy)< -1 or a==4 and ly>0 and max(ty,uy)>1)",
+          "not cut and not reserve and dl==1 and where(faceL,a==5,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))",
+          "(cut or reserve) and (ty==0 and uy==0 and (a==3 or a==4) or tx==0 and ux==0 and (a==1 or a==2))",
+          "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3",
+          "reserve and slowF and not wood and not cut and not fw and faceL and a==5"
+        ],
+        "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+        "name": "W_return",
+        "purpose": "Choose tree approaches that shorten the return, sidestep aligned stations and escape movement oscillations. Preserve the reserve shortcut.",
+        "reward": "2e-1*(not cut and not reserve)*(dt-n_dt)",
+        "success": "not near and n_near and (n_cut or reserve)"
+      },
+      {
+        "features": [
+          "a==7 and reqW and fw and not iron and (mi or pick and (faceM or t>=8))",
+          "a==6 and reqI and mi and not wood and (cut or reserve) and (fw or not fc)",
+          "a==7 and not iron and (mi or pick and faceM) and (wood or not fw or reqW)",
+          "a==6 and not wood and (cut or reserve) and fw and (not reqI or mi)",
+          "a==7 and reqW and not fw and not mi and not faceM",
+          "a==6 and reqI and not mi and faceM"
+        ],
+        "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+        "name": "W_request_handoff",
+        "purpose": "Replace a request on the same tick its supplier transfers. Ask for imminent iron while delayed wood is unavailable, then recover the missing log.",
+        "reward": "3e-1*(a==7 and reqW and fw and not n_fw and n_wood and n_reqI or a==6 and reqI and mi and n_iron and n_reqW)",
+        "success": "reqW and fw and not n_fw and n_wood and n_reqI or reqI and mi and n_iron and n_reqW"
+      }
+    ],
+    "prediction": "On paired fresh layouts with slowF==1 and slowM==1 and reserve==0, round 3 greedy sword completion will exceed round 2 by at least 3 percentage points.",
+    "revise": [
+      {
+        "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+        "name": "B_trade_order",
+        "reward": "3e-1*(not mi and n_mi and n_reqI)+3e-1*(not fw and n_fw and n_reqW and not n_wood and (cut or reserve))+4e-1*(not wood and n_wood and fw)+4e-1*(not iron and n_iron)-1e-1*(a==6 or a==7)"
+      }
+    ]
+  }
+}

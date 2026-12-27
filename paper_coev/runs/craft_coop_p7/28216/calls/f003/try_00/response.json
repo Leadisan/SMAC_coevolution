@@ -1,0 +1,89 @@
+{
+  "diagnosis": "Greedy wins rose 318\u2192596\u2192807. All 1024 now receive iron, exposing wood allocation as the main bottleneck. All 138 double deliveries failed, accounting for 64% of remaining losses. Traces 429 and 405 waste both logs, while 648 and 485 demonstrate both viable supply orders. Trace 402 repeatedly walks into a wall. Bench positioning achieved only 83 closer steps in 2874 active ticks, leaving an opportunity before miner cooldowns begin.",
+  "invent": [
+    {
+      "features": [
+        "where(wood,1-2*(a==10),2*(a==5)-1)",
+        "wood and a==0",
+        "wood and a==7",
+        "wood*(dt+2-max(1,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2))))-max(1,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))))"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and fw and (wQty==1 or (not cut and faceL)) and not win",
+      "name": "retain_forge_log",
+      "purpose": "Let the forager supply the miner when both logs are available, including during the warrior's harvest.",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "(a==prev)*(wleft*(a==1)+wright*(a==2)+wup*(a==3)+wdown*(a==4))",
+        "sign((tx+ux)*((a==2)-(a==1))+(ty+uy)*((a==4)-(a==3)))",
+        "(a==1 and not wleft and lx<0) or (a==2 and not wright and lx>0) or (a==3 and not wup and ly<0) or (a==4 and not wdown and ly>0)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL and not win and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown))",
+      "name": "tree_bypass",
+      "purpose": "Learn lateral escape when direct tree pursuit encounters a wall, favoring a bypass toward the forge.",
+      "reward": "0",
+      "success": "n_faceL or n_dl<dl or ((lx==0 or ly==0) and n_dl>dl and n_lx!=0 and n_ly!=0)"
+    },
+    {
+      "features": [
+        "bench and a==0",
+        "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "not bench and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1",
+        "slowM and bench and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1"
+      ],
+      "gate": "role==2 and reqM and not mw and not pick and (wood or fw) and not win",
+      "name": "bench_handoff",
+      "purpose": "Anticipate an imminent wood transfer and retain upgrade access while shortening the subsequent iron trip.",
+      "reward": "where(n_mw,where(n_bench,1,-1),0)",
+      "success": "n_mw and n_bench"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 850 greedy wins and fewer than 80 double deliveries per 1024 fresh comparable layouts. Delayed foragers combined with miner cooldowns could erase gains if wood arrives while the miner is off the bench.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and not mw and not pick and fw and wQty==1 and not win"
+    },
+    {
+      "score": "2*((a==10)-(a==8))",
+      "when": "role==1 and fw and reqM and not mw and not pick and wood and not win"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and not mw and not pick and wood and not fw and (reserve or slowF) and not win"
+    },
+    {
+      "score": "a==6",
+      "when": "role==2 and not reqM and not mw and not pick and (reserve or slowM) and not win"
+    },
+    {
+      "score": "-2*(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick and (wood or fw) and not win"
+    },
+    {
+      "score": "2*((lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown))))-2*(wleft*(a==1)+wright*(a==2)+wup*(a==3)+wdown*(a==4))",
+      "when": "role==0 and not reserve and not cut and not faceL and not win and ((ly==0 and ((lx<0 and wleft) or (lx>0 and wright))) or (lx==0 and ((ly<0 and wup) or (ly>0 and wdown))))"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or wood) and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and wQty==1,2,1)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),0,1)"
+    },
+    {
+      "name": "warrior_detour",
+      "scale": "where(a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)),2,1)"
+    }
+  ]
+}

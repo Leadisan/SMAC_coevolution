@@ -1,0 +1,77 @@
+{
+  "diagnosis": "latest_measured_round=0 (only warm-start stage-0 data observed; Round-1 practice is unmeasured and forecast prospectively). At stage 0, greedy achieves 318/1024 wins (exploring 263/1024) because 602/1024 greedy episodes (585/1024 exploring) stall at Stage 4 (iron delivered, no sword): only 479/1024 ever reach near=1 (e.g., traces 317, 930 oscillating without reaching both stations), 258/1024 get iron without wood (7 wins), 136/1024 suffer 0%-win dual wood overlap, and 52/1024 stall at Stage 3 (iron mined, never delivered). Round 1's 6 skills cover upstream harvesting, Miner bench pre-positioning/upgrade/mining, and anti-overlap wood dispatch, opening earlier iron availability (especially under reserve=1 and slowM=1) and shifting the bottleneck almost entirely to Warrior forge approach, forging, and request handover. Crucially, Round 1 changes an interaction with existing skills: warrior_tree_harvest suppresses early askW (a==6), saving a tick when Warrior keeps its tree but eliminating the warm-start's accidental reqW=1 coverage whenever Warrior supplies Miner (via Warrior's tree or reserve=1), which stalls forager_wood_supply's giveW branch unless Warrior explicitly requests wood after Miner is supplied. Two edge-case interactions also emerge under flags: under reserve=1 with slowF=1, warrior_tree_harvest chases trees with dl>3 that cannot finish before fReady flips at t=4, and when wood and fw both hold it activates for 1 unnecessary tick. Therefore D invents (1) obstacle-aware Warrior forge approach, hold-near, and forge completion, (2) single-slot askW/askI request timing that prevents clobbering and 10-tick expiration under slowM=1/slowF=1, and (3) guaranteed Miner iron delivery; T routes out the two warrior_tree_harvest edge cases and sets soft arbitration/handover priorities across askW, askI, giveM, giveW, upgrade, and forge.",
+  "invent": [
+    {
+      "features": [
+        "where(near and wood and iron, a == 9, (not near) and ((a == 1 and min(tx, ux) < -1 and not (wleft or (ty == 0 and tx == -1) or (uy == 0 and ux == -1) or (not cut and ly == 0 and lx == -1))) or (a == 2 and max(tx, ux) > 1 and not (wright or (ty == 0 and tx == 1) or (uy == 0 and ux == 1) or (not cut and ly == 0 and lx == 1))) or (a == 3 and min(ty, uy) < -1 and not (wup or (tx == 0 and ty == -1) or (ux == 0 and uy == -1) or (not cut and lx == 0 and ly == -1))) or (a == 4 and max(ty, uy) > 1 and not (wdown or (tx == 0 and ty == 1) or (ux == 0 and uy == 1) or (not cut and lx == 0 and ly == 1)))))",
+        "(not near) and not ((min(tx, ux) < -1 and not (wleft or (ty == 0 and tx == -1) or (uy == 0 and ux == -1) or (not cut and ly == 0 and lx == -1))) or (max(tx, ux) > 1 and not (wright or (ty == 0 and tx == 1) or (uy == 0 and ux == 1) or (not cut and ly == 0 and lx == 1))) or (min(ty, uy) < -1 and not (wup or (tx == 0 and ty == -1) or (ux == 0 and uy == -1) or (not cut and lx == 0 and ly == -1))) or (max(ty, uy) > 1 and not (wdown or (tx == 0 and ty == 1) or (ux == 0 and uy == 1) or (not cut and lx == 0 and ly == 1)))) and where(min(ty, uy) >= -1 and max(ty, uy) <= 1, (a == 3 and not (wup or (tx == 0 and ty == -1) or (ux == 0 and uy == -1) or (not cut and lx == 0 and ly == -1)) and (prev != 4 or wdown or (tx == 0 and ty == 1) or (ux == 0 and uy == 1))) or (a == 4 and not (wdown or (tx == 0 and ty == 1) or (ux == 0 and uy == 1) or (not cut and lx == 0 and ly == 1)) and (prev != 3 or wup or (tx == 0 and ty == -1) or (ux == 0 and uy == -1))), where(min(tx, ux) >= -1 and max(tx, ux) <= 1, (a == 1 and not (wleft or (ty == 0 and tx == -1) or (uy == 0 and ux == -1) or (not cut and ly == 0 and lx == -1)) and (prev != 2 or wright or (ty == 0 and tx == 1) or (uy == 0 and ux == 1))) or (a == 2 and not (wright or (ty == 0 and tx == 1) or (uy == 0 and ux == 1) or (not cut and ly == 0 and lx == 1)) and (prev != 1 or wleft or (ty == 0 and tx == -1) or (uy == 0 and ux == -1))), (a == 1 and not wleft and prev != 2) or (a == 2 and not wright and prev != 1) or (a == 3 and not wup and prev != 4) or (a == 4 and not wdown and prev != 3)))",
+        "near and ((a == 1 and max(tx, ux) >= 1) or (a == 2 and min(tx, ux) <= -1) or (a == 3 and max(ty, uy) >= 1) or (a == 4 and min(ty, uy) <= -1))",
+        "(a == 1 and (wleft or (ty == 0 and tx == -1) or (uy == 0 and ux == -1) or (not cut and ly == 0 and lx == -1))) or (a == 2 and (wright or (ty == 0 and tx == 1) or (uy == 0 and ux == 1) or (not cut and ly == 0 and lx == 1))) or (a == 3 and (wup or (tx == 0 and ty == -1) or (ux == 0 and uy == -1) or (not cut and lx == 0 and ly == -1))) or (a == 4 and (wdown or (tx == 0 and ty == 1) or (ux == 0 and uy == 1) or (not cut and lx == 0 and ly == 1)))"
+      ],
+      "gate": "role == 0 and not win and not (wood and reqM and not pick and not mw and not fw) and (cut or (wood and fw) or (wood and (pick or mw)) or (fw and (pick or mw)) or (reserve and not fc and (fReady or dl > df + 2 or where(faceL, 1, dl + (dl == 1)) > 4 - t - (not pick and not mw))))",
+      "name": "warrior_forge_and_approach",
+      "purpose": "Navigate Warrior around walls, stations, and uncut tree to near both forge stations, hold position at near=1, and forge immediately once wood and iron are held.",
+      "reward": "0.25 * (dt - n_dt) + 0.35 * (n_near - near) + 1.0 * (n_win - win) - 0.35 * ((a == 1 and (wleft or (ty == 0 and tx == -1) or (uy == 0 and ux == -1) or (not cut and ly == 0 and lx == -1))) or (a == 2 and (wright or (ty == 0 and tx == 1) or (uy == 0 and ux == 1) or (not cut and ly == 0 and lx == 1))) or (a == 3 and (wup or (tx == 0 and ty == -1) or (ux == 0 and uy == -1) or (not cut and lx == 0 and ly == -1))) or (a == 4 and (wdown or (tx == 0 and ty == 1) or (ux == 0 and uy == 1) or (not cut and lx == 0 and ly == 1))))",
+      "success": "(n_win and not win) or (n_near and not near)"
+    },
+    {
+      "features": [
+        "(a == 6) and not wood and not reqW and (pick or mw) and (fw or (not fc and fReady)) and not (mi and not iron and not fw)",
+        "(a == 7) and not iron and not reqI and (wood or (mi and not fw)) and (mi or (pick and (dm <= 4 or t >= 6)))",
+        "(a == 6 and (not (pick or mw) or (fc and not fw) or (mi and not iron and not fw))) or (a == 7 and (not pick or (not wood and fw) or (not mi and dm > 4 and t < 6)))"
+      ],
+      "gate": "role == 0 and not win and (not wood or not iron) and not (wood and reqM and not pick and not mw and not fw)",
+      "name": "warrior_trade_requests",
+      "purpose": "Coordinate Warrior's single-slot askW and askI requests so Forager delivers wood after Miner is supplied and Miner delivers iron without clobbering reqW or expiring under slowM.",
+      "reward": "0.5 * (a == 6 and n_reqW and not reqW and not wood and (pick or mw) and (fw or (not fc and fReady)) and not (mi and not iron and not fw)) + 0.5 * (a == 7 and n_reqI and not reqI and not iron and (wood or (mi and not fw)) and (mi or (pick and (dm <= 4 or t >= 6)))) - 0.35 * ((a == 6 and (not (pick or mw) or (fc and not fw) or (mi and not iron and not fw))) or (a == 7 and (not pick or (not wood and fw) or (not mi and dm > 4 and t < 6))))",
+      "success": "(a == 6 and n_reqW and not reqW and not wood and (pick or mw) and (fw or (not fc and fReady)) and not (mi and not iron and not fw)) or (a == 7 and n_reqI and not reqI and not iron and (wood or (mi and not fw)) and (mi or (pick and (dm <= 4 or t >= 6))))"
+    },
+    {
+      "features": [
+        "a == 8"
+      ],
+      "gate": "role == 2 and mi and reqI and not iron",
+      "name": "miner_iron_delivery",
+      "purpose": "Deliver mined iron to Warrior immediately once reqI is active, eliminating Stage-3 stalls and handover delay.",
+      "reward": "0.8 * (a == 8 and n_iron and not iron) - 0.3 * (a == 0)",
+      "success": "n_iron and not iron"
+    }
+  ],
+  "prediction": "With D+T trained in Round 2, greedy sword completions should rise from 318/1024 to >=780/1024 on standard layouts (and >=65% across slowF/slowM/reserve shifts), driven by near_forge rising from 479/1024 to >920/1024, Stage-4 failures dropping from 602/1024 to <150/1024, and iron_received_but_no_wood dropping from 258/1024 to <50/1024. Plausible cause of regression: on rare layouts where an uncut tree and wall/station both block perpendicular sidesteps around the forge (or when reserve=1, slowF=1 with a distant Forager makes Warrior wait for Forager instead of harvesting a dl=3 tree), Warrior could slip past the 18-tick deadline; or if warrior_trade_requests's +0.5 reward causes premature askI/askW switching over final forge steps when both skills co-fire.",
+  "priority": [
+    {
+      "score": "where(a == 6, 1.1, 0)",
+      "when": "role == 0 and not win and not wood and not reqW and (pick or mw) and (fw or (not fc and fReady)) and not (mi and not iron and not fw)"
+    },
+    {
+      "score": "where(a == 7, where(mi or near, 1.2, 0.9), 0)",
+      "when": "role == 0 and not win and not iron and not reqI and (wood or (mi and not fw)) and (mi or (pick and (dm <= 4 or t >= 6)))"
+    },
+    {
+      "score": "-0.9 * ((a == 6 and (not (pick or mw) or (fc and not fw) or (mi and not iron and not fw))) or (a == 7 and (not pick or (not wood and fw) or (not mi and dm > 4 and t < 6))))",
+      "when": "role == 0 and not win and (not wood or not iron)"
+    },
+    {
+      "score": "where(a == 9, 1.25, 0)",
+      "when": "role == 0 and not win and near and wood and iron"
+    },
+    {
+      "score": "where(fw, where(a == 10, -1.25, 0), where(a == 10, 1.1, 0))",
+      "when": "role == 0 and wood and reqM and not pick and not mw"
+    },
+    {
+      "score": "where(reqM and not pick and not mw, where(a == 10, 1.1, 0), where((pick or mw) and reqW and not wood, where(a == 8, 1.1, 0), where(not pick and not mw and a == 8, -1.1, 0)))",
+      "when": "role == 1 and fw"
+    },
+    {
+      "score": "where(not pick, where(mw and bench, where(a == 11, 1.2, 0), where(a == 6, 1.1, 0)), where(a == 8, 1.2, 0))",
+      "when": "role == 2 and not win and ((not pick and ((mw and bench) or (not mw and not reqM))) or (mi and reqI and not iron))"
+    }
+  ],
+  "route": [
+    {
+      "name": "warrior_tree_harvest",
+      "scale": "where((wood and fw) or (mi and not iron and not reqI) or (reserve and not fc and not fReady and where(faceL, 1, dl + (dl == 1)) > 4 - t - (not pick and not mw)), 0, 1)"
+    }
+  ]
+}

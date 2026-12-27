@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Greedy swords rose from 363 to 685, with 1007 iron deliveries and perfect conversion once positioned with materials. All 169 double sends failed. Traces 654 and 496 waste both trees, while 734 and 988 preserve the second wood. Traces 954 and 969 repeatedly hit obstructions. Reliable upgrades now make supplier arbitration and pre-upgrade positioning valuable. Warrior priority risks delaying supply if the warrior hesitates.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*(1-2*role)",
+        "role==1 and a==0 and not reqW"
+      ],
+      "gate": "reqM and not mw and not pick and wood and fw and (role==0 or role==1)",
+      "name": "resolve_wood_tie",
+      "purpose": "When both suppliers are ready, have the warrior supply the miner and the forager retain or deliver the forging wood.",
+      "reward": "where(role==0,a==10 and n_mw,where(a==10,-1,n_mwQty==1 and (n_fw or n_wood)))",
+      "success": "n_mwQty==1 and (n_fw or n_wood)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-1,1),0)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==0 or (a==6 and (wood or (fc and not fw)))",
+        "not cut and not reserve and (((a==3 and not wup) or (a==4 and not wdown)) and ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))) or ((a==1 and not wleft) or (a==2 and not wright)) and lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))))"
+      ],
+      "gate": "role==0 and not win and not (wood and reqM and not mw and not pick) and ((not reserve and not cut and dl>1) or ((cut or reserve) and not near))",
+      "name": "warrior_detour",
+      "purpose": "Favor traversable steps around walls and stations on either journey, reducing reversals and futile requests.",
+      "reward": "0-(a==0 or (a==6 and (wood or (fc and not fw))))",
+      "success": "where(cut or reserve,n_dt<dt,n_dl<dl or n_faceL)"
+    },
+    {
+      "features": [
+        "(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a==0 and faceM",
+        "slowM and a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "stage_near_iron",
+      "purpose": "Use wood-request waiting time to approach iron within upgrade range, especially before slow miner movement begins.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    }
+  ],
+  "prediction": "After round 2, fewer than 100 of 1024 comparable fresh greedy episodes will double-send wood, down from 169.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_wood_supplier",
+      "reward": "where(role==0,a==10 and n_mw,where(wood,where(a==10,-1,n_mwQty==1),a==10 and n_mw))"
+    }
+  ]
+}

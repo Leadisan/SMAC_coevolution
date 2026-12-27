@@ -1,0 +1,93 @@
+{
+  "diagnosis": "Greedy upgrades rose from 707 to 977, but 972 episodes stopped at upgrade. Trace 535 oscillates horizontally. The old distance reward gives zero for turning toward adjacent iron. Reliable upgrades now provide abundant practice for directional mining. Greedy warriors never request iron. Exploring wins 943 and 2 show that donating first, requesting replacement wood and then ordering iron works. Trace 641 wastes both donations, while 875 receives both materials too far from the forge. Preserve early harvesting and strengthen the handoffs and return route.",
+  "invent": [
+    {
+      "features": [
+        "sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))",
+        "2*(((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "sign(abs(mx)-abs(my))*((a==1 or a==2)-(a==3 or a==4))",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not faceM and mMove and not win",
+      "name": "Deposit navigation",
+      "purpose": "Give the miner signed directional guidance, distinguish unobstructed approaches and learn which axis to follow.",
+      "reward": "0",
+      "success": "not faceM and n_faceM"
+    },
+    {
+      "features": [
+        "2*(a==6 or a==11 or a==5 or a==8)-1",
+        "2*(a==5 or a==8 or a==11)-1",
+        "(a==5 or a==8)-(a>=1 and a<=4)"
+      ],
+      "gate": "role==2 and not win and not iron and ((not pick and ((not mw and not reqM) or (mw and bench))) or (pick and ((not mi and faceM) or (mi and reqI))))",
+      "name": "Miner interactions",
+      "purpose": "Transfer frequent request and upgrade practice to immediate mining and delivery, including movement cooldowns.",
+      "reward": "where(n_pick>pick or n_mi>mi or n_iron>iron or n_reqM>reqM,1,-1)",
+      "success": "n_mi>mi or n_iron>iron"
+    },
+    {
+      "features": [
+        "where(a==5,1,where(role==1,sign(fx)*((a==2)-(a==1))+sign(fy)*((a==4)-(a==3)),sign(lx)*((a==2)-(a==1))+sign(ly)*((a==4)-(a==3))))",
+        "2*(a==5 or where(role==1,not faceF and abs(fx+(a==1)-(a==2))+abs(fy+(a==3)-(a==4))<df,not faceL and abs(lx+(a==1)-(a==2))+abs(ly+(a==3)-(a==4))<dl))-1",
+        "where(role==1,(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "(role==1 and fReady and not fc) or (role==0 and not cut and (not reserve or (fc and not fw and not wood)))",
+      "name": "Tree alignment",
+      "purpose": "Finish both harvest approaches quickly, especially once the delayed forager becomes available.",
+      "reward": "0",
+      "success": "n_fc>fc or n_cut>cut"
+    },
+    {
+      "features": [
+        "2*(a==9 or (a==10 and not mw and not pick) or (a==6 and not wood) or (a==7 and wood and not iron and (mw or pick)))-1",
+        "2*(a>=6)-1",
+        "where(wood and (mw or pick),2*(a==7 or a==9)-1,2*(a==6 or a==10)-1)",
+        "(a==7 or a==9)-(a==0)"
+      ],
+      "gate": "role==0 and not win and ((wood and reqM and not fw and not mw and not pick) or ((mw or pick) and ((not wood and not reqW and (cut or reserve) and (fw or not fc)) or (wood and not iron and not reqI and (mi or t>=6)))) or (wood and iron and near))",
+      "name": "Warrior service priority",
+      "purpose": "Use the warrior's spare or harvested wood when the forager is empty, secure replacement wood, then place a timely iron order and forge immediately when possible.",
+      "reward": "where(n_win or (a==10 and n_mw>mw) or (a==6 and not wood and n_reqW) or (a==7 and wood and (pick or mw) and n_reqI),1,-1)",
+      "success": "not reqI and n_reqI and wood"
+    },
+    {
+      "features": [
+        "where(near,(a==0 or a==9)-(a>=1 and a<=4),((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1)))",
+        "not near and (((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "(a==10)*(1-2*fw)",
+        "a==9 or (not near and a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1)"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "Return to forge",
+      "purpose": "Travel while waiting for remote supplies, avoid station collisions, hold the shared adjacency tile and leave simultaneous donations to the forager.",
+      "reward": "where(a==10 and fw,-1,where(not near and n_near,1,0))",
+      "success": "not near and n_near and (wood or reqW)"
+    }
+  ],
+  "prediction": "After four more batches, at least 32 of 1024 fresh greedy episodes will deliver iron by t=16, up from zero.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick",
+      "name": "Bench positioning",
+      "reward": "where(n_pick or (a==6 and t<10),1,where(not n_bench,-1,where(n_faceM!=faceM,n_faceM-faceM,dm-n_dm)))"
+    },
+    {
+      "gate": "role==2 and pick and not iron and not win and (mMove or faceM or mi)",
+      "name": "Iron extraction",
+      "reward": "where(n_mi>mi or n_iron,1,where(mi,0,where(faceM,-1,where(n_faceM or n_dm<dm,1,-1))))"
+    },
+    {
+      "gate": "role==0 and not cut and (not reserve or (fc and not fw and not wood))",
+      "name": "Warrior timber",
+      "reward": "where(n_cut,1,where(faceL,-1,where(n_faceL,1,dl-n_dl)))"
+    },
+    {
+      "gate": "role==1 and fReady and (not fc or fw)",
+      "name": "Forager dispatch",
+      "reward": "where(n_fc>fc,1,where(fw,where(a==10,where(not mw and not pick and n_mw,1,-1),where(a==8,where((mw or pick) and n_wood,1,-1),0)),where(faceF,-1,where(n_faceF,1,df-n_df))))"
+    }
+  ]
+}

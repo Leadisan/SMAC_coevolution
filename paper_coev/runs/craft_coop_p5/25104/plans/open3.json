@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Prospectively, faster mining should expose forge positioning and request timing. Already 301 greedy episodes deliver iron without winning, yet all 135 ready teams forge. Trace 951 misses the stations and 280 temporarily leaves them. Earlier wood replacement enables simultaneous request switching. Bench waiting also offers movement before slowM cooldowns begin.",
+  "invent": [
+    {
+      "features": [
+        "where(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),0)",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "stage_for_iron",
+      "purpose": "While awaiting wood, approach or face iron without leaving upgrade range. This saves scarce post-upgrade moves when the miner is slow.",
+      "reward": "0",
+      "success": "n_bench and n_mw and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "(ty==0 and uy==0)-(ty==uy and ty==(a==4)-(a==3))+(tx==0 and ux==0)-(tx==ux and tx==(a==2)-(a==1))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "near and a>=1 and a<=4 and (max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))>1 or max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))>1)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve and (wood or fw or not fc))",
+      "name": "forge_approach",
+      "purpose": "Approach the station pair from an open side, avoid reversals and hold position while trades finish.",
+      "reward": "(ty==0 and uy==0 or tx==0 and ux==0)-(n_ty==0 and n_uy==0 or n_tx==0 and n_ux==0)",
+      "success": "not near and n_near and t<=14"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw",
+        "a==7 and (mi or faceM)",
+        "a==7 and wood and t>=6",
+        "a==8 and reqI"
+      ],
+      "gate": "(role==0 and not iron and not reqI and (mw or pick) and ((reqW and fw and not wood) or (wood and (mi or faceM or t>=6 and dm<=3)))) or (role==2 and mi and reqI and not iron)",
+      "name": "iron_handoff",
+      "purpose": "Switch to iron during an active replacement delivery, anticipate imminent mining and dispatch iron immediately on a valid request.",
+      "reward": "where(role==2,n_iron,where(not wood and n_wood,n_reqI,0-((mi or faceM) and not n_reqI)))",
+      "success": "not iron and n_iron and n_wood and t<=16"
+    }
+  ],
+  "prediction": "On matched fresh layouts with slowM=1, round 3 will improve greedy sword completion by at least 3 percentage points over round 2.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_control",
+      "reward": "where(n_pick,1,where(mw or not reqM,db-n_db-(mw and bench),where(n_bench,dm-n_dm,-1)))"
+    }
+  ]
+}

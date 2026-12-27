@@ -1,0 +1,36 @@
+{
+  "diagnosis": "Greedy wins rose from 668 to 982 to 1013. All 1024 now receive iron, and all 1013 reaching both stations win. Failures 948, 369 and 34 repeatedly reverse beside blocked station approaches. Success 427 positions early and replenishes remotely. Preserve the supply chain. Train warrior detours, broaden local harvesting practice for reserve loss, and exploit slower mining to collect ready wood before chaining back to iron.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==prev",
+        "a==prev and ((ty==0 and uy==0 and a>=3) or (tx==0 and ux==0 and a<=2))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)"
+      ],
+      "gate": "role==0 and not win and prev>=1 and prev<=4 and ((not near and (reserve or cut)) or (not reserve and not cut and dl>1))",
+      "name": "warrior_detour",
+      "purpose": "Continue around station ends and walls without immediately undoing the sidestep. Transfer this behavior to mandatory tree approaches.",
+      "reward": "0-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "n_near or n_faceL or (a==prev and ((ty==0 and uy==0 and n_ty!=0) or (tx==0 and ux==0 and n_tx!=0)))"
+    }
+  ],
+  "prediction": "After round 4, at least 1018 of 1024 fresh greedy plays will reach both stations and forge by t=17, up from 1013.",
+  "revise": [
+    {
+      "gate": "role==0 and not cut and not faceL and (not reserve or (not wood and not fReady and (dl<=2 or (dl==3 and dt>=2 and ly*ty+lx*tx>0))))",
+      "name": "warrior_tree",
+      "reward": "dl-n_dl+n_faceL"
+    },
+    {
+      "gate": "role==0 and not wood and not reqW and (reserve or cut) and (mw or pick) and (fw or not fc) and (iron or (fw and reqI and mi) or (not mi and not reqI and (fw or (fReady and df<=3))) or (fw and reqI and not mi and dm>2-slowM))",
+      "name": "order_wood",
+      "reward": "n_reqW-1"
+    },
+    {
+      "gate": "role==0 and ((reqI and not iron and (wood or not fw or (not mi and dm<=2-slowM))) or (reqW and not wood and not mi and not (fw and pick and dm<=3)))",
+      "name": "keep_order",
+      "reward": "0-(a==6 or a==7)"
+    }
+  ]
+}

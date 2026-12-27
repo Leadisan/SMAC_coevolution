@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Greedy wins rose from 224 to 601. All 1024 miners upgrade and all 601 timely forge opportunities convert. Reliable harvesting now exposes a coordination failure. All 158 overlapping deliveries lose, accounting for nearly all 163 iron receipts without wood. Traces 332 and 782 double-send, while 916 and 796 succeed with complementary deliveries. Another 96 stop after upgrading. Traces 923, 598 and 332 show repeated blocked approaches. Prior distance rewards discourage the sideways moves needed to escape. Preserve the successful harvest, upgrade and forge actions.",
+  "invent": [
+    {
+      "features": [
+        "(2*(role==1)-1)*(2*(a==10)-1)",
+        "role==0 and a>=1 and a<=4",
+        "role==1 and a==8"
+      ],
+      "gate": "reqM and not mw and not pick and wood and fw and (role==0 or role==1)",
+      "name": "supplier_tie",
+      "purpose": "When both suppliers are ready, let the forager supply the miner while the warrior retains wood and travels. Keep immediate warrior supply available during forager delay.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(where(role==0,wdir,mdir)<=2,(a==3 or a==4)-(a==1 or a==2),(a==1 or a==2)-(a==3 or a==4))",
+        "a==where(role==0,wdir,mdir)",
+        "(a==1)*where(role==0,wleft,mleft)+(a==2)*where(role==0,wright,mright)+(a==3)*where(role==0,wup,mup)+(a==4)*where(role==0,wdown,mdown)"
+      ],
+      "gate": "not win and ((role==0 and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near)) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown) or faceT or (ux==(wdir==2)-(wdir==1) and uy==(wdir==4)-(wdir==3)) or (reserve and not cut and faceL))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown) or (bx==(mdir==2)-(mdir==1) and by==(mdir==4)-(mdir==3)))))",
+      "name": "obstacle_detour",
+      "purpose": "Turn sideways at a blocking wall or station. Offset the existing distance penalty for an initial detour, including on scarce miner movement ticks.",
+      "reward": "where(where(role==0,wdir,mdir)<=2,a==3 or a==4,a==1 or a==2)*where(role==0,where(cut or reserve,n_dt>dt,n_dl>dl),n_dm>dm)",
+      "success": "where(role==0,(wdir<=2 and n_ty!=ty) or (wdir>=3 and n_tx!=tx),(mdir<=2 and n_my!=my) or (mdir>=3 and n_mx!=mx))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)))",
+        "a>=1 and a<=4 and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)",
+        "(a==1 and max(tx,ux)<0) or (a==2 and min(tx,ux)>0) or (a==3 and max(ty,uy)<0) or (a==4 and min(ty,uy)>0)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_entry",
+      "purpose": "Recognize a reachable finishing square directly from both station offsets and avoid blocked approaches, including an uncut tree with reserve.",
+      "reward": "0",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "I predict at least 680 swords in 1024 fresh greedy plays at the measured capability mix. Giving the forager priority on simultaneous availability should conserve forge wood and free warrior travel ticks. The main risk is delayed miner supply if the warrior defers before the forager reliably sends.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mwQty==1),2*(a==10)-1)"
+    },
+    {
+      "gate": "role==0 and not win",
+      "name": "warrior_obstacles",
+      "reward": "0-((a>=1 and a<=4 and tx==n_tx and ty==n_ty and not (n_faceL and not faceL)) or ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and not n_near and not n_faceL)"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "iron_route",
+      "reward": "where(n_mi or (n_faceM and not faceM),1,where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,dm-n_dm+n_faceM-faceM-(dm==n_dm and faceM==n_faceM)))"
+    }
+  ]
+}

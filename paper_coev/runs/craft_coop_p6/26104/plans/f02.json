@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Only warm-start results are available. Greedy upgraded 1018 times but mined 577, and 313 deliveries ended without forging. Traces 932 and 995 show movement loops, while 451 demonstrates switching requests during wood receipt. Round 1's supply coordination should open more opportunities to approach ore before upgrading and position for forging during trades. Preserve supplier priority because all 138 overlaps failed. Earlier request switching risks losing replacement wood if the supplier defers.",
+  "invent": [
+    {
+      "features": [
+        "((a==1 and mx==-1 and not mleft) or (a==2 and mx==1 and not mright) or (a==3 and my==-1 and not mup) or (a==4 and my==1 and not mdown)) and (pick or max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1)",
+        "dm==1 and ((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "not pick and a==0 and dm==max(1,max(0,abs(mx-bx)-1)+max(0,abs(my-by)-1))"
+      ],
+      "gate": "role==2 and not win and not mi and not iron and not faceM and ((bench and reqM and not mw and not pick) or (pick and mMove))",
+      "name": "ore_alignment",
+      "purpose": "Use waiting time at the bench to shorten the ore route, then align the final approach to save movement ticks, especially under slowM.",
+      "reward": "where(pick,0,where(not n_bench,-1,where(n_mw,n_dm==max(1,max(0,abs(mx-bx)-1)+max(0,abs(my-by)-1)),0-(n_dm>dm))))",
+      "success": "n_faceM or (not pick and n_mw and n_bench and n_dm<dm)"
+    },
+    {
+      "features": [
+        "mx==0 and bx==0 and by*my>0 and abs(by)<abs(my) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and by==0 and bx*mx>0 and abs(bx)<abs(mx) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "abs(bx)==1 and abs(by)==1 and ((mx==bx and ((a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))) or (my==by and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright))))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not faceM and not win",
+      "name": "pass_miner_table",
+      "purpose": "Take a lateral step when the table obstructs a straight ore route and continue past its corner without reversing.",
+      "reward": "2*((((mx==0 and bx==0 and by*my>0 and abs(by)<abs(my)) or (my==0 and by==0 and bx*mx>0 and abs(bx)<abs(mx))))-((n_mx==0 and n_bx==0 and n_by*n_my>0 and abs(n_by)<abs(n_my)) or (n_my==0 and n_by==0 and n_bx*n_mx>0 and abs(n_bx)<abs(n_mx))))",
+      "success": "(mx==0 and bx==0 and by*my>0 and abs(by)<abs(my) and n_mx!=0) or (my==0 and by==0 and bx*mx>0 and abs(bx)<abs(mx) and n_my!=0)"
+    },
+    {
+      "features": [
+        "tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))",
+        "ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))",
+        "(tx==ux and abs(tx)==1 and ((a==3 and max(ty,uy)<0 and not wup) or (a==4 and min(ty,uy)>0 and not wdown))) or (ty==uy and abs(ty)==1 and ((a==1 and max(tx,ux)<0 and not wleft) or (a==2 and min(tx,ux)>0 and not wright)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_approach",
+      "purpose": "Approach the open side of the two stations and avoid repeatedly walking into their occupied row or column.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "reqW and a==7",
+        "reqI and a==6"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (mw or pick) and ((reqW and fw and (mi or (pick and (dm<=4 or t>=7)))) or (reqI and mi and (fw or not fc)))",
+      "name": "request_handoff",
+      "purpose": "Replace the outstanding request on the delivery tick when both materials are needed, exploiting simultaneous transfers without canceling an unfinished trade.",
+      "reward": "where(a==7 and reqW,2*n_wood-1,where(a==6 and reqI,2*n_iron-1,0))",
+      "success": "(reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 2, at least 700 of 1024 fresh greedy plays will mine iron within 18 ticks, compared with 577 at warm start.",
+  "revise": [
+    {
+      "gate": "role==0 and not win",
+      "name": "warrior_requests",
+      "reward": "where(a==6,2*((mw or pick) and not wood and (fw or not fc) and (not reqI or n_iron))-1,where(a==7,2*((mi or (pick and (dm<=4 or t>=7))) and (n_wood or (fc and not fw)))-1,0))"
+    }
+  ]
+}

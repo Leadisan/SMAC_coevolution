@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Greedy wins rose from 704 to 945. Overlaps fell from 157 to zero, and all 1024 miners upgraded. Preserve the relay demonstrated by 548 and the direct forager supply in 972. Reliable allocation exposes navigation losses. Of 79 failures, 49 followed iron delivery and 24 never reached mining. Warriors repeatedly push into obstacles in 754, 696 and 885, while 95 reverses repeatedly. Miner 664 oscillates before upgrading and then stalls. Safer detours should protect both supply routes, especially when miner moves are scarce. Discouraging reversals risks delaying escape from dead ends.",
+  "invent": [
+    {
+      "features": [
+        "(a>=1 and a<=4)*where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)) or (reserve and not cut and (wood or fw or not fc) and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)),-1,1)",
+        "(a==1 or a==2)*(wup or wdown or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))+(a==3 or a==4)*(wleft or wright or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1))",
+        "(a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and (not reserve or (fc and not fw and not wood)))) and (wleft or wright or wup or wdown or abs(ty)+abs(tx)==1 or abs(uy)+abs(ux)==1 or (reserve and not cut and dl==1))",
+      "name": "warrior_detour",
+      "purpose": "Favor traversable moves along obstacles while pursuing the required tree or forge. Account for the untouched tree when using a reserve.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and (ty!=n_ty or tx!=n_tx)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (by==(a==4)-(a==3) and bx==(a==2)-(a==1)),-1,1)",
+        "(a==1 or a==2)*(mup or mdown or (bx==0 and abs(by)==1))+(a==3 or a==4)*(mleft or mright or (by==0 and abs(bx)==1))",
+        "(a==1 and not mleft and prev!=2) or (a==2 and not mright and prev!=1) or (a==3 and not mup and prev!=4) or (a==4 and not mdown and prev!=3)"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and (mleft or mright or mup or mdown or abs(by)+abs(bx)==1)",
+      "name": "miner_detour",
+      "purpose": "Spend available movement ticks clearing walls and the bench, preserving opportunities to mine during cooldown.",
+      "reward": "0",
+      "success": "n_faceM or my!=n_my or mx!=n_mx"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(1-2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+        "((a==1 or a==2)-(a==3 or a==4))*sign(where(role==2,abs(mx)-abs(my),where(not cut and not reserve,abs(lx)-abs(ly),abs(tx+ux)-abs(ty+uy))))",
+        "(a==prev)*(a>=1 and a<=4)"
+      ],
+      "gate": "prev>=1 and prev<=4 and not win and ((role==0 and (not near or (not cut and not reserve)) and (cut or not faceL)) or (role==2 and mMove and not mi and not iron and not faceM and (pick or (bench and reqM and not mw))))",
+      "name": "continue_detour",
+      "purpose": "Continue past a blockage before returning to the target axis. Discourage immediate retracing while allowing necessary harvest turns.",
+      "reward": "where(((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and not where(role==0,n_near or (n_faceL and not cut),n_faceM or (not bench and n_bench)),-1,0)",
+      "success": "where(role==0,(not near and n_near) or (not cut and n_faceL),n_faceM or n_dm<dm)"
+    }
+  ],
+  "prediction": "After round 3, greedy play on 1024 comparable fresh layouts will produce fewer than 35 iron deliveries without a sword, down from 49.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_position",
+      "reward": "where(n_pick,1,where(a>=1 and a<=4,where(not n_bench or (dm==n_dm and (faceM or not n_faceM)),-1,sign(dm-n_dm+n_faceM-faceM)),0))"
+    }
+  ]
+}

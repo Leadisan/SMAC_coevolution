@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "sign((dx*ey-dy*ex)*(ex*ay-ey*ax))*(dx*ex+dy*ey > 0)",
+        "dx*ex+dy*ey >= max(abs(ex),abs(ey))",
+        "(a == prev)*(dx*ex+dy*ey > 0)",
+        "(dx*ax+dy*ay > 0)*(backup >= 2)"
+      ],
+      "gate": "zealot and lead == 0 and shoot == 0 and foes > 0 and backup > 0 and dist <= 0.70 and min(abs(ex),abs(ey)) >= 0.45*max(abs(ex),abs(ey))",
+      "name": "OpenSide",
+      "purpose": "When approaching allied shooters crowd a diagonal approach, rear Zealots take the closing direction opposite the friendly centroid to gain melee access.",
+      "reward": "where(dx*ex+dy*ey > 0,0.10*sign((dx*ey-dy*ex)*(ex*ay-ey*ax)),-0.14)",
+      "success": "dx*ex+dy*ey > 0 and (dx*ey-dy*ex)*(ex*ay-ey*ax) > 0"
+    },
+    {
+      "features": [
+        "atk*(beside == 0 and support > 0)",
+        "atk*min(1,0.5*(support-beside))",
+        "atk*max(0,1-4*abs(allygap-0.32))",
+        "atk*ts*(beside == 0)"
+      ],
+      "gate": "stalker and friends > 0 and prev < 6 and shoot >= 2 and weak > 0.65 and dist >= 0.36 and t < 19 and (lead == 0 or t >= 9)",
+      "name": "PrimeNext",
+      "purpose": "When entering range with multiple healthy targets, Stalkers strip shields from an opponent approaching allied melee reach while leaving occupied targets to teammates.",
+      "reward": "where(atk,where(beside == 0 and support > 0,0.09,where(beside >= 2 or support == 0,-0.06,0)),-0.08)",
+      "success": "atk and beside == 0 and support > 0 and ts > 0"
+    },
+    {
+      "features": [
+        "(dx*ex+dy*ey > 0)*(dx*ax+dy*ay > 0)",
+        "(dx*ex+dy*ey >= max(abs(ex),abs(ey)))*(backup >= 2)",
+        "repeat*(foes-shoot >= 2)",
+        "atk*(weak < 1)"
+      ],
+      "gate": "stalker and prev >= 6 and friends > 0 and shoot > 0 and foes > shoot and dist >= 0.42 and weak > 0.55 and (lead == 0 or t >= 9)",
+      "name": "StepUp",
+      "purpose": "After an attack order with additional enemies outside range, Stalkers advance behind forward allies to expand their next volley\u2019s target options.",
+      "reward": "where(dx*ex+dy*ey >= max(abs(ex),abs(ey)) and dx*ax+dy*ay > 0,0.07,where(a == 1 or (dx*dx+dy*dy > 0 and dx*ax+dy*ay <= 0),-0.08,0))",
+      "success": "dx*ex+dy*ey >= max(abs(ex),abs(ey)) and dx*ax+dy*ay > 0"
+    }
+  ],
+  "counterexample": "An outside approach can cost a decisive swing. Priming another opponent can leave the first alive. Advancing after an attack order can sacrifice a ready shot because cooldown is hidden.",
+  "dependency": "FirstVolley is untested. Earlier stationary shooters may reward wider melee entries. Predict more Zealots in range by rear+2, with smaller gains without FirstVolley. Cross both toggles on paired fresh layouts, weighting four strata equally by wins.",
+  "deploy": {
+    "gate": "stalker and friends > 0 and shoot > 0 and dist >= 0.36 and prev < 6 and (lead == 0 or t >= 9) and (t < 19 or (backup >= 2 and foes >= 3))",
+    "name": "FirstVolley",
+    "reason": "Preserve supported opening shots, soften exposed commitments and cautiously extend to late regrouping. Nearby allies may still be unable to engage.",
+    "scale": "where(t >= 19,0.5,where(backup == 0 and ax < 0,0.65,1))"
+  },
+  "diagnosis": "All 32 reached rear intact, yet near won 14/16 and far 8/16. Four could attack at rear in both examples. Four attacked in win 1, only two in loss 9. Congestion may explain missed damage."
+}

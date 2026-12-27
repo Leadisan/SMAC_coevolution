@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk * (prev < 6)",
+        "atk * (prev == 4) * (shoot == 1)",
+        "dx * min(1,5 * max(0,close - 0.42))",
+        "atk * (backup == 0) * (prev < 6)"
+      ],
+      "gate": "stalker and not lead and friends > 0 and shoot > 0 and pressure == 0 and t < 18",
+      "name": "RangeClaim",
+      "purpose": "When arriving Stalkers acquire uncontested firing range, they attack before advancing further, seeking earlier damage while Zealots approach.",
+      "reward": "where(atk,0.35 * (prev < 6),-0.45)",
+      "success": "atk and prev < 6"
+    },
+    {
+      "features": [
+        "-dy * sign(ay) * (backup >= 2)",
+        "dy * sign(ey) * (ey * ay < 0)",
+        "dx * (backup == 1)",
+        "abs(dy) * min(1,4 * abs(ay))"
+      ],
+      "gate": "zealot and foes > 0 and shoot == 0 and backup >= 1 and prev == 4 and ex > 0.22 and dist < 0.62 and abs(ey) < 0.22 and abs(ay) > 0.03",
+      "name": "SideEntry",
+      "purpose": "When advancing Zealots encounter crowded approaches, they take an outside step toward an exposed enemy flank, opening another melee approach.",
+      "reward": "where(backup >= 2 and ey * ay <= 0,-0.55 * dy * sign(ay) + 0.1 * dx,0.4 * dx - 0.2 * abs(dy)) - 0.3 * (a == 1)",
+      "success": "where(backup >= 2 and ey * ay <= 0,dy * sign(ay) < 0,dx > 0)"
+    },
+    {
+      "features": [
+        "atk * (th + ts <= 0.28) * min(1,0.5 * beside)",
+        "atk * (th + ts <= 0.14) * (beside >= 1)",
+        "repeat * (beside == 0)",
+        "atk * (th + ts > 0.28) * min(1,0.25 * support)"
+      ],
+      "gate": "stalker and friends > 0 and shoot >= 2 and weak <= 0.28",
+      "name": "SpareShot",
+      "purpose": "When several targets become available, Stalkers leave likely lethal melee hits to adjacent allies and begin damaging the next opponent.",
+      "reward": "where(atk,where(th + ts > 0.28,0,where(beside == 0,0.35 * (1 - repeat),where(beside >= 2 or th + ts <= 0.14,-0.45,0))),-0.55)",
+      "success": "atk and (th + ts > 0.28 or beside == 0 or (beside == 1 and th + ts > 0.14))"
+    }
+  ],
+  "counterexample": "Layout 17 won despite a Stalker advancing with legal fire. Shooting could sacrifice future reach, flanking could waste an open lane, and adjacent allies might be cooling down when a Stalker delegates a kill.",
+  "dependency": "RapidSupport closes distance and FinishTogether selects wounded targets. Predict more attacks at rear and earlier kills before losses. Train the highest-ranked covered, novel proposal for 6144 steps. Compare paired fresh wins equally across strata, toggling its logits.",
+  "diagnosis": "Near won 12/16, far 2/16. All reached rear intact, none killed earlier, and 26 shared a target. Layout 17 won with five legal shooters at rear, layout 6 lost with two. Attack readiness may constrain conversion."
+}

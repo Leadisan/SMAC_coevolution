@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk * (th + ts == weak) * (beside == 0)",
+        "atk * (th + ts <= 0.15 * min(2,beside))",
+        "atk * (th + ts > weak) * (beside == 0) * min(1,support) * ts",
+        "repeat * (th + ts == weak) * min(1,beside)"
+      ],
+      "gate": "stalker and shoot >= 2 and friends >= 1 and weak <= 0.30",
+      "name": "Handoff",
+      "purpose": "When flankers surround a nearly dead enemy, Stalkers redirect shots onto an approaching shielded opponent. Expect earlier second kills without delaying the first.",
+      "reward": "where(atk == 0,-0.6,where(th + ts == weak,where(th + ts <= 0.15 * min(2,beside),-0.22,where(prev < 6,0.24,0)),where(beside == 0 and support >= 1 and ts > 0,where(prev < 6,0.12,0),-0.30)))",
+      "success": "atk and repeat == 0 and th + ts > weak and beside == 0 and support >= 1 and ts > 0"
+    },
+    {
+      "features": [
+        "dy * sign(ey * ax - ex * ay)",
+        "abs(dy) * (backup >= 2) * (abs(ex * ay - ey * ax) < 0.05)",
+        "dy * sign(ey) * (dist > 0.40)",
+        "repeat * (pressure > 0)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot >= 1 and weak > 0.35 and backup >= 1 and ax < 0 and ex > 0.12 and dist <= 0.55 and abs(ay) < 0.18",
+      "name": "MakeRoom",
+      "purpose": "After attacking ahead of approaching allies, Stalkers sidestep across the firing line to admit melee teammates. Expect more simultaneous attackers, risking a missed shot.",
+      "reward": "where(atk,0,where(dy * (ey * ax - ex * ay) > 0 and dy * ay <= 0 and abs(ex * ay - ey * ax) < 0.05 and dist <= 0.42 and dy * ey >= -0.06,0.14,-0.30))",
+      "success": "dy * (ey * ax - ex * ay) > 0 and dy * ay <= 0 and dist <= 0.42 and dy * ey >= -0.06"
+    },
+    {
+      "features": [
+        "(a == 4) * (foes >= 3)",
+        "dx * (ex <= 0.08) * (ax <= 0.05)",
+        "dy * sign(ey) * (pressure >= 2)",
+        "(a == prev) * (ex < 0)"
+      ],
+      "gate": "zealot and lead == 0 and shoot == 0 and (prev == 2 or prev == 3) and foes >= 2 and backup >= 1 and shield > 0.35 and dist <= 0.60 and abs(ey) > abs(ex)",
+      "name": "Bypass",
+      "purpose": "After lateral approaches, healthy rear Zealots bypass a supported side opponent to intercept eastern reinforcements. Expect more enemies engaged before first loss, risking isolation.",
+      "reward": "where(a == 4,where(foes >= 3 and ex <= 0.08 and ax <= 0.05,0.25,-0.20),where(dy * ey > 0,where(foes >= 3 and ex <= 0.08 and ax <= 0.05,-0.12,0),-0.35))",
+      "success": "a == 4 and foes >= 3 and ex <= 0.08 and ax <= 0.05"
+    }
+  ],
+  "counterexample": "Layout 3 flipped to victory and 19 to defeat despite unchanged event times within pairs. Nearby allies on cooldown could strand a wounded enemy. Compare fresh paired wins across all four strata against redeployment alone.",
+  "dependency": "Initial bank improved wins 13\u219223. OpenLane flipped 15/183 active decisions. Removal preserved 23 wins (one saved, one lost), sharing 31, pre-rear kills 7, intact first-kill starts 22\u219223. Predict fewer handoffs without it. Shared PPO confounds round comparisons.",
+  "deploy": {
+    "gate": "zealot and prev == 4 and foes > 0 and shoot == 0 and backup >= 1 and dist <= 0.55 and ex > abs(ey) and abs(ey - ay) > 0.03 and (foes <= 2 or friends == 4 or dist < 0.34)",
+    "name": "OpenLane",
+    "reason": "Preserve layout 3's early opening and close-range access. Suppress layout 19's exposed detour, accepting fewer potentially useful late flanks.",
+    "scale": "where(foes <= 2,1,where(dist < 0.34,0.9,0.6))"
+  },
+  "diagnosis": "All 32 reached rear intact. Initial\u2192updated, triple sharing 30\u219231, pre-rear kills 6\u21927, intact first-kill starts 19\u219222. Near held 16/16, far Stalker 4\u21926/8, far Zealot 3\u21921/8 despite 8/8 sharing. Suspect wasted ranged damage."
+}

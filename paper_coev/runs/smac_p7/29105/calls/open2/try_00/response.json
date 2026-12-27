@@ -1,0 +1,109 @@
+{
+  "diagnosis": "Near layouts won 6/8 and far layouts 0/8 despite joint attacks in 6/8 far games. The rear already converges and concentrates fire effectively. The opening exposure is costly, especially when a Zealot advances east alone. Sampled far losses traded the lead at tick 13 for a first kill at tick 20. Preserve coordinated attacks while testing earlier withdrawal, faster reinforcement and sustained focus after the first casualty. Excess retreat risks surrendering useful damage.",
+  "invent": [
+    {
+      "features": [
+        "atk*(prev<6)",
+        "-dx*(prev==5)",
+        "dy*sign(ay)*(shoot==0)",
+        "atk*(td==close)",
+        "-dx*(prev>=6)*(shield==0)"
+      ],
+      "gate": "lead and t<12 and friends>0 and foes>0 and 2*ax>=-1",
+      "name": "handoff",
+      "purpose": "Let a returning vanguard switch promptly from withdrawal to supported combat without immediately charging ahead again.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "sign(ey*ax-ex*ay)*(dy*ex-dx*ey)",
+        "-2*(dx*ax+dy*ay)",
+        "(dx*ex+dy*ey)*(a!=prev)",
+        "(a==prev)*(abs(dx)+abs(dy))"
+      ],
+      "gate": "zealot and friends>=2 and foes>0 and shoot==0 and ax*ex+ay*ey>0",
+      "name": "side_entry",
+      "purpose": "Let approaching Zealots learn a lateral route around crowded allies while maintaining progress toward the enemy.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "-3*(dx*ex+dy*ey)",
+        "dx*sign(ax)+dy*sign(ay)",
+        "atk*(a==prev)",
+        "atk*(td==close)",
+        "dy*sign(ey-ay)"
+      ],
+      "gate": "zealot and friends>=2 and foes>0 and shield==0 and prev>=6 and 2*dist<1 and weak>1",
+      "name": "shield_rotation",
+      "purpose": "Allow a depleted Zealot to yield the front after striking when teammates are available, while retaining the option to keep attacking.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(prev>=6)*(a!=prev)*(th+ts==weak)",
+        "atk*(th+ts==weak)*min(1,4*(td-close))",
+        "atk*(td==close)*(th+ts>weak)*(4*(th+ts-weak)<=1)",
+        "atk*ranged*(ts==0)",
+        "atk*(a==prev)*(4*(th+ts-weak)>1)"
+      ],
+      "gate": "shoot>1 and weak<2",
+      "name": "target_switch",
+      "purpose": "Learn when a newly wounded opponent warrants switching and when the extra pursuit distance makes staying on a nearby opponent preferable.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 2 on 16 fresh, equally stratified games, I forecast 7 wins, including 2/8 far and 5/8 near. I expect fewer isolated eastward advances and an earlier first enemy kill in far games. The largest uncertainty is whether withdrawal delays engagement enough to erase its survival benefit.",
+  "priority": [
+    {
+      "score": "where(shoot>0 and ((stalker and prev<6) or (zealot and 3*close<=1)),atk,-2*dx-atk)",
+      "when": "lead and t<4 and (friends==0 or 2*ax< -1) and (foes==0 or ex>0) and weak>1"
+    },
+    {
+      "score": "dx-(a==1)",
+      "when": "lead==0 and t<9 and foes==0"
+    },
+    {
+      "score": "2*(dx*ex+dy*ey)-(a==1)",
+      "when": "foes>0 and shoot==0 and (lead==0 or t>=4 or ex<=0 or (friends>0 and 2*ax>=-1))"
+    },
+    {
+      "score": "-(a==4)",
+      "when": "lead and t<12 and friends>0 and 2*ax>=-1 and shoot>0"
+    },
+    {
+      "score": "atk*(1-tx-td)",
+      "when": "shoot>1 and weak==2"
+    },
+    {
+      "score": "atk*(1-min(2,4*(th+ts-weak)))",
+      "when": "shoot>0 and weak<2 and (weak<=1 or shoot>1)"
+    }
+  ],
+  "route": [
+    {
+      "name": "western_lure",
+      "scale": "1"
+    },
+    {
+      "name": "rear_advance",
+      "scale": "1"
+    },
+    {
+      "name": "intercept",
+      "scale": "1"
+    },
+    {
+      "name": "shared_reach",
+      "scale": "where(weak<=1,0,1)"
+    },
+    {
+      "name": "finish_together",
+      "scale": "1"
+    },
+    {
+      "name": "stalker_relief",
+      "scale": "where(weak<=1,0,1)"
+    }
+  ]
+}

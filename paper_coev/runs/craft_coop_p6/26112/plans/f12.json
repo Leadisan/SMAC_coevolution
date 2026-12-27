@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Greedy wins rose from 220 to 515, with all 1024 miners upgrading. Reliable upgrades now make positioning before upgrade valuable. Traces 24 and 57 show warrior donation, replenishment and forge travel working together. Yet all 146 simultaneous donations failed, as in 805. Repeated blocked moves strand miners in 53 and warriors in 535 and 659. Preserve harvesting and forging. Coordinate exclusive supply, exploit spare bench ticks and penalize blocked movement. The main risk is delaying supply if both donors defer.",
+  "invent": [
+    {
+      "features": [
+        "where(mw or pick,2*(a==where(wood or reqW,7,6))-1,where(fw,1-2*(a==10),2*(a==10)-1))",
+        "fw*(1-2*(a==10))",
+        "reqW and fw and a==7"
+      ],
+      "gate": "role==0 and not win and ((wood and reqM and not mw and not pick) or ((mw or pick) and not reqI and ((not wood and (cut or reserve) and not reqW and (fw or not fc)) or (not iron and (wood or (reqW and fw)) and (mi or (pick and (dm<=3 or t>=7)))))))",
+      "name": "Warrior trade priority",
+      "purpose": "Yield simultaneous supply to the forager, donate immediately when alone, then request replacement wood or timely iron.",
+      "reward": "where(mw or pick,where(wood or reqW,n_reqI,n_reqW)-1,0)",
+      "success": "where(mw or pick,where(wood or reqW,n_reqI,n_reqW),n_mwQty==1 and (a==10)!=fw)"
+    },
+    {
+      "features": [
+        "1-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or faceT or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "a>=1 and a<=4 and ((a<=2)!=(wdir<=2)) and (faceT or (wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve and not wood))",
+      "name": "Warrior obstacle clearance",
+      "purpose": "Break repeated collisions en route to wood or the forge while preserving useful tree-facing turns and remote trades.",
+      "reward": "-1*(a>=1 and a<=4 and n_dl==dl and not (not cut and n_faceL and not faceL))",
+      "success": "a>=1 and a<=4 and (n_dl!=dl or (not cut and n_faceL and not faceL))"
+    },
+    {
+      "features": [
+        "1-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+        "a==prev and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+        "a>=1 and a<=4 and ((a<=2)!=(mdir<=2)) and ((mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove and not faceM",
+      "name": "Miner obstacle clearance",
+      "purpose": "Recover usable ore moves from wall and bench collisions, especially with cooldowns.",
+      "reward": "-1*(a>=1 and a<=4 and n_dm==dm and not n_faceM)",
+      "success": "n_dm!=dm or n_faceM"
+    },
+    {
+      "features": [
+        "where(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1,-1,dm-abs(mx+(a==1)-(a==2))-abs(my+(a==3)-(a==4)))",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "slowM and a==0"
+      ],
+      "gate": "role==2 and not pick and not mw and reqM and bench and dm>1 and not win",
+      "name": "Bench staging",
+      "purpose": "Spend supply latency approaching iron inside upgrade range before movement cooldown begins.",
+      "reward": "where(n_bench,dm-n_dm,-1)",
+      "success": "n_bench and n_dm<dm"
+    }
+  ],
+  "prediction": "After round 2, greedy play will produce at least 600 swords on 1024 fresh standard layouts, up from 515.",
+  "revise": [
+    {
+      "gate": "not win and ((reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))) or (role==1 and fw and reqW and not wood and (mw or pick)))",
+      "name": "Single wood supplier",
+      "reward": "where(mw or pick,n_wood,where(role==1,fw-n_fw,where(fw,where(a==10,-1,n_mwQty==1),n_mw)))"
+    }
+  ]
+}

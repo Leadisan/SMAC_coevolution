@@ -1,0 +1,78 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy play lost 375 episodes between upgrade and mining and 350 after delivery. Exploration lost 484 and 271 respectively. Trace 989 shows both harvesters pushing into walls, 1012 shows miner oscillation, and 465 completes coordinated trades. Earlier routing and supplier training should open opportunities to choose better harvest approaches, preserve miner positioning and reverse the delivery order when the forager is delayed. Retain the existing upgrade, supplier and forge skills.",
+  "invent": [
+    {
+      "features": [
+        "lx==0 and ((a==1 and not wleft) or (a==2 and not wright))",
+        "ly==0 and ((a==3 and not wup) or (a==4 and not wdown))",
+        "(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not win",
+      "name": "timber_bypass",
+      "purpose": "Escape walls and stations blocking the warrior's only direct approach to the indispensable tree.",
+      "reward": "2*((((lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))))) - ((n_lx==0 and ((n_ly<0 and n_wup) or (n_ly>0 and n_wdown) or (n_tx==0 and n_ty==sign(n_ly)) or (n_ux==0 and n_uy==sign(n_ly)))) or (n_ly==0 and ((n_lx<0 and n_wleft) or (n_lx>0 and n_wright) or (n_ty==0 and n_tx==sign(n_lx)) or (n_uy==0 and n_ux==sign(n_lx)))))))",
+      "success": "n_dl>dl and ((lx==0 and n_lx!=0) or (ly==0 and n_ly!=0))"
+    },
+    {
+      "features": [
+        "fx==0 and ((a==1 and not fleft) or (a==2 and not fright))",
+        "fy==0 and ((a==3 and not fup) or (a==4 and not fdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_bypass",
+      "purpose": "Recover from aligned wall blocks quickly, especially after the four-tick delay.",
+      "reward": "2*(((fx==0 and ((fy<0 and fup) or (fy>0 and fdown))) or (fy==0 and ((fx<0 and fleft) or (fx>0 and fright))))-((n_fx==0 and ((n_fy<0 and n_fup) or (n_fy>0 and n_fdown))) or (n_fy==0 and ((n_fx<0 and n_fleft) or (n_fx>0 and n_fright)))))",
+      "success": "n_df>df and ((fx==0 and n_fx!=0) or (fy==0 and n_fy!=0))"
+    },
+    {
+      "features": [
+        "((a==1 and lx<0) or (a==2 and lx>0))*sign(lx*(tx+ux-2*lx))+((a==3 and ly<0) or (a==4 and ly>0))*sign(ly*(ty+uy-2*ly))",
+        "(a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1)"
+      ],
+      "gate": "role==0 and not reserve and not cut and lx!=0 and ly!=0 and not win",
+      "name": "tree_approach",
+      "purpose": "Break ties between tree routes in favor of harvesting from the side closer to the forge.",
+      "reward": "0-(n_dl<dl and n_dt>dt and (n_lx==0 or n_ly==0))",
+      "success": "n_dl<dl and n_dt<dt and (n_lx==0 or n_ly==0)"
+    },
+    {
+      "features": [
+        "((a==1 and mx==-1) or (a==2 and mx==1)) and bx==mx and by*my>0 and abs(by)<abs(my)",
+        "((a==3 and my==-1) or (a==4 and my==1)) and by==my and bx*mx>0 and abs(bx)<abs(mx)",
+        "(abs(mx)>abs(my) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright))) or (abs(my)>abs(mx) and ((a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))",
+        "a==0 and not pick and bench and reqM"
+      ],
+      "gate": "role==2 and not mi and not iron and not faceM and not win and ((pick and mMove) or (bench and reqM and not mw and not pick))",
+      "name": "ore_approach",
+      "purpose": "Avoid lining up behind the miner's bench and use the longer open axis to continue past obstacles before or after upgrading.",
+      "reward": "0",
+      "success": "n_dm<dm and (pick or n_bench) and not ((n_mx==0 and n_bx==0 and n_by*n_my>0 and abs(n_by)<abs(n_my)) or (n_my==0 and n_by==0 and n_bx*n_mx>0 and abs(n_bx)<abs(n_mx)))"
+    },
+    {
+      "features": [
+        "a==6 and not reqM and not mw and wood",
+        "(a==1 and bx<-1 and not mleft) or (a==2 and bx>1 and not mright) or (a==3 and by<-1 and not mup) or (a==4 and by>1 and not mdown)",
+        "a==0 and not bench"
+      ],
+      "gate": "role==2 and not pick and not win and (not bench or (not mw and not reqM and wood))",
+      "name": "bench_recovery",
+      "purpose": "Recover upgrade range after premature movement and request immediately when spare wood is available.",
+      "reward": "where(not bench,db-n_db,0-(not n_reqM and not n_mw))",
+      "success": "(not bench and n_bench) or (wood and not reqM and n_reqM)"
+    },
+    {
+      "features": [
+        "a==7 and not reqI",
+        "a==6 and mi and reqI"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (cut or reserve) and (fw or not fc) and ((mi and reqI) or (not reqI and not fc and (not fReady or df>1) and (mi or (pick and faceM))))",
+      "name": "iron_first_relay",
+      "purpose": "When replacement wood is delayed, receive available iron while opening the wood request on the same tick.",
+      "reward": "where(n_iron,2*n_reqW-1,0-(reqI and a==6))",
+      "success": "n_iron and n_reqW and not iron"
+    }
+  ],
+  "prediction": "After round 3, I predict at least 400 native swords in 1024 fresh greedy layouts with all capability flags zero. Better approaches should leave more time for delivery and forging. The main risk under delayed foraging is replacing the wood request before iron delivery succeeds.",
+  "revise": []
+}

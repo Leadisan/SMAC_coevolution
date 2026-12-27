@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Greedy iron deliveries rose from 870 to 976, and all 577 forge-ready episodes won. Trace 705 shows successful parallel positioning. In 760 the equipped warrior repeatedly hits a wall, while in 657 the forager stalls before replacing donated wood. Overlapping donations rose from 122 to 145 with zero wins. Giving the ready forager priority preserves forge wood, but costs time if both suppliers defer.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a>=1 and a<=4)*(1-near)-(a==10)",
+        "near*(a==0)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "yield_to_forager",
+      "purpose": "Keep warrior wood when both suppliers are ready and use the transfer tick for positioning.",
+      "reward": "where(a==10,-1,n_mwQty==1)",
+      "success": "n_mwQty==1 and n_wood and a!=10"
+    },
+    {
+      "features": [
+        "(a==1)*(1-2*where(role==0,wleft,where(role==1,fleft,mleft)))+(a==2)*(1-2*where(role==0,wright,where(role==1,fright,mright)))+(a==3)*(1-2*where(role==0,wup,where(role==1,fup,mup)))+(a==4)*(1-2*where(role==0,wdown,where(role==1,fdown,mdown)))",
+        "((a==1 or a==2)-(a==3 or a==4))*where(role==0,(wup or wdown)-(wleft or wright),where(role==1,(fup or fdown)-(fleft or fright),(mup or mdown)-(mleft or mright)))",
+        "(a==prev and a>=1 and a<=4)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==0 and (wleft or wright or wup or wdown) and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and df>1 and (fleft or fright or fup or fdown)) or (role==2 and pick and mMove and not mi and not iron and dm>1 and (mleft or mright or mup or mdown))",
+      "name": "wall_detour",
+      "purpose": "Learn open sideways moves around walls on harvest and forge routes, including after miner cooldowns.",
+      "reward": "0-((a>=1 and a<=4) and where(role==0,n_tx==tx and n_ty==ty,where(role==1,n_fx==fx and n_fy==fy,n_mx==mx and n_my==my)))",
+      "success": "where(role==0,not (n_wleft or n_wright or n_wup or n_wdown),where(role==1,not (n_fleft or n_fright or n_fup or n_fdown),not (n_mleft or n_mright or n_mup or n_mdown)))"
+    },
+    {
+      "features": [
+        "(a==7)*reqW*fw",
+        "(a==6)*reqI*mi",
+        "(a==6)*fw*(1-reqW)",
+        "(a==7)*mi*(1-reqI)",
+        "(a==7)*reqW*(1-fw)*(1-mi)"
+      ],
+      "gate": "role==0 and (cut or reserve) and (mw or pick) and not wood and not iron and (fw or not fc) and (fw or mi)",
+      "name": "request_handoff",
+      "purpose": "Switch requests during an incoming transfer so either delivery order works when teammate speeds change.",
+      "reward": "(n_wood and n_reqI) or (n_iron and n_reqW)",
+      "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 2, more than 65% of greedy iron deliveries will convert to swords on comparable fresh layouts, up from 577/976.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "where(n_mwQty>1,role-1,(n_mwQty==1)*where(role==1,a==10,(a==10)!=fw))"
+    }
+  ]
+}

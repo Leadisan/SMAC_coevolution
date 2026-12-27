@@ -1,0 +1,28 @@
+{
+  "diagnosis": "Greedy wins reached 870/1024. Every harvested stone was delivered, yet 117 failures lacked at least one material. In 799 and 731 the forager repeatedly pressed into an aligned wall, as did the miner in 755 and warrior in 211. In successful 920 the forager stepped down around a blocked left route, continued left, then returned up. Execute that detour immediately. For learning, remove the conflicting supplier approach bias at aligned walls and teach one directional feature to select either direct progress or a free detour, sharing gradients across common and obstructed layouts.",
+  "invent": [
+    {
+      "features": [
+        "(role==1)*where((fx<0 and fleft) or (fx>0 and fright),(a==up and fy<=0 and not fup)+(a==down and fy>=0 and not fdown)-(a==left or a==right),((a==right)-(a==left))*sign(fx))",
+        "(role==1)*where((fy<0 and fup) or (fy>0 and fdown),(a==left and fx<=0 and not fleft)+(a==right and fx>=0 and not fright)-(a==up or a==down),((a==down)-(a==up))*sign(fy))",
+        "(role==2)*where((mx<0 and mleft) or (mx>0 and mright),(a==up and my<=0 and not mup)+(a==down and my>=0 and not mdown)-(a==left or a==right),((a==right)-(a==left))*sign(mx))",
+        "(role==2)*where((my<0 and mup) or (my>0 and mdown),(a==left and mx<=0 and not mleft)+(a==right and mx>=0 and not mright)-(a==up or a==down),((a==down)-(a==up))*sign(my))",
+        "(role==0)*where((tx< -1 and wleft) or (tx>1 and wright),(a==up and ty<=0 and not wup)+(a==down and ty>=0 and not wdown)-(a==left or a==right),((a==right)-(a==left))*sign(tx)*(abs(tx)>1))",
+        "(role==0)*where((ty< -1 and wup) or (ty>1 and wdown),(a==left and tx<=0 and not wleft)+(a==right and tx>=0 and not wright)-(a==up or a==down),((a==down)-(a==up))*sign(ty)*(abs(ty)>1))"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF) or (role==2 and not stone and not ms and not faceM) or (role==0 and not near and (wood or cut or not faceL) and ((wood and stone) or (reqW and not wood and not fw) or (reqS and not stone and not ms) or t>=8)))",
+      "name": "open_axis_route",
+      "purpose": "Advance along each needed axis when clear. When blocked, redirect that axis toward an open perpendicular step, favoring the other target coordinate. Retain the existing reversal deterrent and delivery timing.",
+      "reward": "-0.85*where(role==1,n_df<df and ((n_fx==0 and ((n_fy<0 and n_fup) or (n_fy>0 and n_fdown))) or (n_fy==0 and ((n_fx<0 and n_fleft) or (n_fx>0 and n_fright)))),where(role==2,n_dm<dm and ((n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown))) or (n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright)))),0))",
+      "success": "where(role==1,(fx==0 and n_fx!=0 and ((fy<0 and fup) or (fy>0 and fdown))) or (fy==0 and n_fy!=0 and ((fx<0 and fleft) or (fx>0 and fright))),where(role==2,(mx==0 and n_mx!=0 and ((my<0 and mup) or (my>0 and mdown))) or (my==0 and n_my!=0 and ((mx<0 and mleft) or (mx>0 and mright))),(tx==0 and n_tx!=0 and ((ty< -1 and wup) or (ty>1 and wdown))) or (ty==0 and n_ty!=0 and ((tx< -1 and wleft) or (tx>1 and wright)))))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy stone sword completions will exceed 905/1024 on fresh layouts.",
+  "revise": [
+    {
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF and not ((fx==0 and ((fy<0 and fup) or (fy>0 and fdown))) or (fy==0 and ((fx<0 and fleft) or (fx>0 and fright))))) or (role==2 and not stone and not ms and not faceM and not ((mx==0 and ((my<0 and mup) or (my>0 and mdown))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright))))))",
+      "name": "supplier_approach",
+      "reward": "0.4*where(role==1,df-n_df+n_faceF,dm-n_dm+n_faceM)-0.1"
+    }
+  ]
+}

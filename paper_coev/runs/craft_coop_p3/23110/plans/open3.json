@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Greedy wins are 162/1024, with no newer measurements. In 29 the warrior requests stone as it is mined, switches during delivery and wins on tick 5. In 701 the warrior leaves stocked wood unrequested. In 384 the forager repeatedly hits a wall despite the warrior starting two steps from its own tree. Immediately reserve the earliest supply and exploit accessible local wood. For PPO, teach advance reservations and the approach that enables the existing local harvest skill.",
+  "invent": [
+    {
+      "features": [
+        "((a==7)-(a==6))*(where(fw,0,df+((df==1 and not faceF) or (fx!=0 and fy!=0)))-where(ms,0,dm+((dm==1 and not faceM) or (mx!=0 and my!=0))))",
+        "a==7 and dl<=2 and not cut and not fw",
+        "(a==6 or a==7) and (near or t>=4)",
+        "(a==6 and not fw and not faceF) or (a==7 and not ms and not faceM)"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and not reqW and not reqS and t<=6",
+      "name": "reserve_first_supply",
+      "purpose": "Choose the first request using estimated harvest time, including the extra turn required by diagonal approaches. Favor stone when local wood is accessible.",
+      "reward": "-0.25*(near and not n_reqW and not n_reqS and not n_wood and n_dl>=dl and not n_faceL)",
+      "success": "(a==6 and n_reqW and n_fw) or (a==7 and n_reqS and n_ms)"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)",
+        "(a==1 and lx<0 and tx< -1) or (a==2 and lx>0 and tx>1) or (a==3 and ly<0 and ty< -1) or (a==4 and ly>0 and ty>1)",
+        "(a==1 and lx== -2) or (a==2 and lx==2) or (a==3 and ly== -2) or (a==4 and ly==2)",
+        "a==7 and not stone and not reqS",
+        "a==6"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not fw and dl==2 and t+dt+4+(not stone and not reqS)<=9 and (df>=4 or (fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown))",
+      "name": "approach_local_wood",
+      "purpose": "Intercept the warrior's tree from two steps away when the forager is distant or obstructed. Leave enough time for harvesting, requesting stone and returning to the table.",
+      "reward": "0",
+      "success": "n_dl==1 and not n_wood and not n_fw"
+    }
+  ],
+  "prediction": "After round 3, greedy teams will obtain both materials by tick nine in at least 320/1024 fresh layouts, versus 203 initially.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not wood and not cut and dl==1 and not (reqW and fw) and (faceL or (not fw and df>=3)) and t+dt+2-faceL+(not stone and not reqS)<=9",
+      "name": "local_wood_parallel",
+      "reward": "0.55*(a==5 and n_cut and n_wood)"
+    }
+  ]
+}

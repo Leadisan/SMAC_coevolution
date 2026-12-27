@@ -1,0 +1,76 @@
+{
+  "diagnosis": "Greedy improved from 436 to 634 swords and now upgrades 1024/1024 miners. Reliable upgrades make parallel forge travel more valuable. Yet 349 episodes stop after iron delivery. Overlapping donations rose from 123 to 154 with zero wins. Trace 195 loses both logs, whereas 130 completes the replacement trade. Traces 203 and 317 repeatedly approach a blocked station end, and 280 and 664 stall on walls. Preserve harvesting, upgrades and finishing. Give the warrior explicit responsibility for preventing duplicate transfers and learn how to approach the forge from its sides.",
+  "invent": [
+    {
+      "features": [
+        "(a!=10)-(a==10)",
+        "(a==7)-(a==6)",
+        "(a==0)*near",
+        "((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1))"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "KeepForgeLog",
+      "purpose": "Warrior yields the miner transfer to a ready forager and starts preparing for iron delivery.",
+      "reward": "where(a==10,-1,where(n_mw and n_wood,0.75,-0.15))",
+      "success": "a!=10 and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+        "(a==1 and tx==-1 and ux==-1) or (a==2 and tx==1 and ux==1) or (a==3 and ty==-1 and uy==-1) or (a==4 and ty==1 and uy==1)",
+        "((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright)) and (ty!=0 or uy!=0)",
+        "((a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)) and (tx!=0 or ux!=0)",
+        "a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))"
+      ],
+      "gate": "role==0 and not near and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "ForgeFlank",
+      "purpose": "Approach the shared station neighborhood from a usable side and avoid entering the line occupied by both stations.",
+      "reward": "0.45*((tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))+0.25*n_near",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*where(role==0,lx==0,mx==0)+(a==3 or a==4)*where(role==0,ly==0,my==0)",
+        "(a==1 and not where(role==0,wleft,mleft)) or (a==2 and not where(role==0,wright,mright)) or (a==3 and not where(role==0,wup,mup)) or (a==4 and not where(role==0,wdown,mdown))",
+        "a==prev and a>=1 and a<=4",
+        "((a==2)-(a==1))*sign(where(role==0,lx,mx))+((a==4)-(a==3))*sign(where(role==0,ly,my))"
+      ],
+      "gate": "(role==0 and not cut and not reserve and not (wood and (mw or pick)) and dl>1 and ((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))))))",
+      "name": "HarvestBypass",
+      "purpose": "Teach warrior and miner to step sideways around an obstruction directly between them and their resource.",
+      "reward": "-0.55*(a>=1 and a<=4 and where(role==0,ly==n_ly and lx==n_lx,my==n_my and mx==n_mx))",
+      "success": "where(role==0,(lx==0 and n_lx!=0) or (ly==0 and n_ly!=0),(mx==0 and n_mx!=0) or (my==0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "(prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3)",
+        "(a==1 and not where(role==0,wleft,mleft)) or (a==2 and not where(role==0,wright,mright)) or (a==3 and not where(role==0,wup,mup)) or (a==4 and not where(role==0,wdown,mdown))",
+        "(prev<=2 and (a==3 or a==4)) or (prev>=3 and (a==1 or a==2))",
+        "a==prev and ((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown)))"
+      ],
+      "gate": "prev>=1 and prev<=4 and ((role==0 and not win and (not near or (not cut and not reserve))) or (role==2 and pick and mMove and not mi and not iron))",
+      "name": "ContinueDetour",
+      "purpose": "Avoid immediately undoing a sidestep and favor progress along the remaining open axis.",
+      "reward": "0",
+      "success": "where(role==2,n_dm<dm,where(not cut and not reserve and not (wood and (mw or pick)),n_dl<dl,n_dt<dt))"
+    }
+  ],
+  "prediction": "Round 2 greedy will exceed 750/1024 swords with fewer than 65 overlapping donations. Keeping the warrior's log when both suppliers are ready should convert more iron deliveries into swords. The main risk is delayed mining if the warrior defers and the forager chooses the wrong recipient.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "SingleSupplier",
+      "reward": "where(a==10,0.65,where(n_mwQty==1,0,-0.25))"
+    },
+    {
+      "gate": "role==0 and not win and not (wood and iron)",
+      "name": "MaterialRequests",
+      "reward": "0.35*(not iron and n_iron)+0.35*(fw and reqW and not n_fw and not wood and n_wood and cut==n_cut)+0.25*(a==7 and reqW and fw and n_wood and n_reqI and (mi or (pick and dm<=4)))-0.3*(a==6 and reqI and mi)-0.25*(a==7 and reqW and not wood and (cut or reserve) and not fw and not fc and not mi)-0.15*(mi and not reqI and a!=7 and not (fw and reqW))"
+    },
+    {
+      "gate": "(role==0 and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)",
+      "name": "OpenRoute",
+      "reward": "-0.65*(a>=1 and a<=4 and ((role==0 and ty==n_ty and tx==n_tx and not (n_faceL and not faceL and not cut)) or (role==1 and fy==n_fy and fx==n_fx and not (n_faceF and not faceF)) or (role==2 and my==n_my and mx==n_mx and not (n_faceM and not faceM))))"
+    }
+  ]
+}

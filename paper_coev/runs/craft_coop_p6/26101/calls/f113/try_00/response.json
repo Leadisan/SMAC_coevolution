@@ -1,0 +1,66 @@
+{
+  "diagnosis": "Greedy mining rose from 679 to 952 and swords from 495 to 761. Reliable upgrades now expose wood allocation as the largest loss. All 147 overlapping donations fail. In 339 iron arrives after both suppliers donate. Both the warrior-first refill in 279 and forager-first supply in 415 succeed. Preserve both routes, strengthen the warrior's tie decision and use spare bench ticks to shorten mining. Trace 689 still shows repeated movement without mining.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "(1-2*fw)*((a==10)-(a==7))",
+        "(1-2*fw)*((a==10)-(a>=1 and a<=4))",
+        "fw*((a==0)-(a==10))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick and not win",
+      "name": "warrior_dispatch",
+      "purpose": "Transfer learning from frequent solo donations to withholding wood when the forager can supply simultaneously.",
+      "reward": "where(fw,where(a==10,-1,n_mwQty==1 and n_wood),a==10 and n_mwQty==1)",
+      "success": "n_mwQty==1 and n_wood==fw"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "dm==1 and not faceM and ((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "a==0 and faceM",
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "slowM and a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and dm>abs(my+(a==3)-(a==4))+abs(mx+(a==1)-(a==2))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_head_start",
+      "purpose": "Approach or face ore during the wood wait while keeping the upgrade available, especially before movement cooldowns begin.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my))) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "a==prev and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))"
+      ],
+      "gate": "role==2 and pick and mMove and dm>1 and not mi and not iron and not win",
+      "name": "ore_detour",
+      "purpose": "Offset distance pressure when a wall or bench blocks the direct ore line. Charge for reentering the obstruction to discourage cycling.",
+      "reward": "2*((((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))))))-(n_dm>1 and ((n_mx==0 and (where(n_my<0,n_mup,n_mdown) or (n_bx==0 and n_by==sign(n_my)))) or (n_my==0 and (where(n_mx<0,n_mleft,n_mright) or (n_by==0 and n_bx==sign(n_mx)))))))",
+      "success": "(mx==0 and n_mx!=0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and n_my!=0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))))"
+    },
+    {
+      "features": [
+        "a==6 and not reqW and (not reqI or mi or fw)",
+        "a==7 and reqW and fw and not iron",
+        "a==7 and reqW and not fw and not mi",
+        "a==5 and reserve and not cut and faceL",
+        "a==6 and slowF and fReady and not reqW"
+      ],
+      "gate": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not win",
+      "name": "refill_timing",
+      "purpose": "Keep replacement wood requested through forager delays and switch to iron on the expected receipt tick. Allow a nearby spare tree as fallback.",
+      "reward": "where(n_wood,1,-(a==7 and reqW and not fw and not mi))",
+      "success": "not wood and n_wood"
+    }
+  ],
+  "prediction": "On 1024 comparable fresh greedy layouts I predict at least 810 swords within 18 ticks. Exclusive supply should preserve forge wood, while earlier positioning should help slow miners. The main risk is losing immediate upgrades through premature bench departures.",
+  "revise": [
+    {
+      "gate": "not win and not mw and not pick and (role==0 or role==1)",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty>1,-(role==0),n_mwQty==1 and (not wood or not fw or n_wood))"
+    }
+  ]
+}

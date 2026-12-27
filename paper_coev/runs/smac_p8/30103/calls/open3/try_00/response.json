@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Only round-0 baseline evidence is available (latest_measured_round=0; no round 1-2 skill_profiles or skill_loo deltas), so near-vs-far offset is diagnosed from round-0 strata and structural gate auditing of the 6 existing skills. Round-0 baseline wins are 16/32 with a severe unit-type and near-vs-far split: stalker_near 8/8 (lead_hp_at_link 0.971, first kill tick 12.5 with 5.0 alive) and stalker_far 7/8 (0.833, tick 18.25, 4.62 alive; sole loss came from lead standing at x=47 shooting at ticks 0-2 while friends==0), versus zealot_near 1/8 (0.684, tick 14.75, 4.25 alive, 1 lead_dead_by_12) and zealot_far 0/8 (0.318, tick 20.0, 4.0 alive, 3 lead_dead_by_12). Root causes in traces: (1) lead Zealot charges east (x=46->51-53) into a 1v2 melee trap and dies at ticks 12-14 before any enemy falls; (2) mid/late split fire (e.g. 4 allies hitting 3 targets at tick 28 in stalker_far loss and tick 16 in zealot_near loss) costs razor-thin 4-kills losses; (3) structural audit of the 6 library skills reveals three fixable interactions without needing new zero-initialized skills in this final round: zealot_melee_engage previously overlapped with zealot_low_hp_peel once a peeling Zealot stepped out of melee (shoot==0), focus_fire_finish priority missed single-hit Stalker damage (weak=1.875 >= 1.85) and lacked a dying-target finish bonus, and vanguard_regroup benefits from stratum-aware Stalker routing (1.0 when friends==0 for far isolation vs 0.75 once allies appear to preserve stalker_near 8/8, plus abs(ay)>0.55 for extreme vertical offset) while giving far Zealot spawns t<10 and ax<-0.30 (safe below the ~-0.22 3-Zealot/2-Stalker combat formation mean).",
+  "invent": [],
+  "prediction": "Keeping invent empty to focus all 6144 final-round PPO steps on the 6 existing skills while resolving the melee-engage/low-hp-peel conflict, sharpening near-vs-far vanguard routing, and tightening focus-fire triggers will raise overall greedy dev win rate from 16/32 (50%) to >=26/32 (>=81%): stalker_near stays >=7/8 (preserving >=0.92 mean_lead_hp_at_link), stalker_far reaches 7-8/8 with >=0.85 mean_lead_hp_at_link, zealot_near jumps from 1/8 to >=6/8 (mean_lead_hp_at_link >=0.85, lead_dead_by_12 == 0), and zealot_far jumps from 0/8 to >=5/8 (mean_lead_hp_at_link >=0.75, mean_alive_at_first_kill >=4.5, lead_dead_by_12 <=1). Falsifiable failure criterion: if stalker_near drops below 7/8 or zealot_far stays below 4/8 with mean_lead_hp_at_link <0.65, the regroup/peel gate thresholds or Stalker routing require rollback.",
+  "priority": [
+    {
+      "score": "0.8 * where(friends == 0 or ax < -0.45, -dx, where(abs(ay) > abs(ax), dy * sign(ay), where(ax != 0, dx * sign(ax), -dx))) - 0.7 * atk",
+      "when": "lead == 1 and zealot == 1 and t < 10 and x > 0.18 and (friends < 3 or ax < -0.30 or abs(ay) > 0.32)"
+    },
+    {
+      "score": "where(friends == 0, 0.65 * (-dx) - 0.55 * atk, 0.45 * (-dx) - 0.35 * atk)",
+      "when": "lead == 1 and stalker == 1 and t < 6 and x > 0.22 and (friends == 0 or ax < -0.5)"
+    },
+    {
+      "score": "where(atk == 1 and th + ts > weak + 0.08, -0.45, where(atk == 1 and weak <= 0.45 and th + ts <= weak + 0.05, 0.35, 0))",
+      "when": "shoot >= 2 and weak < 1.92 and (lead == 0 or (zealot == 1 and (t >= 10 or (friends >= 3 and ax >= -0.30 and abs(ay) <= 0.32))) or (stalker == 1 and (t >= 7 or (friends > 0 and ax >= -0.45 and abs(ay) <= 0.55))))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and x > 0.18 and ((zealot == 1 and t < 10 and (friends < 3 or ax < -0.30 or abs(ay) > 0.32)) or (stalker == 1 and t < 7 and (friends == 0 or ax < -0.45 or abs(ay) > 0.55)))",
+      "name": "vanguard_regroup"
+    },
+    {
+      "gate": "shoot >= 2 and (lead == 0 or (zealot == 1 and (t >= 10 or (friends >= 3 and ax >= -0.30 and abs(ay) <= 0.32))) or (stalker == 1 and (t >= 7 or (friends > 0 and ax >= -0.45 and abs(ay) <= 0.55))))",
+      "name": "focus_fire_finish"
+    },
+    {
+      "gate": "zealot == 1 and foes > 0 and shoot == 0 and (friends < 2 or shield >= 0.05 or hp >= 0.50) and (lead == 0 or t >= 10 or (friends >= 3 and ax >= -0.30 and abs(ay) <= 0.32))",
+      "name": "zealot_melee_engage"
+    },
+    {
+      "gate": "stalker == 1 and foes > 0 and (shoot == 0 or shield < 0.35 or dist < 0.50) and (lead == 0 or t >= 7 or (friends > 0 and ax >= -0.45 and abs(ay) <= 0.55))",
+      "name": "stalker_kite_preserve"
+    },
+    {
+      "gate": "zealot == 1 and foes > 0 and friends >= 2 and shield < 0.05 and hp < 0.50 and (lead == 0 or t >= 10 or (friends >= 3 and ax >= -0.30 and abs(ay) <= 0.32))",
+      "name": "zealot_low_hp_peel"
+    },
+    {
+      "gate": "lead == 0 and foes == 0 and t < 10 and friends >= 4 and (ax > 0.06 or abs(ay) > 0.05)",
+      "name": "rear_squad_converge"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_regroup",
+      "scale": "where(zealot == 1, 1.35, where(friends == 0, 1.0, 0.75))"
+    },
+    {
+      "name": "focus_fire_finish",
+      "scale": "where(weak < 1.85, 1.2, 1.0)"
+    }
+  ]
+}

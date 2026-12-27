@@ -1,0 +1,36 @@
+{
+  "diagnosis": "Round 0 is the latest evidence. Greedy won 53/1024. In 167 the warrior switched requests during delivery and won. Doing that on tick 8 in 14 would have left tick 10 for crafting. Execute that overlap immediately. For learning, address two earlier delays. In 660 stone was requested a tick after harvest, and in 152 both suppliers repeatedly pushed toward blocked targets. Preserve the existing harvest, overlap and crafting skills while teaching simultaneous harvesting and requesting, plus wall detours. New coefficients require PPO training.",
+  "invent": [
+    {
+      "features": [
+        "a==where(not stone and faceM,7,6)",
+        "(a==7 and faceM) or (a==6 and faceF)"
+      ],
+      "gate": "role==0 and not win and t<=7 and (wood or (not reqW and not fw)) and (stone or (not reqS and not ms)) and ((not stone and faceM) or (not wood and faceF and not faceL))",
+      "name": "Request during harvest",
+      "purpose": "When no needed delivery is pending or stocked, request the material being harvested this tick so it can arrive next tick. Prefer stone when both are available.",
+      "reward": "0.35*((a==7 and faceM and n_ms and n_reqS) or (a==6 and faceF and n_fw and n_reqW))",
+      "success": "(a==7 and not ms and n_ms and n_reqS) or (a==6 and not fw and n_fw and n_reqW)"
+    },
+    {
+      "features": [
+        "where(role==1,(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "where(role==1,(a==1 and fx<=0 and not fleft) or (a==2 and fx>=0 and not fright) or (a==3 and fy<=0 and not fup) or (a==4 and fy>=0 and not fdown),(a==1 and mx<=0 and not mleft) or (a==2 and mx>=0 and not mright) or (a==3 and my<=0 and not mup) or (a==4 and my>=0 and not mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==1 and not wood and not fw and df>1 and ((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown))) or (role==2 and not stone and not ms and dm>1 and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown)))",
+      "name": "Supplier wall detour",
+      "purpose": "Use an open remaining approach axis, or sidestep when the direct route is blocked. Preserve deliberate turns into adjacent resources.",
+      "reward": "-0.6*where(role==1,n_df==df,n_dm==dm)",
+      "success": "where(role==1,n_df<df or (n_df>df and ((fx<0 and fleft and not n_fleft) or (fx>0 and fright and not n_fright) or (fy<0 and fup and not n_fup) or (fy>0 and fdown and not n_fdown))),n_dm<dm or (n_dm>dm and ((mx<0 and mleft and not n_mleft) or (mx>0 and mright and not n_mright) or (my<0 and mup and not n_mup) or (my>0 and mdown and not n_mdown))))"
+    }
+  ],
+  "prediction": "After the next three PPO batches, greedy sword completions will exceed 100 per 1024 fresh layouts, compared with 53 at round 0.",
+  "revise": [
+    {
+      "gate": "role==0 and t<=7 and not win and ((not stone and not reqS and (not reqW or wood or fw)) or (not wood and not reqW and not faceL and (not reqS or stone or ms)))",
+      "name": "Overlapping requests",
+      "reward": "where((a==6 and n_reqW) or (a==7 and n_reqS),0.35*((reqS and not stone and n_stone) or (reqW and not wood and n_wood)),where(t<6 and n_dt<dt and (wood or (not fw and not faceF)) and (stone or (not ms and not faceM)),0,-0.55))"
+    }
+  ]
+}

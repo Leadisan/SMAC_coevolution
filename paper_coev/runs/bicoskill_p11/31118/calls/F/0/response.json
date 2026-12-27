@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "(dx * ex + dy * ey) * min(1, 8 * (close - 0.42))",
+        "repeat * min(1, beside)",
+        "atk * max(0, 1 - weak)",
+        "(dx * ex + dy * ey) * (2 * shield - 1)"
+      ],
+      "gate": "stalker and not lead and t < 21 and friends > 0 and prev >= 6 and shoot == 1 and pressure == 0",
+      "name": "RangeStep",
+      "purpose": "After issuing a lone attack, rear Stalkers advance against durable targets near maximum range. Expect more legal shooting opportunities over three ticks.",
+      "reward": "where(close >= 0.50 and weak > 0.8, where(dx * ex + dy * ey >= 0.34, 0.4, where(atk and not repeat, 0, -0.2)), where(atk, 0, -0.25))",
+      "success": "close >= 0.50 and weak > 0.8 and dx * ex + dy * ey >= 0.34"
+    },
+    {
+      "features": [
+        "(dx * ey - dy * ex) * sign(ay * ex - ax * ey)",
+        "-2 * (dx * ax + dy * ay)",
+        "(a == prev) * min(1, 0.5 * backup)",
+        "(dx * ex + dy * ey) * (pressure > 0)"
+      ],
+      "gate": "zealot and not lead and t < 21 and foes > 0 and shoot == 0 and backup > 0 and dist <= 0.70 and min(abs(ex), abs(ey)) >= 0.12",
+      "name": "OpenSide",
+      "purpose": "As ranged allies engage, clustered rear Zealots approach along the less occupied side. Expect more simultaneous melee contacts within three ticks.",
+      "reward": "where(dx * ex + dy * ey >= max(0.12, 0.55 * max(abs(ex), abs(ey))) and (dx * ey - dy * ex) * (ay * ex - ax * ey) > 0, 0.35, where(dx * ex + dy * ey <= 0, -0.45, where((dx * ey - dy * ex) * (ay * ex - ax * ey) < 0 and min(abs(ex), abs(ey)) >= 0.55 * max(abs(ex), abs(ey)), -0.2, 0)))",
+      "success": "dx * ex + dy * ey >= max(0.12, 0.55 * max(abs(ex), abs(ey))) and (dx * ey - dy * ex) * (ay * ex - ax * ey) > 0"
+    },
+    {
+      "features": [
+        "atk * (th + ts <= weak + 0.05) * min(1, 0.5 * beside)",
+        "repeat * (beside >= 2)",
+        "atk * (th + ts > weak + 0.05) * min(1, 0.5 * support)",
+        "atk * (beside == 0) * max(0, 1 - th - ts)"
+      ],
+      "gate": "stalker and not lead and t < 26 and prev >= 6 and shoot > 1 and weak <= 0.45 and friends >= 2",
+      "name": "Handoff",
+      "purpose": "When allies surround a nearly defeated opponent, rear Stalkers transfer fire to another supported target. Expect earlier second-target damage without delaying the first kill.",
+      "reward": "where(not atk, -0.5, where(th + ts <= weak + 0.05, where(beside >= 2, -0.35, where(beside == 0 and not repeat, 0.25, 0)), where(support == 0, -0.4, 0)))",
+      "success": "atk and not repeat and th + ts > weak + 0.05 and support > 0"
+    }
+  ],
+  "counterexample": "Advancing can expose shooters, flanking delay contact, and transfers strand wounded enemies. Pair fresh games within each stratum against matched PPO continuation. Cross new head on/off with original/revised/disabled OpeningVolley. Compare net wins.",
+  "dependency": "OpeningVolley flipped 18/346 decisions. Ablation preserved 32 intact arrivals, 19 early kills (initially 12), 27 wins (two swaps each way), improving intact-at-kill 27\u219228. Shared PPO may explain gains. Expect fewer immediate follow-ups without it.",
+  "deploy": {
+    "gate": "stalker and not lead and t < 16 and friends > 0 and shoot == 1 and pressure == 0 and prev >= 1 and (prev < 6 or close < 0.56)",
+    "name": "OpeningVolley",
+    "reason": "Layout 7 won attacking over moving west, 3 lost repeating. Preserve entry attacks and relax repeats, risking missed ready shots because cooldown is hidden.",
+    "scale": "where(prev < 6, 1, 0.5)"
+  },
+  "diagnosis": "Intact rear reach rose 31\u219232/32, conversion 24/31\u219227/32. Only Zealot-near gained (+3). Zealot-far converted 3/7\u21923/8 despite universal target sharing. Layout 23 dropped from five legal shooters to two within two ticks. Range may lapse."
+}

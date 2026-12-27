@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Round 3 reached 1024 iron deliveries and 989 swords. All 35 greedy losses occurred after delivery. The 14 missed warrior harvests explain 14 losses. Traces 890 and 630 show stations trapping the warrior, while sampled 157 and 307 reach the forge one tick late. Successful 887 and 937 demonstrate both wood allocations. Preserve dispatch and orders. Reliable early upgrades now make unobstructed miner positioning valuable under slowM. Existing distance rewards penalize necessary detours and reward reentering blocked lines.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3))*(tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3))*(ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3))*(cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3))-(a>=1 and a<=4)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and ((not reserve and not cut and dl>1) or ((cut or reserve) and not near))",
+      "name": "Clear warrior route",
+      "purpose": "Transfer obstacle avoidance between timber collection and the return to both stations, including direct forge travel with reserve.",
+      "reward": "where((cut or reserve) and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and not n_near,-1,0)",
+      "success": "not near and n_near and (cut or reserve)"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and where((tx==lx and ty*(ly-ty)>0) or (ux==lx and uy*(ly-uy)>0),where(lx==0,((a==2)-(a==1))*(tx+ux)<=0,((a==2)-(a==1))*lx>1),((a==2)-(a==1))*lx>0)",
+        "(a==3 or a==4) and where((ty==ly and tx*(lx-tx)>0) or (uy==ly and ux*(lx-ux)>0),where(ly==0,((a==4)-(a==3))*(ty+uy)<=0,((a==4)-(a==3))*ly>1),((a==4)-(a==3))*ly>0)"
+      ],
+      "gate": "role==0 and not cut and not reserve and dl>1",
+      "name": "Tree station bypass",
+      "purpose": "Avoid entering a tree approach blocked by either station. When aligned behind the pair, sidestep toward its clear side.",
+      "reward": "2*((lx==0)-(n_lx==0))*((tx==lx and ty*(ly-ty)>0) or (ux==lx and uy*(ly-uy)>0))+2*((ly==0)-(n_ly==0))*((ty==ly and tx*(lx-tx)>0) or (uy==ly and ux*(lx-ux)>0))",
+      "success": "(lx==0 and n_lx!=0 and ((tx==0 and ty*(ly-ty)>0) or (ux==0 and uy*(ly-uy)>0))) or (ly==0 and n_ly!=0 and ((ty==0 and tx*(lx-tx)>0) or (uy==0 and ux*(lx-ux)>0)))"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4) and (pick or max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1) and where(a<=2,where(bx==mx and by*(my-by)>0,mx==0 or ((a==2)-(a==1))*mx>1,((a==2)-(a==1))*mx>0),where(by==my and bx*(mx-bx)>0,my==0 or ((a==4)-(a==3))*my>1,((a==4)-(a==3))*my>0))",
+        "not pick and a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))>1"
+      ],
+      "gate": "role==2 and not mi and not iron and dm>1 and ((not pick and bench and reqM and not mw) or (pick and mMove))",
+      "name": "Iron route preparation",
+      "purpose": "Use wood-request waiting ticks to clear the bench obstruction while retaining upgrade access. Reuse the route preference after upgrading to conserve movement ticks.",
+      "reward": "where(pick or n_bench,2*((mx==0)-(n_mx==0))*(bx==mx and by*(my-by)>0)+2*((my==0)-(n_my==0))*(by==my and bx*(mx-bx)>0),0)",
+      "success": "not pick and n_bench and ((mx==0 and bx==0 and by*(my-by)>0 and n_mx!=0) or (my==0 and by==0 and bx*(mx-bx)>0 and n_my!=0))"
+    }
+  ],
+  "prediction": "After four more batches, at least 996 of 1024 fresh greedy plays will forge by tick 17.",
+  "revise": []
+}

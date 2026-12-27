@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Warm-start greedy delivered iron 891 times but missed 528 swords after delivery. Trace 119 shows direct forager supply working, 509 loses both logs, and 519 oscillates after delivery. Earlier skills may improve allocation and positioning, but no later outcomes are measured. Faster supply makes efficient final approaches and advance iron requests more valuable. The main risk is disrupting useful detours or replacing a pending wood request.",
+  "invent": [
+    {
+      "features": [
+        "role==0 and a==6",
+        "role==1 and a==10"
+      ],
+      "gate": "not reserve and not cut and not wood and not mw and not pick and (role==0 or (role==1 and fw and reqM and reqW))",
+      "name": "direct_supply",
+      "purpose": "Let the forager supply the miner directly while the warrior harvests the indispensable second log.",
+      "reward": "0-((role==0 and a==6) or (role==1 and a==8))",
+      "success": "n_cut or (fw and n_mw and not n_fw)"
+    },
+    {
+      "features": [
+        "where(role==0,lx==(a==2)-(a==1) or ly==(a==4)-(a==3),where(role==1,fx==(a==2)-(a==1) or fy==(a==4)-(a==3),mx==(a==2)-(a==1) or my==(a==4)-(a==3)))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl==3 and lx!=0 and ly!=0) or (role==1 and fReady and not fc and df==3 and fx!=0 and fy!=0) or (role==2 and pick and mMove and not mi and not iron and dm==3 and mx!=0 and my!=0)",
+      "name": "straight_finish",
+      "purpose": "Clear the shorter axis first at distance three so the next move can arrive facing the resource. This saves a turn, especially under miner cooldown.",
+      "reward": "0-where(role==0,n_dl==2 and abs(n_lx)==1,where(role==1,n_df==2 and abs(n_fx)==1,n_dm==2 and abs(n_mx)==1))",
+      "success": "where(role==0,n_dl==2 and (n_lx==0 or n_ly==0),where(role==1,n_df==2 and (n_fx==0 or n_fy==0),n_dm==2 and (n_mx==0 or n_my==0)))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "prev>=1 and prev<=4 and ((role==0 and not win and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron))",
+      "name": "avoid_reversal",
+      "purpose": "Maintain a detour around obstacles instead of immediately undoing it. Preserve turns that reach the target.",
+      "reward": "0-(a>=1 and a<=4 and (a+prev==3 or a+prev==7) and where(role==0,not n_near and not n_faceL,where(role==1,not n_faceF,not n_faceM)))",
+      "success": "where(role==0,(not near and n_near) or (not faceL and n_faceL),where(role==1,not faceF and n_faceF,not faceM and n_faceM))"
+    },
+    {
+      "features": [
+        "a==7",
+        "near and a==0"
+      ],
+      "gate": "role==0 and pick and not iron and not reqI and (wood or (fc and not fw)) and (mi or faceM or (t>=7 and (near or dm<=3)))",
+      "name": "advance_iron_call",
+      "purpose": "Use spare forge time or the final mining approach to make immediate iron delivery possible once forager wood is settled.",
+      "reward": "0-((mi or n_mi or near) and not n_reqI)",
+      "success": "a==7 and n_reqI and not mi"
+    }
+  ],
+  "prediction": "After round 3, more than 55% of iron deliveries will become swords in 1024 fresh greedy plays under the warm-start capability mix, versus 363/891 initially.",
+  "revise": [
+    {
+      "gate": "(mw or pick) and ((role==0 and (not wood or not iron) and (wood or iron or fc or not (mi or (pick and faceM) or reqI))) or (role==1 and fw and reqW) or (role==2 and mi and reqI))",
+      "name": "material_requests",
+      "reward": "(not iron and n_iron) or (fw and not n_fw and n_wood)"
+    }
+  ]
+}

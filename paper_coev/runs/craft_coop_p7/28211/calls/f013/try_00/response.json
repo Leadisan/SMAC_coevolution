@@ -1,0 +1,104 @@
+{
+  "diagnosis": "Greedy wins rose from 421 to 784/1024. Iron arrived in 1003 episodes, and all 784 timely forge opportunities converted. The largest remaining loss is simultaneous donation, with 146 overlaps and zero wins. Traces 161 and 205 lose both wood units this way. Trace 703 shows how staggering harvests enables replacement wood and early iron delivery. The warrior still misses 43 harvests, including the repeated blocked approach in 841. Bench positioning recorded zero greedy improvements despite 141 exploratory successes. Earlier supply and reliable forge travel now make those waiting ticks valuable, especially with miner cooldowns.",
+  "invent": [
+    {
+      "features": [
+        "((a==0)-(a==5))*where(faceL,1,-1)",
+        "a==0 and faceL and reqM"
+      ],
+      "gate": "role==1 and fReady and faceF and not fc and not cut and not reserve and not wood and not mw and not pick",
+      "name": "stagger_cut",
+      "purpose": "Let the forager defer a simultaneous harvest by one tick so the warrior supplies first and receives replacement wood.",
+      "reward": "where(n_cut and n_fc,-2,n_cut and a==0)",
+      "success": "n_cut and not n_fc and n_wood"
+    },
+    {
+      "features": [
+        "(prev<=2)*((a==4)-(a==3))*sign(where(role==0,ly,my))+(prev>=3)*((a==2)-(a==1))*sign(where(role==0,lx,mx))",
+        "(a==prev)-(a>=1 and a<=4 and (a+prev==3 or a+prev==7))"
+      ],
+      "gate": "((role==0 and not cut and not reserve and dl>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)) and ((prev==1 and where(role==0,lx,mx)==1) or (prev==2 and where(role==0,lx,mx)==-1) or (prev==3 and where(role==0,ly,my)==1) or (prev==4 and where(role==0,ly,my)==-1))",
+      "name": "pass_blocker",
+      "purpose": "After stepping sideways off a blocked resource axis, learn to advance past the obstruction before realigning.",
+      "reward": "0",
+      "success": "where(role==0,n_dl<dl and ((prev<=2 and n_lx==lx) or (prev>=3 and n_ly==ly)),n_dm<dm and ((prev<=2 and n_mx==mx) or (prev>=3 and n_my==my)))"
+    },
+    {
+      "features": [
+        "a==0",
+        "dm==1 and ((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "(a==1 or a==2)*(abs(mx)==1)+(a==3 or a==4)*(abs(my)==1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM and (dm==1 or (mx<0 and bx<=0 and not mleft and not (bx==-1 and by==0)) or (mx>0 and bx>=0 and not mright and not (bx==1 and by==0)) or (my<0 and by<=0 and not mup and not (by==-1 and bx==0)) or (my>0 and by>=0 and not mdown and not (by==1 and bx==0)))",
+      "name": "bench_opportunity",
+      "purpose": "Learn the cost of idling when a clear ironward step preserves bench access, including turning toward adjacent iron before upgrade.",
+      "reward": "0-(a==0)",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    }
+  ],
+  "prediction": "With both interventions, predict at least 850/1024 greedy wins and fewer than 60 overlaps on fresh comparable layouts. Delayed foragers and slow miners could regress if harvest staggering postpones supply or early miner movement sacrifices bench access. Ability-specific gains remain unmeasured.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-1",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "3*(a==0)-2",
+      "when": "role==1 and fReady and faceF and faceL and not fc and not cut and not reserve and not wood and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-1",
+      "when": "role==0 and reserve and wood and reqM and not fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and fw and not reqW"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and reqW and fw and (mw or pick) and not iron"
+    },
+    {
+      "score": "0-2*(a==6)",
+      "when": "role==0 and (wood or (fc and not fw) or (not cut and not reserve))"
+    },
+    {
+      "score": "0-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))",
+      "when": "role==0 and not cut and not reserve and dl>1"
+    },
+    {
+      "score": "2*((a==1 and mx<0 and not mleft and (dm==1 or (bx<=0 and not (bx==-1 and by==0)))) or (a==2 and mx>0 and not mright and (dm==1 or (bx>=0 and not (bx==1 and by==0)))) or (a==3 and my<0 and not mup and (dm==1 or (by<=0 and not (by==-1 and bx==0)))) or (a==4 and my>0 and not mdown and (dm==1 or (by>=0 and not (by==1 and bx==0)))))",
+      "when": "role==2 and bench and reqM and not mw and not pick and not faceM"
+    }
+  ],
+  "route": [
+    {
+      "name": "retain_and_depart",
+      "scale": "2"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "harvest_heading",
+      "scale": "where(role==1 and faceF and faceL and not cut and not reserve and not mw and not pick and a==5,0,where(role==0 and dl>1 and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)),0,where(role==2 and dm>1 and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)),0,1)))"
+    },
+    {
+      "name": "tree_detour",
+      "scale": "2"
+    },
+    {
+      "name": "obstacle_recovery",
+      "scale": "where((role==0 and not cut and not reserve and dl>1) or (role==2 and pick and dm>1),2,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(slowM,2,1)"
+    }
+  ]
+}

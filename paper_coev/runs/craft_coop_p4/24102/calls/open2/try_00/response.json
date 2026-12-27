@@ -1,0 +1,47 @@
+{
+  "diagnosis": "Greedy play upgrades 747/1024 miners but mines zero. Exploring mines twice in 347 upgrades. Trace 101 repeatedly moves up after upgrading despite iron below. Trace 990 demonstrates a viable two-log exchange, while 915 mines with the wrong warrior request active. Earlier funding opens time for miner positioning before upgrade and overlapping requests with deliveries. Round 1 remains unmeasured, so retain its skills and refine these interactions prospectively.",
+  "invent": [
+    {
+      "features": [
+        "where(faceM,where(pick,a==do,a==wait),(a==left and mx<0 and not mleft and (pick or bx<=0) and (bx!=-1 or by!=0)) or (a==right and mx>0 and not mright and (pick or bx>=0) and (bx!=1 or by!=0)) or (a==up and my<0 and not mup and (pick or by<=0) and (by!=-1 or bx!=0)) or (a==down and my>0 and not mdown and (pick or by>=0) and (by!=1 or bx!=0)))",
+        "not pick and a==wait and (faceM or ((mx==0 or mx*bx<0) and (my==0 or my*by<0)))"
+      ],
+      "gate": "role==2 and not mi and not iron and ((not pick and bench and reqM and not mw) or (pick and (mMove or faceM)))",
+      "name": "iron_staging",
+      "purpose": "Learn clear approaches to iron while waiting for wood, retaining bench access and saving scarce slowM moves.",
+      "reward": "where(pick,0,0.32*(dm-n_dm+n_faceM-faceM)-0.7*(not n_bench))",
+      "success": "not pick and n_mw and n_bench and n_dm-n_faceM<i_dm-i_faceM"
+    },
+    {
+      "features": [
+        "a>=left and a<=down and ((role==0 and ((ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left)))) or (role==2 and by==(a==down)-(a==up) and bx==(a==right)-(a==left)))",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)",
+        "a==prev and a>=left and a<=down"
+      ],
+      "gate": "(role==0 and not win and not (wood and reqM and not mw and not pick) and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)",
+      "name": "obstacle_detour",
+      "purpose": "Reduce station collisions and immediate reversals during travel, allowing sidesteps around blocked direct routes.",
+      "reward": "-0.28*(a>=left and a<=down)*where(role==0,n_ty==ty and n_tx==tx,where(role==1,n_fy==fy and n_fx==fx,n_my==my and n_mx==mx))",
+      "success": "a>=left and a<=down and where(role==0,where(cut or reserve,n_dt<dt,n_dl<dl),where(role==1,n_df<df,n_dm<dm))"
+    },
+    {
+      "features": [
+        "where(role==2,where(mi,a==giveW,a==askW),where(not wood and not reqW,a==askW,where(iron,a==forge,a==askI)))",
+        "role==0 and not wood and reqW and fw and a==askI"
+      ],
+      "gate": "(role==2 and ((not pick and not mw and not reqM) or (mi and reqI))) or (role==0 and not win and (mw or pick) and ((wood and iron and near) or (not iron and not reqI and (wood or (reqW and fw))) or (not wood and not reqW and (cut or reserve) and (fw or not fc))))",
+      "name": "timely_exchange",
+      "purpose": "Transfer learning from frequent requests to iron delivery and forging. Ask for iron on the same tick the forager delivers replacement wood.",
+      "reward": "where(role==2,-0.55*(not n_reqM and not n_iron),where(wood and iron,n_win-0.6,where(n_wood,-0.55*(not n_reqI and not n_iron),-0.55*(not n_reqW))))",
+      "success": "(role==0 and ((not wood and n_wood and n_reqI) or n_win)) or (role==2 and n_iron>iron)"
+    }
+  ],
+  "prediction": "After this round, at least 128 of 1024 fresh greedy episodes will mine iron by t=15, versus zero at baseline.",
+  "revise": [
+    {
+      "gate": "role==0 and (mw or pick) and ((wood and not iron) or (not wood and (cut or reserve) and (fw or not fc) and not (reqW and fw and not iron)))",
+      "name": "warrior_orders",
+      "reward": "where(wood,-0.5*(not n_reqI and not n_iron),-0.5*(not n_reqW and not n_wood))"
+    }
+  ]
+}

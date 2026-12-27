@@ -1,0 +1,68 @@
+{
+  "diagnosis": "Greedy wins rose from 150 to 412. Early supply now produces 1021 upgrades, but 336 stop before mining. Trace 815 leaves the bench before upgrading, and 357 repeatedly moves without mining. Earlier iron can exploit the improved forge return and perfect 412/412 conversion when ready. Preserve both supply routes seen in 944 and 994. All 129 double donations fail, including 106. Warrior tree approaches still collide with stations in 232.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "a==0 and bench and reqM and not mw",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1",
+        "sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))",
+        "a>=1 and a<=4 and bx+(a==1)==(a==2) and by+(a==3)==(a==4)"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_preparation_B",
+      "purpose": "Request promptly, approach iron within bench range while waiting, and upgrade immediately. Prepositioning saves scarce moves for slow miners.",
+      "reward": "where(n_pick,1,where((bench and mw) or (not mw and not reqM and a!=6) or not n_bench,-1,where(bench,sign(dm-n_dm+n_faceM-faceM),0)))",
+      "success": "n_pick and t<=5"
+    },
+    {
+      "features": [
+        "sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a>=1 and a<=4 and bx+(a==1)==(a==2) and by+(a==3)==(a==4)",
+        "dm==1 and a>=1 and a<=4 and mx+(a==1)==(a==2) and my+(a==3)==(a==4)",
+        "where(faceM,2*(a==5)-1,0)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "mine_directly_B",
+      "purpose": "Convert upgraded picks into timely iron through directional movement, obstacle avoidance, facing and immediate extraction, including during movement cooldowns.",
+      "reward": "where(n_mi,1,where(dm==n_dm and n_faceM<=faceM,-1,sign(dm-n_dm+n_faceM-faceM)))",
+      "success": "n_mi and t<=15"
+    },
+    {
+      "features": [
+        "2*(a==10)-1",
+        "a==0 and near",
+        "(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick and not win",
+      "name": "keep_forge_wood_B",
+      "purpose": "When both suppliers already hold wood, let the forager serve the miner while the warrior keeps the forge material.",
+      "reward": "where(n_mwQty>1,-1,n_mw and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((tx+(a==1)==(a==2) and ty+(a==3)==(a==4)) or (ux+(a==1)==(a==2) and uy+(a==3)==(a==4)))",
+        "a>=1 and a<=4 and a==prev and not faceL",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a>=1 and a<=4 and ((lx==0 and a<=2) or (ly==0 and a>=3))"
+      ],
+      "gate": "role==0 and not win and not cut and (not reserve or (not wood and fc and not fw))",
+      "name": "tree_obstacles_B",
+      "purpose": "Complement the warrior's learned tree approach with station avoidance and escape from repeated blocked moves.",
+      "reward": "0-(a>=1 and a<=4 and n_lx==lx and n_ly==ly and not n_faceL)",
+      "success": "n_cut and t<=6"
+    }
+  ],
+  "prediction": "After three batches, greedy native sword completions will reach at least 520 per 1024 fresh layouts, up from 412.",
+  "revise": [
+    {
+      "gate": "not win and (mw or pick) and ((role==0 and (not wood or not iron)) or (role==1 and fw and not wood))",
+      "name": "replenish_then_request_A",
+      "reward": "where((not wood and n_wood) or (role==0 and not iron and n_iron) or (role==0 and a==7 and not mi and n_mi and n_wood),1,0-((a==6 and fc and not fw) or (a==7 and reqW and not wood and not fw and not fc and (cut or reserve)) or (role==0 and mi and wood and not reqI and not n_reqI)))"
+    }
+  ]
+}

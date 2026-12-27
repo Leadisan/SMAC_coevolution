@@ -1,0 +1,79 @@
+{
+  "diagnosis": "Round 1 is the latest measurement. Of 945 iron deliveries, 600 became swords, and every forge-ready episode won. Both supply routes worked in 643 and 968. All 149 overlapping donations failed, including 538. Round 2 may have reduced these conflicts and initial collisions. The next opportunities are completing detours like those needed in 719 and 505, positioning before cooldowns, and overlapping replacement wood with iron requests. Preserve the supplier priority. A long reserve harvest could erase its timing advantage.",
+  "invent": [
+    {
+      "features": [
+        "where(a==0,1,-1)",
+        "(a>=1 and a<=4)*(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==5)*faceM+(a==0)*faceM",
+        "(a==1)*(mx==-1 and my==0)+(a==2)*(mx==1 and my==0)+(a==3)*(my==-1 and mx==0)+(a==4)*(my==1 and mx==0)"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "bench_setup",
+      "purpose": "Use wood transit time for productive moves within upgrade range, especially before miner cooldowns.",
+      "reward": "-0.65*(not n_bench)-0.22*(a!=0 and n_dm==dm and n_faceM<=faceM)+0.18*(n_bench and (n_dm<dm or n_faceM>faceM))",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "where((a==1 or a==2),where(role==1,fx==0,mx==0),0)+where((a==3 or a==4),where(role==1,fy==0,my==0),0)",
+        "where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)",
+        "(a==prev)*(a>=1 and a<=4)"
+      ],
+      "gate": "(role==1 and fReady and not fc and df>1 and ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))))))",
+      "name": "harvest_sidestep",
+      "purpose": "Give the forager and upgraded miner an explicit lateral escape when the direct harvest route is blocked.",
+      "reward": "-0.65*where(role==1,n_fx==0 or n_fy==0,n_mx==0 or n_my==0)",
+      "success": "where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "where((prev<=2 and (a==3 or a==4)) or (prev>=3 and (a==1 or a==2)),1,-1)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==prev)"
+      ],
+      "gate": "prev>=1 and prev<=4 and ((role==0 and not reserve and not cut and dl>1 and lx*((prev==1)-(prev==2))+ly*((prev==3)-(prev==4))==1) or (role==1 and fReady and not fc and df>1 and fx*((prev==1)-(prev==2))+fy*((prev==3)-(prev==4))==1) or (role==2 and pick and mMove and not mi and not iron and dm>1 and mx*((prev==1)-(prev==2))+my*((prev==3)-(prev==4))==1))",
+      "name": "finish_detour",
+      "purpose": "After stepping away from an aligned target, cross the obstruction before returning to its original line.",
+      "reward": "-0.48*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "((prev<=2 and (a==3 or a==4)) or (prev>=3 and (a==1 or a==2))) and where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm))"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0 and min(tx,ux)<-1) or (a==2 and lx>0 and max(tx,ux)>1) or (a==3 and ly<0 and min(ty,uy)<-1) or (a==4 and ly>0 and max(ty,uy)>1)",
+        "(a==1 and lx==-1 and min(tx,ux)>=0) or (a==2 and lx==1 and max(tx,ux)<=0) or (a==3 and ly==-1 and min(ty,uy)>=0) or (a==4 and ly==1 and max(ty,uy)<=0)"
+      ],
+      "gate": "role==0 and not reserve and not cut and lx!=0 and ly!=0 and min(abs(lx),abs(ly))==1",
+      "name": "tree_approach_side",
+      "purpose": "Choose between equally short tree approaches to leave the warrior closer to the forge after harvesting.",
+      "reward": "-0.18*(n_dl<dl and n_dt>dt)",
+      "success": "n_dl<dl and n_dt<=dt"
+    },
+    {
+      "features": [
+        "where((a==7 and reqW) or (a==6 and reqI),1,-1)",
+        "(a==7)*reqW*mi",
+        "(a==6)*reqI*fw"
+      ],
+      "gate": "role==0 and (mw or pick) and not wood and not iron and (cut or reserve) and ((reqW and fw and (t>=7 or mi or (pick and dm<=3))) or (reqI and mi and (fw or not fc)))",
+      "name": "request_handoff",
+      "purpose": "Use the tick of an incoming delivery to request the other material without interrupting the transfer.",
+      "reward": "0.6*((reqW and fw and not n_fw and n_wood and n_reqI) or (reqI and mi and n_iron and n_reqW))",
+      "success": "(reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 3, at least 75% of iron deliveries will become swords within 18 ticks on 1024 fresh greedy baseline layouts, versus 600/945 at the last measurement.",
+  "revise": [
+    {
+      "gate": "role==0 and not cut and (not reserve or (not wood and (mw or pick) and not fc and dl==1 and (not fReady or df>1)))",
+      "name": "warrior_harvest",
+      "reward": "0.24*(dl-n_dl+n_faceL-faceL+2*n_cut)"
+    },
+    {
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_position",
+      "reward": "0.28*(dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))-0.6*(near and not n_near)"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Greedy wins rose from 704 to 945. Overlap fell from 157 to zero, and all 1024 miners upgraded. Preserve donor priority and exploit the supply interval for miner positioning. Of 79 losses, 24 stopped before mining and 49 after iron delivery. Traces 664, 754 and 885 repeat blocked moves toward iron, wood and stations respectively. Trace 548 shows the benefit of reaching the forge during mining. Earlier iron requests can cover delayed foragers, but switching prematurely risks losing a ready wood transfer.",
+  "invent": [
+    {
+      "features": [
+        "where(a>=1 and a<=4,where(where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or min(abs(ty+(a==3)-(a==4))+abs(tx+(a==1)-(a==2)),abs(uy+(a==3)-(a==4))+abs(ux+(a==1)-(a==2)))==0 or (reserve and not cut and (wood or fw or not fc) and abs(ly+(a==3)-(a==4))+abs(lx+(a==1)-(a==2))==0),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or abs(by+(a==3)-(a==4))+abs(bx+(a==1)-(a==2))==0),-1,1),0)",
+        "((a==1 or a==2)-(a==3 or a==4))*where(role==0,(wup or wdown)-(wleft or wright),(mup or mdown)-(mleft or mright))",
+        "((a==1 or a==2)-(a==3 or a==4))*where(role==0,((tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))-((ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1)),(bx==0 and abs(by)==1)-(by==0 and abs(bx)==1))"
+      ],
+      "gate": "not win and ((role==0 and where(cut or (reserve and (wood or fw or not fc)),not near,not faceL)) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "open_step",
+      "purpose": "Learn a common preference for traversable moves during warrior travel and upgraded mining, including lateral detours.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty or n_faceL,n_mx!=mx or n_my!=my or n_faceM)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)) and max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1",
+        "((a==2)-(a==1))*sign(tx+ux)*(max(abs(tx),abs(ux))>1)+((a==4)-(a==3))*sign(ty+uy)*(max(abs(ty),abs(uy))>1)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Recognize a legal final step into reach of both stations and avoid reversing out of an approach lane.",
+      "reward": "-0.2*(a>=1 and a<=4 and n_dt>dt)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,where(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)),dm-abs(my+(a==3)-(a==4))-abs(mx+(a==1)-(a==2)),-1),0)",
+        "a==0 and not mw",
+        "a==11 and mw",
+        "a>=1 and a<=4 and not faceM and abs(my+(a==3)-(a==4))+abs(mx+(a==1)-(a==2))==0"
+      ],
+      "gate": "role==2 and not pick and bench and reqM and (not mw or (slowM and (t==1 or t==4 or t==7 or t==10 or t==13 or t==16)))",
+      "name": "bench_departure",
+      "purpose": "Use waiting ticks to minimize the remaining mining route while retaining upgrade access. A move immediately before a cooldown can save a scarce mining tick.",
+      "reward": "0.35*(mw and n_bench and not n_pick and (n_dm<dm or (n_faceM and not faceM)))-0.2*(not mw and n_dm>dm)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "(a==7)-(a==6)",
+        "a==7 and mi",
+        "a==7 and not wood and not fw"
+      ],
+      "gate": "role==0 and not win and not iron and not reqI and (mw or pick) and (mi or faceM) and (wood or (not fw and (fc or cut or reserve)))",
+      "name": "iron_first",
+      "purpose": "Request imminent iron while a delayed forager is still harvesting or has already supplied the miner. Preserve ready wood handoffs.",
+      "reward": "0.55*(a==7 and n_reqI)-0.25*(mi and not n_reqI and not n_iron)",
+      "success": "a==7 and n_reqI"
+    }
+  ],
+  "prediction": "After round 3, greedy play will complete at least 960 swords in 1024 fresh layouts at the measured capability settings.",
+  "revise": [
+    {
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and where(cut or (reserve and (wood or fw or not fc)),not near,not faceL) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or min(abs(ty+(prev==3)-(prev==4))+abs(tx+(prev==1)-(prev==2)),abs(uy+(prev==3)-(prev==4))+abs(ux+(prev==1)-(prev==2)))==0)) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown) or abs(by+(prev==3)-(prev==4))+abs(bx+(prev==1)-(prev==2))==0)))",
+      "name": "wall_turn",
+      "reward": "-0.45*(a==prev)"
+    },
+    {
+      "gate": "role==0 and not win and (mw or pick) and ((wood and not iron) or (not wood and (cut or reserve) and (fw or not fc) and (iron or fw or (not mi and not faceM) or (mi and reqI))))",
+      "name": "request_sequence",
+      "reward": "where(wood,0.55*(a==7 and not reqI and n_reqI and (mi or t>=7 or (pick and dm<=3)))-0.75*(a==6)-0.25*(not n_reqI and not n_iron and (mi or faceM)),0.55*(a==6 and not reqW and n_reqW)-0.75*(a==7 and not n_wood)-0.2*(not n_reqW and not n_wood))"
+    }
+  ]
+}

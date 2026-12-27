@@ -1,0 +1,114 @@
+{
+  "diagnosis": "Greedy mining rose from 6 to 970, all 970 delivered, and all 668 timely forge opportunities converted. The largest remaining loss is 302 delivered irons without swords. In 738 the supplied warrior repeatedly hits a right wall, in 34 the forager repeatedly moves up against a wall, and in 107 the miner stalls similarly. Directed movement now needs detours. Wins 570 and 863 also expose a faster exchange that keep_order penalizes when the warrior replaces a request during its fulfillment. Preserve the fast donation and upgrade. Without reserve, both trees become mandatory.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))-1",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(a==1 or a==2) and tx==0 and ux==0",
+        "(a==3 or a==4) and ty==0 and uy==0",
+        "a>=1 and a<=4 and not cut and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)",
+        "((a==2)-(a==1))*sign(tx+ux)*(abs(tx+ux)==1)+((a==4)-(a==3))*sign(ty+uy)*(abs(ty+uy)==1)"
+      ],
+      "gate": "role==0 and not near and not win and (reserve or cut) and (wood or cut or not slowF or fw or t>=7 or dl>3)",
+      "name": "forge_clearance",
+      "purpose": "Distinguish unobstructed progress, station approaches and wasted collision moves.",
+      "reward": "0-(a>=1 and a<=4 and n_ty==ty and n_tx==tx)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "2*((max(abs(ty),abs(uy))<=1 and ((a==3 and not wup) or (a==4 and not wdown))) or (max(abs(tx),abs(ux))<=1 and ((a==1 and not wleft) or (a==2 and not wright))))-1",
+        "((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy)",
+        "a==1 or a==3"
+      ],
+      "gate": "role==0 and not near and (reserve or cut) and (wood or cut or not slowF or fw or t>=7 or dl>3) and ((max(abs(ty),abs(uy))<=1 and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1))) or (max(abs(tx),abs(ux))<=1 and ((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))))",
+      "name": "forge_detour",
+      "purpose": "Step sideways when the only outstanding forge direction is blocked.",
+      "reward": "0-(a>=1 and a<=4 and n_dt>dt)",
+      "success": "n_dt<=dt and (n_tx!=tx or n_ty!=ty)"
+    },
+    {
+      "features": [
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "(a==1 or a==2) and mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))",
+        "(a==3 or a==4) and my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))",
+        "((a==2)-(a==1))*sign(mx)*(abs(mx)>abs(my))+((a==4)-(a==3))*sign(my)*(abs(my)>abs(mx))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and not faceM and dm>1",
+      "name": "ore_detour",
+      "purpose": "Clear walls and the miner's table, then favor the longer remaining axis instead of reversing the sidestep.",
+      "reward": "((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)))-((n_mx==0 and where(n_my<0,n_mup,n_mdown)) or (n_my==0 and where(n_mx<0,n_mleft,n_mright)))",
+      "success": "n_dm<dm and not n_faceM"
+    },
+    {
+      "features": [
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)",
+        "(a==1 or a==2) and fx==0 and where(fy<0,fup,fdown)",
+        "(a==3 or a==4) and fy==0 and where(fx<0,fleft,fright)",
+        "((a==2)-(a==1))*sign(fx)*(abs(fx)>abs(fy))+((a==4)-(a==3))*sign(fy)*(abs(fy)>abs(fx))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==1 and fReady and not fc and not faceF and df>1",
+      "name": "forager_detour",
+      "purpose": "Recover delayed harvests on layouts with a wall directly between the forager and tree.",
+      "reward": "((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))-((n_fx==0 and where(n_fy<0,n_fup,n_fdown)) or (n_fy==0 and where(n_fx<0,n_fleft,n_fright)))",
+      "success": "n_df<df"
+    },
+    {
+      "features": [
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "dl==1 and ((a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1))",
+        "((a==2)-(a==1))*sign(lx)*(abs(lx)>abs(ly))+((a==4)-(a==3))*sign(ly)*(abs(ly)>abs(lx))",
+        "(a==1 or a==2) and lx==0 and where(ly<0,wup,wdown)",
+        "(a==3 or a==4) and ly==0 and where(lx<0,wleft,wright)"
+      ],
+      "gate": "role==0 and not cut and not faceL and (not reserve or (not wood and not fw and slowF and t<7 and dl<=3 and not near))",
+      "name": "local_clearance",
+      "purpose": "Practice local wood collection during forager delay and support mandatory harvesting without reserve.",
+      "reward": "0-(a>=1 and a<=4 and n_dl==dl and not n_faceL)",
+      "success": "n_faceL"
+    },
+    {
+      "features": [
+        "2*((reqW and a==7) or (reqI and a==6))-1",
+        "a==7 and mi",
+        "a==6 and fw"
+      ],
+      "gate": "role==0 and not wood and not iron and (mw or pick) and (reserve or cut) and ((reqW and fw and (mi or (pick and dm<=4))) or (reqI and mi and (fw or (fReady and df<=4))))",
+      "name": "exchange_on_receipt",
+      "purpose": "Use the transfer tick to request the other material when its supply is approaching.",
+      "reward": "(reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW)",
+      "success": "(reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 2, at least 800 of 1024 fresh greedy plays under the round-1 capability settings will forge within 18 ticks, up from 668.",
+  "revise": [
+    {
+      "gate": "role==0 and not cut and not faceL and (not reserve or (not wood and not fw and slowF and t<7 and dl<=3 and not near))",
+      "name": "warrior_tree",
+      "reward": "dl-n_dl+n_faceL"
+    },
+    {
+      "gate": "role==0 and not win and (reserve or cut) and (near or wood or cut or not slowF or fw or t>=7 or dl>3)",
+      "name": "forge_position",
+      "reward": "dt-n_dt"
+    },
+    {
+      "gate": "role==0 and ((reqI and not iron and not mi and not fw) or (reqW and not wood and not fw and not mi))",
+      "name": "keep_order",
+      "reward": "0-(a==6 or a==7)"
+    },
+    {
+      "gate": "role==0 and not iron and not reqI and (mi or (pick and ((dm<=3 and (wood or (not reqW and not fw and (not fReady or df>3)))) or (reqW and fw and dm<=4))))",
+      "name": "order_iron",
+      "reward": "n_reqI-1"
+    },
+    {
+      "gate": "role==0 and not wood and not reqW and (reserve or cut) and (mw or pick) and (iron or (reqI and mi and (fw or (fReady and df<=4))) or (not mi and (fw or (fReady and df<=3 and not reqI))))",
+      "name": "order_wood",
+      "reward": "n_reqW-1"
+    }
+  ]
+}

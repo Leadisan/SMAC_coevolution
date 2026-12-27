@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Greedy wins reached 834/1024, with 1016 iron deliveries. All 141 double donations lost, accounting for 74% of failures. Trace 576 strands the second log on the miner, while 395 succeeds through sequential transfers. Prior tie training has not resolved this conflict. Reliable mining now makes conserving forge wood especially valuable. Trace 280 also shows a warrior repeatedly walking into a wall after the forager supplies the miner. Preserve both solo supply routes and reuse their learned preferences on ties. The main risk is both donors deferring.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,-1,1)*where(a==10,1,-1)",
+        "where(fw,1,-1)*where(a==7 or (near and a==0),1,where(a==10,-1,0))",
+        "where(fw,1,-1)*where(not near and a>=1 and a<=4,1,where(a==10,-1,0))",
+        "a==10 and (not fReady or not fc)"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "reserve_forge_log",
+      "purpose": "Teach the warrior opposite donation preferences from frequent solo supplies and scarce simultaneous supplies. Advance toward the forge or request iron when the forager can supply.",
+      "reward": "where(fw,where(a==10,-1,n_mwQty==1),where(n_mwQty==1,1,-1))",
+      "success": "n_mwQty==1 and where(fw,n_wood and not n_fw,not n_wood)"
+    },
+    {
+      "features": [
+        "where(a==5 and faceL,1,0-(a==6 or a==0))",
+        "a>=1 and a<=4 and not faceL and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "(a==1 and lx==-1 and ly==0) or (a==2 and lx==1 and ly==0) or (a==3 and ly==-1 and lx==0) or (a==4 and ly==1 and lx==0)"
+      ],
+      "gate": "role==0 and not wood and not cut and fc and not fw and not win",
+      "name": "finish_warrior_tree",
+      "purpose": "Prioritize the remaining tree when the forager has supplied the miner. Suppress futile wood requests and repeated blocked moves.",
+      "reward": "where(n_cut,1,0-(a==6 or a==0 or (faceL and a!=5)))",
+      "success": "n_cut and n_wood"
+    }
+  ],
+  "prediction": "After round 3, fewer than 75 of 1024 fresh greedy episodes will double-donate while at least 1000 miners upgrade.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==1,where(a==10,1,-1),where(fw,0-(a==10),n_mwQty==1))"
+    },
+    {
+      "gate": "role==2 and bench and not pick and ((reqM and not mw) or (slowM and mw and not faceM and (t==1 or t==4 or t==7 or t==10 or t==13)))",
+      "name": "bench_head_start",
+      "reward": "where(n_pick,0,where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1))"
+    },
+    {
+      "gate": "not win and ((role==0 and not wood and not cut and not faceL and (not reserve or (fc and not fw))) or (role==2 and pick and not mi and not iron and mMove and not faceM))",
+      "name": "resource_detour",
+      "reward": "where(role==0,((ly==0 and ((lx<0 and wleft) or (lx>0 and wright))) or (lx==0 and ((ly<0 and wup) or (ly>0 and wdown))))-((n_ly==0 and ((n_lx<0 and n_wleft) or (n_lx>0 and n_wright))) or (n_lx==0 and ((n_ly<0 and n_wup) or (n_ly>0 and n_wdown)))),((my==0 and ((mx<0 and mleft) or (mx>0 and mright))) or (mx==0 and ((my<0 and mup) or (my>0 and mdown))))-((n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright))) or (n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown)))))"
+    }
+  ]
+}

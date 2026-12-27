@@ -1,0 +1,101 @@
+{
+  "diagnosis": "Wins rose from 3 to 4 to 7 of 16. Stalker-led teams now win 3/4 at each distance. Preserve their opening shot, withdrawal, rear advance and concentrated fire. Zealot leads linked in 8/8 but won just 1/8. All three displayed Zealot leads charged east immediately and died at tick 13 before the first enemy fell. Earlier withdrawal and timely replacement by healthier fighters offer the clearest opportunity. Excessive retreat risks surrendering damage and splitting the team.",
+  "invent": [
+    {
+      "features": [
+        "where(a==5,1,0-(a==4 or atk))",
+        "where(friends==0,0-dx,3*(dx*ax+dy*ay))",
+        "(a==5)*(prev==4 or prev>=6)",
+        "dy*sign(ay)*(abs(ay)>0.28)",
+        "atk*(friends<2 or ax< -0.4)"
+      ],
+      "gate": "lead and zealot and t<10 and x>0.30 and weak>0.5 and (friends<2 or ax< -0.24 or abs(ay)>0.36)",
+      "name": "ZealotRendezvous",
+      "purpose": "Learn a stronger alternative to the opening melee charge, including recovery after an initial advance and vertical alignment with approaching allies.",
+      "reward": "0-0.9*(a==4 or atk)-0.35*(a==1 or (dy!=0 and dy*ay<=0.22))"
+    },
+    {
+      "features": [
+        "dx*sign(ax)*min(1,4*abs(ax))+dy*sign(ay)*min(1,4*abs(ay))",
+        "where(atk,-1,dx*sign(ax)*(abs(ax)>=abs(ay))+dy*sign(ay)*(abs(ay)>abs(ax)))",
+        "0-4*(dx*ex+dy*ey)",
+        "atk*(hp<0.65)",
+        "atk*(a==prev)*(weak<0.85)"
+      ],
+      "gate": "friends>=2 and foes>=2 and prev>=6 and shield<0.22 and weak>0.5 and (ax< -0.18 or ax*ex+ay*ey< -0.025)",
+      "name": "ShieldHandoff",
+      "purpose": "Let a depleted fighter take one step toward support after attacking, even when a nearby enemy is beside it. Learn when preserving attack pressure is preferable.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(th+ts<=weak+0.12)*(1-3*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay)))",
+        "atk*(a==prev)*(th+ts>weak+0.18)",
+        "atk*(td>close+0.16)*(th+ts>0.5)",
+        "ranged*(th+ts<=weak+0.12)",
+        "atk*(th+ts<=0.4)*(a!=prev)"
+      ],
+      "gate": "shoot>=2 and friends>=2",
+      "name": "AccessibleFocus",
+      "purpose": "Break ties between similarly wounded targets using their proximity to visible teammates. Learn whether switching improves collective access, especially after the first kill.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 on 16 fresh balanced layouts, I forecast 8 wins, comprising 6/8 Stalker-led and 2/8 Zealot-led, including one far Zealot win. I expect fewer than half of Zealot leads to charge east on tick zero. Confidence is low because the existing withdrawal preference already failed to override some opening choices.",
+  "priority": [
+    {
+      "score": "where(a==5,1.25,where(t==0 and atk,1.15,where(a==4 or atk,-1.25,-0.35+0.75*dy*ay)))",
+      "when": "lead and stalker and t<7 and x>0.30 and (friends==0 or ax< -0.32) and weak>0.5"
+    },
+    {
+      "score": "where(a==4 or atk,-1.25,where(a==5,where(abs(ay)>0.36 and abs(ay)>abs(ax),0.65,1.25),where(dy*ay>0.28,1.15,-0.75)))",
+      "when": "lead and zealot and t<10 and x>0.30 and weak>0.5 and (friends<2 or ax< -0.24 or abs(ay)>0.36)"
+    },
+    {
+      "score": "1.2*dx-0.4*(a==1)+0.32*dy*sign(0.5-y)*(abs(y-0.5)>0.08)",
+      "when": "lead==0 and foes==0 and t<11 and x<0.46"
+    },
+    {
+      "score": "(0.65+0.55*zealot)*(dx*sign(ex)*where(abs(ex)>=abs(ey),1,0.3)+dy*sign(ey)*where(abs(ey)>abs(ex),1,0.3))-0.25*zealot*(a==1)",
+      "when": "foes>0 and shoot==0 and (lead==0 or t>=7+3*zealot or x<=0.30 or (friends>zealot and ax>= -0.32+0.08*zealot and (stalker or abs(ay)<=0.36))) and (shield>=0.22 or friends<2 or ax*ex+ay*ey>= -0.025)"
+    },
+    {
+      "score": "atk*(0.32+0.52*(shoot>1 and th+ts<=weak+0.06)+0.8*(th+ts<=0.5)-0.45*min(1,th+ts-weak)-0.3*tx*(shoot>1))",
+      "when": "shoot>0 and (lead==0 or t>=7+3*zealot or x<=0.30 or weak<=0.5 or (friends>zealot and ax>= -0.32+0.08*zealot and (stalker or abs(ay)<=0.36)))"
+    },
+    {
+      "score": "0.22*atk*(th+ts<=weak+0.12)*(1-min(2,3*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay))))",
+      "when": "shoot>=2 and friends>=2 and weak>0.5 and (lead==0 or stalker or t>=10 or x<=0.30 or (ax>= -0.24 and abs(ay)<=0.36))"
+    },
+    {
+      "score": "1.65*(dx*(ax-ex)+dy*(ay-ey))-0.32*atk+zealot*(0.55*(dx*sign(ax)*(abs(ax)>=abs(ay))+dy*sign(ay)*(abs(ay)>abs(ax)))-0.45*atk)",
+      "when": "friends>=2 and foes>0 and prev>=6 and shield<0.22 and weak>0.5 and (ax*ex+ay*ey< -0.025 or (zealot and foes>=2 and ax< -0.18))"
+    }
+  ],
+  "route": [
+    {
+      "name": "VanguardWithdrawal",
+      "scale": "where(weak<=0.5,0,where(zealot,2,where(prev>=6,1.35,1)))"
+    },
+    {
+      "name": "RearAdvance",
+      "scale": "where(t<6,1.3,1)"
+    },
+    {
+      "name": "SupportedApproach",
+      "scale": "where(lead and t<7+3*zealot and x>0.30 and (friends<=zealot or ax< -0.32+0.08*zealot or (zealot and abs(ay)>0.36)),where(zealot,0,0.3),1)"
+    },
+    {
+      "name": "SupportedFire",
+      "scale": "where(lead and t<7+3*zealot and x>0.30 and weak>0.5 and (friends<=zealot or ax< -0.32+0.08*zealot or (zealot and abs(ay)>0.36)),where(zealot,0,0.25),where(shield<0.22 and prev>=6 and weak>0.5,where(zealot and friends>=2 and ax< -0.18,0.35,0.7),1))"
+    },
+    {
+      "name": "SharedTarget",
+      "scale": "where(lead and zealot and t<10 and x>0.30 and weak>0.5 and (friends<2 or ax< -0.24 or abs(ay)>0.36),0,1)"
+    },
+    {
+      "name": "FrontlineRelief",
+      "scale": "where(zealot and prev>=6 and foes>=2,1.35,1)"
+    }
+  ]
+}

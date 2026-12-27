@@ -1,0 +1,40 @@
+{
+  "diagnosis": "In #480 the warrior had both materials at the table after tick 7 but moved twice before crafting. #95 crafted immediately. Only 4 of 61 exploring episodes with both materials by tick nine won. #949 also repeatedly walked into the table while both suppliers were stocked. Execute the first legal craft and overlap orders with deliveries now. For PPO, connect rare finishing actions to frequent productive movement through shared features. No intermediate results are available to justify retiring skills.",
+  "invent": [
+    {
+      "features": [
+        "where(near,a == craft,(a == left and tx < -1 and not wleft and (cut or ly != 0 or lx != -1)) or (a == right and tx > 1 and not wright and (cut or ly != 0 or lx != 1)) or (a == up and ty < -1 and not wup and (cut or lx != 0 or ly != -1)) or (a == down and ty > 1 and not wdown and (cut or lx != 0 or ly != 1)))",
+        "where(near,2 * (a == craft) - 1,dt - max(0,abs(ty + (a == up) - (a == down)) - 1) - max(0,abs(tx + (a == left) - (a == right)) - 1))"
+      ],
+      "gate": "role == 0 and not win and ((wood and stone) or (not near and (wood or (not fw and not faceF and not faceL)) and (stone or (not ms and not faceM))))",
+      "name": "approach_and_craft",
+      "purpose": "Learn one action preference from frequent table advances and reuse it for immediate crafting. Penalize every wasted crafting opportunity.",
+      "reward": "0 - (near and not n_win)",
+      "success": "a == craft and n_win"
+    },
+    {
+      "features": [
+        "a == where(wood and stone,craft,where(stone or reqS or (fw and not wood and not reqW and not ms),askW,askS))",
+        "near and (a == craft or a == askW or a == askS)"
+      ],
+      "gate": "role == 0 and not win and ((near and wood and stone) or (t < 8 and (near or fw or ms or wood or stone) and (wood or cut or not faceL) and ((not stone and not reqS and (not reqW or wood or fw)) or (not wood and not reqW and (not reqS or stone or ms)))))",
+      "name": "next_required_action",
+      "purpose": "Choose a single productive order when supplies or the warrior are ready. Preserve unfilled requests, switch during delivery, and reuse the order preference for crafting.",
+      "reward": "0 - (near and not (wood and stone) and a >= left and a <= down)",
+      "success": "n_win or (a == askS and n_reqS and (not reqW or n_wood)) or (a == askW and n_reqW and (not reqS or n_stone))"
+    },
+    {
+      "features": [
+        "role == 1 and where(fw,a == give,where(faceF,a == do,(a == left and fx < 0 and not fleft) or (a == right and fx > 0 and not fright) or (a == up and fy < 0 and not fup) or (a == down and fy > 0 and not fdown)))",
+        "role == 2 and where(ms,a == give,where(faceM,a == do,(a == left and mx < 0 and not mleft) or (a == right and mx > 0 and not mright) or (a == up and my < 0 and not mup) or (a == down and my > 0 and not mdown)))"
+      ],
+      "gate": "not win and ((role == 1 and not wood and (not fw or reqW)) or (role == 2 and not stone and (not ms or reqS)))",
+      "name": "supplier_action_sequence",
+      "purpose": "Transfer learning from successful approach steps to harvesting and giving. In #152 the miner repeatedly moved up without harvesting.",
+      "reward": "0",
+      "success": "(role == 1 and ((not fw and n_fw) or (fw and n_wood))) or (role == 2 and ((not ms and n_ms) or (ms and n_stone)))"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 160 of 1024 fresh greedy episodes will craft by tick ten, compared with 62 at baseline.",
+  "revise": []
+}

@@ -1,0 +1,93 @@
+{
+  "diagnosis": "Greedy delivers iron in 915/1024 plays but leaves 629 unfinished after delivery. All 286 reaching both stations with materials in time forge. Traces 288 and 627 oscillate, while 189 succeeds by traveling during mining. Reliable upgrades now make parallel warrior navigation valuable. Both suppliers sending together wastes scarce wood in 128 plays with zero wins, as in 392. Preserve the successful transfer chain while learning supplier arbitration and request timing. Capability effects remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*((min(tx,ux)>1)-(max(tx,ux)<-1))+((a==4)-(a==3))*((min(ty,uy)>1)-(max(ty,uy)<-1))",
+        "(tx==ux)*((tx==0)-(tx==(a==2)-(a==1)))+(ty==uy)*((ty==0)-(ty==(a==4)-(a==3)))",
+        "(a==1 and tx<0 and ux<0 and max(tx,ux)>=-1) or (a==2 and tx>0 and ux>0 and min(tx,ux)<=1) or (a==3 and ty<0 and uy<0 and max(ty,uy)>=-1) or (a==4 and ty>0 and uy>0 and min(ty,uy)<=1)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_approach",
+      "purpose": "Travel toward the intersection of both station neighborhoods during mining, stepping sideways when aligned with both stations.",
+      "reward": "dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4",
+        "a==9",
+        "a==0 and (iron or reqI) and (wood or reqW)"
+      ],
+      "gate": "role==0 and near and (cut or reserve) and not win",
+      "name": "forge_hold",
+      "purpose": "Keep the warrior in forging range while completing remote trades.",
+      "reward": "n_win-(not n_near and not n_win)",
+      "success": "n_win"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(where(role==0,lx,where(role==1,fx,mx)))+((a==4)-(a==3))*sign(where(role==0,ly,where(role==1,fy,my)))",
+        "where(role==0,faceL,where(role==1,faceF,faceM))*((a==5)-(a>=1 and a<=4))",
+        "where(role==0,dl,where(role==1,df,dm))==1 and ((a==1 and where(role==0,lx,where(role==1,fx,mx))==-1) or (a==2 and where(role==0,lx,where(role==1,fx,mx))==1) or (a==3 and where(role==0,ly,where(role==1,fy,my))==-1) or (a==4 and where(role==0,ly,where(role==1,fy,my))==1))"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron))",
+      "name": "harvest_heading",
+      "purpose": "Reach and face each required resource quickly, including the warrior tree when there is no spare.",
+      "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL),where(role==1,where(n_fc,1,df-n_df+n_faceF-faceF),where(n_mi,1,dm-n_dm+n_faceM-faceM)))",
+      "success": "where(role==0,n_cut,where(role==1,n_fc,n_mi))"
+    },
+    {
+      "features": [
+        "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)",
+        "a>=1 and a<=4 and ((role==0 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))) or (role==2 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))"
+      ],
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron))",
+      "name": "obstacle_recovery",
+      "purpose": "Learn to avoid blocked moves and immediate reversals while retaining useful turns toward resources.",
+      "reward": "0-(a>=1 and a<=4 and where(role==0,ty==n_ty and tx==n_tx and n_faceL<=faceL,where(role==1,fy==n_fy and fx==n_fx and n_faceF<=faceF,my==n_my and mx==n_mx and n_faceM<=faceM)))",
+      "success": "a>=1 and a<=4 and where(role==0,ty!=n_ty or tx!=n_tx,where(role==1,fy!=n_fy or fx!=n_fx,my!=n_my or mx!=n_mx))"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 and fw,-1,1)",
+        "role==1 and a==8",
+        "role==0 and a==10 and (reserve or slowF) and not fw"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "purpose": "Give the miner exactly one wood. Favor a ready forager in a tie and let the warrior supply immediately otherwise.",
+      "reward": "where(n_mwQty>1,-1,n_mw)",
+      "success": "n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a==6)*where(not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not (reqI and mi),1,-1)",
+        "(a==7)*where(mi or (pick and dm<=3 and (wood or (reqW and fw) or (fc and not fw))),1,-1)",
+        "a==7 and reqW and fw and (mw or pick)",
+        "a==6 and reqI and mi"
+      ],
+      "gate": "role==0 and not win and (not iron or not wood)",
+      "name": "request_handover",
+      "purpose": "Secure replacement wood after supplying the miner and switch requests as the iron becomes available.",
+      "reward": "(not iron and n_iron)+(not wood and n_wood and fw and not n_fw)-(a==6 and reqI and mi and not n_iron)",
+      "success": "(not iron and n_iron) or (not wood and n_wood and fw and not n_fw)"
+    },
+    {
+      "features": [
+        "where(max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))<=1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1)",
+        "a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))>1",
+        "slowM and ((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)>0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Use waiting ticks to shorten the miner's post-upgrade route while retaining bench access, especially before movement cooldowns.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    }
+  ],
+  "prediction": "After one practice round I predict over 350/1024 greedy swords and fewer than 629 delivery-only finishes. Regression is plausible if suppressing warrior donations delays upgrades when the forager is slow.",
+  "priority": [],
+  "route": []
+}

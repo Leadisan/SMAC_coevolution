@@ -1,0 +1,44 @@
+{
+ "diagnosis": "Round 0 baseline (empty library, so no skill_loo/skill_profiles yet) wins 8/32 with a stark near-vs-far gap: 8/16 in near (stalker_near 4/8, zealot_near 4/8) vs 0/16 in far (stalker_far 0/8, zealot_far 0/8). Three root failures drive losses across strata: (1) Isolated vanguard suicide: in stalker_far the lead stays at x=45-46 or walks east into two enemies (lead_dead_by_12=7/8, link=5/8, mean_lead_hp_at_link=0.493), and in zealot_far the lead sprints east from x=46 to x=51 alone (mean_lead_hp_at_link=0.309, dead by t=12 before any enemy kill); even in near losses the lead takes heavy early damage and dies at t=12-13. (2) Slow/wandering rear link-up: rear allies with foes==0 drift west/south at t=0-2 (e.g., stalker_far t=0 act3=5, act4=5) instead of rushing east and closing vertical offsets, pushing far link-up to t=8-10. (3) Split fire and wasted off-cooldown shots post-link: half of near games still lose despite 16/16 links because units with legal attacks walk east instead of firing (e.g., zealot_near loss t=16-28 canShoot=4, attacking=3) and split targets (maxSameTarget=1-2 vs 3-4 in wins), delaying mean_first_kill_tick to 20.9-28.5 in far and 14.3-15.8 in near. Inventing three mutually disjoint foundational skills (vanguard_pullback, rear_rally, focus_fire) to fix all three bottlenecks cleanly without near-vs-far interference.",
+ "invent": [
+  {
+   "features": [
+    "where(friends > 0 and ax > 0, dx, -dx)",
+    "where(friends > 0, dy * sign(ay) * min(1, abs(ay) * 3), dy * sign(0.5 - y) * min(1, abs(0.5 - y) * 3))",
+    "where(foes > 0, -(dx * ex + dy * ey), 0)",
+    "atk"
+   ],
+   "gate": "lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.6 or (friends < 3 and ax < -0.4))",
+   "name": "vanguard_pullback",
+   "purpose": "Pull the isolated opening vanguard west and vertically toward approaching rear allies while kiting away from enemies until linked up, preventing early 1v2 deaths especially in far strata.",
+   "reward": "0.6 * (-dx) + 0.25 * where(friends > 0, dy * sign(ay) * (abs(ay) > 0.15), 0) - 0.3 * atk * (friends == 0)"
+  },
+  {
+   "features": [
+    "where(foes > 0, dx * sign(ex) * (abs(ex) > 0.08), dx)",
+    "where(foes > 0, dy * sign(ey) * (abs(ey) > 0.08), where(friends > 0 and ax > 0.12, dy * sign(ay) * (abs(ay) > 0.12), 0))",
+    "where(foes > 0, dx * ex + dy * ey, 0)"
+   ],
+   "gate": "shoot == 0 and ((foes == 0 and (lead == 0 or t >= 12)) or (foes > 0 and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.6 or (friends < 3 and ax < -0.4))) and ((stalker == 1 and dist > 0.62) or (zealot == 1 and dist > 0.15))))",
+   "name": "rear_rally",
+   "purpose": "Drive rear allies east immediately when no enemies are visible and close horizontal/vertical offsets into attack range once enemies appear, without pulling Stalkers into melee during weapon cooldown.",
+   "reward": "where(foes > 0, 0.4 * (dx * ex + dy * ey), 0.45 * dx + 0.15 * where(friends > 0 and ax > 0.12, dy * sign(ay) * (abs(ay) > 0.12), 0))"
+  },
+  {
+   "features": [
+    "atk * (th + ts <= weak + 0.03)",
+    "atk * max(0, 1 - 0.5 * (th + ts))",
+    "atk * 0.5 * (1 - tx)",
+    "atk"
+   ],
+   "gate": "shoot > 0 and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.6 or (friends < 3 and ax < -0.4)))",
+   "name": "focus_fire",
+   "purpose": "Coordinate decentralized team focus fire on the weakest (and team-invariant westmost) legal target while eliminating wasted off-cooldown movement whenever a unit is linked and ready to shoot.",
+   "reward": "0.35 * atk * (th + ts <= weak + 0.03) + 0.15 * atk * max(0, 1 - 0.5 * (th + ts))"
+  }
+ ],
+ "prediction": "In Round 1, total greedy dev wins will rise from 8/32 to >=18/32, with far strata improving from 0/16 to >=6/16 (stalker_far >=3/8, zealot_far >=3/8) and near strata improving from 8/16 to >=11/16. Vanguard pullback + rear rally will lift stalker_far link from 5/8 to >=7/8, raise mean_lead_hp_at_link above 0.65 in both stalker_far (from 0.493) and zealot_far (from 0.309), and cut stalker_far lead_dead_by_12 from 7/8 to <=3/8. Focus fire will reduce mean_first_kill_tick to <=22 in stalker_far and <=17 in zealot_far, with positive skill_loo delta_total for all three skills and no negative near-stratum offset from vanguard_pullback.",
+ "priority": [],
+ "revise_gate": [],
+ "route": []
+}

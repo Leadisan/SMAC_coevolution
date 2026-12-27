@@ -1,0 +1,53 @@
+{
+  "diagnosis": "I anticipate more delivered iron exposing the warrior bottleneck. Initially 236 greedy episodes ended at delivery, yet all 207 reaching both stations with materials in time forged. Traces 2 and 144 stall after delivery. Trace 771 shows a viable two-wood relay. Faster deliveries should also open simultaneous request replacement and make saving a final miner turn valuable under slowM.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+        "(a==1)*(not wleft)*(tx==0 and ux==0)+(a==2)*(not wright)*(tx==0 and ux==0)+(a==3)*(not wup)*(ty==0 and uy==0)+(a==4)*(not wdown)*(ty==0 and uy==0)",
+        "(a>=1 and a<=4)*(abs(tx-(a==2)+(a==1))<=1)*(abs(ux-(a==2)+(a==1))<=1)*(abs(ty-(a==4)+(a==3))<=1)*(abs(uy-(a==4)+(a==3))<=1)"
+      ],
+      "gate": "role==0 and not near and (cut or reserve or (wood and (mw or pick)))",
+      "name": "C_flank",
+      "purpose": "Approach the shared station neighborhood from the side when a station obstructs the direct route. Retain the existing forge navigation and holding skills.",
+      "reward": "0",
+      "success": "n_near and not near and t<=16"
+    },
+    {
+      "features": [
+        "a==7",
+        "(a==7)*mi",
+        "(a==7)*near"
+      ],
+      "gate": "role==0 and reqW and fw and not wood and not iron and (mw or pick) and (mi or (pick and dm<=3) or t>=8)",
+      "name": "C_exchange",
+      "purpose": "Request iron on the same tick the forager fulfills the existing wood request. Use the learned delivery skill and preserve time for movement.",
+      "reward": "where(n_wood,where(a==7,1,-1),-(a==7))",
+      "success": "n_wood and n_reqI and not wood"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*mx*(abs(mx)==1)+((a==4)-(a==3))*my*(abs(my)==1)",
+        "slowM*(((a==2)-(a==1))*mx*(abs(mx)==1)+((a==4)-(a==3))*my*(abs(my)==1))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm==3 and mx!=0 and my!=0",
+      "name": "C_alignment",
+      "purpose": "At distance three, clear the shorter offset first so the next approach can face iron without another turn. Favor this opportunity on cooldown layouts.",
+      "reward": "-((n_dm==2) and n_mx!=0 and n_my!=0)",
+      "success": "n_dm==2 and (n_mx==0 or n_my==0)"
+    }
+  ],
+  "prediction": "After round 3, at least 65% of fresh greedy episodes with iron delivered by tick 15 will finish the sword within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "A_forge_path",
+      "reward": "where(not near and a>=1 and a<=4 and tx==n_tx and ty==n_ty,-1,sign(dt-n_dt+((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))))"
+    },
+    {
+      "gate": "(role==0 and not win and not reserve and not cut and not (wood and (mw or pick))) or (role==1 and fReady and not fc)",
+      "name": "A_tree",
+      "reward": "where(role==0,where(n_cut,1,where(a>=1 and a<=4 and dl==n_dl and not n_faceL,-1,sign(dl-n_dl+n_faceL-faceL))),where(n_fc,1,where(a>=1 and a<=4 and df==n_df and not n_faceF,-1,sign(df-n_df+n_faceF-faceF))))"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Greedy upgraded 715/1024 times but never mined. Trace 111 upgraded at tick 11 and then wasted the remaining moves. Exploration mined once in trace 97, after the iron request expired and the warrior spent its wood. Greedy warriors harvested only 103 times and never requested iron. Existing supply and upgrade skills open opportunities for bench positioning, precise harvesting and overlapping requests with transfers. Round 1 remains unmeasured, so retain its routines and specialize these transitions.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(where(role==0,lx,where(role==1,fx,mx)))+((a==4)-(a==3))*sign(where(role==0,ly,where(role==1,fy,my)))",
+        "role==2 and not pick and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1",
+        "a>=1 and a<=4 and ((role==2 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)) or (role==0 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and dl>1) or (role==1 and fReady and not fc and df>1) or (role==2 and not mi and not iron and dm>1 and ((pick and mMove) or (not pick and bench and reqM and not mw))))",
+      "name": "resource_travel",
+      "purpose": "Learn directional progress separately from interactions. Let the miner practice approaching iron while awaiting wood, preserving bench access and saving slow-miner moves.",
+      "reward": "0",
+      "success": "where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm and (pick or n_bench)))"
+    },
+    {
+      "features": [
+        "2*where(where(role==0,faceL,where(role==1,faceF,faceM)),a==5,(a==2)-(a==1)==where(role==0,lx,where(role==1,fx,mx)) and (a==4)-(a==3)==where(role==0,ly,where(role==1,fy,my)))-1",
+        "2*(a==5)-1"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and dl==1) or (role==1 and fReady and not fc and df==1) or (role==2 and pick and not mi and not iron and dm==1 and (mMove or faceM)))",
+      "name": "turn_and_harvest",
+      "purpose": "Distinguish the final blocked turn from harvesting. Allow mining on movement cooldown when already facing iron.",
+      "reward": "where(role==0,n_cut,where(role==1,n_fc,n_mi))",
+      "success": "where(role==0,n_cut,where(role==1,n_fc,n_mi))"
+    },
+    {
+      "features": [
+        "2*where(role==0 and fw,a!=10,a==10)-1"
+      ],
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fReady and fw))",
+      "name": "single_wood_supplier",
+      "purpose": "Use the warrior's reserve or harvest immediately when the forager lacks wood. Give the forager priority when both are ready, preserving one wood for forging.",
+      "reward": "where(n_mwQty>1,-1,where(n_mw and (a==10 or (role==0 and fw and n_wood)),1,0))",
+      "success": "n_mwQty==1 and (not wood or not fw or n_wood)"
+    },
+    {
+      "features": [
+        "2*where(wood or reqW or (mi and not fw and not reqI),a==7,a==6)-1",
+        "a==7 and (mi or fw or wood)"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (wood or cut or reserve) and ((not iron and not reqI and (wood or (reqW and fw) or (mi and not fw))) or (not wood and not reqW and (iron or reqI or fw or not mi)))",
+      "name": "order_materials",
+      "purpose": "Request iron as soon as the pick is funded and forge wood is secured. Switch requests during an incoming transfer, or collect ready iron first when the forager is delayed.",
+      "reward": "0.8*((a==7 and n_reqI and n_wood) or (a==6 and n_reqW and n_iron))",
+      "success": "(n_reqI and n_wood and not reqI) or (n_reqW and n_iron and not reqW)"
+    },
+    {
+      "features": [
+        "2*where(role==2,a==8,a==9)-1"
+      ],
+      "gate": "not win and ((role==2 and mi and reqI and not iron) or (role==0 and near and wood and iron))",
+      "name": "finish_sword",
+      "purpose": "Give newly reachable delivery and forging states dedicated action preferences before the deadline.",
+      "reward": "where(role==2,n_iron,n_win)",
+      "success": "where(role==2,n_iron,n_win)"
+    }
+  ],
+  "prediction": "After round 2, at least 50 of 1024 greedy dev episodes will deliver iron by tick 16, compared with zero at baseline.",
+  "revise": []
+}

@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Greedy upgrades reach 1022/1024, but only four miners extract iron and no warrior requests it. Both sampled wins use warrior donation and forager replacement. Trace 731 exposes repeated wall collisions, 249 strands mined iron, and 219 replenishes wood too late. Earlier skills target these stages, with no subsequent measurements yet. Faster mining creates an opportunity to request iron during extraction. Slow miners benefit from avoiding extra turns, while reserve-free teams depend on both tree routes.",
+  "invent": [
+    {
+      "features": [
+        "2*where(role==1,(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown),((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)) and ((a==4)-(a==3)!=ty or (a==2)-(a==1)!=tx) and ((a==4)-(a==3)!=uy or (a==2)-(a==1)!=ux))-1",
+        "where(role==1,df,dl)==1 and (a==2)-(a==1)==where(role==1,fx,lx) and (a==4)-(a==3)==where(role==1,fy,ly)",
+        "a>=1 and a<=4 and prev!=where(a<=2,3-a,7-a) and where(role==1,not ((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)),not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)))"
+      ],
+      "gate": "not win and ((role==1 and fReady and not fc and not faceF) or (role==0 and not wood and not cut and not faceL and (not reserve or (fc and not fw))))",
+      "name": "clear_tree_step",
+      "purpose": "Learn unobstructed tree approaches and precise facing for the forager and the warrior when local wood is essential.",
+      "reward": "0",
+      "success": "where(role==1,n_faceF>faceF or n_df<df,n_faceL>faceL or n_dl<dl)"
+    },
+    {
+      "features": [
+        "2*(((a==2)-(a==1)==mx and abs(mx)==1) or ((a==4)-(a==3)==my and abs(my)==1))-1"
+      ],
+      "gate": "role==2 and pick and mMove and not (mi or iron or win) and dm==3 and mx!=0 and my!=0 and ((abs(mx)==1 and (bx!=mx or by!=0) and not where(mx<0,mleft,mright)) or (abs(my)==1 and (by!=my or bx!=0) and not where(my<0,mup,mdown)))",
+      "name": "ore_alignment",
+      "purpose": "At a two-by-one offset, clear the short axis first so the next approach move also faces iron. Save a movement opportunity under cooldown.",
+      "reward": "-(n_dm==2 and n_mx!=0 and n_my!=0)",
+      "success": "n_dm==2 and (n_mx==0 or n_my==0)"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and ((a==4)-(a==3)!=ty or (a==2)-(a==1)!=tx) and ((a==4)-(a==3)!=uy or (a==2)-(a==1)!=ux) and (cut or (a==4)-(a==3)!=ly or (a==2)-(a==1)!=lx)",
+        "((a==1 or a==2) and ((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))) or ((a==3 or a==4) and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1)))",
+        "a>=1 and a<=4 and prev==where(a<=2,3-a,7-a)"
+      ],
+      "gate": "role==0 and not (win or near) and (wood or cut or (reserve and (fw or not fc))) and not (t==0 and dl==1) and not (not wood and faceL and not cut) and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1) or (wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))",
+      "name": "forge_wall_detour",
+      "purpose": "Teach the warrior to sidestep obstructed forge approaches and avoid reversing immediately into the same obstruction.",
+      "reward": "a>=1 and a<=4 and n_dt>dt and prev!=where(a<=2,3-a,7-a) and ((a<=2 and ((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))) or (a>=3 and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1))))",
+      "success": "n_near>near or n_dt<dt"
+    }
+  ],
+  "prediction": "After round 4, at least 256 of 1024 fresh greedy dev episodes will forge a native iron sword within 18 ticks, compared with zero at baseline.",
+  "revise": [
+    {
+      "gate": "role==0 and not (iron or reqI or win) and (wood or cut or not faceL) and (mi or (pick and faceM and (wood or reqW or (fc and not fw))))",
+      "name": "ready_iron",
+      "reward": "where(a==7 and n_reqI, n_mi>mi,-1)"
+    },
+    {
+      "gate": "not win and ((role==1 and fReady and not fc and not faceF) or (role==0 and not wood and not cut and not faceL and (not reserve or (fc and not fw))))",
+      "name": "tree_routes",
+      "reward": "where(a>=5,0,where(role==0,where(n_faceL,1,-(n_dl>=dl)),where(n_faceF,1,-(n_df==df or (n_df>df and ((fx<0 and not fleft) or (fx>0 and not fright) or (fy<0 and not fup) or (fy>0 and not fdown) or prev==where(a<=2,3-a,7-a)))))))"
+    },
+    {
+      "gate": "role==2 and pick and mMove and not (faceM or mi or iron or win)",
+      "name": "ore_approach",
+      "reward": "where(n_faceM,1,-(n_dm==dm or (n_dm>dm and (prev==where(a<=2,3-a,7-a) or (mx<0 and not mleft and (bx!=-1 or by!=0)) or (mx>0 and not mright and (bx!=1 or by!=0)) or (my<0 and not mup and (by!=-1 or bx!=0)) or (my>0 and not mdown and (by!=1 or bx!=0))))))"
+    }
+  ]
+}

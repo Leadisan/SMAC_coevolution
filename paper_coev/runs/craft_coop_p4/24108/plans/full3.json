@@ -1,0 +1,41 @@
+{
+  "diagnosis": "Greedy iron delivery reached 1024/1024. All 16 remaining losses miss forge proximity. In 1014 and 962 the warrior repeatedly walks into a wall where forge_route predicts arrival. Trace 948 reverses around a station. Wins 426 and 909 show both wood routes work. Reliable supply now makes safe miner prepositioning valuable, especially under slowM, but exploration 820 loses bench access. required_tree received zero training. Rehearse it on cheap replacement harvests before reserve disappears. Preserve dispatch and delivery.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)),-1,where((tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4)),1-2*(prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)),sign(((a==2)-(a==1))*(tx+ux)+((a==4)-(a==3))*(ty+uy))))",
+        "(a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1)"
+      ],
+      "gate": "role==0 and not win and not near and dt<=1 and (cut or (wood and (mw or pick)) or (reserve and (not slowF or fw or dl>3 or t>=8)))",
+      "name": "forge_entry",
+      "purpose": "Choose an open final approach, sidestep blocked entrances toward the other station and continue across station alignment.",
+      "reward": "-0.55*(a>=1 and a<=4 and tx==n_tx and ty==n_ty)-0.25*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and abs(bx-(a==2)+(a==1))<=1 and abs(by-(a==4)+(a==3))<=1 and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))",
+        "a>=1 and a<=4 and (abs(bx-(a==2)+(a==1))>1 or abs(by-(a==4)+(a==3))>1)",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Use wood transit time to approach iron while retaining immediate upgrade access, saving scarce post-upgrade moves.",
+      "reward": "0.35*n_bench*(dm-n_dm+n_faceM-faceM)-0.6*(not n_bench)",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    }
+  ],
+  "prediction": "After four batches on the same capability mix, at least 1016/1024 greedy episodes will forge within 18 ticks, up from 1008.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not near and (cut or (wood and (mw or pick)) or (reserve and (not slowF or fw or dl>3 or t>=8))) and not (dt==1 and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1) or (wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1)))",
+      "name": "forge_route",
+      "reward": "-0.45*(a>=1 and a<=4 and tx==n_tx and ty==n_ty and not (n_faceL and not faceL and not cut and not wood))-0.28*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))"
+    },
+    {
+      "gate": "role==0 and not cut and not wood and not win and (not reserve or (slowF and not fw and dl<=3 and t<8))",
+      "name": "required_tree",
+      "reward": "0.3*n_cut-0.4*(a>=1 and a<=4 and n_dl==dl and n_faceL<=faceL)-0.35*(a==6 and not mw and not pick)"
+    }
+  ]
+}

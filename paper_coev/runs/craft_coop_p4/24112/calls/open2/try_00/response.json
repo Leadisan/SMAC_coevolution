@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy upgraded 1022 times but mined twice. Exploration converted 46 mines into 28 deliveries and four swords. Faster mining should make request timing more valuable. Win 239 could have requested iron during wood delivery. Failure 754 let its iron request expire. In win 389, reqM persisted after upgrade, suppressing forge_position despite sufficient wood. Its movement features also miss the final approach when station offsets are 1 and 2. Failure 603 shows the risk of leaving the bench while awaiting wood.",
+  "invent": [
+    {
+      "features": [
+        "2*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)-1",
+        "((a==2)-(a==1))*((bx>1)-(bx<-1))+((a==4)-(a==3))*((by>1)-(by<-1))",
+        "bench*where(faceM,a==0,((a==2)-(a==1))*mx+((a==4)-(a==3))*my)",
+        "bench*(a==0)"
+      ],
+      "gate": "role==2 and not win and not pick and (reqM or mw) and not (mw and bench)",
+      "name": "bench_staging",
+      "purpose": "Use wood delivery delays to approach iron while retaining immediate upgrade access, especially without reserve.",
+      "reward": "0.55*(db-n_db)+0.2*(bench and n_bench)*(dm-n_dm+n_faceM-faceM)+0.25*(not mw and n_mw and n_bench)",
+      "success": "n_bench and ((not mw and n_mw) or (mw and not bench))"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "(a==7)-(a==6)",
+        "(a==7)*(reqW and fw)",
+        "(a==7)*mi"
+      ],
+      "gate": "role==0 and pick and not win and not iron and not reqI and (mi or dm<=2) and (wood or (fc and not fw) or (reqW and fw) or (mi and not fw))",
+      "name": "iron_call",
+      "purpose": "Request iron as mining approaches, overlap the request with incoming wood, and recover expired requests.",
+      "reward": "where(a==7 and n_reqI,where(reqW and fw and not wood and not n_wood,-0.5,0.35+0.35*mi+0.3*(n_wood-wood)),-0.08)",
+      "success": "a==7 and n_reqI and (n_wood or mi or (fc and not fw))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))*(ty!=0 or uy!=0)+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1))*(tx!=0 or ux!=0)",
+        "(ty==0 and uy==0)*((a==3 and not wup) or (a==4 and not wdown))+(tx==0 and ux==0)*((a==1 and not wleft) or (a==2 and not wright))",
+        "2*(a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1)-1"
+      ],
+      "gate": "role==0 and not win and not near and not (wood and reqM and not mw and not pick) and (cut or wQty+mw+pick+fw>=2 or (reserve and dl>2+slowF))",
+      "name": "forge_entry",
+      "purpose": "Complete the approach to both stations, including sidesteps around occupied station tiles.",
+      "reward": "0",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "After this round, at least 32 of 1024 fresh greedy plays will forge a sword within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (wood and reqM and not mw and not pick) and not (near and wood and iron) and (cut or wQty+mw+pick+fw>=2 or (reserve and dl>2+slowF))",
+      "name": "forge_position",
+      "reward": "0.5*(dt-n_dt)+0.4*(n_near-near)+0.2*((ty==0 and uy==0)+(tx==0 and ux==0)-(n_ty==0 and n_uy==0)-(n_tx==0 and n_ux==0))-0.04*(a>=1 and a<=4 and dt==n_dt)"
+    }
+  ]
+}

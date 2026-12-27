@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Greedy reached 1010/1024. Twelve of 14 failures ended with both materials. In 935 and 396 the warrior repeatedly walked into its uncut tree after receiving wood. Immediately sidestep up in 935 and left in 396, then approach the table. Preserve the useful local harvest seen in 856. In 579, repeated premature switches delayed the final delivery until tick ten. Train shared movement features that treat an obstructing tree like a wall and reinforce request timing around harvest.",
+  "invent": [
+    {
+      "features": [
+        "where((tx< -1 and wleft) or (tx>1 and wright) or (not cut and dl==1 and lx*tx>1),(a==up and not wup and (ty<=0 or wdown))+(a==down and not wdown and (ty>=0 or wup))-(a==left or a==right),((a==right)-(a==left))*sign(tx)*(abs(tx)>1))",
+        "where((ty< -1 and wup) or (ty>1 and wdown) or (not cut and dl==1 and ly*ty>1),(a==left and not wleft and (tx<=0 or wright))+(a==right and not wright and (tx>=0 or wleft))-(a==up or a==down),((a==down)-(a==up))*sign(ty)*(abs(ty)>1))",
+        "(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (not cut and dl==1 and ((a==right)-(a==left))*lx+((a==down)-(a==up))*ly==1)"
+      ],
+      "gate": "role==0 and not win and not near and (wood or cut or not faceL) and ((wood and stone) or (reqW and not wood and not fw) or (reqS and not stone and not ms) or t>=8)",
+      "name": "tree_aware_route",
+      "purpose": "Learn direct progress and perpendicular detours through the same coefficients. Redirect a blocked table approach around an uncut tree once local harvesting is unnecessary.",
+      "reward": "0.55*wood*(not cut)*((dl==1 and max(lx*tx,ly*ty)>1 and n_dt<=dt)-(n_dl==1 and max(n_lx*n_tx,n_ly*n_ty)>1))",
+      "success": "wood and not cut and dl==1 and max(lx*tx,ly*ty)>1 and n_dl>1 and n_dt<=dt"
+    },
+    {
+      "features": [
+        "((a==askW and reqS) or (a==askS and reqW))*where((reqW and fw) or (reqS and ms),1,-1)"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and t<8 and (cut or not faceL or (reqW and fw)) and ((reqW and (fw or faceF)) or (reqS and (ms or faceM)))",
+      "name": "harvest_then_switch",
+      "purpose": "Keep the request through the supplier's harvest tick and switch during delivery, as in successful trace 14.",
+      "reward": "-0.65*((reqW and not fw and n_fw and a==askS) or (reqS and not ms and n_ms and a==askW))",
+      "success": "(reqW and fw and a==askS and n_wood and n_reqS) or (reqS and ms and a==askW and n_stone and n_reqW)"
+    }
+  ],
+  "prediction": "After three more PPO batches, fewer than seven greedy failures per 1024 fresh layouts will end holding both materials.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (wood or cut or not faceL or (reqW and fw)) and (not wood or cut or dl!=1 or max(lx*tx,ly*ty)<=1) and ((wood and stone and not near) or (reqW and not wood and not fw) or (reqS and not stone and not ms) or (t==8 and (not wood or not stone)))",
+      "name": "table_during_wait",
+      "reward": "0.45*(dt-n_dt)-0.25*(a==askW or a==askS)-0.3*(near and not n_near)"
+    },
+    {
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF) or (role==2 and not stone and not ms and not faceM) or (role==0 and not near and (wood or cut or not faceL) and (not wood or cut or dl!=1 or max(lx*tx,ly*ty)<=1) and ((wood and stone) or (reqW and not wood and not fw) or (reqS and not stone and not ms) or t>=8)))",
+      "name": "open_axis_route",
+      "reward": "-0.85*where(role==1,n_df<df and ((n_fx==0 and ((n_fy<0 and n_fup) or (n_fy>0 and n_fdown))) or (n_fy==0 and ((n_fx<0 and n_fleft) or (n_fx>0 and n_fright)))),where(role==2,n_dm<dm and ((n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown))) or (n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright)))),0))"
+    }
+  ]
+}

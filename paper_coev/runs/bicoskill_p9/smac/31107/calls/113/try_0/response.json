@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Near teams won 15/16. Far teams linked and shared targets in 15/16 but won only 3/16. Both far losses show the vanguard dying before or around the first kill. Reinforcement timing and exposed vanguards remain concerns after rendezvous.",
+  "invent": [
+    {
+      "features": [
+        "-dx",
+        "dx * sign(ax) + dy * sign(ay)",
+        "-dx * sign(ex) - dy * sign(ey)",
+        "atk * (a == prev)"
+      ],
+      "gate": "lead and t >= 4 and t < 17 and friends >= 1 and ax < -0.08 and shield <= 0.3 and prev >= 6 and shoot > 0 and weak > 0.65",
+      "name": "YieldFront",
+      "purpose": "Let depleted vanguards withdraw through reinforcements between attack attempts.",
+      "reward": "-0.2 * atk - 0.15 * (a == 1)",
+      "success": "dx * ax + dy * ay > 0.08 and dx * ex + dy * ey <= 0"
+    }
+  ],
+  "prediction": "Expect fewer repeated attacks by depleted vanguards, more rear Zealots attacking by tick 10, and more far wins. The tradeoff is reduced opening damage and potentially later first kills or occasional lost wins on near layouts.",
+  "priority": [
+    {
+      "score": "0.85 * (where(friends == 0 or -ax >= abs(ay), -dx, dy * sign(ay)) - atk)",
+      "when": "lead and zealot and t < 8 and (friends == 0 or ax < -0.35)"
+    },
+    {
+      "score": "0.8 * (where(friends == 0 or -ax >= abs(ay), -dx, dy * sign(ay)) - atk)",
+      "when": "lead and stalker and t < 9 and (friends == 0 or ax < -0.48) and prev >= 6"
+    },
+    {
+      "score": "0.85 * dx",
+      "when": "not lead and t < 14 and foes == 0"
+    },
+    {
+      "score": "0.75 * (dx * ex + dy * ey)",
+      "when": "not lead and t < 14 and stalker and foes > 0 and shoot == 0"
+    },
+    {
+      "score": "0.6 * where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey)) + 0.25 * (dx * sign(ex) + dy * sign(ey))",
+      "when": "not lead and zealot and t < 16 and foes > 0 and shoot == 0"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "VanguardRendezvous",
+      "scale": "where(zealot and (friends == 0 or ax < -0.35), 2, where(stalker and (friends == 0 or ax < -0.48), 1.7, 1))"
+    },
+    {
+      "name": "RearAdvance",
+      "scale": "where(foes == 0, 0.4, 1)"
+    }
+  ]
+}

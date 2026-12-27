@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Round 1 converted 501 of 897 iron deliveries. Traces 762 and 932 succeed with opposite supply orders, while 782 loses both logs and 318 repeatedly hits a wall. Faster mining makes uninterrupted forge travel more valuable. Round 2 may already reduce overlap and reversals, but its outcomes are unmeasured. Preserve both supply orders and teach detours that account for blocked approaches. Delaying warrior donation risks losing mining time, so anticipate forager supply only when harvesting is immediately available and the miner is not slowed.",
+  "invent": [
+    {
+      "features": [
+        "2*(((a==1 and not wleft) or (a==2 and not wright)) and tx==0 and ux==0 and ty!=uy or ((a==3 and not wup) or (a==4 and not wdown)) and ty==0 and uy==0 and tx!=ux)-1",
+        "2*(a>=1 and a<=4 and ((tx+(a==1)==(a==2) and ty+(a==3)==(a==4)) or (ux+(a==1)==(a==2) and uy+(a==3)==(a==4)) or (not cut and lx+(a==1)==(a==2) and ly+(a==3)==(a==4))))-1",
+        "2*((a==1 and min(tx,ux)<-1 and not wleft and prev!=2) or (a==2 and max(tx,ux)>1 and not wright and prev!=1) or (a==3 and min(ty,uy)<-1 and not wup and prev!=4) or (a==4 and max(ty,uy)>1 and not wdown and prev!=3))-1"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_flank",
+      "purpose": "Approach the side of adjacent stations before their occupied tiles obstruct the direct route. Account for an intact tree when using reserve wood.",
+      "reward": "0.5*((ty==0 and uy==0 and tx!=ux or tx==0 and ux==0 and ty!=uy)-(n_ty==0 and n_uy==0 and n_tx!=n_ux or n_tx==0 and n_ux==0 and n_ty!=n_uy))-0.5*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "2*((a==1 and not mleft and prev!=2 and mx==0) or (a==2 and not mright and prev!=1 and mx==0) or (a==3 and not mup and prev!=4 and my==0) or (a==4 and not mdown and prev!=3 and my==0))-1",
+        "2*((a==1 and mx<0 and not mleft and prev!=2) or (a==2 and mx>0 and not mright and prev!=1) or (a==3 and my<0 and not mup and prev!=4) or (a==4 and my>0 and not mdown and prev!=3))-1",
+        "2*(a>=1 and a<=4 and bx+(a==1)==(a==2) and by+(a==3)==(a==4))-1"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not faceM",
+      "name": "miner_detour",
+      "purpose": "Pay for leaving a blocked iron approach, including obstruction by the miner's own table. Preserve the benefit across movement cooldowns.",
+      "reward": "0.8*((my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx))) or mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my))))-(n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright) or (n_by==0 and n_bx==sign(n_mx))) or n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown) or (n_bx==0 and n_by==sign(n_my)))))",
+      "success": "n_dm<dm or n_faceM"
+    },
+    {
+      "features": [
+        "2*((a==1 and prev!=2 and where(role==0,lx==0 and not wleft,fx==0 and not fleft)) or (a==2 and prev!=1 and where(role==0,lx==0 and not wright,fx==0 and not fright)) or (a==3 and prev!=4 and where(role==0,ly==0 and not wup,fy==0 and not fup)) or (a==4 and prev!=3 and where(role==0,ly==0 and not wdown,fy==0 and not fdown)))-1",
+        "2*((a==1 and prev!=2 and where(role==0,lx<0 and not wleft,fx<0 and not fleft)) or (a==2 and prev!=1 and where(role==0,lx>0 and not wright,fx>0 and not fright)) or (a==3 and prev!=4 and where(role==0,ly<0 and not wup,fy<0 and not fup)) or (a==4 and prev!=3 and where(role==0,ly>0 and not wdown,fy>0 and not fdown)))-1"
+      ],
+      "gate": "(role==0 and not cut and not reserve and not faceL) or (role==1 and fReady and not fc and not faceF)",
+      "name": "tree_detour",
+      "purpose": "Let either harvester take a necessary sideways step when a wall blocks the only direct heading, without rewarding repeated exits and returns.",
+      "reward": "0.75*where(role==0,(ly==0 and ((lx<0 and wleft) or (lx>0 and wright)) or lx==0 and ((ly<0 and wup) or (ly>0 and wdown)))-(n_ly==0 and ((n_lx<0 and n_wleft) or (n_lx>0 and n_wright)) or n_lx==0 and ((n_ly<0 and n_wup) or (n_ly>0 and n_wdown))),(fy==0 and ((fx<0 and fleft) or (fx>0 and fright)) or fx==0 and ((fy<0 and fup) or (fy>0 and fdown)))-(n_fy==0 and ((n_fx<0 and n_fleft) or (n_fx>0 and n_fright)) or n_fx==0 and ((n_fy<0 and n_fup) or (n_fy>0 and n_fdown))))",
+      "success": "where(role==0,n_faceL,n_faceF)"
+    }
+  ],
+  "prediction": "After round 3, greedy play will complete at least 650 native swords in 1024 fresh layouts drawn from the round 1 flag distribution.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw and not (cut and fReady and faceF and not fc and not slowM and dt>dm)) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty==1,1,-0.3)"
+    },
+    {
+      "gate": "role==0 and reqM and not mw and not pick and wood and (fw or (cut and fReady and faceF and not fc and not slowM and dt>dm))",
+      "name": "defer_to_forager",
+      "reward": "where(a==10,-1,where(fw,n_mwQty==1,0.4*(n_fw and n_dt<dt)))"
+    }
+  ]
+}

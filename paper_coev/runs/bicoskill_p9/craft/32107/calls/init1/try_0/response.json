@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Win 197 split wood efficiently. Simultaneous donations stranded wood in 305, with zero wins across 138 overlaps. Reliable upgrades exposed navigation losses (501 stalled before mining, including oscillation in 445). Another 234 received iron without forging.",
+  "invent": [
+    {
+      "features": [
+        "sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown+(bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "where(faceM,a==5,dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3))",
+        "dm>1 and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+      ],
+      "gate": "role==2 and pick and not mi",
+      "name": "ore_path",
+      "purpose": "Reach and face iron efficiently after upgrading, avoiding blocked moves and reversals.",
+      "reward": "0.18*(dm-n_dm)+0.16*(n_faceM-faceM)+0.65*n_mi-0.04*mMove",
+      "success": "n_mi>mi"
+    },
+    {
+      "features": [
+        "sign(where(role==0,lx,fx))*((a==2)-(a==1))+sign(where(role==0,ly,fy))*((a==4)-(a==3))",
+        "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown)",
+        "role==0 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "where(where(role==0,faceL,faceF),a==5,where(role==0,dl,df)==1 and where(role==0,lx,fx)==(a==2)-(a==1) and where(role==0,ly,fy)==(a==4)-(a==3))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not wood) or (role==1 and fReady and not fc)",
+      "name": "tree_path",
+      "purpose": "Accelerate independent wood collection and escape blocked approaches, especially for the warrior without reserves.",
+      "reward": "0.18*where(role==0,dl-n_dl,df-n_df)+0.15*where(role==0,n_faceL-faceL,n_faceF-faceF)+0.6*where(role==0,n_cut,n_fc)-0.04",
+      "success": "where(role==0,n_cut>cut,n_fc>fc)"
+    },
+    {
+      "features": [
+        "(a==10)*where(mw or pick or (role==0 and fw),-1,1)",
+        "(a==8)*where(mw or pick,1,-1)",
+        "where(mw or pick,where(not wood and (fw or not fc) and (cut or reserve),1,-1)*((a==6)-(a==7)),-(a==6)-(a==7))",
+        "(role==0 and (reserve or cut or wood))*where(near,(a==9)-(a>=1 and a<=4),(a==2)*(max(tx,ux)>1)+(a==1)*(min(tx,ux)<-1)+(a==4)*(max(ty,uy)>1)+(a==3)*(min(ty,uy)<-1))"
+      ],
+      "gate": "role==0 or (role==1 and fw)",
+      "name": "wood_relay",
+      "purpose": "Let the first supplier serve the miner, favor the forager on ties, and coordinate replacement wood, iron requests and forge travel.",
+      "reward": "where(role==0,0.45*(mwQty==0 and n_mwQty==1)-(a==10 and n_mwQty>1)+0.35*(n_iron>iron),0.45*(a==10 or (a==8 and (mw or pick))))",
+      "success": "mwQty==0 and n_mwQty==1"
+    }
+  ],
+  "prediction": "On fresh layouts, expect mining above 516/1024, overlap below 138/1024 and wins above 223/1024. Faster mining may also increase delivered-but-unforged episodes above 234 as warrior travel becomes limiting.",
+  "priority": [],
+  "revise_gate": [],
+  "route": []
+}

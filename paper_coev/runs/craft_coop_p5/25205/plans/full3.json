@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Greedy wins rose from 583 to 750. Iron reached 1017 warriors, leaving 267 deliveries without swords. All 144 double donations lost, and C_yield_to_forager recorded zero successes. Exploring trace 401 shows the collision directly. Successful 110 and 823 demonstrate both supply routes. Greedy 404 and 672 repeatedly push into a wall before harvesting, while 24 and 302 stall against stations. Reliable mining now makes exclusive supply and warrior detours especially valuable. C_bench_position never achieved closer receipt, suggesting that preserving the starting bench position deserves priority when iron lies beyond upgrade range.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1-2*(a==10),2*(a==10)-1)",
+        "where(fw,(a==7)-(a==10),(a==10)-(a==7))",
+        "where(fw,(a>=1 and a<=4)-(a==10),(a==10)-(a>=1 and a<=4))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "D_exclusive_dispatch",
+      "purpose": "Train the warrior's send and yield decisions together. Dispatch immediately while the forager lacks wood, then yield when both hold wood. This also handles delayed foragers and early reserve supply.",
+      "reward": "where(fw,where(a==10,-1,n_mwQty==1 and n_wood),2*(a==10)-1)",
+      "success": "n_mwQty==1 and ((fw and n_wood and not n_fw) or (not fw and a==10))"
+    },
+    {
+      "features": [
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "where(faceL,(a==5)-(a==wdir),where(ly==0 and where(lx<0,wleft,wright),(a==3 and not wup)+(a==4 and not wdown)-(a==1 or a==2),where(lx==0 and where(ly<0,wup,wdown),(a==1 and not wleft)+(a==2 and not wright)-(a==3 or a==4),((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))))",
+        "(lx!=0 and ly!=0)*(((a==2)-(a==1))*sign(lx)*(abs(lx)>abs(ly))+((a==4)-(a==3))*sign(ly)*(abs(ly)>abs(lx)))"
+      ],
+      "gate": "role==0 and not cut and (not reserve or (fc and not fw and not wood))",
+      "name": "D_tree_detour",
+      "purpose": "Give the warrior a perpendicular escape when the direct tree approach is blocked. Reward clearing the obstruction and penalize returning to it.",
+      "reward": "2*((dl>1 and ((ly==0 and where(lx<0,wleft,wright)) or (lx==0 and where(ly<0,wup,wdown))))-(n_dl>1 and ((n_ly==0 and where(n_lx<0,n_wleft,n_wright)) or (n_lx==0 and where(n_ly<0,n_wup,n_wdown)))))",
+      "success": "dl>1 and n_dl>dl and ((ly==0 and where(lx<0,wleft,wright)) or (lx==0 and where(ly<0,wup,wdown)))"
+    },
+    {
+      "features": [
+        "where(tx==0 and ux==0,(a==1 and not wleft)+(a==2 and not wright)-(a==3 or a==4),where(ty==0 and uy==0,(a==3 and not wup)+(a==4 and not wdown)-(a==1 or a==2),((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1))))",
+        "where(a>=1 and a<=4,1-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))),0)",
+        "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1 and abs(tx-(a==2)+(a==1))+abs(ty-(a==4)+(a==3))>0 and abs(ux-(a==2)+(a==1))+abs(uy-(a==4)+(a==3))>0"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "D_station_bypass",
+      "purpose": "Approach the shared forge area from beside the stations. Distinguish occupied destinations from reachable finishing squares and reinforce lateral movement out of alignment.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "2*(a==0)-1",
+        "(a>=1 and a<=4) and (abs(bx-(a==2)+(a==1))>1 or abs(by-(a==4)+(a==3))>1)"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick and (mx==0 or mx*bx<0) and (my==0 or my*by<0)",
+      "name": "D_hold_bench",
+      "purpose": "Preserve immediate upgrade readiness when every direction toward iron leaves bench range. Avoid extra travel that becomes expensive during miner cooldowns.",
+      "reward": "where(n_mw and n_bench and n_dm<=i_dm,1,0)",
+      "success": "n_mw and n_bench and n_dm<=i_dm"
+    }
+  ],
+  "prediction": "After this round, greedy completion will exceed 800 of 1024 fresh layouts under the measured capability distribution, with fewer than 100 double donations.",
+  "revise": [
+    {
+      "gate": "role==1 and fw and reqM and not mw and not pick",
+      "name": "B_preserve_fuel",
+      "reward": "where(a==10 and n_mw,1,-1)"
+    },
+    {
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "C_yield_to_forager",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Iron arrived in 947 episodes, yet 625 stopped there. All 322 ready teams forged. Warrior movement stalled in 784 and 472. Both supply routes won (234 warrior-led, 88 forager-led), but all 144 simultaneous wood deliveries lost.",
+  "invent": [
+    {
+      "features": [
+        "(a==right)*where(wright,-1,sign(lx))+(a==left)*where(wleft,-1,-sign(lx))",
+        "(a==down)*where(wdown,-1,sign(ly))+(a==up)*where(wup,-1,-sign(ly))",
+        "(dl==1 and not faceL)*(((a==right)-(a==left))*lx+((a==down)-(a==up))*ly)",
+        "faceL*(2*(a==do)-1)"
+      ],
+      "gate": "role==0 and not cut and (not reserve or (not wood and fc and not fw))",
+      "name": "Woodcut",
+      "purpose": "Reach and harvest the warrior tree, including recovery after losing reserve wood.",
+      "reward": "0.2*(dl-n_dl)+0.3*(n_faceL-faceL)+n_cut-0.2*(faceL and not n_cut)",
+      "success": "not cut and n_cut"
+    },
+    {
+      "features": [
+        "(a==right)*((max(tx,ux)>1)-(min(tx,ux)<=-1))+(a==left)*((min(tx,ux)<-1)-(max(tx,ux)>=1))",
+        "(a==down)*((max(ty,uy)>1)-(min(ty,uy)<=-1))+(a==up)*((min(ty,uy)<-1)-(max(ty,uy)>=1))",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown",
+        "near*(1-2*(a>=left and a<=down))"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "ForgeFooting",
+      "purpose": "Enter both stations' shared reach and retain it while awaiting deliveries.",
+      "reward": "0.4*(dt-n_dt)-0.25*(near and not n_near)+0.6*n_win",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "On fresh layouts, expect over 35% wins and under 10% duplicate deliveries. Forager precedence should reduce warrior shipments on ties. With slowF, earlier warrior shipments should preserve upgrade speed but increase iron arrivals before replacement wood.",
+  "priority": [
+    {
+      "score": "0.85*where(fw,1,-1)*(1-2*(a==giveM))",
+      "when": "role==0 and reqM and wood and not mw and not pick"
+    },
+    {
+      "score": "0.85*(2*(a==giveM)-1)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "0.65*where(not wood and (fw or not fc) and not mi,1,-1)*((a==askW)-(a==askI))",
+      "when": "role==0 and (mw or pick) and (cut or reserve) and not win"
+    },
+    {
+      "score": "-0.85*((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)))",
+      "when": "role==0 and not win"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

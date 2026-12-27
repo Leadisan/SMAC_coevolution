@@ -1,0 +1,70 @@
+{
+  "diagnosis": "Only warm-start evidence is available. Greedy delivered 928 irons but made 442 swords. Trace 992 oscillates after delivery, while 465 converts immediately on arrival. The earlier routing and supplier skills should open more opportunities to finish during delivery. Trace 754 also exposes a tree behind a station, where direct progress shaping discourages the necessary detour. Preserve supplier priority given zero wins from 132 overlapping donations. The main risk is premature iron requests displacing pending wood trades when the forager is delayed.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))==1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))==1",
+        "near and a==0 and ((reqI and mi) or (reqW and fw))",
+        "near and a>=1 and a<=4 and (iron or reqI)",
+        "a==9 and near and wood and iron"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_entry",
+      "purpose": "Recognize moves directly into shared station range and hold position through incoming trades.",
+      "reward": "n_win+(not iron and n_iron and n_near)-(near and not n_near and not n_win)",
+      "success": "n_near and n_wood and n_iron and not (near and wood and iron)"
+    },
+    {
+      "features": [
+        "a==7 and not iron and reqW and fw",
+        "a==6 and not wood and reqI and mi and (fw or not fc)",
+        "a==7 and not iron and mi and not reqW",
+        "a==6 and not wood and fw and not reqI",
+        "a==7 and reqW and not fw and not fc and not mi",
+        "a==6 and reqI and not mi and not fw"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (not wood or not iron)",
+      "name": "trade_handoff",
+      "purpose": "Use the current transfer tick to request the other material, including iron-first delivery during forager delays.",
+      "reward": "(not wood and n_wood and not iron and n_reqI)+(not iron and n_iron and not wood and n_reqW)-(reqW and not n_reqW and not n_wood and not fc and not mi and a==7)",
+      "success": "(not wood and n_wood and n_reqI) or (not iron and n_iron and n_reqW)"
+    },
+    {
+      "features": [
+        "(ly==0 and (a==3 or a==4)) or (lx==0 and (a==1 or a==2))",
+        "(a==1 and not wleft and lx==0) or (a==2 and not wright and lx==0) or (a==3 and not wup and ly==0) or (a==4 and not wdown and ly==0)"
+      ],
+      "gate": "role==0 and not win and not cut and not wood and (not reserve or (fc and not fw)) and dl>1 and ((ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx*lx>0 and abs(tx)<abs(lx)) or (uy==0 and ux*lx>0 and abs(ux)<abs(lx)))) or (lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty*ly>0 and abs(ty)<abs(ly)) or (ux==0 and uy*ly>0 and abs(uy)<abs(ly)))))",
+      "name": "tree_bypass",
+      "purpose": "Step perpendicular when a wall or station blocks the warrior's direct tree route.",
+      "reward": "where(n_lx!=0 and n_ly!=0,1,where(a>=1 and a<=4 and n_dl==dl,-1,0))",
+      "success": "n_lx!=0 and n_ly!=0"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and by+(a==3)==(a==4) and bx+(a==1)==(a==2)",
+        "dm==1 and not faceM and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))",
+        "(mx==0 and bx==0 and by*my>0 and abs(by)<abs(my) and (a==1 or a==2)) or (my==0 and by==0 and bx*mx>0 and abs(bx)<abs(mx) and (a==3 or a==4))",
+        "a==0 and faceM and not pick"
+      ],
+      "gate": "role==2 and not win and not iron and not mi and ((reqM and bench and not mw and not pick) or (pick and mMove))",
+      "name": "miner_clearance",
+      "purpose": "Avoid walking into the miner's own table and exploit waiting ticks to turn toward adjacent iron before cooldowns begin.",
+      "reward": "where(a>=1 and a<=4 and n_mx==mx and n_my==my and not n_faceM,-1,where(not pick and not faceM and n_faceM and n_bench,1,0))",
+      "success": "not faceM and n_faceM and (n_bench or pick)"
+    }
+  ],
+  "prediction": "On the next comparable 1024 greedy plays, more than 60% of episodes with iron delivered will finish the sword, versus 47.6% at warm start.",
+  "revise": [
+    {
+      "gate": "role==0 and not cut and not wood and not win and (not reserve or (fc and not fw))",
+      "name": "local_wood",
+      "reward": "where(n_cut,1,where(n_dl>dl and (lx==0 or ly==0),0,dl-n_dl+n_faceL-faceL))"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "iron_route",
+      "reward": "where(n_mi,1,where(n_dm>dm and ((mx==0 and bx==0 and by*my>0 and abs(by)<abs(my)) or (my==0 and by==0 and bx*mx>0 and abs(bx)<abs(mx))),0,dm-n_dm+n_faceM-faceM))"
+    }
+  ]
+}

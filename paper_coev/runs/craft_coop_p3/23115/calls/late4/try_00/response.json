@@ -1,0 +1,50 @@
+{
+  "diagnosis": "Greedy wins reached 850/1024. In failures 647 and 600 the miner repeatedly pushed up against a wall, in 177 it pushed down, and in 533 the forager pushed left. Exploring success 325 escaped a blocked downward route by stepping left. In 415 the warrior repeatedly pushed into its own tree despite holding both materials. Execute perpendicular detours immediately and preserve the successful delivery and crafting sequence. For PPO, teach that temporarily increasing distance can unlock progress and extend repetition recovery to blocked moves.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and fx<=0 and not fleft) or (a==2 and fx>=0 and not fright) or (a==3 and fy<=0 and not fup) or (a==4 and fy>=0 and not fdown))-1",
+        "2*where((fx<0 and fleft) or (fx>0 and fright),a==3 or a==4,a==1 or a==2)-1",
+        "2*((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))-1"
+      ],
+      "gate": "role==1 and not win and not fw and not wood and t<8 and df>1 and ((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown))",
+      "name": "forager_wall_detour",
+      "purpose": "Take an open perpendicular step when a wall blocks the approach, preferring a direction that also closes the other coordinate.",
+      "reward": "where(n_df<df or (fx==0 and n_fx!=0) or (fy==0 and n_fy!=0),0.6*(t==0 and n_df>df),-0.9)",
+      "success": "n_df<df or (fx==0 and n_fx!=0) or (fy==0 and n_fy!=0)"
+    },
+    {
+      "features": [
+        "2*((a==1 and mx<=0 and not mleft) or (a==2 and mx>=0 and not mright) or (a==3 and my<=0 and not mup) or (a==4 and my>=0 and not mdown))-1",
+        "2*where((mx<0 and mleft) or (mx>0 and mright),a==3 or a==4,a==1 or a==2)-1",
+        "2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))-1"
+      ],
+      "gate": "role==2 and not win and not ms and not stone and t<8 and dm>1 and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown))",
+      "name": "miner_wall_detour",
+      "purpose": "Escape blocked stone approaches early enough to harvest by tick eight, including routes requiring an initial step away from the stone.",
+      "reward": "where(n_dm<dm or (mx==0 and n_mx!=0) or (my==0 and n_my!=0),0.6*(t==0 and n_dm>dm),-0.9)",
+      "success": "n_dm<dm or (mx==0 and n_mx!=0) or (my==0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "(a==1 and tx<=0 and not wleft and (cut or dl!=1 or lx!=-1)) or (a==2 and tx>=0 and not wright and (cut or dl!=1 or lx!=1)) or (a==3 and ty<=0 and not wup and (cut or dl!=1 or ly!=-1)) or (a==4 and ty>=0 and not wdown and (cut or dl!=1 or ly!=1))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "not cut and dl==1 and ((a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1))",
+        "(a==1 and tx==-1) or (a==2 and tx==1) or (a==3 and ty==-1) or (a==4 and ty==1)"
+      ],
+      "gate": "role==0 and not win and not near and t<9 and ((tx<-1 and wleft) or (tx>1 and wright) or (ty<-1 and wup) or (ty>1 and wdown) or (not cut and dl==1 and tx*lx+ty*ly>1 and (wood or (reqW and fw))))",
+      "name": "warrior_table_detour",
+      "purpose": "Walk around walls and an unneeded local tree while retaining opportunities to request materials.",
+      "reward": "-0.9*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (not wood and not cut and not faceL and n_faceL))",
+      "success": "(n_tx!=tx or n_ty!=ty) and n_dt<=dt"
+    }
+  ],
+  "prediction": "After round 4, greedy play will craft at least 900 swords per 1024 fresh layouts, up from 850.",
+  "revise": [
+    {
+      "gate": "not win and t<8 and prev>=1 and prev<=4 and ((role==1 and not fw and not wood and (faceF or (prev<=2 and fx==0) or (prev>=3 and fy==0) or (prev==1 and fleft) or (prev==2 and fright) or (prev==3 and fup) or (prev==4 and fdown))) or (role==2 and not ms and not stone and (faceM or (prev<=2 and mx==0) or (prev>=3 and my==0) or (prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown))))",
+      "name": "supplier_break_repetition",
+      "reward": "-0.35*(a==prev)"
+    }
+  ]
+}

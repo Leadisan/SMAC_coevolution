@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Greedy forged 769/1024 and converted all 769 fully prepared states. Of 179 losses after delivery, 107 received iron by t=16. Warriors repeatedly walked into stations in 763 and 478, while 183 reached both stations early and waited successfully. The same obstruction prevented local harvest in 728. Reliable forager supply now makes parallel forge travel valuable, including after reserve donation. Another 106 miners mined too late. Exploring incurred 848 off-bench recovery ticks versus zero greedy, risking further delays. Preserve the successful trade sequence and immediate interactions.",
+  "invent": [
+    {
+      "features": [
+        "where(where(tx==ux,where(tx==0,(a==1 and not wleft) or (a==2 and not wright),(a==3 and ty+uy<0 and not wup) or (a==4 and ty+uy>0 and not wdown)),where(ty==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and tx+ux<0 and not wleft) or (a==2 and tx+ux>0 and not wright))),1,-1)",
+        "where(tx==ux,abs(tx+(a==1)-(a==2))==1,abs(ty+(a==3)-(a==4))==1)"
+      ],
+      "gate": "role==0 and not near and (wood or (reqW and (cut or reserve))) and not (wood and reqM and not mw and not pick) and not (not iron and not reqI and (mw or pick) and (wood or fw)) and ((tx==ux and abs(tx)<=1) or (ty==uy and abs(ty)<=1))",
+      "name": "forge_side_approach",
+      "purpose": "Leave the line through both stations early, then approach along the adjacent open row or column while awaiting materials.",
+      "reward": "0",
+      "success": "n_near or (tx==ux and tx==0 and n_tx!=0) or (ty==uy and ty==0 and n_ty!=0)"
+    },
+    {
+      "features": [
+        "where((tx+(a==1)-(a==2)==0 and ty+(a==3)-(a==4)==0) or (ux+(a==1)-(a==2)==0 and uy+(a==3)-(a==4)==0),-1,1)",
+        "((a==1 and not wleft) or (a==2 and not wright))*(tx==0 or ux==0)+((a==3 and not wup) or (a==4 and not wdown))*(ty==0 or uy==0)"
+      ],
+      "gate": "role==0 and (abs(ty)+abs(tx)==1 or abs(uy)+abs(ux)==1) and ((not wood and not cut and not reserve and not faceL and not (fc and not fw and not reqI and (mi or (pick and faceM)))) or (not near and (wood or (reqW and (cut or reserve))) and not (wood and reqM and not mw and not pick) and not (not iron and not reqI and (mw or pick) and (wood or fw))))",
+      "name": "station_clearance",
+      "purpose": "Recognize occupied station tiles during both tree collection and forge travel. Learn to pass beside them even when the direct direction points into a station.",
+      "reward": "-(n_tx==tx and n_ty==ty and not n_faceL)",
+      "success": "n_tx!=tx or n_ty!=ty or n_faceL>faceL"
+    },
+    {
+      "features": [
+        "where(a==0,1,-1)",
+        "(a==1 and bx>0) or (a==2 and bx<0) or (a==3 and by>0) or (a==4 and by<0)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm>1 and bx!=0 and by!=0 and bx*mx<=0 and by*my<=0",
+      "name": "hold_upgrade_position",
+      "purpose": "Wait when every step toward ore would leave bench range. Preserve useful prepositioning elsewhere and upgrade immediately upon receipt.",
+      "reward": "0",
+      "success": "n_bench and n_mw"
+    }
+  ],
+  "prediction": "After four more batches, at least 92% of fresh greedy episodes receiving iron by t=16 will forge by t=17, up from 769/876 (87.8%).",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (wood or (reqW and (cut or reserve))) and not (wood and reqM and not mw and not pick) and not (near and wood and iron) and not (not iron and not reqI and (mw or pick) and (wood or fw))",
+      "name": "forge_position",
+      "reward": "where(near,n_near-1,sign(dt-n_dt+((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))-(tx==n_tx and ty==n_ty)))"
+    },
+    {
+      "gate": "(role==0 and not wood and not cut and not reserve and not faceL and ((ly==0 and where(lx<0,wleft,wright)) or (lx==0 and where(ly<0,wup,wdown)) or ((lx==0 or ly==0) and ((abs(ty)+abs(tx)==1 and tx*lx+ty*ly>0) or (abs(uy)+abs(ux)==1 and ux*lx+uy*ly>0))))) or (role==1 and fReady and not fc and ((fy==0 and where(fx<0,fleft,fright)) or (fx==0 and where(fy<0,fup,fdown)))) or (role==2 and pick and not mi and not iron and mMove and ((my==0 and where(mx<0,mleft,mright)) or (mx==0 and where(my<0,mup,mdown))))",
+      "name": "resource_detour",
+      "reward": "where(where(role==0,(ly==0 and n_ly!=0) or (lx==0 and n_lx!=0),where(role==1,(fy==0 and n_fy!=0) or (fx==0 and n_fx!=0),(my==0 and n_my!=0) or (mx==0 and n_mx!=0))),1,-1)"
+    }
+  ]
+}

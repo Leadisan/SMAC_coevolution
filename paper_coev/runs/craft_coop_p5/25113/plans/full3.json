@@ -1,0 +1,47 @@
+{
+  "diagnosis": "Greedy wins rose from 573 to 803. Mining improved from 870 to 985, exposing wood allocation as the largest remaining loss. All 142 double donations lost, and B_keep_wood succeeded zero times even during exploration. Traces 228 and 967 strand both logs. Conversely, 648 of 675 forager-to-warrior shipments win. Reverse tie priority to exploit the warrior's reliable donation and learned replacement sequence. Miner staging never improved initial ore distance, while trace 558 shows repeated blocked moves after upgrade.",
+  "invent": [
+    {
+      "features": [
+        "where(mw or pick,a==8,where(wood,a==0,a==10))",
+        "(a==10)*where(wood,-1,1)",
+        "wood and a==0"
+      ],
+      "gate": "role==1 and fw and ((reqM and not mw and not pick) or ((mw or pick) and reqW and not wood))",
+      "name": "C_forager_dispatch",
+      "purpose": "Let the warrior donate on ties. Preserve immediate solo supply and transfer the retained log to the warrior when requested.",
+      "reward": "where(wood,0.8*(a!=10 and n_mwQty==1 and (n_fw or n_wood))-(a==10),0)",
+      "success": "wood and a!=10 and n_mwQty==1 and (n_fw or n_wood)"
+    },
+    {
+      "features": [
+        "mx==0 and ((my<0 and mup) or (my>0 and mdown)) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and ((mx<0 and mleft) or (mx>0 and mright)) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "(abs(mx)>abs(my) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright))) or (abs(my)>abs(mx) and ((a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1 and min(abs(mx),abs(my))<=1",
+      "name": "C_ore_detour",
+      "purpose": "Learn perpendicular escapes from walls blocking aligned ore approaches and continue past the obstruction before realigning, conserving scarce miner moves.",
+      "reward": "-0.65*(n_dm>1 and ((n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown))) or (n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright)))))",
+      "success": "((mx==0 and ((my<0 and mup) or (my>0 and mdown))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright)))) and n_mx!=0 and n_my!=0"
+    }
+  ],
+  "prediction": "After three batches, fewer than 70 of 1024 fresh greedy episodes will have simultaneous wood donations.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and not wood))",
+      "name": "A_first_supply",
+      "reward": "0.75*(a==10 and n_mw)-0.35*(a!=10)"
+    },
+    {
+      "gate": "0",
+      "name": "B_keep_wood",
+      "reward": "0"
+    },
+    {
+      "gate": "role==2 and not pick and (reqM or mw)",
+      "name": "B_bench_position",
+      "reward": "0.22*(dm-n_dm)+0.4*(db-n_db)-0.15*(not n_bench)-0.18*(n_dm>i_dm)+0.65*n_pick-0.2*(mw and not n_pick)"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "diagnosis": "Greedy wins rose from 401 to 582. Iron delivery reached 964, leaving 382 delivered games unfinished. All 582 timely assemblies converted. Trace 515 shows direct forager supply freeing warrior travel. Yet all 104 double donations lost, and B_keep_wood recorded zero greedy successes. Traces 582 and 166 show repeated blocked moves at stations and on the iron route. Faster supply now makes coordinated wood retention, obstacle escape and miner positioning valuable. Preserve harvesting and final forging.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a>=1 and a<=4)*(not near)",
+        "(a==0)*near"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "C_yield",
+      "purpose": "Give the ready forager priority over simultaneous warrior donation. Use the saved action for travel or holding position.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(2*(a==6)-1)*fw*(not reqW)",
+        "(a==6)*fReady*(df<=2)*(not reqW)",
+        "(a==7)*reqW*fw",
+        "(a==7)*reqW*(not fw)"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "C_refill",
+      "purpose": "Recover forging wood even after iron arrives. Switch to iron on the actual refill tick.",
+      "reward": "where(n_wood,1,where(fw and not reqW and a!=6,-1,-(reqW and a==7 and not fw and fReady and df<=2)))",
+      "success": "not wood and n_wood"
+    },
+    {
+      "features": [
+        "2*((a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown)))-1",
+        "((a==1 or a==2)-(a==3 or a==4))*sign(where(role==0,wup+wdown-wleft-wright,where(role==1,fup+fdown-fleft-fright,mup+mdown-mleft-mright)))",
+        "(role==0 and a>=1 and a<=4)*((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(role==2 and a>=1 and a<=4)*(bx==(a==2)-(a==1))*(by==(a==4)-(a==3))"
+      ],
+      "gate": "not win and ((role==0 and (not near or (not cut and not reserve and not wood))) or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and (not pick or mMove)))",
+      "name": "C_detour",
+      "purpose": "Escape wall and station collisions across all three routes while preserving productive turns into resources.",
+      "reward": "-(a>=1 and a<=4)*where(role==0,tx==n_tx and ty==n_ty and not n_faceL,where(role==1,fx==n_fx and fy==n_fy and not n_faceF,mx==n_mx and my==n_my and not n_faceM))",
+      "success": "a>=1 and a<=4 and where(role==0,tx!=n_tx or ty!=n_ty,where(role==1,fx!=n_fx or fy!=n_fy,mx!=n_mx or my!=n_my))"
+    },
+    {
+      "features": [
+        "((a==1 or a==2)-(a==3 or a==4))*((tx==ux and tx==0)-(ty==uy and ty==0))",
+        "((a==2)-(a==1))*sign(tx)*(tx==ux)*(abs(tx)==1)",
+        "((a==4)-(a==3))*sign(ty)*(ty==uy)*(abs(ty)==1)",
+        "(a>=1 and a<=4)*(wood and iron)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick)))",
+      "name": "C_station_side",
+      "purpose": "Approach the station pair from a usable side. Step off the blocked centerline before advancing.",
+      "reward": "0",
+      "success": "n_near and t<17"
+    },
+    {
+      "features": [
+        "(a==6)*(wood or fw or reserve)",
+        "(2*(a==11)-1)*mw*bench",
+        "(a>=1 and a<=4)*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))<=1)",
+        "bench*((a==2)-(a==1))*sign(mx)",
+        "bench*((a==4)-(a==3))*sign(my)",
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)",
+        "((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "(a==0)*bench*(faceM or dm==1)"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "C_bench",
+      "purpose": "Request early when wood is available. Move toward iron within upgrade range while waiting, especially before slow miner cooldowns begin.",
+      "reward": "where(n_pick,1,where(bench and mw,-1,where(not reqM and (wood or fw) and a!=6,-1,where(bench and n_bench,sign(dm-n_dm+n_faceM-faceM),sign(db-n_db)))))",
+      "success": "n_pick and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)",
+        "((a==4)-(a==3))*sign(my)",
+        "(2*(a==5)-1)*faceM",
+        "(2*(a==8)-1)*mi",
+        "(a>=1 and a<=4)*slowM*mMove*(not faceM)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not iron and ((not mi and (mMove or faceM)) or (mi and reqI))",
+      "name": "C_iron",
+      "purpose": "Spend available movement ticks closing on iron, harvest when facing it even during cooldown, and deliver immediately when requested.",
+      "reward": "where(mi,n_iron,where(n_mi,1,where(faceM,-1,sign(dm-n_dm+n_faceM-faceM))))",
+      "success": "(not mi and n_mi) or (mi and n_iron and t<17)"
+    }
+  ],
+  "prediction": "After three batches, greedy overlap will fall below 60 per 1024 and native sword wins will exceed 640 per 1024 on fresh layouts with the same capability mix.",
+  "revise": [
+    {
+      "gate": "role==1 and fw and (reqM or reqW)",
+      "name": "B_direct_supply",
+      "reward": "where(reqM and not mw and not pick,(a==10)*(n_mwQty==1),(a==8)*(n_wQty>wQty))"
+    },
+    {
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "B_keep_wood",
+      "reward": "where(fw,where(a==10,-1,n_mwQty==1 and n_wood),where(not reserve and not near and fReady and not fc and df<=2 and not slowM and t+df+dm<=10,-(a==10),n_mw))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "B_forge_path",
+      "reward": "where(not near and a>=1 and a<=4 and tx==n_tx and ty==n_ty,-1,sign(dt-n_dt+(not near and ((tx==ux and tx==0) or (ty==uy and ty==0)))-(not n_near and ((n_tx==n_ux and n_tx==0) or (n_ty==n_uy and n_ty==0)))))"
+    }
+  ]
+}

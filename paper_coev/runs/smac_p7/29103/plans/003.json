@@ -1,0 +1,81 @@
+{
+ "diagnosis": "Round 2 held 8/8 Stalker wins but 0/8 Zealot wins despite 16/16 links and joint attacks. Both losing examples charge east and lose the lead at tick 13, before or alongside the first kill. Stalker withdrawal, rear convergence and concentrated fire still work. The opening opportunity is to bring melee contact west, then turn together. Recall is active but appears insufficient to overcome the opening charge.",
+ "prediction": "For round 3 I forecast 10/16 wins on fresh balanced layouts, with 7/8 Stalker leads and 3/8 Zealot leads. I expect at least four Zealot leads to open west. Persistent charging, premature reentry or excessive withdrawal could erase the gain. The small sample leaves substantial uncertainty.",
+ "invent": [
+  {
+   "name": "BreakPursuit",
+   "purpose": "Separate initiating withdrawal from sustaining it after an attack or an eastward step. Allow an exposed melee unit to abandon a costly pursuit while preserving immediate finishes.",
+   "gate": "zealot and t < 11 and x > 0.27 and (lead or foes > 0) and (friends == 0 or ax < -0.28) and weak > 0.65",
+   "features": [
+    "where(dx<0,1,-1)*(prev==-1 or prev==4)",
+    "(dx<0)*(prev==5)",
+    "(dx<0)*(prev>=6)",
+    "atk*(prev>=6)",
+    "-3*(dx*ex+dy*ey)*(shoot>0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "TurnWithLine",
+   "purpose": "Learn when to end withdrawal, correct lateral separation and engage as allies catch up. Avoid immediately charging back out of formation.",
+   "gate": "lead and zealot and t < 13 and friends > 0 and ax >= -0.32",
+   "features": [
+    "dx*(prev==5)*(ax< -0.08)",
+    "dy*sign(ay)*(abs(ay)>0.18)",
+    "(a==1)*(shoot==0)*(ax< -0.08)",
+    "atk*(ax>= -0.12)",
+    "(dx*ex+dy*ey)*(shoot==0)*(ax>= -0.12)",
+    "atk*(th+ts<0.7)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "MeleeRotation",
+   "purpose": "Let a depleted frontline Zealot yield briefly toward supporting allies after striking, regardless of initial role. Learn the tradeoff against surrendering melee damage.",
+   "gate": "zealot and shield < 0.2 and hp < 0.8 and friends >= 2 and foes >= 2 and dist < 0.45 and weak > 0.55",
+   "features": [
+    "(dx*sign(ax)+dy*sign(ay))*(prev>=6)",
+    "-3*(dx*ex+dy*ey)*(prev>=6)",
+    "atk*(prev<6)",
+    "atk*(td<=close+0.06)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "ZealotRecall",
+   "scale": "where(t<4 and dx!=0,1.8,1)"
+  },
+  {
+   "name": "MeleeArrival",
+   "scale": "1"
+  },
+  {
+   "name": "SharedFinish",
+   "scale": "1"
+  },
+  {
+   "name": "StalkerRelief",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and zealot and t < 6 and x > 0.27 and weak > 0.65 and (t < 2 or friends == 0 or ax < -0.23)",
+   "score": "where(dx<0,1.25,where(dy*ay>0.2,-0.25,-1.25))"
+  },
+  {
+   "when": "lead and zealot and t >= 2 and t < 9 and friends > 0 and ax >= -0.23 and ax < -0.08 and shoot == 0",
+   "score": "0.45*dy*sign(ay)*(abs(ay)>0.18)-0.35*(dx>0)"
+  },
+  {
+   "when": "lead and zealot and t >= 6 and t < 11 and x > 0.3 and shield < 0.35 and friends > 0 and ax < -0.32 and weak > 0.8",
+   "score": "-0.65*dx+0.25*dy*sign(ay)*(abs(ay)>0.25)-0.25*atk"
+  },
+  {
+   "when": "friends > 0 and shoot > 1 and weak < 1.1",
+   "score": "0.3*atk*(th+ts<=weak+0.06)*(stalker or td<=close+0.14)"
+  }
+ ]
+}

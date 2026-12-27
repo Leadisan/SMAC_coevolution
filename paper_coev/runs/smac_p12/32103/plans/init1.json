@@ -1,0 +1,32 @@
+{
+ "diagnosis": "Forward units trade 2v3 before rear arrives, causing 3/16 w2_reach_4p in far strata and 3/32 w2_reach_5p overall; meanwhile straggling rear units flee west and split fire delays Wave-1 kills and hurts Wave-2 conversion in zealot strata.",
+ "prediction": "Early forward pull-back lifts far w2_reach_4p, fwd_link_alive, and team HP at Wave 2; advancing stragglers and focus-firing weak/Colossus targets cut first-kill tick and improve zealot Wave-2 win conversion, revealing any remaining Wave-2 Colossus splash bottleneck for Round 2.",
+ "invent": [
+  {
+   "features": [
+    "-dx",
+    "-approach",
+    "where(friends >= 2, max(-1, min(1, dx * ax * 2 + dy * ay * 2)), -dx)",
+    "atk"
+   ],
+   "gate": "lead == 1 and ecol == 0 and t < 14 and (friends < 3 or ax < -0.28)",
+   "name": "fwd_pull_link",
+   "purpose": "Pull isolated forward units west to link up with rear allies before fighting Wave 1.",
+   "reward": "where(lead == 1 and ecol == 0 and t < 14 and (friends < 3 or ax < -0.28), where(dx < 0, 0.6 + 0.3 * max(0, -approach), where(atk, -0.7, where(dx > 0, -0.9, where(friends >= 2 and dy * ay > 0.1, 0.3, -0.3)))), 0)"
+  },
+  {
+   "features": [
+    "where(atk, min(1, max(-1, 1 - (th + ts - weak) * 2)), 0)",
+    "where(atk, min(1, focus * 0.25), 0)",
+    "tcol",
+    "where(shoot > 0, 0, where(foes == 0, where(friends > 0 and (fx > 0.20 or abs(fy) > 0.30), where(fx >= abs(fy), dx, dy * sign(fy)), dx), where((zealot and dist > 0.22) or (stalker and dist > 0.60) or (colossus and dist > 0.85), approach, 0)))"
+   ],
+   "gate": "not (lead == 1 and ecol == 0 and t < 14 and (friends < 3 or ax < -0.28)) and (shoot > 0 or foes == 0 or (zealot and dist > 0.22) or (stalker and dist > 0.60) or (colossus and dist > 0.85))",
+   "name": "engage_focus",
+   "purpose": "Advance stragglers into range and focus-fire weakest, team-covered, or Colossus targets.",
+   "reward": "where(lead == 1 and ecol == 0 and t < 14 and (friends < 3 or ax < -0.28), 0, where(shoot > 0, where(atk, where(th + ts <= weak + 0.08, 0.6 + 0.2 * min(1, focus * 0.25) + 0.2 * tcol, where(tcol, 0.4 + 0.2 * min(1, focus * 0.25), -0.4)), where(hp > 0.35 or shield > 0.10, -0.25, 0)), where(foes == 0, where(friends > 0 and abs(fy) > 0.30 and fx < abs(fy), where(dy * sign(fy) > 0, 0.35, -0.35), where(dx > 0, 0.35, where(dx < 0, -0.6, -0.25))), where((zealot and dist > 0.22) or (stalker and dist > 0.60) or (colossus and dist > 0.85), where(approach > 0.3, 0.4, where(approach < -0.3 and (hp > 0.35 or shield > 0.10), -0.5, -0.15)), 0))))"
+  }
+ ],
+ "route": [],
+ "revise_gate": []
+}

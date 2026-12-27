@@ -1,0 +1,110 @@
+{
+  "diagnosis": "Greedy wins rose from 614 to 744. All 1024 upgraded and 983 received iron, opening more opportunities to forge. Faster wood collection also increased simultaneous donations from 133 to 150, with zero wins in those 150. Traces 217 and 419 lose both logs together, while 255 and 803 preserve the second log through sequential trades. Warrior obstacle penalties reached 833, with repeated blocked moves in 871 and 710. Preserve successful forging and ordinary trades. Target competing donors, blocked approaches and miner positioning before cooldowns.",
+  "invent": [
+    {
+      "features": [
+        "a==0",
+        "a==7",
+        "not near and a>=1 and a<=4",
+        "not near and (((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1)))>0"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "donation_alternatives",
+      "purpose": "Teach the warrior useful alternatives while the ready forager supplies the miner. Existing single_donor already supplies the collision penalty.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))) and ((a==1 and not wleft) or (a==2 and not wright))",
+        "ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))) and ((a==3 and not wup) or (a==4 and not wdown))",
+        "((prev==1 and lx==1) or (prev==2 and lx==-1)) and ly*((a==4)-(a==3))>0",
+        "((prev==3 and ly==1) or (prev==4 and ly==-1)) and lx*((a==2)-(a==1))>0"
+      ],
+      "gate": "role==0 and not cut and not reserve and dl>1",
+      "name": "timber_bypass",
+      "purpose": "Learn lateral approaches around walls and stations blocking the warrior's indispensable tree, then continue around the corner.",
+      "reward": "0",
+      "success": "n_dl<dl and ((abs(lx)==1 and (prev==1 or prev==2)) or (abs(ly)==1 and (prev==3 or prev==4)))"
+    },
+    {
+      "features": [
+        "mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my))) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "((prev==1 and mx==1) or (prev==2 and mx==-1)) and my*((a==4)-(a==3))>0",
+        "((prev==3 and my==1) or (prev==4 and my==-1)) and mx*((a==2)-(a==1))>0"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1",
+      "name": "ore_bypass",
+      "purpose": "Spend available miner moves escaping an obstructed straight approach and continuing past it.",
+      "reward": "0",
+      "success": "n_dm<dm and ((abs(mx)==1 and (prev==1 or prev==2)) or (abs(my)==1 and (prev==3 or prev==4)))"
+    },
+    {
+      "features": [
+        "a==0 and dm<=max(1,max(0,abs(my-by)-1)+max(0,abs(mx-bx)-1))",
+        "a==0 and faceM",
+        "(wood or fw) and a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "slowM and a==0 and dm<=2"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_hold",
+      "purpose": "Retain the closest attainable bench position while awaiting supply, especially before movement cooldowns begin.",
+      "reward": "-(n_mw and (not n_bench or n_dm>dm))",
+      "success": "n_mw and n_bench and n_dm<=dm"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 800 greedy wins per 1024 fresh standard layouts and fewer than 75 simultaneous donations. Regression is plausible if yielding delays miner supply when the forager is unavailable or if detours consume scarce movement ticks under slowM. Changed-capability outcomes remain unmeasured.",
+  "priority": [
+    {
+      "score": "where(a==10,-2,1)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-1",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-1",
+      "when": "role==0 and reserve and wood and reqM and not fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and (mw or pick) and not wood and not reqW and (fw or (not fc and (cut or reserve))) and not (mi and not reqI)"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and (faceM or dm<=2))) and (wood or (fw and reqW) or (fc and not fw) or t>=15)"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or min(abs(ty+(a==3)-(a==4))+abs(tx+(a==1)-(a==2)),abs(uy+(a==3)-(a==4))+abs(ux+(a==1)-(a==2)))==0)",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or abs(by+(a==3)-(a==4))+abs(bx+(a==1)-(a==2))==0)",
+      "when": "role==2 and pick and mMove and not mi and not iron"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick and (wood or fw)"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_donor",
+      "scale": "where(fw,2,1)"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or min(abs(ty+(a==3)-(a==4))+abs(tx+(a==1)-(a==2)),abs(uy+(a==3)-(a==4))+abs(ux+(a==1)-(a==2)))==0,2,1)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or min(abs(ty+(a==3)-(a==4))+abs(tx+(a==1)-(a==2)),abs(uy+(a==3)-(a==4))+abs(ux+(a==1)-(a==2)))==0,0,1)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(mi or (reqW and fw),2,1)"
+    }
+  ]
+}

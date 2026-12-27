@@ -1,0 +1,89 @@
+{
+  "diagnosis": "Greedy wins rose 426 to 628. All 1024 upgraded and 960 received iron, opening more opportunities to finish. Of 332 delivery failures, wood allocation and navigation stand out. All 127 overlapping donations lost, including trace 569. Trace 349 repeatedly faces its tree without harvesting, 407 stalls against a station and 646 stalls at the deposit. Successful 588 and 1022 demonstrate both supply routes. Preserve both, strengthen simultaneous allocation and use miner waiting time to shorten travel.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,1,-1)",
+        "role==0 and a==7",
+        "role==0 and a>=1 and a<=4"
+      ],
+      "gate": "role<2 and reqM and not mw and not pick and wood and fw",
+      "name": "B_split_wood",
+      "purpose": "When both suppliers are ready, teach the warrior to retain wood and the forager to supply the miner.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "faceL*where(a==5,1,-1)",
+        "not faceL and (a==2)-(a==1)==lx and (a==4)-(a==3)==ly",
+        "(a==1 or a==2) and lx==0 and where(ly<0,wup,wdown)",
+        "(a==3 or a==4) and ly==0 and where(lx<0,wleft,wright)",
+        "((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy)"
+      ],
+      "gate": "role==0 and not win and not cut and (not reserve or (not wood and fc and not fw))",
+      "name": "B_tree_access",
+      "purpose": "Separate turning toward the tree from harvesting and recognize blocked direct approaches.",
+      "reward": "n_cut-(faceL and not n_cut)",
+      "success": "n_cut"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+        "(a==1 and tx==-1 and ux==-1) or (a==2 and tx==1 and ux==1) or (a==3 and ty==-1 and uy==-1) or (a==4 and ty==1 and uy==1)",
+        "(a==1 or a==2) and max(abs(tx),abs(ux))<=1 and ((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown))",
+        "(a==3 or a==4) and max(abs(ty),abs(uy))<=1 and ((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "B_forge_detour",
+      "purpose": "Approach the two stations from a usable side and sidestep walls blocking the remaining axis.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)*((a==1 and mx<0 and not mleft)+(a==2 and mx>0 and not mright)+(a==3 and my<0 and not mup)+(a==4 and my>0 and not mdown))",
+        "max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "a==0"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick and dm>1",
+      "name": "B_bench_start",
+      "purpose": "Use wood-request waiting ticks to advance toward iron while retaining immediate upgrade access, especially before slow miner cooldowns.",
+      "reward": "where(n_bench,dm-n_dm,-1)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "faceM*where(a==5,1,-1)",
+        "not faceM and (a==2)-(a==1)==mx and (a==4)-(a==3)==my",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "B_mine_access",
+      "purpose": "Spend available movement ticks on clear approaches and mine immediately once facing the deposit.",
+      "reward": "n_mi-(faceM and not n_mi)-(a>=1 and a<=4 and dm==n_dm and not n_faceM)",
+      "success": "n_mi"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy layouts with the measured capability mix, round 2 will produce at least 680 swords.",
+  "revise": [
+    {
+      "gate": "role<2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "A_single_supplier",
+      "reward": "where(role==1,2*(a==10)-1,where(fw,n_mw-2*(a==10),where(n_fw and t<6 and dm<=5 and not slowM,0,2*n_mw-1)))"
+    },
+    {
+      "gate": "role==0 and (cut or (reserve and (wood or fw or not fc))) and not win and not (near and wood and iron)",
+      "name": "A_forge_position",
+      "reward": "dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)-(near and not n_near)"
+    },
+    {
+      "gate": "(mw or pick) and not win and ((role==0 and (not wood or not iron)) or (role==1 and fw and reqW and not wood))",
+      "name": "A_trade_sequence",
+      "reward": "n_wood-wood+n_iron-iron+(not mi and n_mi and n_reqI)-(n_fw and not n_wood and not n_reqW)-(n_mi and n_wood and not n_reqI)-(a==6 and fc and not fw)"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Greedy wins rose from 401 to 727 as mining reached 935/1024. All 727 warriors ready with materials forged. The largest remaining loss is simultaneous wood donation, with 136 overlaps and zero wins. In 511 and 545 both suppliers give, stranding the forge wood, while 490 and 968 replace a single donation successfully. Repeated blocked moves still defeat harvesters in 136 and the upgraded miner in 606. Earlier supply also opens time for safe miner positioning before upgrade, especially during forager delay. Capability shifts remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "where(a==giveM,-1,1)",
+        "a==wait and near",
+        "1<=a<=4 and not near",
+        "a==askI and t>=6"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "yield_to_forager",
+      "purpose": "When both suppliers are ready, let the forager supply the miner and keep the warrior's forge wood. Continue positioning during the transfer.",
+      "reward": "where(a==giveM,-1,where(n_mwQty==1 and n_wood,1,0))",
+      "success": "a!=giveM and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==left and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==right and where(role==0,wright,where(role==1,fright,mright))) or (a==up and where(role==0,wup,where(role==1,fup,mup))) or (a==down and where(role==0,wdown,where(role==1,fdown,mdown)))",
+        "(a==up or a==down) and where(role==0,(lx<0 and wleft) or (lx>0 and wright),where(role==1,(fx<0 and fleft) or (fx>0 and fright),(mx<0 and mleft) or (mx>0 and mright)))",
+        "(a==left or a==right) and where(role==0,(ly<0 and wup) or (ly>0 and wdown),where(role==1,(fy<0 and fup) or (fy>0 and fdown),(my<0 and mup) or (my>0 and mdown)))"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron and not win)",
+      "name": "wall_detour",
+      "purpose": "Learn open perpendicular moves around obstructed approaches. Reward clearing a blocked target direction and charge for reentering it, offsetting the existing distance penalty without rewarding cycles.",
+      "reward": "where(1<=a<=4,where(role==0,(wleft*(lx<0)+wright*(lx>0)+wup*(ly<0)+wdown*(ly>0))-(n_wleft*(n_lx<0)+n_wright*(n_lx>0)+n_wup*(n_ly<0)+n_wdown*(n_ly>0)),where(role==1,(fleft*(fx<0)+fright*(fx>0)+fup*(fy<0)+fdown*(fy>0))-(n_fleft*(n_fx<0)+n_fright*(n_fx>0)+n_fup*(n_fy<0)+n_fdown*(n_fy>0)),(mleft*(mx<0)+mright*(mx>0)+mup*(my<0)+mdown*(my>0))-(n_mleft*(n_mx<0)+n_mright*(n_mx>0)+n_mup*(n_my<0)+n_mdown*(n_my>0)))),0)",
+      "success": "1<=a<=4 and where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm)) and ((prev==left and wleft and role==0) or (prev==right and wright and role==0) or (prev==up and wup and role==0) or (prev==down and wdown and role==0) or (role==1 and (fleft or fright or fup or fdown)) or (role==2 and (mleft or mright or mup or mdown)))"
+    },
+    {
+      "features": [
+        "1<=a<=4 and abs(by-(a==down)+(a==up))<=1 and abs(bx-(a==right)+(a==left))<=1",
+        "1<=a<=4 and abs(by-(a==down)+(a==up))<=1 and abs(bx-(a==right)+(a==left))<=1 and abs(my-(a==down)+(a==up))+abs(mx-(a==right)+(a==left))<dm",
+        "a==wait and not mw",
+        "a==upgrade",
+        "1<=a<=4 and by==(a==down)-(a==up) and bx==(a==right)-(a==left)"
+      ],
+      "gate": "role==2 and bench and not pick and (reqM or mw)",
+      "name": "bench_staging",
+      "purpose": "Use wood-request downtime to shorten the ore route while retaining immediate upgrade access. Save scarce post-upgrade moves when the miner is slow.",
+      "reward": "where(n_pick,1,where(mw or not n_bench,-1,sign(dm-n_dm)))",
+      "success": "not mw and n_bench and n_dm<dm"
+    }
+  ],
+  "prediction": "After three batches, simultaneous donations will fall below 50 per 1024 fresh greedy plays, from 136, while mining remains above 900.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "immediate_supply",
+      "reward": "where(a==giveM and n_mw,1,-1)"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc)",
+      "name": "early_harvest",
+      "reward": "where(a==do,where(role==0,n_cut,n_fc),where(1<=a<=4,where(role==0,where(n_dl==dl and n_faceL<=faceL,-1,sign(dl-n_dl+n_faceL-faceL)),where(n_df==df and n_faceF<=faceF,-1,sign(df-n_df+n_faceF-faceF))),where(a==askW and reqM and not mw and not pick,-1,0)))"
+    }
+  ]
+}

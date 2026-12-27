@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Greedy wins rose from 382 to 736 as mining improved from 647 to 958. Supply arbitration is now the largest opportunity. All 148 double donations failed, including 769 and 405, while 113 and 314 recovered wood after a sole warrior donation. Let the forager supply simultaneous ties so the warrior retains wood and advances. Repeated blocked moves in 238 and 65 expose a second bottleneck. Preserve upgrade and assembly behavior, both successful whenever their prerequisites were reached in time.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,-1,1)",
+        "where(near,a==0,a>=1 and a<=4)",
+        "(a==7)*(t>=7 or slowM==0)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not (mw or pick or win)",
+      "name": "retain_and_advance",
+      "purpose": "Teach the warrior to keep forge wood and use the transfer tick productively when the forager can supply the miner.",
+      "reward": "where(n_mwQty==1,n_wood,-1)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==prev)+(a==0)",
+        "(prev<=2 and (a==3 or a==4)) or (prev>=3 and (a==1 or a==2))",
+        "((a==2)-(a==1))*((prev==3)-(prev==4))+((a==4)-(a==3))*((prev==2)-(prev==1))"
+      ],
+      "gate": "prev>=1 and prev<=4 and not win and ((role==0 and (not near or (not cut and not reserve)) and (cut or not faceL) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or (tx==(prev==2)-(prev==1) and ty==(prev==4)-(prev==3)) or (ux==(prev==2)-(prev==1) and uy==(prev==4)-(prev==3)))) or (role==2 and pick and mMove and not (mi or iron or faceM) and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown) or (bx==(prev==2)-(prev==1) and by==(prev==4)-(prev==3)))))",
+      "name": "blocked_turn",
+      "purpose": "Learn lateral escape and a consistent turning direction when the preceding move points into a wall or station.",
+      "reward": "-6e-1*(a==prev or a==0)",
+      "success": "where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    }
+  ],
+  "prediction": "With T alone, I predict at least 800 greedy swords per 1024 fresh plays through fewer double donations. Regression is possible if both suppliers defer or premature iron requests delay replacement wood, especially with slow teammates.",
+  "priority": [
+    {
+      "score": "where(role==1,1,-1)*where(a==10,2,-2)",
+      "when": "role<=1 and reqM and wood and fw and not (mw or pick or win)"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and wood and not (fw or mw or pick or win) and (reserve or slowF)"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and not (wood or reqW or win) and (cut or reserve) and (mw or pick) and (fw or (fReady and not fc and df<=2)) and not (reqI and mi)"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not (iron or reqI or win) and (mi or (pick and dm<=3)) and (wood or (reqW and fw) or (not cut and not reserve) or (mi and not fw and not fc))"
+    },
+    {
+      "score": "-4*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "-4*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+      "when": "role==2 and not (mi or iron or win)"
+    },
+    {
+      "score": "where(faceM,a==0,where((abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1) and not (mx==(a==2)-(a==1) and my==(a==4)-(a==3)),-2,(1+slowM)*(sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3)))))",
+      "when": "role==2 and bench and reqM and not (mw or pick or win)"
+    },
+    {
+      "score": "a==6",
+      "when": "role==2 and reserve and not (reqM or mw or pick or win)"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(wood and fw,0,1)"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "where(a==prev,2,1)"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "diagnosis": "Round 0 remains the only measured evidence. In 942 the miner repeatedly moved down without turning left toward the stone. In 167 the miner finally turned down on tick 7 and harvested on tick 8. Warrior timing also matters. In 859 the warrior reached the table during the final delivery and crafted next tick. In 14 the warrior missed the chance to switch requests during delivery and received wood too late. Execute those turns and delivery overlaps immediately. For PPO, specialize adjacent turns and reinforce productive actions during actual transfers. New coefficients start at zero.",
+  "invent": [
+    {
+      "features": [
+        "a==where(role==1,where(fx<0,1,where(fx>0,2,where(fy<0,3,4))),where(mx<0,1,where(mx>0,2,where(my<0,3,4))))",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "(role==1 and not wood and not fw and df==1 and not faceF) or (role==2 and not stone and not ms and dm==1 and not faceM)",
+      "name": "Turn toward adjacent resource",
+      "purpose": "Break repeated movement once beside a resource by learning the unique direction that enables harvesting next tick.",
+      "reward": "-0.65*where(role==1,not n_faceF,not n_faceM)",
+      "success": "where(role==1,n_faceF,n_faceM)"
+    },
+    {
+      "features": [
+        "t<=7 and ((a==7 and reqW and not stone) or (a==6 and reqS and not wood and not faceL))",
+        "a==5 and reqS and faceL and not wood and not cut",
+        "(wood or stone) and not near and ((a==1 and tx< -1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty< -1 and not wup) or (a==4 and ty>1 and not wdown))",
+        "(wood or stone) and near and a==0",
+        "(wood or stone) and near and ((a==1 and tx==-1 and ty==0) or (a==2 and tx==1 and ty==0) or (a==3 and ty==-1 and tx==0) or (a==4 and ty==1 and tx==0))"
+      ],
+      "gate": "role==0 and not win and t<=8 and ((reqW and fw and not wood) or (reqS and ms and not stone)) and (t<=7 or wood or stone or (reqS and faceL))",
+      "name": "Make the delivery tick count",
+      "purpose": "Switch requests during the first transfer, cut available local wood during stone delivery, or use the final transfer to reach or hold crafting range.",
+      "reward": "where((reqW and n_wood) or (reqS and n_stone),where(n_wood and n_stone,0.75*n_near+0.2*(n_dt<dt),0.55*(t<=7 and ((reqW and n_reqS) or (reqS and n_reqW)))),0)",
+      "success": "(n_wood and n_stone and n_near) or (t<=7 and ((reqW and n_wood and n_reqS) or (reqS and n_stone and n_reqW)))"
+    }
+  ],
+  "prediction": "After the final three PPO batches, greedy sword completions will exceed 120 per 1024 fresh layouts, versus 53 at round 0.",
+  "revise": []
+}

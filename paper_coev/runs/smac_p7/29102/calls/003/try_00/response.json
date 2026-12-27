@@ -1,0 +1,115 @@
+{
+  "diagnosis": "Round 2 recovered to 5/8 near wins, but far layouts remain 0/8 despite 7/8 joint attacks. Both illustrated far leads died at tick 13, six or ten ticks before the first enemy fell. The Zealot advanced east immediately and the Stalker advanced after linking. Preserve rapid reinforcement and concentrated fire. The main opportunity is to move the opening fight west and transfer pressure to healthier allies. Excessive retreat could waste attacks and undo near-layout gains.",
+  "invent": [
+    {
+      "features": [
+        "where(prev>=6,(a==5)-atk,0)",
+        "3*(dx*ax+dy*ay)",
+        "where(prev==5,atk-(a==5),0)",
+        "where(3*dist<1,-dx,0)"
+      ],
+      "gate": "zealot and friends>=2 and foes>0 and shield==0 and 4*hp<3 and weak>1 and 5*ax< -1 and ex>0",
+      "name": "shield_handoff",
+      "purpose": "Allow a depleted Zealot to yield the front to approaching allies while retaining attacks against vulnerable enemies. Any Zealot can take this role as the battle develops.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "where(abs(ex)>=abs(ey),-dy*sign(ay),-dx*sign(ax))",
+        "where(prev==4 or prev==5,dy*sign(ey),dx*sign(ex))",
+        "(a==prev)-(a==1)",
+        "where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))"
+      ],
+      "gate": "zealot and friends>=2 and foes>0 and shoot==0 and 4*dist<3 and prev>=2 and prev<=5 and ax*ex+ay*ey>0",
+      "name": "clear_melee_approach",
+      "purpose": "Let a Zealot approaching a crowded fight try a short lateral step around allies and then close again. Repeated sidestepping risks delaying the first hit.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(1-2*tx)",
+        "where(atk and 4*(th+ts-weak)<=1,-2*tx,0)",
+        "where(atk and a!=prev and th+ts==weak,1,0)",
+        "where(atk and ts==0,ranged-melee,0)"
+      ],
+      "gate": "friends>0 and shoot>=2 and 4*weak>3 and t<35",
+      "name": "western_target_handoff",
+      "purpose": "Give teammates a common geographic tie-break when acquiring a new target. Western enemies are often accessible to incoming melee allies. Learn when damage or an exposed ranged opponent warrants switching.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "where(prev>=6,-3*(dx*ex+dy*ey),0)",
+        "where(prev>=2 and prev<=5,atk,0)",
+        "where(3*dist<1,atk-(dx*ex+dy*ey),0)",
+        "melee*(1-2*td)",
+        "dx*sign(1-2*x)+dy*sign(1-2*y)"
+      ],
+      "gate": "stalker and t>=12 and friends==0 and foes>0 and shoot>0 and 4*weak>1",
+      "name": "isolated_stalker_spacing",
+      "purpose": "Extend ranged movement and re-engagement to isolated survivors after the opening. Learn whether to create space after an attack or finish a nearby opponent without allied cover.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 I forecast 6/16 wins, including one far win and five near wins. I expect at most three far leads dead by tick 12 and at least six far joint attacks. These are uncertain forecasts. Improved survival without earlier enemy eliminations or additional wins would weaken the case for retreat.",
+  "priority": [
+    {
+      "score": "3*(a==5)-1-(a==4)-atk+dy*ay",
+      "when": "lead and t<6 and 100*x>34 and (foes>0 or prev==5) and (friends==0 or 5*ax< -3) and 4*weak>3 and (zealot or t>0 or shoot==0)"
+    },
+    {
+      "score": "atk-(a==4)",
+      "when": "lead and stalker and t==0 and shoot>0"
+    },
+    {
+      "score": "dx-(a==1)",
+      "when": "lead==0 and t<5 and foes==0"
+    },
+    {
+      "score": "dx*ex+dy*ey-(a==1)",
+      "when": "t<17 and foes>0 and shoot==0 and (lead==0 or t>=8 or (friends>0 and 5*ax>= -3))"
+    },
+    {
+      "score": "-2*(a==4)-(a==1)",
+      "when": "lead and t<13 and shoot>0 and ex>0"
+    },
+    {
+      "score": "(a==5)-(a==4)",
+      "when": "stalker and friends>0 and prev>=6 and shoot>0 and weak>1 and 2*shield<1 and 2*dist<1 and ax<0 and ex>0"
+    },
+    {
+      "score": "atk*(1-tx-2*(th+ts-weak))",
+      "when": "shoot>=2 and 4*weak>3 and (lead==0 or t>=6 or (friends>0 and 5*ax>= -3))"
+    },
+    {
+      "score": "atk*(1-4*(th+ts-weak))",
+      "when": "shoot>0 and 4*weak<=3"
+    }
+  ],
+  "route": [
+    {
+      "name": "draw_pair_west",
+      "scale": "where(shoot==0 or prev>=6,2,1)"
+    },
+    {
+      "name": "rear_launch",
+      "scale": "1"
+    },
+    {
+      "name": "contact_intercept",
+      "scale": "where(lead and t<8 and (friends==0 or 5*ax< -3),0,1)"
+    },
+    {
+      "name": "stalker_rotation",
+      "scale": "1"
+    },
+    {
+      "name": "shared_target_choice",
+      "scale": "where(lead and t<6 and 4*weak>3 and (friends==0 or 5*ax< -3),0,1)"
+    },
+    {
+      "name": "secure_elimination",
+      "scale": "1"
+    }
+  ]
+}

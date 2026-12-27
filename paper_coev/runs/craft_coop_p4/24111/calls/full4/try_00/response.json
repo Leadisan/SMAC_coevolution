@@ -1,0 +1,43 @@
+{
+  "diagnosis": "Greedy forged 1024/1024, but exploration forged 996. Of 28 misses, eight lacked iron delivery and 20 failed afterward. Trace 31 wastes miner moves, 809 renews its iron request too late, and 859 mines too late. Wins 421 and 998 show that holding forge position makes immediate delivery productive. Preserve the established trades. Reliable forge navigation now provides training examples for mandatory warrior tree approaches without reserve, a capability scarcely exercised under the measured settings. Delayed foraging also increases the value of maintaining requests.",
+  "invent": [
+    {
+      "features": [
+        "2*(((a==1 and not wleft and where(wood,min(tx,ux)<-1,lx<0)) or (a==2 and not wright and where(wood,max(tx,ux)>1,lx>0)) or (a==3 and not wup and where(wood,min(ty,uy)<-1,ly<0)) or (a==4 and not wdown and where(wood,max(ty,uy)>1,ly>0))) and ((a==2)-(a==1)!=tx or (a==4)-(a==3)!=ty) and ((a==2)-(a==1)!=ux or (a==4)-(a==3)!=uy) and (cut or (a==2)-(a==1)!=lx or (a==4)-(a==3)!=ly))-1",
+        "a>=1 and a<=4 and prev==where(a<=2,3-a,7-a)",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and ((wood and not near and (mw or pick) and (iron or reqI)) or (not (wood or cut) and dl>1 and (not reserve or (fc and not fw))))",
+      "name": "warrior_destination",
+      "purpose": "Train shared movement coefficients on forge approaches and reuse them for compulsory local wood collection.",
+      "reward": "-(n_tx==tx and n_ty==ty)",
+      "success": "where(wood,n_dt<dt or n_near,n_dl<dl or n_faceL)"
+    },
+    {
+      "features": [
+        "2*where(wood,a==where(iron,9,where(reqI,0,7)),where(faceL,a==5,(a==2)-(a==1)==lx and (a==4)-(a==3)==ly))-1",
+        "a==7 and mi",
+        "a==0 and near and reqI"
+      ],
+      "gate": "role==0 and not win and ((not wood and not cut and dl==1 and (not reserve or (fc and not fw))) or (wood and pick and ((near and (iron or reqI)) or (not (iron or reqI) and (mi or dm<=3 or t>=7)))))",
+      "name": "warrior_readiness",
+      "purpose": "Share precise action selection across forge holding, expired iron requests, immediate forging and the final tree turn or harvest.",
+      "reward": "-(wood and not iron and not reqI and (mi or t>=12) and not n_reqI)",
+      "success": "n_win or n_cut>cut or n_faceL>faceL or n_reqI>reqI or (near and n_near and n_iron>iron)"
+    },
+    {
+      "features": [
+        "2*where(faceM,a==5,((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0 and (dm==1 or prev!=where(a<=2,3-a,7-a)) and not ((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown) and ((a==2)-(a==1)!=bx or (a==4)-(a==3)!=by))-1",
+        "dm>1 and a>=1 and a<=4 and prev==where(a<=2,3-a,7-a)",
+        "2*where(faceM,a==5,where(dm==1,(a==2)-(a==1)==mx and (a==4)-(a==3)==my,a>=1 and a<=4))-1"
+      ],
+      "gate": "role==2 and pick and not (mi or iron or win) and (faceM or mMove)",
+      "name": "miner_continuity",
+      "purpose": "Preserve scarce movement opportunities by favoring clear forward steps without immediate reversal, then mine even during cooldown.",
+      "reward": "-(not faceM and dm>1 and a>=1 and a<=4 and prev==where(a<=2,3-a,7-a) and n_dm>dm)",
+      "success": "n_dm<dm or n_faceM>faceM or n_mi>mi"
+    }
+  ],
+  "prediction": "After four more batches, at least 950/1024 fresh greedy episodes with reserve=1, slowF=1 and slowM=1 will forge within 18 ticks.",
+  "revise": []
+}

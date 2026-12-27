@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Greedy wins rose from 352 to 774, with 998 iron deliveries. All 134 double donations still lost, including 859 and 204. The existing donor reward discourages successful warrior-first transfers like 495 when the forager is close. Give the forager priority only once stocked. Reliable delivery also exposes station collisions in 715 and oscillation in 395. Miner staging shortened the approach in zero greedy upgrades, so preserve immediate upgrades and reduce avoidable detours.",
+  "invent": [
+    {
+      "features": [
+        "(a==10)*where(fw,-1,1)",
+        "(a>=1 and a<=4)*where(fw,1,-1)",
+        "(a==7)*where(fw,1,-1)",
+        "a==10 and fw and wQty==1"
+      ],
+      "gate": "role==0 and not win and wood and reqM and not mw and not pick",
+      "name": "W_donor_priority",
+      "purpose": "Learn opposite donation preferences from frequent solo supplies and simultaneous availability. Let the stocked forager supply the miner while the warrior travels or requests iron.",
+      "reward": "0",
+      "success": "fw and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft or a==2 and not wright) and (tx==0 and ux==0 or ty+uy>2 and wdown or ty+uy< -2 and wup)",
+        "(a==3 and not wup or a==4 and not wdown) and (ty==0 and uy==0 or tx+ux>2 and wright or tx+ux< -2 and wleft)",
+        "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3",
+        "(a==1 and not wleft and tx+ux< -2 or a==2 and not wright and tx+ux>2) and (ty!=0 or uy!=0) or (a==3 and not wup and ty+uy< -2 or a==4 and not wdown and ty+uy>2) and (tx!=0 or ux!=0)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve and (wood or fw or not fc))",
+      "name": "W_clear_approach",
+      "purpose": "Escape the station axis and blocked approaches using open perpendicular steps. Discourage immediate reversals while retaining the learned forge position.",
+      "reward": "0",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "a==0 and not pick and reqM and not mw and (mx<0 and not mleft or mx>0 and not mright or my<0 and not mup or my>0 and not mdown)",
+        "(a==1 and not mleft and mx<0 or a==2 and not mright and mx>0 or a==3 and not mup and my<0 or a==4 and not mdown and my>0) and (pick or max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1)",
+        "not pick and (a==1 and mx>=0 or a==2 and mx<=0 or a==3 and my>=0 or a==4 and my<=0)",
+        "pick and (a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3)",
+        "pick and not faceM and dm==1 and (a==2)-(a==1)==mx and (a==4)-(a==3)==my"
+      ],
+      "gate": "role==2 and not win and not mi and not iron and (not pick and bench or pick and mMove)",
+      "name": "M_launch",
+      "purpose": "Keep a short launch distance while awaiting wood, allow useful bench-side positioning, and exploit open movement opportunities after upgrade, especially under cooldown.",
+      "reward": "0",
+      "success": "not pick and n_pick and n_dm-n_faceM<=i_dm-i_faceM"
+    }
+  ],
+  "prediction": "The next 1024 fresh greedy plays will produce at least 810 swords, with fewer than 80 double donations.",
+  "revise": [
+    {
+      "gate": "not win and not mw and not pick and reqM and (role==0 and wood or role==1 and fw)",
+      "name": "B_direct_supply",
+      "reward": "where(role==1,2*(a==10)-1,where(fw,where(a==10,-1,n_mwQty==1),where(a==10 and n_mwQty==1,1,-1)))"
+    }
+  ]
+}

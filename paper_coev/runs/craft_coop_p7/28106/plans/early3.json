@@ -1,0 +1,149 @@
+{
+  "diagnosis": "Round 1 improved greedy wins from 127 to 422. With 1020 upgrades, the main losses shifted to 273 upgraded without mining and 298 deliveries without forging. Traces 41 and 963 oscillate beside ore, 876 repeatedly hits a station before cutting, and 959 wastes both woods on the miner. All 130 overlaps failed. Successful 269 and 880 show that early warrior donations and replacement wood work. Faster extraction opens opportunities for earlier iron requests and simultaneous replacement requests. Round 2 outcomes are unavailable, so retain its turning and donor arbitration provisionally.",
+  "invent": [
+    {
+      "features": [
+        "(dl==1 and not faceL)*(a==where(lx==0,where(ly<0,3,4),where(lx<0,1,2)))",
+        "((a==2)-(a==1))*sign(lx)*(ty!=0 or tx!=sign(lx))*(uy!=0 or ux!=sign(lx))+((a==4)-(a==3))*sign(ly)*(tx!=0 or ty!=sign(ly))*(ux!=0 or uy!=sign(ly))",
+        "(a==1 or a==2)*((tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))+(a==3 or a==4)*((ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))"
+      ],
+      "gate": "role==0 and not cut and not win and (not reserve or (fc and not fw and not wood)) and (dl==1 or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "tree_access",
+      "purpose": "Reach the warrior tree around intervening stations and turn toward it immediately when adjacent.",
+      "reward": "0",
+      "success": "n_dl<dl or (not faceL and n_faceL) or n_cut"
+    },
+    {
+      "features": [
+        "max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "(a==0)*(wood or iron)"
+      ],
+      "gate": "role==0 and not win and not near and dt==1 and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Recognize the exact move into a free tile adjacent to both stations, especially when the remaining approach changes axis.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "where(mx==0,(a==1)*(1-mleft)+(a==2)*(1-mright),(a==3)*(1-mup)+(a==4)*(1-mdown))",
+        "(a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3)"
+      ],
+      "gate": "role==2 and pick and mMove and dm>1 and not mi and not iron and not win and ((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))))",
+      "name": "ore_bypass",
+      "purpose": "Learn a free perpendicular step when the straight route to ore is obstructed by a wall or the miner table.",
+      "reward": "0",
+      "success": "(mx==0 and n_mx!=0) or (my==0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(dm==1 and not faceM)*(a==where(mx==0,where(my<0,3,4),where(mx<0,1,2)))",
+        "a==11"
+      ],
+      "gate": "role==2 and slowM and bench and mw and not pick and not win and (t==1 or t==4 or t==7 or t==10 or t==13)",
+      "name": "cooldown_upgrade",
+      "purpose": "Use the last free movement tick before a miner cooldown to improve position while keeping the upgrade available on the cooldown tick.",
+      "reward": "where(n_pick,0,where(n_bench,(n_dm<dm or (n_faceM and not faceM))-1*(n_dm>dm),-1))",
+      "success": "not n_pick and n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "(a==7)*(not fw and (mi or dm+1<df+slowF*max(0,4-t)))",
+        "(a==6)*reqI*mi",
+        "(a==6)*reqI*(not mi and not fw)",
+        "(a==7)*reqW*(not fw and not mi)"
+      ],
+      "gate": "role==0 and not win and not iron and not wood and (cut or reserve) and (pick or mi) and (fw or not fc)",
+      "name": "reverse_handover",
+      "purpose": "When the warrior has donated wood and the forager is late, collect iron first and request replacement wood on the transfer tick.",
+      "reward": "(n_iron and n_reqW)-(reqI and not mi and not fw and n_reqW)",
+      "success": "n_iron and n_reqW"
+    }
+  ],
+  "prediction": "With both interventions, I predict at least 550 greedy swords per 1024 comparable fresh layouts after round 3. Fewer duplicate donations and faster final positioning should drive gains. Regression is plausible if stronger lane preferences trap warriors behind walls or delayed foragers leave replacement requests unanswered.",
+  "priority": [
+    {
+      "score": "where(a==10,where(role==0 and fw,-2,2),where(role==0 and fw,2,0))",
+      "when": "reqM and not mw and not pick and ((role==0 and wood and (fw or reserve or not fReady)) or (role==1 and fw))"
+    },
+    {
+      "score": "where(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-2)",
+      "when": "role==2 and reqM and bench and not mw and not pick and dm>1"
+    },
+    {
+      "score": "where(a==where(mx==0,where(my<0,3,4),where(mx<0,1,2)),2,-2)",
+      "when": "role==2 and dm==1 and not faceM and not mi and not iron and mMove and (pick or (reqM and bench and not mw))"
+    },
+    {
+      "score": "2*(a==where(lx==0,where(ly<0,3,4),where(lx<0,1,2)))",
+      "when": "role==0 and not cut and not reserve and dl==1 and not faceL"
+    },
+    {
+      "score": "-2*(abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4))==0 or abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4))==0)",
+      "when": "role==0 and not cut and not reserve and dl>1"
+    },
+    {
+      "score": "where(tx==ux,(a==1 or a==2)*where(tx==0,2,-2),(a==3 or a==4)*where(ty==0,2,-2))",
+      "when": "role==0 and (cut or (reserve and (wood or fw or not fc))) and not near and ((tx==ux and abs(tx)<=1) or (ty==uy and abs(ty)<=1))"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and (dm<=3 or t>=7))) and (wood or (reqW and fw) or (not cut and not reserve) or (mi and not fw))"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick or mi or iron) and not reqW and (fw or (not fc and fReady and df<=3) or (reqI and mi and not fc)) and (not reqI or mi or iron or (fw and dm>1))"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and ((fc and not fw) or (fw and reqM and not mw and not pick))"
+    }
+  ],
+  "route": [
+    {
+      "name": "ore_approach",
+      "scale": "where(dm>1,2,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(a==0,1,2)"
+    },
+    {
+      "name": "exclusive_supply",
+      "scale": "where(role==0 and fw,0,1)"
+    },
+    {
+      "name": "warrior_harvest",
+      "scale": "where(near or dl==1 or (fc and not fw),2,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near or (tx==0 and ux==0) or (ty==0 and uy==0),1,2)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(a==7 and (mi or (reqW and fw)),2,1)"
+    },
+    {
+      "name": "obstacle_recovery",
+      "scale": "where((role==2 and dm==1) or (role==0 and not cut and dl==1 and not reserve),0,where(role==1,1,2))"
+    },
+    {
+      "name": "ore_turn",
+      "scale": "where(pick,2,1)"
+    },
+    {
+      "name": "bench_launch",
+      "scale": "where(slowM or not fReady,2,1)"
+    },
+    {
+      "name": "forge_lane",
+      "scale": "where(reserve and not cut and not wood and fc and not fw,0,where(dt==1,2,1))"
+    },
+    {
+      "name": "donor_yield",
+      "scale": "2"
+    }
+  ]
+}

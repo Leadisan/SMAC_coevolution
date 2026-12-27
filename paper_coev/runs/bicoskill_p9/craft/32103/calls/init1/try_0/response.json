@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Only 484 of 1,000 upgrades led to mining. Miner 855 repeatedly faced iron without harvesting. Another 265 deliveries failed, including 267 with both materials. All 149 overlapping wood transfers lost. Win 360 combined separate wood assignments with timely forge arrival.",
+  "invent": [
+    {
+      "features": [
+        "where(faceM,2*(a==do)-1,sign(mx)*((a==right)-(a==left))+sign(my)*((a==down)-(a==up)))",
+        "(a==left)*mleft+(a==right)*mright+(a==up)*mup+(a==down)*mdown",
+        "by==(a==down)-(a==up) and bx==(a==right)-(a==left)",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win",
+      "name": "iron_extraction",
+      "purpose": "Approach iron after upgrading, avoid blocked moves and harvest immediately when facing it.",
+      "reward": "n_mi-(faceM and not n_mi)",
+      "success": "n_mi==1"
+    },
+    {
+      "features": [
+        "(not wood and not cut)*where(faceL,2*(a==do)-1,sign(lx)*((a==right)-(a==left))+sign(ly)*((a==down)-(a==up)))",
+        "(wood or cut)*(dt-max(0,max(abs(ty+(a==up)-(a==down)),abs(uy+(a==up)-(a==down)))-1)-max(0,max(abs(tx+(a==left)-(a==right)),abs(ux+(a==left)-(a==right)))-1))",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown",
+        "(ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left))"
+      ],
+      "gate": "role==0 and not win",
+      "name": "warrior_navigation",
+      "purpose": "Harvest necessary wood, then approach the intersection of both stations while trades proceed.",
+      "reward": "n_cut-cut+n_win",
+      "success": "n_near and n_wood and n_iron and t<17"
+    },
+    {
+      "features": [
+        "(a==giveM)*where(fw and wQty==1,-1,1)",
+        "(a==askW)*(cut and not wood)",
+        "(a==askI)*where(wood and pick,1,-1)",
+        "(a==askI)*mi*wood"
+      ],
+      "gate": "role==0 and not win and (wood or cut)",
+      "name": "wood_allocation",
+      "purpose": "Let the warrior supply an uncovered miner, defer to a loaded forager and time replacement wood and iron requests.",
+      "reward": "where(not mw and n_mw,where(n_mwQty>1,-1,1),(cut and not wood and n_wood) or (not iron and n_iron))",
+      "success": "mwQty==0 and n_mwQty==1 and (n_wood or n_fw or not n_cut or not n_fc)"
+    }
+  ],
+  "prediction": "Mining per upgrade should exceed 48.4% and sword completion exceed 16.6%. When both suppliers hold wood, expect fewer duplicate transfers but more requests still unfilled one tick later. Faster mining should expose more failures reaching the forge.",
+  "priority": [],
+  "revise_gate": [],
+  "route": []
+}

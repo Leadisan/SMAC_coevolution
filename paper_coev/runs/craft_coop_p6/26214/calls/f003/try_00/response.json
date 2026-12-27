@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Only warm-start outcomes are available. Greedy teams delivered 870 irons but forged 375 swords. All 375 timely arrivals with materials won. Traces 908 and 239 oscillate after delivery, while 113 completes the return. Prior donor coordination and routing should open earlier forge arrivals. Exploit that opportunity by choosing a favorable tree approach, holding forge position and overlapping requests with transfers. A slow miner can also move before upgrading across a cooldown. The main risk is delaying an upgrade without gaining useful movement.",
+  "invent": [
+    {
+      "features": [
+        "((a==1)*(lx<0)+(a==2)*(lx>0))*sign(lx*(tx+ux))+((a==3)*(ly<0)+(a==4)*(ly>0))*sign(ly*(ty+uy))",
+        "(dl>2)*((a==1)*(lx==-1)+(a==2)*(lx==1)+(a==3)*(ly==-1)+(a==4)*(ly==1))"
+      ],
+      "gate": "role==0 and not reserve and not cut and lx!=0 and ly!=0",
+      "name": "return_side",
+      "purpose": "Choose between tree approaches that preserve a short return to the forge and allow a straight final approach.",
+      "reward": "-1*(n_dl<dl)*(n_dt>dt)",
+      "success": "n_dl<dl and n_dt<dt"
+    },
+    {
+      "features": [
+        "where(role==0,((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy),((a==2)-(a==1)==bx and (a==4)-(a==3)==by))",
+        "(role==0)*reserve*((a==2)-(a==1)==lx)*((a==4)-(a==3)==ly)"
+      ],
+      "gate": "(role==0 and not cut and not win) or (role==2 and not mi and not iron and (not pick or mMove))",
+      "name": "solid_obstacles",
+      "purpose": "Avoid stations on harvest routes and the remaining warrior tree when using reserve wood. Preserve useful turns toward harvest targets.",
+      "reward": "-1*(a>=1 and a<=4)*where(role==0,n_tx==tx and n_ty==ty and not n_faceL,n_bx==bx and n_by==by and not n_faceM)",
+      "success": "where(role==0,where(reserve,n_dt<dt,n_dl<dl),n_dm<dm)"
+    },
+    {
+      "features": [
+        "(a==1)*(max(tx,ux)==1)+(a==2)*(min(tx,ux)==-1)+(a==3)*(max(ty,uy)==1)+(a==4)*(min(ty,uy)==-1)",
+        "(a==0)*(not wood or not iron)*(reqW or reqI)",
+        "(a==9)*wood*iron"
+      ],
+      "gate": "role==0 and near and (cut or reserve) and not win",
+      "name": "forge_hold",
+      "purpose": "Keep both stations in reach during remote exchanges while allowing requests, safe movement and immediate forging.",
+      "reward": "n_win-(1-n_near)",
+      "success": "n_near and ((not iron and n_iron) or (not wood and n_wood))"
+    }
+  ],
+  "prediction": "After round 3, at least 60% of greedy iron deliveries on 1024 comparable fresh layouts will convert to swords, versus 375/870 at warm start.",
+  "revise": [
+    {
+      "gate": "role==2 and bench and not pick and ((reqM and not mw) or (mw and slowM and (t==1 or t==4 or t==7 or t==10 or t==13)))",
+      "name": "bench_position",
+      "reward": "where(n_pick,0,where(mw,where(n_bench and (n_dm<dm or (n_faceM and not faceM)),1,-1),where(n_bench,dm-n_dm+n_faceM-faceM,-1)))"
+    },
+    {
+      "gate": "role==0 and (mw or pick) and not win and (not wood or not iron)",
+      "name": "transfer_timing",
+      "reward": "where((not wood and n_wood and not iron and n_reqI) or (not iron and n_iron and not wood and (cut or reserve) and n_reqW),1,-1*(not n_win)*(n_mi or (n_fw and not n_wood and (n_cut or reserve)))*(not ((n_mi and n_reqI) or (n_fw and n_reqW and not n_wood))))"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve and dl>1 and ((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright)) or ((lx==0 or ly==0) and ((abs(tx)+abs(ty)==1 and tx*lx+ty*ly>0) or (abs(ux)+abs(uy)==1 and ux*lx+uy*ly>0))))) or (role==1 and fReady and not fc and df>1 and ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))) or (role==2 and pick and not mi and not iron and mMove and dm>1 and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)) or ((mx==0 or my==0) and abs(bx)+abs(by)==1 and bx*mx+by*my>0)))",
+      "name": "wall_detour",
+      "reward": "-1*(a>=1 and a<=4)*where(role==0,n_dl==dl,where(role==1,n_df==df,n_dm==dm))"
+    }
+  ]
+}

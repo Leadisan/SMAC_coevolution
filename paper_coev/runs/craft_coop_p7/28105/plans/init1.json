@@ -1,0 +1,99 @@
+{
+  "diagnosis": "Greedy wins 235/1024 versus 101 exploring. Upgrades are reliable (1012), opening two larger opportunities: 321 stop before mining and 369 receive iron without finishing. Traces 171 and 42 repeat blocked moves, while 408 oscillates outside forge range. Successful 796 and 782 position the warrior before delivery. All 110 overlapping supplies lose, including 520. Preserve both successful supply orders and final forging (235/235), while learning obstacle avoidance, earlier positioning and exclusive supply.",
+  "invent": [
+    {
+      "features": [
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "a>=1 and a<=4 and role==0 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))",
+        "a>=1 and a<=4 and role==2 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "(role==0 and not win) or (role==1 and fReady and not fc) or (role==2 and mMove and not mi)",
+      "name": "obstacle_escape",
+      "purpose": "Teach all movers to reject walls, station collisions and immediate reversals while preserving useful facing turns.",
+      "reward": "-(a>=1 and a<=4 and where(role==0,n_dl==dl and (cut or faceL or not n_faceL),where(role==1,n_df==df and (faceF or not n_faceF),n_dm==dm and (faceM or not n_faceM))))",
+      "success": "a>=1 and a<=4 and where(role==0,n_dl!=dl,where(role==1,n_df!=df,n_dm!=dm))"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)",
+        "a==5 and faceL",
+        "dl==1 and not faceL and ((a==2)-(a==1))*lx+((a==4)-(a==3))*ly>0"
+      ],
+      "gate": "role==0 and not cut and (not reserve or (not wood and not fw and (fc or (slowF and dl<=2))))",
+      "name": "local_timber",
+      "purpose": "Secure the warrior's essential tree early. With reserve, allow direct forge travel unless replacement wood is unavailable or a delayed forager makes nearby timber attractive.",
+      "reward": "dl-n_dl+n_cut",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "a==6 and not mw and not reqM",
+        "a==11 and bench and mw",
+        "(a==1 and bx<-1) or (a==2 and bx>1) or (a==3 and by<-1) or (a==4 and by>1)",
+        "bench and not mw and abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0",
+        "a==0 and bench and reqM and not mw"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_staging",
+      "purpose": "Request wood early and exploit waiting time to approach iron without losing upgrade access, especially before movement cooldowns begin.",
+      "reward": "db-n_db+n_pick",
+      "success": "not pick and n_pick"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)",
+        "dm==1 and not faceM and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0",
+        "a==5 and faceM",
+        "a==0 and mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron",
+      "name": "ore_approach",
+      "purpose": "Convert upgrades into mining quickly, using available movement ticks and turning into adjacent ore.",
+      "reward": "dm-n_dm+n_mi",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)",
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "near and a>=1 and a<=4",
+        "near and a==0 and (wood or reqW) and (iron or reqI)",
+        "a==9 and near and iron and wood"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or (not fc and (not slowF or dl>2)))))",
+      "name": "forge_position",
+      "purpose": "Move toward the intersection of both station neighborhoods before iron arrives, sidestep aligned stations and retain a usable position.",
+      "reward": "dt-n_dt",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 and fw,-1,1)",
+        "role==1 and a==8 and reqW and wood",
+        "role==0 and a==10 and (not fReady or reserve)"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "exclusive_supply",
+      "purpose": "Prefer the ready forager when both can supply the miner. Let the warrior send immediately when the forager lacks wood, including reserve and delay cases.",
+      "reward": "where(role==0,where(n_mwQty>1,-1,n_mwQty==1),a==10 and n_mwQty==1)",
+      "success": "mwQty==0 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (fw or not fc)",
+        "(a==7)*where((mi or (pick and dm<=4-slowM)) and (wood or (not cut and not reserve) or (fw and reqW)),1,-1)",
+        "a==7 and reqW and not wood and not fw and (cut or reserve)",
+        "a==7 and mi and not iron"
+      ],
+      "gate": "role==0 and not win and (mw or pick)",
+      "name": "request_handover",
+      "purpose": "Replenish spent warrior wood and time the iron request to survive until mining, preserving an outstanding wood request when needed.",
+      "reward": "not mi and n_mi and n_reqI",
+      "success": "not iron and n_iron and n_wood and t<17"
+    }
+  ],
+  "prediction": "After three batches, greedy completion should exceed 300/1024 on fresh comparable layouts. Better navigation should convert more delivered iron into swords. Regression is possible if the warrior yields wood too often when the forager is delayed, postponing the pick upgrade.",
+  "priority": [],
+  "route": []
+}

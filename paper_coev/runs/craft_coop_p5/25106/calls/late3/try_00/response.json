@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Greedy swords rose 325\u2192467 and mines 544\u2192667. All 667 mines delivered and all 467 timely forge opportunities converted. Navigation now limits further gains: 343 greedy and 452 sampled episodes stop after upgrade. Miner 806 repeatedly pushes right, 962 oscillates, and warrior 624 stalls despite delivery. Earlier mining also exposes wasted wood: 132 overlapping donations, zero wins, and 130 deliveries without warrior wood. Successful 652 and 829 demonstrate both valid donor orders. Preserve both, resolve simultaneous readiness, and improve obstacle handling. Capability-shift outcomes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(a==1)*(mx<0)+(a==2)*(mx>0)-2*((a==1)*mleft+(a==2)*mright)+(a==3 or a==4)*((mx<0 and mleft) or (mx>0 and mright) or (by==0 and abs(bx)==1 and bx*mx>0))",
+        "(a==3)*(my<0)+(a==4)*(my>0)-2*((a==3)*mup+(a==4)*mdown)+(a==1 or a==2)*((my<0 and mup) or (my>0 and mdown) or (bx==0 and abs(by)==1 and by*my>0))",
+        "(a==1 and mx<0 and not mleft and prev!=2) or (a==2 and mx>0 and not mright and prev!=1) or (a==3 and my<0 and not mup and prev!=4) or (a==4 and my>0 and not mdown and prev!=3)",
+        "(abs(mx)>abs(my))*((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright))+(abs(my)>abs(mx))*((a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1",
+      "name": "ore_detour",
+      "purpose": "Learn clear approaches and perpendicular escapes around walls or the bench. Avoid immediately undoing a useful sidestep. Save scarce movement ticks when slowM is active.",
+      "reward": "-0.65*(dm==n_dm)-0.25*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "n_dm<dm and not n_mi"
+    },
+    {
+      "features": [
+        "where((a==10)!=fw,1,-1)",
+        "fw*((a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1))",
+        "fw*(a==0)*near"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "wood_priority",
+      "purpose": "Transfer the warrior's ordinary dispatch learning to simultaneous readiness. Keep the warrior's log when the forager can send now, including with reserve. Dispatch immediately if the forager is delayed.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "(a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)-2*((a==1)*wleft+(a==2)*wright)+(a==3 or a==4)*((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright) or (ty==0 and uy==0))",
+        "(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1)-2*((a==3)*wup+(a==4)*wdown)+(a==1 or a==2)*((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown) or (tx==0 and ux==0))",
+        "(a==1 and min(tx,ux)<-1 and not wleft and prev!=2) or (a==2 and max(tx,ux)>1 and not wright and prev!=1) or (a==3 and min(ty,uy)<-1 and not wup and prev!=4) or (a==4 and max(ty,uy)>1 and not wdown and prev!=3)"
+      ],
+      "gate": "role==0 and not near and not win and (cut or reserve) and (wood or fw or not fc)",
+      "name": "forge_detour",
+      "purpose": "Route around blocked approaches while mining proceeds. Exploit the spare to begin travel before harvesting and retain the existing terminal policy.",
+      "reward": "-0.55*(a>=1 and a<=4 and ty==n_ty and tx==n_tx)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "where(role==0,(a==1)*(lx<0)+(a==2)*(lx>0)-2*((a==1)*wleft+(a==2)*wright)+(a==3 or a==4)*((lx<0 and wleft) or (lx>0 and wright)),(a==1)*(fx<0)+(a==2)*(fx>0)-2*((a==1)*fleft+(a==2)*fright)+(a==3 or a==4)*((fx<0 and fleft) or (fx>0 and fright)))",
+        "where(role==0,(a==3)*(ly<0)+(a==4)*(ly>0)-2*((a==3)*wup+(a==4)*wdown)+(a==1 or a==2)*((ly<0 and wup) or (ly>0 and wdown)),(a==3)*(fy<0)+(a==4)*(fy>0)-2*((a==3)*fup+(a==4)*fdown)+(a==1 or a==2)*((fy<0 and fup) or (fy>0 and fdown)))"
+      ],
+      "gate": "(role==0 and not cut and dl>1 and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and not fc and df>1)",
+      "name": "tree_detour",
+      "purpose": "Recover blocked harvest routes such as 136 and 277. Preserve adjacent facing and harvesting, and start the forager only when ready.",
+      "reward": "-0.55*(a>=1 and a<=4)*where(role==0,dl==n_dl,df==n_df)",
+      "success": "where(role==0,n_dl==1,n_df==1)"
+    }
+  ],
+  "prediction": "After round 3, greedy play will complete at least 550 swords within 18 ticks on 1024 fresh standard layouts, versus 467 currently.",
+  "revise": [
+    {
+      "gate": "role<2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "first_available_donor",
+      "reward": "where(role==0 and fw,where(a==10,-1,where(n_mwQty==1,1,0)),where(a==10 and n_mw,0.8+0.2*bench,-0.25))"
+    },
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_position",
+      "reward": "where(n_pick,1,0.45*(db-n_db)+0.2*(dm-n_dm)-0.45*(bench and not n_bench)-0.2*(not n_mw and not n_reqM)-0.35*(mw and bench))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "return_to_forge",
+      "reward": "where(n_win,1,0.35*(dt-n_dt)+0.3*(n_near-near))"
+    }
+  ]
+}

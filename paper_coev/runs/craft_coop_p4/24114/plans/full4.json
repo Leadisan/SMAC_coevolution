@@ -1,0 +1,72 @@
+{
+  "diagnosis": "Greedy wins rose from 816 to 934. All 1024 upgraded and all 934 timely forge opportunities succeeded. Of 90 losses, 71 missed mining by t=15 and 46 received iron on t=17. Miners 491 and 961 approached through a diagonal, costing a facing move across cooldown. Bench positioning succeeded 480 times in exploration but zero times greedily. Warriors 803 and 960 repeatedly targeted occupied station tiles. Preserve the successful supply routing in 349 and 775, including its reserve and readiness branches.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and mx<0 and not mleft and (dm==1 or (bx<=0 and by!=0))) or (a==2 and mx>0 and not mright and (dm==1 or (bx>=0 and by!=0))) or (a==3 and my<0 and not mup and (dm==1 or (by<=0 and bx!=0))) or (a==4 and my>0 and not mdown and (dm==1 or (by>=0 and bx!=0))))-1",
+        "2*(a==0)-1"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM and not win and ((mx<0 and not mleft and (dm==1 or (bx<=0 and by!=0))) or (mx>0 and not mright and (dm==1 or (bx>=0 and by!=0))) or (my<0 and not mup and (dm==1 or (by<=0 and bx!=0))) or (my>0 and not mdown and (dm==1 or (by>=0 and bx!=0))))",
+      "name": "bench_advance",
+      "purpose": "Use wood-request waiting time for a safe approach or facing turn, especially before slow movement begins.",
+      "reward": "-0.65*(a==0)",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "2*((a==1 and mx== -1) or (a==2 and mx==1) or (a==3 and my== -1) or (a==4 and my==1))-1",
+        "2*(((a==1 or a==2) and abs(mx)==1) or ((a==3 or a==4) and abs(my)==1))-1"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not win and dm==3 and abs(mx*my)==2 and ((abs(mx)==1 and (bx!=mx or by!=0) and where(mx<0,not mleft,not mright)) or (abs(my)==1 and (by!=my or bx!=0) and where(my<0,not mup,not mdown)))",
+      "name": "ore_alignment",
+      "purpose": "Clear the shorter axis at distance three so the final approach also faces the deposit. Save a movement tick before mining and delivery.",
+      "reward": "where(n_dm==2 and n_mx*n_my==0,0.55,-1)",
+      "success": "n_dm==2 and n_mx*n_my==0"
+    },
+    {
+      "features": [
+        "2*where(role==0,(a==1 and lx== -1) or (a==2 and lx==1) or (a==3 and ly== -1) or (a==4 and ly==1),(a==1 and fx== -1) or (a==2 and fx==1) or (a==3 and fy== -1) or (a==4 and fy==1))-1"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and dl==3 and abs(lx*ly)==2 and ((abs(lx)==1 and (tx!=lx or ty!=0) and (ux!=lx or uy!=0) and where(lx<0,not wleft,not wright)) or (abs(ly)==1 and (ty!=ly or tx!=0) and (uy!=ly or ux!=0) and where(ly<0,not wup,not wdown)))) or (role==1 and fReady and not fc and df==3 and abs(fx*fy)==2 and ((abs(fx)==1 and where(fx<0,not fleft,not fright)) or (abs(fy)==1 and where(fy<0,not fup,not fdown)))))",
+      "name": "tree_alignment",
+      "purpose": "Save a facing turn on unobstructed tree approaches. Earlier warrior harvest can advance the pick upgrade, while earlier forager harvest permits either supply route.",
+      "reward": "-0.65*where(role==0,abs(n_lx*n_ly)==1,abs(n_fx*n_fy)==1)",
+      "success": "where(role==0,n_dl==2 and n_lx*n_ly==0,n_df==2 and n_fx*n_fy==0)"
+    },
+    {
+      "features": [
+        "2*(((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)))-1",
+        "((a==1 or a==2) and ((tx==(a==2)-(a==1) and ty*ly>0 and abs(ty)<=abs(ly)) or (ux==(a==2)-(a==1) and uy*ly>0 and abs(uy)<=abs(ly)))) or ((a==3 or a==4) and ((ty==(a==4)-(a==3) and tx*lx>0 and abs(tx)<=abs(lx)) or (uy==(a==4)-(a==3) and ux*lx>0 and abs(ux)<=abs(lx))))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not win and dl>1",
+      "name": "station_clearance",
+      "purpose": "Give the warrior a clear treeward move and distinguish sidesteps that enter another station's path. Combine with existing tree detours when the direct route is occupied.",
+      "reward": "0",
+      "success": "n_dl<dl"
+    },
+    {
+      "features": [
+        "2*(a==prev)-1",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve) and (wood or reqW) and (not wood or not pick or iron or reqI) and not (wood and reqM and not mw and not pick and not fw) and ((ty==0 and uy==0 and ((prev==3 and not wup) or (prev==4 and not wdown))) or (tx==0 and ux==0 and ((prev==1 and not wleft) or (prev==2 and not wright))))",
+      "name": "forge_crossing",
+      "purpose": "Continue an open sidestep across the station line to escape reversals like warrior 1016's after delivery.",
+      "reward": "-0.55*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "a==prev and (n_ty!=ty or n_tx!=tx)"
+    }
+  ],
+  "prediction": "After four batches, at least 970 of 1024 fresh greedy episodes will mine by t=15, up from 953.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and mMove and dm>1 and not mi and not iron and not win and not (dm==3 and abs(mx*my)==2)",
+      "name": "ore_bypass",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and not win and (reserve or cut or wood or dl<=1 or ((abs(tx)+abs(ty)!=1 or tx*lx+ty*ly<=0) and (abs(ux)+abs(uy)!=1 or ux*lx+uy*ly<=0)))",
+      "name": "warrior_sequence",
+      "reward": "where(n_win,1,where(a==10,where(n_mwQty==1,1,-1),where(not reserve and not cut,where(n_cut,1,0.4*(dl-n_dl)+0.6*(n_faceL-faceL)),0.5*(dt-n_dt)+0.5*where(wood,pick*((n_reqI or n_iron)-(reqI or iron)),(n_reqW or n_wood)-reqW))))"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "diagnosis": "opening_linkup drove rear linkup (+5 wins, +9 w2_4p) but pushed forward leads east/atk, causing 0/8 stalker_far and 2/8 zealot_far w2_4p. Meanwhile 7/16 w2_4p games lost in Wave 2 as focus_fire under-prioritized the enemy Colossus with minimal flips.",
+  "invent": [
+    {
+      "features": [
+        "-dx",
+        "where(foes > 0, -approach, 0)",
+        "-atk",
+        "where(friends >= 2 and abs(ay) > 0.10, dy * sign(ay), 0)"
+      ],
+      "gate": "lead == 1 and t < 15 and ecol == 0 and x > 0.14 and (friends <= 1 or ax < -0.25)",
+      "name": "forward_pullback",
+      "purpose": "Pull isolated forward units west to link up with rear allies before engaging Wave 1.",
+      "reward": "max(-1, min(1, -0.65 * dx - 0.35 * where(foes > 0, approach, 0) - 0.55 * atk - where(a == 1, 0.35, 0) + 0.2 * where(friends >= 2 and abs(ay) > 0.10, dy * sign(ay), 0)))"
+    },
+    {
+      "features": [
+        "where(atk == 1, tcol, 0)",
+        "where(atk == 1, 0.25 * focus, 0)",
+        "where(shoot == 0 and ((stalker == 1 and dist > 0.62) or (zealot == 1 and dist > 0.24) or (colossus == 1 and dist > 0.75)), approach, 0)",
+        "where(clump >= 1 and abs(ay) > 0.04, -dy * sign(ay), where(clump >= 1 and abs(ax) > 0.04, -dx * sign(ax), 0))"
+      ],
+      "gate": "ecol > 0 and foes > 0",
+      "name": "anti_colossus",
+      "purpose": "Focus fire on Wave-2 enemy Colossus, close into weapon range, and spread against splash.",
+      "reward": "max(-1, min(1, where(atk == 1, where(tcol == 1, 0.75, where(th + ts <= 0.30, 0.50, 0.25)) + 0.06 * focus, where(shoot == 0 and ((stalker == 1 and dist > 0.62) or (zealot == 1 and dist > 0.24) or (colossus == 1 and dist > 0.75)), 0.55 * approach + 0.25 * where(clump >= 1 and abs(ay) > 0.04, -dy * sign(ay), where(clump >= 1 and abs(ax) > 0.04, -dx * sign(ax), 0)) - where(a == 1, 0.25, 0), where(clump >= 1, 0.30 * where(abs(ay) > 0.04, -dy * sign(ay), where(abs(ax) > 0.04, -dx * sign(ax), 0)), 0) - where(shoot > 0, 0.35, 0) - where(a == 1, 0.15, 0)))))"
+    }
+  ],
+  "prediction": "Splitting opening_linkup to rear-only and adding dedicated forward_pullback will double closing speed, lifting far w2_4p and preserved HP. Gating focus_fire off for ecol>0 and adding anti_colossus will raise col_atk and splash spread, converting Wave-2 reaches into wins.",
+  "revise_gate": [
+    {
+      "gate": "lead == 0 and t < 24 and ecol == 0 and (foes == 0 or (shoot == 0 and ex > 0.08 and ((stalker == 1 and dist > 0.62) or (zealot == 1 and dist > 0.24) or (colossus == 1 and dist > 0.75))))",
+      "name": "opening_linkup"
+    },
+    {
+      "gate": "foes > 0 and ecol == 0 and not (lead == 1 and t < 15 and x > 0.14 and (friends <= 1 or ax < -0.25))",
+      "name": "focus_fire"
+    }
+  ],
+  "route": [
+    {
+      "name": "opening_linkup",
+      "scale": "where(foes == 0, 1.25, 0.9)"
+    },
+    {
+      "name": "focus_fire",
+      "scale": "1.35"
+    }
+  ]
+}

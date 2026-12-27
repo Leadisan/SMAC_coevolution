@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Greedy iron delivery reached 1024/1024, opening a clear opportunity to conserve forge wood. Simultaneous donations rose to 168, accounting for 168 of 199 losses. Traces 676 and 293 strand both wood units on the miner. Warrior-only donations won 668/674, including 407. Reverse the unsuccessful tie convention and stagger simultaneous harvests. Exploring 308 also shows wasted wood requests after forager depletion. The main risk is delaying the pick if the forager yields and the warrior hesitates.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==where(role==0,10,where(fw,where(wood,0,10),where(faceL and not cut and not wood,0,5))))-1",
+        "role==1 and ((fw and wood) or (not fw and faceL and not cut and not wood)) and a==0",
+        "role==0 and fw and a==10"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fReady and (fw or (faceF and not fc))))",
+      "name": "warrior_priority",
+      "purpose": "Use warrior wood first when both suppliers are ready. Teach the forager to pause one tick when both trees are about to be cut, then replenish the warrior. Preserve immediate forager supply when ahead.",
+      "reward": "where(role==0,where(a==10,n_mwQty==1,-1),where(fw,where(wood,where(a==0,n_mwQty==1,-1),where(a==10,n_mwQty==1,-1)),where(faceL and not cut and not wood,where(a==0,n_cut,-1),n_fc-1)))",
+      "success": "n_mwQty==1 and (n_wood or n_fw or not n_fc or not n_cut)"
+    },
+    {
+      "features": [
+        "a==6 or a==0",
+        "where(faceL,2*(a==5)-1,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))",
+        "(mi and not iron and not reqI)*(a==7)"
+      ],
+      "gate": "role==0 and fc and not fw and not wood and not cut and (mw or pick) and not win",
+      "name": "remaining_tree",
+      "purpose": "Commit the warrior to the remaining tree after the forager supplies the pick. Stop requesting exhausted wood and preserve timely iron requests.",
+      "reward": "-1*(a==6 or a==0 or (a==7 and t<7 and not mi))",
+      "success": "n_cut and n_wood"
+    },
+    {
+      "features": [
+        "where(role==0,(a==1 and lx==-1 and not wleft) or (a==2 and lx==1 and not wright) or (a==3 and ly==-1 and not wup) or (a==4 and ly==1 and not wdown),(a==1 and mx==-1 and not mleft) or (a==2 and mx==1 and not mright) or (a==3 and my==-1 and not mup) or (a==4 and my==1 and not mdown))"
+      ],
+      "gate": "(role==0 and not cut and not reserve and dl>2 and min(abs(lx),abs(ly))==1) or (role==2 and pick and not mi and mMove and dm>2 and min(abs(mx),abs(my))==1)",
+      "name": "straight_approach",
+      "purpose": "Clear the shorter offset before the final approach to a resource. Arrive facing it without an extra turn, especially when miner moves are limited.",
+      "reward": "-1*where(role==0,n_dl==2 and n_lx!=0 and n_ly!=0,n_dm==2 and n_mx!=0 and n_my!=0)",
+      "success": "where(role==0,n_dl<dl and (n_lx==0 or n_ly==0),n_dm<dm and (n_mx==0 or n_my==0))"
+    }
+  ],
+  "prediction": "After round 3, fewer than 110 of 1024 fresh greedy plays with the measured capability mix will have simultaneous wood donations, down from 168.",
+  "revise": [
+    {
+      "gate": "0",
+      "name": "contested_wood",
+      "reward": "0"
+    },
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "where(a==10,n_mwQty==1,-1)"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve) and not (wood and reqM and not mw and not pick)",
+      "name": "forge_route",
+      "reward": "dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)+n_win"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve and not (wood and reqM and not mw and not pick)) or (role==1 and fReady and not fc and not (faceF and faceL and not cut and not wood and reqM and not mw and not pick)) or (role==2 and pick and not mi and (mMove or faceM))",
+      "name": "harvest_alignment",
+      "reward": "where(role==0,dl-n_dl+n_faceL-faceL+2*n_cut,where(role==1,df-n_df+n_faceF-faceF+2*n_fc,dm-n_dm+n_faceM-faceM+2*n_mi))"
+    }
+  ]
+}

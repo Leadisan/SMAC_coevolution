@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Greedy won 783/1024, with 74 failures already holding both materials by tick nine. In 830 the warrior successfully switched requests during stone delivery. Keep that timing and immediate crafting. In 827 the miner and in 588 the forager repeatedly pressed down despite a down wall. Exploring 571 obtained both materials on tick five but reached the table on tick ten. Execute an open sidestep when blocked. Train detours by removing the penalty for necessary sideways movement and penalizing collisions and returns to blocked approaches.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown)",
+        "fx==0 and where(fy<0,fup,fdown) and ((a==1 and not fleft) or (a==2 and not fright))",
+        "fy==0 and where(fx<0,fleft,fright) and ((a==3 and not fup) or (a==4 and not fdown))",
+        "a==prev and ((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==1 and fx< -abs(fy)) or (a==2 and fx>abs(fy)) or (a==3 and fy< -abs(fx)) or (a==4 and fy>abs(fx))"
+      ],
+      "gate": "role==1 and not win and not wood and not fw and df>1 and t<=6",
+      "name": "forager_detour",
+      "purpose": "Take an open side route around a blocked tree approach and avoid immediately undoing it.",
+      "reward": "-0.65*(n_df==df)+0.3*(n_df>df and (fx==0 or where(fx<0,fleft,fright)) and (fy==0 or where(fy<0,fup,fdown)))-0.45*(n_df<df and n_df>1 and (n_fx==0 or where(n_fx<0,n_fleft,n_fright)) and (n_fy==0 or where(n_fy<0,n_fup,n_fdown)))",
+      "success": "(fx==0 and where(fy<0,fup,fdown) and n_fx!=0) or (fy==0 and where(fx<0,fleft,fright) and n_fy!=0)"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)",
+        "mx==0 and where(my<0,mup,mdown) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and where(mx<0,mleft,mright) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "a==prev and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==1 and mx< -abs(my)) or (a==2 and mx>abs(my)) or (a==3 and my< -abs(mx)) or (a==4 and my>abs(mx))"
+      ],
+      "gate": "role==2 and not win and not stone and not ms and dm>1 and t<=6",
+      "name": "miner_detour",
+      "purpose": "Escape blocked stone approaches early enough to harvest by tick eight.",
+      "reward": "-0.65*(n_dm==dm)+0.3*(n_dm>dm and (mx==0 or where(mx<0,mleft,mright)) and (my==0 or where(my<0,mup,mdown)))-0.45*(n_dm<dm and n_dm>1 and (n_mx==0 or where(n_mx<0,n_mleft,n_mright)) and (n_my==0 or where(n_my<0,n_mup,n_mdown)))",
+      "success": "(mx==0 and where(my<0,mup,mdown) and n_mx!=0) or (my==0 and where(mx<0,mleft,mright) and n_my!=0)"
+    },
+    {
+      "features": [
+        "(a==1 and tx< -1 and not wleft and (cut or lx!=-1 or ly!=0)) or (a==2 and tx>1 and not wright and (cut or lx!=1 or ly!=0)) or (a==3 and ty< -1 and not wup and (cut or ly!=-1 or lx!=0)) or (a==4 and ty>1 and not wdown and (cut or ly!=1 or lx!=0))",
+        "(a==1 and tx>=-1 and tx<=0 and not wleft) or (a==2 and tx>=0 and tx<=1 and not wright) or (a==3 and ty>=-1 and ty<=0 and not wup) or (a==4 and ty>=0 and ty<=1 and not wdown)",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "not cut and dl==1 and ((a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "wood and stone and a>=1 and a<=4",
+        "a==5 and faceL and not cut"
+      ],
+      "gate": "role==0 and not win and not near and t<=8",
+      "name": "table_bypass",
+      "purpose": "Use open approaches and sideways moves around walls or the intact local tree while deliveries proceed.",
+      "reward": "0",
+      "success": "n_near or (n_dt==dt and (n_tx!=tx or n_ty!=ty) and ((tx< -1 and wleft) or (tx>1 and wright) or (ty< -1 and wup) or (ty>1 and wdown)))"
+    }
+  ],
+  "prediction": "After round 4, at least 820 of 1024 fresh greedy episodes will craft by tick ten.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and t<=8 and not (near and wood and stone)",
+      "name": "table_and_local_wood",
+      "reward": "0.35*(not cut and n_cut and not wood)-0.4*(near and not n_near)-0.75*(not near and a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (n_faceL and not faceL and not cut))-0.15*(not near and n_dt>dt)"
+    }
+  ]
+}

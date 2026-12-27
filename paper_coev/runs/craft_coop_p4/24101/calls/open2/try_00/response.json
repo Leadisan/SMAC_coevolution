@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Round 0 has no wins and no measured results for the existing skills. Greedy play converted 709 wood receipts into 707 upgrades but mined nothing. Traces 642 and 471 repeat blocked moves, while 114 reverses repeatedly after upgrading. Both exploratory iron deliveries arrived at tick 17 without warrior wood. Reliable upgrades make advance facing valuable, especially before miner cooldowns. Forager dispatch also opens a chance to order iron on the same tick replacement wood arrives. Existing order incentives oppose that combination.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),where(role==1,(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)))",
+        "a>=1 and a<=4 and ((role==0 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))) or (role==2 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==2)-(a==1))*sign(where(role==0,lx,where(role==1,fx,mx)))+((a==4)-(a==3))*sign(where(role==0,ly,where(role==1,fy,my)))"
+      ],
+      "gate": "(role==0 and not cut and not reserve and dl>1) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and not mi and mMove and dm>1)",
+      "name": "Obstacle recovery",
+      "purpose": "Teach all three harvesters to avoid blocked steps and immediate reversals while approaching resources.",
+      "reward": "where(a>=1 and a<=4 and where(role==0,n_dl==dl,where(role==1,n_df==df,n_dm==dm)),-1,0)",
+      "success": "a>=1 and a<=4 and where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm))"
+    },
+    {
+      "features": [
+        "2*where(where(role==0,faceL,where(role==1,faceF,faceM)),a==5,((a==2)-(a==1))*where(role==0,lx,where(role==1,fx,mx))+((a==4)-(a==3))*where(role==0,ly,where(role==1,fy,my))==1)-1"
+      ],
+      "gate": "(role==0 and not cut and not reserve and dl==1) or (role==1 and fReady and not fc and df==1) or (role==2 and not mi and not iron and dm==1 and ((pick and (mMove or faceM)) or (not pick and bench and reqM and not mw and not faceM)))",
+      "name": "Turn and harvest",
+      "purpose": "Reward the final facing turn that distance shaping misses. Let the miner face adjacent iron while waiting for wood and mine during cooldown.",
+      "reward": "where(where(role==0,n_cut or (not faceL and n_faceL),where(role==1,n_fc or (not faceF and n_faceF),n_mi or (not faceM and n_faceM))),1,-1)",
+      "success": "where(role==0,not faceL and n_faceL,where(role==1,not faceF and n_faceF,not faceM and n_faceM))"
+    },
+    {
+      "features": [
+        "2*where(wood and iron,a==9,where(not mw and not pick,a==10,where(not wood and not reqW,a==6,a==7)))-1",
+        "a==7 and reqW and fw and not wood",
+        "a==9 or (a==10 and reserve and not fw)"
+      ],
+      "gate": "role==0 and not win and ((near and wood and iron) or (wood and reqM and not fw and not mw and not pick) or ((mw or pick) and ((not wood and (cut or reserve) and not reqW and (fw or not fc)) or (not iron and not reqI and (mi or t>=6 or (pick and dm<=2)) and (wood or (reqW and fw and (near or mi)))))))",
+      "name": "Warrior action priority",
+      "purpose": "Prioritize a needed transfer, replacement order, iron order or forge over movement. Combine replacement receipt with an iron order when the forager is ready.",
+      "reward": "where(n_win or (a==10 and not mw and not pick and n_mw) or (a==6 and not wood and not reqW and n_reqW) or (a==7 and (mw or pick) and not iron and n_wood and n_reqI),1,-1)",
+      "success": "a==7 and not wood and n_wood and n_reqI"
+    }
+  ],
+  "prediction": "After four more PPO batches, at least 64 of 1024 fresh greedy episodes will deliver iron by tick 16 with warrior wood available.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (reqW and fw and not wood and (mw or pick))",
+      "name": "Wood allocation and orders",
+      "reward": "where(n_win or (a==10 and not fw and not mw and not pick and n_mw) or (a==6 and not wood and (reserve or cut) and (mw or pick) and (fw or not fc) and n_reqW) or (a==7 and wood and (mi or ((mw or pick) and t>=6) or (pick and dm<=2)) and n_reqI),1,where(a==6 or a==7 or a==10,-1,0))"
+    }
+  ]
+}

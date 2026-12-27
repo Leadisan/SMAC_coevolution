@@ -1,0 +1,38 @@
+{
+  "diagnosis": "Greedy won 100/1024. In 952 the warrior repeatedly pushed into an initial wall, and in 732 the forager continued down after aligning with the tree. Immediately replay 732 with askW/right/give on tick 5, harvest on 6, delivery on 7 and craft on 8. The simultaneous switch worked in 709. Wins 79 and 495 also show that approaching a local tree along the table route can eliminate a delivery. Train that route choice and usable movement directions while retaining the existing interaction skills. Round 1 effects remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,(a==left and fx<0 and not fleft) or (a==right and fx>0 and not fright) or (a==up and fy<0 and not fup) or (a==down and fy>0 and not fdown),(a==left and mx<0 and not mleft) or (a==right and mx>0 and not mright) or (a==up and my<0 and not mup) or (a==down and my>0 and not mdown))",
+        "where(role==1,((a==left or a==right) and fx==0) or ((a==up or a==down) and fy==0),((a==left or a==right) and mx==0) or ((a==up or a==down) and my==0))"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF) or (role==2 and not stone and not ms and not faceM))",
+      "name": "open_supplier_axis",
+      "purpose": "Identify moves that close a remaining coordinate without hitting a wall, including the turn after aligning on one axis.",
+      "reward": "0",
+      "success": "where(role==1,n_df<df or n_faceF,n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "a==askS and not stone and not reqS",
+        "a==askW",
+        "((a==right)-(a==left))*sign(lx)+((a==down)-(a==up))*sign(ly)",
+        "((a==right)-(a==left))*sign(lx)*(abs(tx)>1)+((a==down)-(a==up))*sign(ly)*(abs(ty)>1)",
+        "(dl==1)*(((a==right)-(a==left))*lx+((a==down)-(a==up))*ly)"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not faceL and not fw and not reqW and abs(ly)+abs(ty-ly)==abs(ty) and abs(lx)+abs(tx-lx)==abs(tx) and t+dt+(not stone and not reqS)<=7",
+      "name": "wood_along_table_route",
+      "purpose": "When the local tree lies between the warrior and table with time to spare, request stone and approach the tree while advancing toward the table. Hand off to finish_in_reach when facing it.",
+      "reward": "0.3*n_faceL",
+      "success": "n_faceL and not n_cut"
+    }
+  ],
+  "prediction": "After this round, greedy sword completions will reach at least 180/1024 on fresh layouts.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (wood or cut or not faceL or (reqW and fw)) and (not near or (reqW and not wood and not fw) or (reqS and not stone and not ms))",
+      "name": "table_during_wait",
+      "reward": "0.4*(dt-n_dt)-0.15*(not near and a>=left and a<=down and n_dt==dt and not n_faceL)-0.3*(near and not n_near)"
+    }
+  ]
+}

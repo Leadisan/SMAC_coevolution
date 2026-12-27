@@ -1,0 +1,30 @@
+{
+  "diagnosis": "Greedy wins reached 1021/1024. Preserve the overlapping deliveries in 32 and the local harvest in exploring 795. In 211 and 1018 the warrior sidesteps a wall toward a diagonal tree, reverses repeatedly and loses crafting time despite receiving both materials. In 825 the forager never harvests while the warrior starts beside a tree. Immediately choose the clear detour and use nearby wood when delivery is slow. Train these decisions selectively to protect existing coordination.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==left and tx==0 and not wleft and (cut or lx!= -1 or ly!=sign(ty))) or (a==right and tx==0 and not wright and (cut or lx!=1 or ly!=sign(ty))) or (a==up and ty==0 and not wup and (cut or ly!= -1 or lx!=sign(tx))) or (a==down and ty==0 and not wdown and (cut or ly!=1 or lx!=sign(tx))))-(a>=left and a<=down)",
+        "(not cut and dl==2 and abs(lx)==1 and abs(ly)==1)*(((a==left)-(a==right))*lx+((a==up)-(a==down))*ly)"
+      ],
+      "gate": "role==0 and not win and not near and ((tx==0 and where(ty>0,wdown,wup)) or (ty==0 and where(tx>0,wright,wleft)))",
+      "name": "clear_table_detour",
+      "purpose": "Choose a perpendicular sidestep that leaves the next table-directed step clear of the local tree.",
+      "reward": "where((tx==0 and n_tx!=0) or (ty==0 and n_ty!=0),where(not cut and n_dl==1 and n_lx*tx+n_ly*ty>1,-0.9,0.45*(t==0)),0)",
+      "success": "((tx==0 and abs(n_tx)==1 and not where(ty>0,n_wdown,n_wup)) or (ty==0 and abs(n_ty)==1 and not where(tx>0,n_wright,n_wleft))) and (cut or n_dl!=1 or n_lx*tx+n_ly*ty<=1)"
+    },
+    {
+      "features": [
+        "2*((faceL and a==do) or (not faceL and ((a==right and lx==1) or (a==left and lx== -1) or (a==down and ly==1) or (a==up and ly== -1))))-1",
+        "a==do and faceL",
+        "a==askS and not stone and not reqS"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and dl==1 and not fw and not faceF and (df>=4 or t+df>=8) and t+dt+2+(not faceL)+(not stone and not reqS)<=9",
+      "name": "local_wood_insurance",
+      "purpose": "Turn toward and harvest adjacent wood when the forager is distant or late and the warrior has time to finish the table route and stone request.",
+      "reward": "0.55*(a==do and n_cut and n_wood)",
+      "success": "not cut and n_cut and n_wood"
+    }
+  ],
+  "prediction": "On fresh layouts with an aligned wall and a diagonal tree obstructing one of two open sidesteps, round 4 will achieve a higher tick-10 craft rate than round 3.",
+  "revise": []
+}

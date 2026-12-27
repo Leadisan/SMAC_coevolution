@@ -1,0 +1,99 @@
+{
+  "diagnosis": "Round 0 greedy delivered 905 irons but forged only 403 swords. All 403 fully positioned teams finished. Traces 49 and 425 oscillate beside stations, while 519 and 776 hold position through trades. Duplicate supply lost all 117 overlap episodes. Exploring 533 shows that early donation and replacement can work. Round 1 outcomes are unavailable. I expect stronger harvesting and staging to expose station bypass, harvest exit choice and cooldown timing as remaining opportunities.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 or a==2)*(tx==ux and abs(ty-uy)==1)*((tx==0)-(abs(tx)==1))+(a==3 or a==4)*(ty==uy and abs(tx-ux)==1)*((ty==0)-(abs(ty)==1))",
+        "(a>=1 and a<=4)*(max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1)*(max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1)",
+        "(abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4))==0) or (abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4))==0)"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_flank",
+      "purpose": "Approach the usable side of adjacent stations and escape their occupied centerline.",
+      "reward": "(tx==0 and ux==0 and abs(ty-uy)==1)+(ty==0 and uy==0 and abs(tx-ux)==1)-(n_tx==0 and n_ux==0 and abs(ty-uy)==1)-(n_ty==0 and n_uy==0 and abs(tx-ux)==1)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(lx!=0 and ly!=0)*(((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy))",
+        "(dl==2 and lx!=0 and ly!=0)*((a==1 or a==2)*sign(lx)*sign(tx+ux-2*lx)+(a==3 or a==4)*sign(ly)*sign(ty+uy-2*ly))",
+        "(abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4))==0) or (abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4))==0)"
+      ],
+      "gate": "role==0 and not win and not cut and (not reserve or (not wood and fc and not fw))",
+      "name": "timber_exit",
+      "purpose": "Choose equally short tree approaches that leave less forge travel and recognize stations blocking the tree route.",
+      "reward": "0",
+      "success": "n_dl<dl and n_dt<dt"
+    },
+    {
+      "features": [
+        "abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0",
+        "(not pick and not faceM and dm==1)*((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "(a==11)*slowM*(t==1 or t==4 or t==7 or t==10 or t==13 or t==16)",
+        "(not pick and faceM)*(a>=1 and a<=4)"
+      ],
+      "gate": "role==2 and not win and not iron and not mi and ((not pick and bench) or (pick and mMove))",
+      "name": "ore_setup",
+      "purpose": "Use supply latency for facing ore, recognize the solid bench and learn when a final move before upgrading saves a cooldown.",
+      "reward": "where(not pick,n_faceM-faceM,0)",
+      "success": "not faceM and n_faceM and (pick or n_bench)"
+    }
+  ],
+  "prediction": "After round 2, predict over 500 greedy swords per 1024 fresh standard layouts, with fewer overlap losses and more conversions after iron delivery. Regression is plausible if amplified positioning suppresses necessary detours or delayed foraging leaves replacement requests too late.",
+  "priority": [
+    {
+      "score": "(a==10)*where(role==0 and fw,-2,2)-(a==8)",
+      "when": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))"
+    },
+    {
+      "score": "(a==6)*(not reqI or mi or iron)*(fw or df<=2 or near)",
+      "when": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and dm<=3)) and (wood or (reqW and fw) or (mi and not reqW))"
+    },
+    {
+      "score": "(tx==0 and ux==0 and abs(ty-uy)==1)*((a==1 and not wleft) or (a==2 and not wright))+(ty==0 and uy==0 and abs(tx-ux)==1)*((a==3 and not wup) or (a==4 and not wdown))",
+      "when": "role==0 and not win and (cut or (reserve and (wood or fw or not fc))) and not near"
+    },
+    {
+      "score": "-(a>=1 and a<=4)+2*(a==9)",
+      "when": "role==0 and near and not win and (cut or (reserve and (wood or fw or not fc)))"
+    },
+    {
+      "score": "-((a==1 and bx==1) or (a==2 and bx==-1) or (a==3 and by==1) or (a==4 and by==-1))",
+      "when": "role==2 and not pick and bench and not mw and reqM"
+    }
+  ],
+  "route": [
+    {
+      "name": "forge_position",
+      "scale": "where(not near and ((tx==0 and ux==0 and abs(ty-uy)==1) or (ty==0 and uy==0 and abs(tx-ux)==1)),0,where(near,1,2))"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where(dl==1,2,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,0,1)"
+    },
+    {
+      "name": "request_handoff",
+      "scale": "where(mi or fw,2,1)"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where(slowM and reqM and not mw,2,1)"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "where(slowM,2,1)"
+    },
+    {
+      "name": "forager_access",
+      "scale": "where(slowF or fleft+fright+fup+fdown>0,2,1)"
+    }
+  ]
+}

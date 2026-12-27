@@ -1,0 +1,95 @@
+{
+  "diagnosis": "Greedy wins rose from 595 to 817. Iron reached 1022 teams, yet 205 stopped there. All 144 simultaneous wood deliveries failed, including traces 276 and 922. The retention skill recorded zero successes even during exploration. Reliable harvesting now creates synchronized supply conflicts. Staggering harvests can exploit early iron requests while preserving wood. Another 44 teams missed the warrior harvest, with repeated blocked moves in traces 66 and 1000. Bench receipt succeeded 1023 times, opening an opportunity to shorten the mining trip without sacrificing upgrade access.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5)",
+        "a==7 and faceL and faceF",
+        "a==7 and reqM and t>=3",
+        "a==7 and slowM"
+      ],
+      "gate": "role==0 and not reserve and not cut and not fc and fReady and not reqI and not iron and max(dl,df)<=3 and dl+((dl==1 and not faceL) or (abs(lx)==1 and abs(ly)==1))==df+((df==1 and not faceF) or (abs(fx)==1 and abs(fy)==1))",
+      "name": "stagger_harvest",
+      "purpose": "Use an iron request to separate imminent simultaneous harvests and let the forager supply the miner first.",
+      "reward": "(a==7 and n_reqI and (n_fc or n_faceF or n_df<df))-(n_cut and n_fc)",
+      "success": "a==7 and n_reqI and not n_cut and (n_fc or n_faceF or n_df<df)"
+    },
+    {
+      "features": [
+        "((lx==0 and (a==1 or a==2)) or (ly==0 and (a==3 or a==4))) and ((tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)))",
+        "a>=1 and a<=4 and ((tx==sign(lx)+(a==2)-(a==1) and ty==sign(ly)+(a==4)-(a==3)) or (ux==sign(lx)+(a==2)-(a==1) and uy==sign(ly)+(a==4)-(a==3)))",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1 and (lx==0 or ly==0)",
+      "name": "tree_bypass",
+      "purpose": "Choose a lateral escape around a station blocking the tree, accounting for the second station beyond the turn.",
+      "reward": "0",
+      "success": "n_dl>dl and (n_ty!=ty or n_tx!=tx) and ((tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)) or (lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright))))"
+    },
+    {
+      "features": [
+        "(((a==2)-(a==1))*sign(lx)-((a==4)-(a==3))*sign(ly))*((abs(lx)==1)-(abs(ly)==1))",
+        "((a==2)-(a==1))*sign(lx)*(abs(ly)>1)*sign(ly)*sign(2*ly-ty-uy)",
+        "((a==4)-(a==3))*sign(ly)*(abs(lx)>1)*sign(lx)*sign(2*lx-tx-ux)"
+      ],
+      "gate": "role==0 and not reserve and not cut and lx!=0 and ly!=0",
+      "name": "harvest_alignment",
+      "purpose": "Finish the shorter axis first to avoid an extra facing tick and favor a harvest position closer to the forge.",
+      "reward": "-(dl==3 and abs(n_lx)==1 and abs(n_ly)==1)",
+      "success": "dl==3 and n_dl==2 and (n_lx==0 or n_ly==0)"
+    }
+  ],
+  "prediction": "With the new tactics, I predict over 850 greedy swords per 1024 comparable fresh layouts after round three, driven by fewer double deliveries. Premature iron requests could regress completion if they expire during slow mining or delay a needed refill.",
+  "priority": [
+    {
+      "score": "where(a==10,-2,2)",
+      "when": "role==0 and reqM and not mw and not pick and fw and wQty==1"
+    },
+    {
+      "score": "where(a==10,2,-2)",
+      "when": "role==1 and reqM and not mw and not pick and fw and wQty==1"
+    },
+    {
+      "score": "where(a==7,2,-1)",
+      "when": "role==0 and not reserve and not cut and not fc and fReady and not reqI and not iron and max(dl,df)<=2 and faceL==faceF and (lx==0 or ly==0) and (fx==0 or fy==0)"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not mw and not pick and not fw and (reserve or not fReady)"
+    },
+    {
+      "score": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))),-2,(lx==0 and (a==1 or a==2)) or (ly==0 and (a==3 or a==4)))",
+      "when": "role==0 and not reserve and not cut and dl>1 and (lx==0 or ly==0) and ((tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)) or (lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright))))"
+    },
+    {
+      "score": "where(a==0,1,where(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1 or (by==(a==4)-(a==3) and bx==(a==2)-(a==1)) or (a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown),-2,2*sign(dm-abs(my+(a==3)-(a==4))-abs(mx+(a==1)-(a==2)))))",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "-2*(a==7)",
+      "when": "role==0 and slowF and not wood and (mw or pick) and not fc and reqW"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and slowM and pick and not iron and not reqI and (wood or (reqW and fw)) and (mi or faceM or dm<=2)"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and wQty==1,0,1)"
+    },
+    {
+      "name": "retain_sword_wood",
+      "scale": "2"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "where(not reserve and not cut and not faceL,2,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(slowM and not wood and not fw,2,1)"
+    }
+  ]
+}

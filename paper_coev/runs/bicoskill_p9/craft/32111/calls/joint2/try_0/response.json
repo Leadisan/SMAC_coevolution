@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Wins rose from 246 to 584. Keeping forge_position saved 130 wins and lost six. All 132 double deliveries failed. Warrior-first supply succeeded in 664, while a table blocked the warrior in 662 and a wall stalled mining in 99.",
+  "invent": [
+    {
+      "features": [
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown",
+        "(ty+(a==up)-(a==down)==0 and tx+(a==left)-(a==right)==0) or (uy+(a==up)-(a==down)==0 and ux+(a==left)-(a==right)==0)",
+        "(not wood and not cut)*((a==right)*sign(lx)-(a==left)*sign(lx)+(a==down)*sign(ly)-(a==up)*sign(ly))",
+        "(wood or cut) and max(abs(ty+(a==up)-(a==down)),abs(tx+(a==left)-(a==right)))==1 and max(abs(uy+(a==up)-(a==down)),abs(ux+(a==left)-(a==right)))==1"
+      ],
+      "gate": "role==0 and not win and (not near or (not wood and not cut))",
+      "name": "warrior_access",
+      "purpose": "Navigate around stations and walls to harvest missing wood or enter the forge area.",
+      "reward": "(not wood and not cut and n_cut)-(a>=left and a<=down and n_tx==tx and n_ty==ty and not (not cut and not faceL and n_faceL))",
+      "success": "(not cut and not wood and n_cut) or (not near and n_near and (wood or cut))"
+    },
+    {
+      "features": [
+        "((a==left or a==right) and mx==0 and ((my<0 and mup) or (my>0 and mdown))) or ((a==up or a==down) and my==0 and ((mx<0 and mleft) or (mx>0 and mright)))",
+        "by+(a==up)-(a==down)==0 and bx+(a==left)-(a==right)==0",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)",
+        "a==wait"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove and dm>1",
+      "name": "ore_detour",
+      "purpose": "Escape blocked approaches to iron while conserving available movement ticks.",
+      "reward": "-(n_mx==mx and n_my==my)",
+      "success": "n_dm==1"
+    }
+  ],
+  "prediction": "Expect overlap below 10% and wins above 57% on fresh layouts. Miners should take more temporary distance-increasing steps but leave fewer upgrades unmined. Detours should yield smaller gains under slowM because movement opportunities are scarcer.",
+  "priority": [
+    {
+      "score": "1-2*(a==giveM)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "2*(a==giveM)-1",
+      "when": "role==1 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "a==askW",
+      "when": "role==0 and cut and not wood and (mw or pick) and (fw or not fc) and not reqW"
+    },
+    {
+      "score": "a==askI",
+      "when": "role==0 and wood and not iron and not reqI and (mi or (pick and dm<=3))"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

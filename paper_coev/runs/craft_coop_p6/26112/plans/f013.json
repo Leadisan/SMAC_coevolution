@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Round 2 greedy play delivered iron in 975/1024 episodes, yet 270 deliveries ended without a sword. All 142 overlapping wood donations failed. Trace 801 strands both woods on the miner, while 746 demonstrates successful parallel replenishment and mining. Traces 1012 and 513 repeatedly push into stations with both materials. Reliable upgrades now make exclusive supply and unobstructed forge access especially valuable. Preserve bench staging and concurrent orders. Delayed foraging makes waiting for an unready supplier risky.",
+  "invent": [
+    {
+      "features": [
+        "where(not wood,2*(a==5)-1,where(fw,1-2*(a==10),2*(a==10)-1))",
+        "where(wood and fw,where(near,a==0 or a==7,a>=1 and a<=4),wood and a==10)",
+        "wood and fw and a==10"
+      ],
+      "gate": "role==0 and not win and reqM and not mw and not pick and (wood or (faceL and not cut))",
+      "name": "Keep forge stock",
+      "purpose": "Let the forager supply on ties and start the warrior toward the forge immediately. Donate promptly when the forager lacks wood.",
+      "reward": "where(not wood,n_cut,where(fw,where(a==10,-1,n_mwQty==1),where(a==10,n_mwQty==1,-1)))",
+      "success": "n_mwQty==1 and (n_wood or (not fw and a==10))"
+    },
+    {
+      "features": [
+        "where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),where(ty==0 and uy==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)))",
+        "where(a>=1 and a<=4,1-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3))),0)",
+        "a==prev and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick or fw))) and not (wood and reqM and not mw and not pick and not fw)",
+      "name": "Open forge route",
+      "purpose": "Choose a clear approach to both stations, sidestepping their shared axis before becoming trapped.",
+      "reward": "0-(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "where(a==where(role==0,wdir,where(role==1,fdir,mdir)),-1,a>=1 and a<=4)",
+        "where(where(role==0,wdir,where(role==1,fdir,mdir))<=2,a==3 or a==4,a==1 or a==2)",
+        "where(role==0,(a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown),where(role==1,(a==1 and not fleft) or (a==2 and not fright) or (a==3 and not fup) or (a==4 and not fdown),(a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown)))"
+      ],
+      "gate": "not win and ((role==0 and (not near or (not cut and not reserve and not wood)) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))) or (role==1 and fReady and not fc and ((fdir==1 and fleft) or (fdir==2 and fright) or (fdir==3 and fup) or (fdir==4 and fdown))) or (role==2 and pick and mMove and not mi and not iron and ((mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown))))",
+      "name": "Wall recovery",
+      "purpose": "Break repeated wall collisions during harvesting and ore travel, including the first available move after a cooldown.",
+      "reward": "0-(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not n_faceL,where(role==1,n_df==df and not n_faceF,n_dm==dm and not n_faceM)))",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty or n_faceL,where(role==1,n_df!=df or n_faceF,n_dm!=dm or n_faceM))"
+    }
+  ],
+  "prediction": "After round 3, greedy play will complete at least 780 swords on 1024 fresh layouts with the round 2 capability mix, versus 705 previously.",
+  "revise": [
+    {
+      "gate": "not win and ((reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))) or (role==1 and fw and reqW and not wood and (mw or pick)))",
+      "name": "Single wood supplier",
+      "reward": "where(mw or pick,n_wood,where(role==0 and fw,where(a==10,-1,n_mwQty==1),where(a==10,n_mwQty==1,-1)))"
+    }
+  ]
+}

@@ -87,3 +87,5 @@ export SC2PATH=/home/ubuntu/yunpan/RSI-STAR/StarCraftII
 Blizzard 官方下载页说明：SC2 Linux 包受 AI and Machine Learning License
 约束；使用解压密码 `iagreetotheeula` 即表示接受该许可。PySC2 使用
 Apache-2.0 License。
+
+[2026-12-27 BiCoSkill 新增主实验、论文材料与复现入口](docs/BICOSKILL_20261227.md)

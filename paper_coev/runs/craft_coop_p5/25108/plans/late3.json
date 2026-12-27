@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Greedy wins rose from 589 to 679, with all 1024 miners upgraded and 937 mining. Simultaneous donations now waste both logs in 137 games, all losses (198, 46), while staggered replacement succeeds (118, 319). Reliable upgrades expose persistent obstacle collisions by miners (646) and warriors (837, 211). All 679 timely forge opportunities converted. Preserve delivery and forging, assign contested supply to the forager, and improve detours and pre-upgrade positioning. Capability changes remain untested in the supplied traces.",
+  "invent": [
+    {
+      "features": [
+        "where(fw and fReady,1,-1)*where(a==10,-1,1)",
+        "fw and fReady and a>=1 and a<=4",
+        "fw and fReady and (a==1 and min(tx,ux)<-1 or a==2 and max(tx,ux)>1 or a==3 and min(ty,uy)<-1 or a==4 and max(ty,uy)>1)",
+        "fw and fReady and near and (a==0 or a==7)"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "Single_supplier",
+      "purpose": "Send warrior wood immediately when alone, but retain it and start toward the forge when the forager can supply this tick. Adapt to actual readiness and delayed harvests.",
+      "reward": "0",
+      "success": "fw and fReady and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where(a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown or tx==(a==2)-(a==1) and ty==(a==4)-(a==3) or ux==(a==2)-(a==1) and uy==(a==4)-(a==3) or reserve and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3),-1,1)",
+        "((a==1 or a==2)-(a==3 or a==4))*(((wdown-wup)*where(cut or reserve,ty+uy,ly)>0 or tx==0 and abs(ty)==1 or ux==0 and abs(uy)==1)-((wright-wleft)*where(cut or reserve,tx+ux,lx)>0 or ty==0 and abs(tx)==1 or uy==0 and abs(ux)==1))",
+        "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3",
+        "(cut or reserve) and a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ty-(a==4)+(a==3)))==1 and max(abs(ux-(a==2)+(a==1)),abs(uy-(a==4)+(a==3)))==1"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve,not near,not faceL)",
+      "name": "Warrior_detour",
+      "purpose": "Break wall and station stalls on either route. Prefer a passable perpendicular step when the desired axis is obstructed, then avoid reversing it.",
+      "reward": "-8e-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (not cut and n_faceL))",
+      "success": "a>=1 and a<=4 and where(cut or reserve,n_near,n_faceL)"
+    },
+    {
+      "features": [
+        "where(a==0 or a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown or a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3),-1,1)",
+        "((a==1 or a==2)-(a==3 or a==4))*(((mdown-mup)*my>0 or bx==0 and abs(by)==1 and by*my>0)-((mright-mleft)*mx>0 or by==0 and abs(bx)==1 and bx*mx>0))",
+        "(a==1 and mx<0 and not mleft or a==2 and mx>0 and not mright or a==3 and my<0 and not mup or a==4 and my>0 and not mdown) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove and dm>1",
+      "name": "Miner_detour",
+      "purpose": "Escape bench and wall collisions after upgrade while conserving available movement ticks. Leave adjacent facing and cooldown mining to M_extract.",
+      "reward": "-7e-1*(n_mx==mx and n_my==my)",
+      "success": "n_dm<dm and (bench or mleft or mright or mup or mdown)"
+    },
+    {
+      "features": [
+        "where(a==0,0,where(a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1 and not (a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown),((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1))",
+        "faceM and a==0",
+        "dm==1 and not faceM and (a==1 and mx<0 or a==2 and mx>0 or a==3 and my<0 or a==4 and my>0)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "Bench_position",
+      "purpose": "Use waiting ticks to approach or face iron without losing upgrade access. This saves movement after upgrade when the miner is slow or supply is delayed.",
+      "reward": "3e-1*(dm-n_dm)+2e-1*(n_faceM-faceM)-6e-1*(not n_bench)",
+      "success": "n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+    }
+  ],
+  "prediction": "After round 3, fewer than 90 of 1024 fresh greedy games under the round-2 evaluation distribution will have simultaneous wood donations, down from 137.",
+  "revise": [
+    {
+      "gate": "not mw and not pick and (role==0 or role==1 and fReady)",
+      "name": "B_first_supply",
+      "reward": "where(role==1 and fw and reqM,where(a==10 and not n_fw,8e-1,-6e-1),where(role==0 and wood and fw and fReady and reqM,where(a==10,-1,9e-1*(n_mwQty==1 and n_wood)),where(n_mwQty>1,-1,(n_mwQty==1)*(4e-1+2e-1*n_bench+2e-1*(t<=4)+1e-1*slowM)-1e-1*(not n_mw))))"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "diagnosis": "All 32 teams linked and shared a target. Stalker leads won 15/16, near Zealots 8/8 and far Zealots 0/8. The sampled far Zealot advanced immediately and died before the first kill. Convergence saved two near games in the probe.",
+  "invent": [
+    {
+      "features": [
+        "where(a == 4 or atk, -1, 1)",
+        "where(a == 5, 1, -1)",
+        "-dx * sign(ex) - dy * sign(ey)",
+        "-dx"
+      ],
+      "gate": "lead and zealot and t < 5 and friends == 0 and x > 0.30",
+      "name": "OpeningDelay",
+      "purpose": "Prevent an isolated Zealot from initiating contact before reinforcements become visible.",
+      "reward": "0.2 * (a == 5) - 0.6 * (a == 4 or atk)",
+      "success": "a == 5"
+    }
+  ],
+  "prediction": "Expect fewer isolated eastward moves and early Vanguard attacks, more first kills with five allies alive, and improved far Zealot wins. Longer withdrawal risks delaying melee damage on near layouts. Stalker wins should remain broadly stable.",
+  "priority": [
+    {
+      "score": "where(a == 5, 0.85, -0.85)",
+      "when": "lead and zealot and t < 9 and x > 0.30 and (friends == 0 or ax < where(t < 7, -0.30, -0.42))"
+    },
+    {
+      "score": "0.65 * dy * sign(ey)",
+      "when": "zealot and not lead and t < 16 and foes > 0 and shoot == 0 and abs(ey) > abs(ex)"
+    },
+    {
+      "score": "atk * (0.8 - 1.4 * min(1, th + ts - weak) - 0.5 * (td - close))",
+      "when": "t >= 9 and t < 27 and friends > 0 and shoot > 1 and weak < 2"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead and zealot and t < 9 and x > 0.30 and (friends == 0 or ax < where(t < 7, -0.30, -0.42))",
+      "name": "ZealotWithdrawal"
+    }
+  ],
+  "route": [
+    {
+      "name": "ZealotWithdrawal",
+      "scale": "2"
+    },
+    {
+      "name": "MeleeConvergence",
+      "scale": "where(abs(ey) > abs(ex), 0.2, 0.65)"
+    }
+  ]
+}

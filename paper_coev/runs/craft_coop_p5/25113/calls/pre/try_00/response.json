@@ -1,0 +1,93 @@
+{
+  "second": {
+    "diagnosis": "Round 0 greedy upgraded 1018 times but mined only 737. Exploring mined 505. Trace 151 oscillates after upgrading. Another 342 greedy deliveries missed the sword, with 604 and 601 repeatedly reversing near the forge. All 317 timely arrivals with materials converted. Round 1 may improve supply and return routes, making miner navigation and earlier requests especially valuable.",
+    "invent": [
+      {
+        "features": [
+          "where(faceM,a==5,(a==1)*(mx<0)*(1-mleft)+(a==2)*(mx>0)*(1-mright)+(a==3)*(my<0)*(1-mup)+(a==4)*(my>0)*(1-mdown))",
+          "a==5 and faceM",
+          "dm==1 and not faceM and mx+(a==1)==(a==2) and my+(a==3)==(a==4)",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "a>0 and a<5 and bx+(a==1)==(a==2) and by+(a==3)==(a==4)"
+        ],
+        "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+        "name": "B_ore",
+        "purpose": "Give the upgraded miner direct navigation, obstacle recognition, final facing and extraction.",
+        "reward": "where(n_mi,1,0.4*(dm-n_dm)+0.35*(n_faceM-faceM)-0.18*(dm==n_dm and not n_faceM))",
+        "success": "n_mi"
+      },
+      {
+        "features": [
+          "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+          "((a==1)+(a==2)-(a==3)-(a==4))*sign(where(role==2,abs(mx)-abs(my),where(role==1,abs(fx)-abs(fy),where(cut or reserve,abs(tx+ux)-abs(ty+uy),abs(lx)-abs(ly)))))"
+        ],
+        "gate": "not win and ((role==0 and where(cut or reserve,not near,dl>1)) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and not mi and not iron and mMove and dm>1))",
+        "name": "B_detour",
+        "purpose": "Learn when to avoid immediate reversals and follow the longer remaining axis around obstacles on each route.",
+        "reward": "0",
+        "success": "a>0 and a<5 and where(role==2,n_dm<dm,where(role==1,n_df<df,where(cut or reserve,n_dt<dt,n_dl<dl)))"
+      },
+      {
+        "features": [
+          "a>0 and a<5 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+          "near and a==0 and ((wood and reqI) or (not wood and reqW))",
+          "near and a==9"
+        ],
+        "gate": "role==0 and not win and dt<=1 and (cut or (reserve and (wood or fw or not fc)))",
+        "name": "B_arrival",
+        "purpose": "Recognize an exact legal destination beside both stations and preserve it during remote exchanges.",
+        "reward": "0.35*(n_near-near)+0.65*n_win",
+        "success": "not near and n_near"
+      }
+    ],
+    "prediction": "After round 2, at least 800 of 1024 fresh greedy plays will mine iron by tick 17.",
+    "revise": [
+      {
+        "gate": "role==0 and not iron and (mi or ((mw or pick) and (dm<=3 or t>=6))) and (wood or (reqW and fw) or (fc and not fw and not cut))",
+        "name": "A_iron_window",
+        "reward": "0.6*n_iron-0.2*(not n_reqI and not n_iron)"
+      }
+    ]
+  },
+  "third": {
+    "diagnosis": "I expect faster mining to expose delays before upgrade and during the second shipment. Trace 257 demonstrates successful replacement, while 355 and 181 retain warrior wood through direct forager supply. All 115 greedy overlapping donations lost. Earlier harvesting may change which supplier is ready first. Slow miners can gain ground before cooldown begins, and reserve warriors can recover from excess donation using their remaining tree.",
+    "invent": [
+      {
+        "features": [
+          "(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)*((a==1)*(mx<0)*(1-mleft)+(a==2)*(mx>0)*(1-mright)+(a==3)*(my<0)*(1-mup)+(a==4)*(my>0)*(1-mdown))",
+          "a>0 and a<5 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+          "a==0",
+          "dm==1 and mx+(a==1)==(a==2) and my+(a==3)==(a==4)"
+        ],
+        "gate": "role==2 and reqM and bench and not mw and not pick",
+        "name": "C_staging",
+        "purpose": "Use the miner's supply wait to approach or face iron while remaining eligible for immediate upgrade, especially before slowM activates.",
+        "reward": "0.3*(dm-n_dm)+0.2*(n_faceM-faceM)-0.75*(not n_bench)",
+        "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+      }
+    ],
+    "prediction": "On paired fresh slowM layouts, round 3 will complete more native swords within 18 ticks than round 2.",
+    "revise": [
+      {
+        "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+        "name": "A_first_supply",
+        "reward": "where(n_mwQty>1,-1,where(n_mw,0.55+0.35*n_wood,-0.25))"
+      },
+      {
+        "gate": "(mw or pick) and not wood and (cut or reserve) and (fw or not fc) and (role==0 or (role==1 and fw and reqW))",
+        "name": "A_replace_wood",
+        "reward": "0.7*n_wood-0.25*(not n_wood and ((fw and reqW) or ((reqW or fw or faceF) and not n_reqW)))"
+      },
+      {
+        "gate": "role==0 and not win and not cut and (not reserve or (not wood and not fw and (fc or (dl==1 and (not fReady or df>2)))))",
+        "name": "A_local_wood",
+        "reward": "0.35*(dl-n_dl)+0.25*(n_faceL-faceL)+0.85*n_cut"
+      },
+      {
+        "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+        "name": "A_forge_route",
+        "reward": "0.4*(dt-n_dt)+0.45*(n_near-near)+0.25*((tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))"
+      }
+    ]
+  }
+}

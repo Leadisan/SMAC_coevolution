@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Greedy mining rose to 983/1024 and iron delivery to 965, exposing wood allocation as the largest remaining loss. All 152 overlaps failed despite the previous yield intervention. Trace 662 wastes both woods, while 116 demonstrates successful warrior supply followed by forager replenishment. Reverse tie priority to match the warrior's frequent dispatch. Preserve immediate supply by either sole holder. Traces 623, 696 and 352 also show repeated blocked moves. Reliable early upgrades now make obstacle detours and parallel forge travel especially valuable. The main risk is both suppliers waiting after the priority change.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==where(role==0 or reqM and not mw and not pick and not wood,10,where(reqW,8,0)))-1",
+        "where(role==0 or not wood,1,-1)*(2*(a==10)-1)",
+        "role==1 and wood and reqM and not mw and not pick and a!=10",
+        "role==1 and a==8 and reqW and (wood or mw or pick or not reqM)"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick or role==1 and fw and (reqW or reqM and not mw and not pick)",
+      "name": "Warrior first",
+      "purpose": "Commit warrior wood immediately when available. Let the forager supply an otherwise empty miner or retain wood for warrior replenishment.",
+      "reward": "where(role==0,a==10,where(reqM and not mw and not pick,where(wood,where(a==10,-1,n_mwQty==1),a==10 and n_mwQty==1),a==8 and n_wood))",
+      "success": "reqM and not mw and not pick and n_mwQty==1 and (not wood or not fw or n_fw or n_wood) or role==1 and a==8 and n_wood"
+    },
+    {
+      "features": [
+        "where(where(role==0,a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown,a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown),-1,sign(((a==2)-(a==1))*where(role==0,lx,mx)+((a==4)-(a==3))*where(role==0,ly,my)))",
+        "where(a==1 or a==2,where(role==0,ly<0 and wup or ly>0 and wdown,my<0 and mup or my>0 and mdown),where(a==3 or a==4,where(role==0,lx<0 and wleft or lx>0 and wright,mx<0 and mleft or mx>0 and mright),0))",
+        "a>=1 and a<=4 and where(role==0,tx==(a==2)-(a==1) and ty==(a==4)-(a==3) or ux==(a==2)-(a==1) and uy==(a==4)-(a==3),bx==(a==2)-(a==1) and by==(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL or role==2 and pick and mMove and not mi and not iron and not faceM",
+      "name": "Resource detour",
+      "purpose": "Choose clear approaches and perpendicular escapes when a wall blocks the direct tree or iron route. Preserve facing turns and cooldown mining.",
+      "reward": "0",
+      "success": "where(role==0,n_faceL or n_dl<dl,n_faceM or n_dm<dm)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and not (tx==(a==2)-(a==1) and ty==(a==4)-(a==3) or ux==(a==2)-(a==1) and uy==(a==4)-(a==3) or a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown)",
+        "where(a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown,-1,where(a==1 or a==2,where(tx==0 and ux==0 or ty+uy<0 and wup or ty+uy>0 and wdown,1,sign(((a==2)-(a==1))*(tx+ux)-2)),where(a==3 or a==4,where(ty==0 and uy==0 or tx+ux<0 and wleft or tx+ux>0 and wright,1,sign(((a==4)-(a==3))*(ty+uy)-2)),0)))",
+        "a==prev and (a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "Clear forge entry",
+      "purpose": "Distinguish reachable forge squares from occupied station tiles and learn lateral escapes while waiting for trades.",
+      "reward": "0",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "Round 3 greedy overlap will fall below 100 per 1024 fresh layouts under warrior-first priority.",
+  "revise": [
+    {
+      "gate": "0",
+      "name": "Yield to ready forager",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and wood and not fw and reqM and not mw and not pick or role==1 and fw and not wood and (reqM and not mw and not pick or reqW) or role==2 and mi and reqI",
+      "name": "Single supplier",
+      "reward": "where(role==2,a==8 and n_iron,where(role==1,where(reqM and not mw and not pick,a==10 and n_mwQty==1,a==8 and n_wood),a==10 and n_mwQty==1))"
+    }
+  ]
+}

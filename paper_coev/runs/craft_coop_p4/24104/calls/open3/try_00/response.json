@@ -1,0 +1,50 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy upgrades 1022/1024 times but mines only three times. Trace 226 oscillates, while 914 strands iron despite available wood. Wins 941 and 537 establish the complete chain, and 942 demonstrates simultaneous receipt and reordering. Reliable early supply opens a free positioning tick even with reserve wood. Exploit it, improve approach geometry, and synchronize orders with actual harvests. Preserve the existing allocation rule against double donations like 488.",
+  "invent": [
+    {
+      "features": [
+        "where(role==2,mx,where(role==1,fx,lx))==(a==2)-(a==1) or where(role==2,my,where(role==1,fy,ly))==(a==4)-(a==3)"
+      ],
+      "gate": "(role==2 and pick and mMove and not mi and not iron and dm>2 and min(abs(mx),abs(my))==1) or (role==1 and fReady and not fc and df>2 and min(abs(fx),abs(fy))==1) or (role==0 and not reserve and not cut and dl>2 and min(abs(lx),abs(ly))==1)",
+      "name": "Align before harvesting",
+      "purpose": "Clear the short axis first to finish with a straight approach and save a turning tick, especially for slow miners.",
+      "reward": "0",
+      "success": "where(role==2,n_dm<dm and n_mx*n_my==0,where(role==1,n_df<df and n_fx*n_fy==0,n_dl<dl and n_lx*n_ly==0))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)"
+      ],
+      "gate": "role==0 and not win and ((not reserve and not cut) or (not near and (reserve or cut)))",
+      "name": "Warrior obstacle avoidance",
+      "purpose": "Distinguish blocked station moves and reversals while collecting essential timber or approaching the forge.",
+      "reward": "-(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not n_faceL)",
+      "success": "where(not reserve and not cut,n_dl<dl or n_faceL>faceL,n_dt<dt)"
+    }
+  ],
+  "prediction": "After round 3, at least 128 of 1024 fresh greedy episodes will deliver iron within 18 ticks, versus zero at round 0.",
+  "revise": [
+    {
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "Prepare mining position",
+      "reward": "where(not n_bench,-1,where(dm==n_dm,n_faceM-faceM,dm-n_dm))"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "Iron approach and extraction",
+      "reward": "where(n_mi or n_faceM>faceM,1,where(n_dm<dm,n_dm>1,-1))+((mx==0 and bx==0 and my*by>0 and abs(by)<abs(my)) or (my==0 and by==0 and mx*bx>0 and abs(bx)<abs(mx)))-((n_mx==0 and n_bx==0 and n_my*n_by>0 and abs(n_by)<abs(n_my)) or (n_my==0 and n_by==0 and n_mx*n_bx>0 and abs(n_bx)<abs(n_mx)))"
+    },
+    {
+      "gate": "role==0 and not win and ((wood and reqM and not mw and not pick) or (pick and not iron and (wood or faceM or mi or reqI or (fw and reqW))) or (near and wood and iron))",
+      "name": "Warrior supply and iron order",
+      "reward": "where(n_win or n_iron>iron,1,where(a==10,1-2*(n_mwQty>1),where((mi or n_mi) and not reqI,2*n_reqI-1,pick*(n_reqI-reqI))))"
+    },
+    {
+      "gate": "role==0 and not wood and (reserve or cut) and (mw or pick) and (fw or not fc) and (iron or (mi and reqI) or (not mi and not reqI and not (pick and faceM)))",
+      "name": "Replacement wood order",
+      "reward": "where(n_wood and n_cut==cut,1,where(not reqW and not reqI and (fw or n_fw),2*n_reqW-1,0))"
+    }
+  ]
+}

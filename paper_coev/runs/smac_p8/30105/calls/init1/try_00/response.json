@@ -1,0 +1,44 @@
+{
+  "diagnosis": "Round 0 baseline (empty library; no skill_loo/skill_profiles yet) wins 8/32 overall with a stark near-vs-far collapse: 8/16 in near (stalker_near 4/8, zealot_near 4/8) vs 0/16 in far (stalker_far 0/8, zealot_far 0/8). Three concrete failure modes appear in the traces: (1) Vanguard suicide when isolated: in stalker_far the lead Stalker holds x=45-46, stops (t=2), and steps east (t=4,6) instead of pulling west, linking in only 5/8 games (mean_lead_hp_at_link=0.493, lead_dead_by_12=7/8, mean_first_kill_tick=28.5); in zealot_far the lead Zealot charges east (x=46->51) into 1v2 melee, arriving at link with mean_lead_hp_at_link=0.309 and dying at t=12 (mean_first_kill_tick=20.88). Even in near strata, lead units take avoidable early damage (zealot_near mean_lead_hp_at_link=0.684) and damaged lead Stalkers walk east (x=46->53 in stalker_near loss, x=46->50 in win) and die by t=12 (3/8). (2) Slow/misdirected rear approach: in stalker_far, two rear allies walk west (a=5) at t=0 and south (a=3) at t=2, delaying link until t=10. (3) Split fire and idle/wasted combat steps: losses show split targeting (maxSameTarget=1-2 in stalker_near t=16-20, zealot_far t=16-20, zealot_near t=16-28) and Stalkers walking east or stopping while able to shoot (zealot_near loss slot 0 at t=16-28, zealot_far loss slot 1 at t=20), whereas near wins convert via 3-4 unit focus fire and early kills (t=14-16). Because library is empty, T arrays stay empty and Round 1 invents 3 non-overlapping skills partitioning unlinked vanguard pullback, out-of-range reinforcement, and focus-fire/Stalker-peel combat.",
+  "invent": [
+    {
+      "features": [
+        "(dx == -1) * (friends == 0 or ax < -0.25)",
+        "dy * sign(ay) * (friends > 0 and abs(ay) > 0.15)",
+        "dx == 1",
+        "atk * (friends < 2 or ax < -0.45)"
+      ],
+      "gate": "lead == 1 and t < 11 and x > 0.22 and (friends < 2 or ax < -0.38 or abs(ay) > 0.35)",
+      "name": "vanguard_pullback",
+      "purpose": "Pull the isolated vanguard west and vertically toward approaching allies while suppressing eastward suicide and premature isolated fighting until linked up.",
+      "reward": "0.5 * ((dx == -1) * (friends == 0 or ax < -0.30) + (dy * sign(ay) > 0) * (friends > 0 and abs(ay) > 0.25)) - 0.5 * (dx == 1)"
+    },
+    {
+      "features": [
+        "(dx == 1) * (foes == 0) + (dx * sign(ex) * (abs(ex) >= abs(ey)) + dy * sign(ey) * (abs(ey) > abs(ex))) * (foes > 0)",
+        "(dy * sign(ay) * (friends > 0 and abs(ay) > 0.15)) * (foes == 0) + (dx * sign(ex) * (abs(ex) < abs(ey) and abs(ex) > 0.08) + dy * sign(ey) * (abs(ey) <= abs(ex) and abs(ey) > 0.08)) * (foes > 0)",
+        "(dx == -1) * (foes == 0) + (a == 1)"
+      ],
+      "gate": "shoot == 0 and (foes > 0 or (lead == 0 and t < 12)) and (lead == 0 or t >= 11 or (friends >= 2 and ax >= -0.38 and abs(ay) <= 0.35))",
+      "name": "rear_reinforce",
+      "purpose": "Accelerate rear allies east during blind approach without westward backtracking or idling, then close directly along dominant and secondary axes into firing/melee range once enemies are visible.",
+      "reward": "where(lead == 0 and t < 12, 0.30 * ((dx == 1) * (foes == 0) + ((dx * sign(ex) > 0 and abs(ex) > 0.10) or (dy * sign(ey) > 0 and abs(ey) > 0.10)) * (foes > 0)) - 0.30 * ((dx == -1) * (foes == 0) + (a == 1)), 0)"
+    },
+    {
+      "features": [
+        "atk * (th + ts <= weak + 0.04)",
+        "atk * (1 - 0.4 * (th + ts))",
+        "atk * (td <= close + 0.06)",
+        "(dx == -1) * (stalker == 1 and shield < 0.35) - (dx == 1) * (stalker == 1 and shield < 0.35)"
+      ],
+      "gate": "shoot > 0 and (lead == 0 or t >= 11 or (friends >= 2 and ax >= -0.38 and abs(ay) <= 0.35))",
+      "name": "focus_fire_combat",
+      "purpose": "Coordinate local focus fire on the weakest (tie-broken by closest) legal enemy while enabling low-shield Stalkers to peel west instead of walking east into focus fire.",
+      "reward": "where(stalker == 1 and shield < 0.25 and dist < 0.55, 0, atk * where(weak < 1.95, 0.30 * (th + ts <= weak + 0.04), 0.15 * (td <= close + 0.06)))"
+    }
+  ],
+  "prediction": "After Round 1 training: (1) vanguard_pullback + rear_reinforce will lift stalker_far link from 5/8 to >=7/8, mean_lead_hp_at_link from 0.493 to >=0.70 (zealot_far from 0.309 to >=0.60), and cut stalker_far lead_dead_by_12 from 7/8 to <=3/8; (2) focus_fire_combat will reduce mean_first_kill_tick in far strata from 28.5/20.88 to <=18/<=16 and maintain <=15 in near; (3) overall dev wins will rise from 8/32 to >=14/32 with >=3/16 far wins (up from 0/16) and >=10/16 near wins; (4) skill_loo will show positive delta_far for vanguard_pullback and positive delta_total for focus_fire_combat (if vanguard_pullback shows negative delta_near, Round 2 will tighten its gate to far-only geometry).",
+  "priority": [],
+  "revise_gate": [],
+  "route": []
+}

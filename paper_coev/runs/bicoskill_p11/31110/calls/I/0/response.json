@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "sign((dy * ex - dx * ey) * (ey * ax - ex * ay))",
+        "dx * ex + dy * ey > 0",
+        "abs(dx) - abs(dy)",
+        "min(0,dx * ex + dy * ey)"
+      ],
+      "gate": "zealot and foes > 0 and shoot == 0 and friends >= 2 and backup >= 1 and min(abs(ex),abs(ey)) >= 0.12 and abs(ex * ay - ey * ax) > 0.01",
+      "name": "SideEntry",
+      "purpose": "When two cardinal moves close range, a crowded Zealot approaches on the side away from teammates to open another melee position.",
+      "reward": "where(dx * ex + dy * ey <= 0,-0.35,where((dy * ex - dx * ey) * (ey * ax - ex * ay) > 0,0.25 * (dx * ex + dy * ey),-0.04))",
+      "success": "dx * ex + dy * ey > 0 and (dy * ex - dx * ey) * (ey * ax - ex * ay) > 0"
+    },
+    {
+      "features": [
+        "dx > 0",
+        "dy * sign(ey - ay)",
+        "repeat",
+        "atk * min(1,2 * (td - allygap))"
+      ],
+      "gate": "stalker and prev >= 6 and shoot == 1 and foes >= 2 and friends >= 1 and shield >= 0.5 and ex > 0.25 and close > 0.35",
+      "name": "DepthStep",
+      "purpose": "After attacking with only one target accessible, a shielded Stalker advances east between shots to bring additional approaching opponents into range.",
+      "reward": "where(dx > 0,0.14,where(atk,0,where(dx < 0,-0.16,-0.08)))",
+      "success": "dx > 0"
+    },
+    {
+      "features": [
+        "melee * (beside == 0)",
+        "melee * sign(allygap - td)",
+        "melee * (td <= 0.42)",
+        "repeat * (beside == 0)"
+      ],
+      "gate": "stalker and friends >= 1 and shoot >= 2 and pressure >= 1 and weak > 0.55",
+      "name": "LooseBlade",
+      "purpose": "When several targets enter range under pressure, a Stalker intercepts an approaching Zealot closer to itself than to any visible teammate.",
+      "reward": "where(atk,where(prev < 6,where(melee and beside == 0 and allygap > td and td <= 0.42,0.1,-0.04),0),-0.12)",
+      "success": "atk and melee and beside == 0 and allygap > td and td <= 0.42"
+    }
+  ],
+  "counterexample": "SideEntry can lengthen an unobstructed approach. DepthStep can sacrifice a ready shot or invite encirclement. LooseBlade can prolong enemy numerical advantage. Ally centroids imperfectly represent congestion, and previous attacks cannot establish cooldown.",
+  "dependency": "RearReinforcement brings allies forward and SharedFinish exploits target access. Test respectively for earlier fourth attacker, more dual-target Stalkers, and fewer undamaged melee arrivals. Compare paired fresh-layout wins equally across four strata.",
+  "diagnosis": "All 32 reached rear contact intact. Layout 2 won with four attackers, 1 lost with three, 0 won with three. Zealot-far went 1/8, always losing someone by first kill. Entry geometry may matter."
+}

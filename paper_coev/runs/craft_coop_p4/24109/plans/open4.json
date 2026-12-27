@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy upgraded all 783 wood recipients but mined nothing, requested no iron and won zero games. Trace 955 exposes post-upgrade waiting and missing warrior wood. Exploring 759 achieves the wood split but upgrades at t=12. The intervening navigation skills could now expose rare mining, delivery and forging decisions. Pool those decisions with frequent successful interactions. Fix conflicting iron-order rewards immediately after miner wood receipt and preserve forager priority on simultaneous supply opportunities.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==6 or a==11 or a==5 or a==8)-1"
+      ],
+      "gate": "role==2 and not iron and ((not pick and ((not mw and not reqM) or (mw and bench))) or (pick and faceM and not mi) or (mi and reqI))",
+      "name": "miner_execution",
+      "purpose": "Transfer frequent request and upgrade learning to immediate mining and iron delivery, including movement cooldowns.",
+      "reward": "-0.45*(not (n_reqM>reqM or n_pick>pick or n_mi>mi or n_iron>iron))",
+      "success": "n_iron>iron"
+    },
+    {
+      "features": [
+        "2*(a==where(wood,where(iron,9,where(mw or pick,7,10)),where(not cut and not reserve,5,where(reqW,7,6))))-1"
+      ],
+      "gate": "role==0 and not win and ((not wood and not cut and not reserve and faceL) or (wood and not iron and reqM and not mw and not pick and not fw) or (not wood and (cut or reserve) and not reqW and (fw or not fc)) or (not iron and not reqI and (mw or pick) and (wood or (reqW and fw and (cut or reserve)))) or (near and wood and iron))",
+      "name": "warrior_execution",
+      "purpose": "Share a decisive action preference across harvesting, early supply, replacement orders, iron calls and forging. Exploit simultaneous replacement delivery and iron ordering.",
+      "reward": "-0.4*(not (n_cut>cut or (a==10 and n_mwQty==1) or (n_reqW>reqW and (cut or reserve)) or (n_reqI>reqI and n_wood) or n_win))",
+      "success": "n_win>win"
+    },
+    {
+      "features": [
+        "2*(a==where(not fc,5,where(mw or pick,8,10)))-1"
+      ],
+      "gate": "role==1 and fReady and ((faceF and not fc) or (fw and ((reqM and not mw and not pick) or (reqW and (mw or pick)))))",
+      "name": "forager_execution",
+      "purpose": "Transfer reliable harvesting to prompt delivery, prioritizing unsupplied miners and then replacing warrior stock after either delay.",
+      "reward": "-0.4*(not (n_fc>fc or (a==10 and n_mwQty==1) or (a==8 and n_wood>wood)))",
+      "success": "fw and not n_fw and ((a==10 and n_mwQty==1) or (a==8 and n_wood>wood))"
+    },
+    {
+      "features": [
+        "role==0 and ((a==1 and lx<0 and not wleft and prev!=2) or (a==2 and lx>0 and not wright and prev!=1) or (a==3 and ly<0 and not wup and prev!=4) or (a==4 and ly>0 and not wdown and prev!=3)) and not ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "role==1 and ((a==1 and fx<0 and not fleft and prev!=2) or (a==2 and fx>0 and not fright and prev!=1) or (a==3 and fy<0 and not fup and prev!=4) or (a==4 and fy>0 and not fdown and prev!=3))",
+        "role==2 and ((a==1 and mx<0 and not mleft and prev!=2) or (a==2 and mx>0 and not mright and prev!=1) or (a==3 and my<0 and not mup and prev!=4) or (a==4 and my>0 and not mdown and prev!=3)) and not (bx==(a==2)-(a==1) and by==(a==4)-(a==3))"
+      ],
+      "gate": "((role==0 and not wood and not cut and not reserve and lx*ly!=0) or (role==1 and fReady and not fc and fx*fy!=0) or (role==2 and pick and mMove and not mi and not iron and mx*my!=0))",
+      "name": "clear_approach",
+      "purpose": "Favor open distance-reducing steps that continue around obstacles after a detour. Preserve existing contact and straight-line detour skills.",
+      "reward": "0",
+      "success": "(role==0 and n_dl<dl) or (role==1 and n_df<df) or (role==2 and n_dm<dm)"
+    }
+  ],
+  "prediction": "After round 4, at least 64 of 1024 fresh greedy episodes will complete the native iron sword by t=17, against zero at baseline.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (not wood or not iron)",
+      "name": "warrior_orders",
+      "reward": "where(a==6,where(not wood and (cut or reserve) and (fw or not fc) and (not reqI or n_iron),0.5,-0.65),where(a==7,where(not iron and (mw or pick or n_pick) and (n_wood or (not cut and not reserve)),0.55,-0.65),0))"
+    }
+  ]
+}

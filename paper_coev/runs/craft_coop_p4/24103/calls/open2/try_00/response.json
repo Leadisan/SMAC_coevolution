@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Round-one effects remain unmeasured. Greedy play upgraded 1015 times but mined only 4 times in 1024 episodes. Trace 14 shows post-upgrade waiting. Trace 956 shows repeated movement with both materials outside forge range. Wins 101 and 201 establish complementary supply routes. Earlier wood requests open time for bench-side positioning, especially without reserves. Faster mining makes request timing more important when the forager is delayed. Preserve supplier coordination and teach these interactions.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and mx<0 and not mleft and (dm==1 or (bx<=0 and (bx==0 or by!=0)))) or (a==2 and mx>0 and not mright and (dm==1 or (bx>=0 and (bx==0 or by!=0)))) or (a==3 and my<0 and not mup and (dm==1 or (by<=0 and (by==0 or bx!=0)))) or (a==4 and my>0 and not mdown and (dm==1 or (by>=0 and (by==0 or bx!=0)))))-1",
+        "a==0",
+        "(a==1 and bx>0) or (a==2 and bx<0) or (a==3 and by>0) or (a==4 and by<0)"
+      ],
+      "gate": "role==2 and not pick and not mw and reqM and bench and not faceM and not win",
+      "name": "bench_staging",
+      "purpose": "Use wood delivery latency to approach or face iron without losing upgrade range. This saves scarce movement ticks when the miner is slow.",
+      "reward": "where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1)",
+      "success": "n_bench and n_dm-n_faceM<dm-faceM"
+    },
+    {
+      "features": [
+        "2*(((my==0 or abs(mx)<=abs(my)) and ((a==1 and mx<0 and not mleft and (by!=0 or bx!=-1)) or (a==2 and mx>0 and not mright and (by!=0 or bx!=1)))) or ((mx==0 or abs(my)<=abs(mx)) and ((a==3 and my<0 and not mup and (bx!=0 or by!=-1)) or (a==4 and my>0 and not mdown and (bx!=0 or by!=1)))))-1",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1 and not win",
+      "name": "iron_alignment",
+      "purpose": "Clear the shorter coordinate first so the final approach can face the deposit without an extra turn.",
+      "reward": "-(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))",
+      "success": "my!=0 and mx!=0 and n_dm<dm and (n_my==0 or n_mx==0)"
+    },
+    {
+      "features": [
+        "2*where(where(role==2,my==0,max(abs(ty),abs(uy))<=1),(a==3 and not where(role==2,mup,wup)) or (a==4 and not where(role==2,mdown,wdown)),(a==1 and not where(role==2,mleft,wleft)) or (a==2 and not where(role==2,mright,wright)))-1",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "not win and ((role==2 and pick and not mi and not iron and mMove and dm>1 and ((my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))) or (mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))))) or (role==0 and (mw or pick) and (reserve or cut) and not near and ((max(abs(ty),abs(uy))<=1 and (where(tx+ux<0,wleft,wright) or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1))) or (max(abs(tx),abs(ux))<=1 and (where(ty+uy<0,wup,wdown) or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))))))",
+      "name": "obstacle_bypass",
+      "purpose": "Teach lateral movement when a wall or station blocks the only remaining approach axis. Offset the existing distance penalty for an actual sidestep.",
+      "reward": "where(role==2,where(my==0,n_my!=my,n_mx!=mx),where(max(abs(ty),abs(uy))<=1,n_ty!=ty,n_tx!=tx))",
+      "success": "where(role==2,where(my==0,n_my!=my,n_mx!=mx),where(max(abs(ty),abs(uy))<=1,n_ty!=ty,n_tx!=tx))"
+    },
+    {
+      "features": [
+        "2*(a==where(iron,9,7))-1",
+        "a==9",
+        "a==7 and mi"
+      ],
+      "gate": "role==0 and not win and ((near and wood and iron) or (not iron and not reqI and (mi or (pick and faceM)) and (wood or not fw or reqW)))",
+      "name": "finish_orders",
+      "purpose": "Request imminent iron even while replacement wood is delayed. Share a decisive action feature between frequent iron orders and rare forge opportunities.",
+      "reward": "where(iron,where(n_win,1,-1),where(a==7 and n_reqI,where(reqW and fw and not n_wood,0,1),-1))",
+      "success": "n_win or (not reqI and n_reqI and (mi or n_mi))"
+    }
+  ],
+  "prediction": "After round two, at least 128 of 1024 fresh greedy episodes will forge by tick 17, up from 1 at baseline.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick) and ((not wood and (reserve or cut) and not reqW and (fw or (not fc and (iron or (reqI and mi) or (not reqI and not mi and not (pick and faceM))))) ) or (not iron and not reqI and ((reqW and fw) or (wood and (near or (pick and dm<=2))))))",
+      "name": "order_materials",
+      "reward": "where(a==6 and n_reqW and not reqW,where(reqI and not n_iron,0,1),where(a==7 and n_reqI and (wood or n_wood),1,-1))"
+    },
+    {
+      "gate": "role==0 and not cut and not win and (not reserve or (not wood and not fw and (faceL or fc)) or (dl==1 and not near and ((lx*(tx+ux)>0 and max(abs(ty),abs(uy))<=1) or (ly*(ty+uy)>0 and max(abs(tx),abs(ux))<=1))))",
+      "name": "warrior_tree",
+      "reward": "where(n_cut,1,where(a>=6,0,where(n_dl-n_faceL<dl-faceL,1,-1)))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc))) and not (wood and reqM and not mw and not pick and not fw) and not (not cut and faceL and not wood and not fw)",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(near and wood and iron,-1,where(a>=5 or (not cut and dl==1 and n_faceL and not faceL),0,where(n_dt<dt,1-(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)),where(n_dt>dt or not near,-1,0)))))"
+    }
+  ]
+}

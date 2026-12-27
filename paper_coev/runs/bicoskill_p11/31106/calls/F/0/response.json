@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "sign(ex * ay - ey * ax) * sign(dx * ey - dy * ex)",
+        "where(dx * ex + dy * ey > 0,1,-1)",
+        "where(a == prev,1,0)",
+        "min(1,2 * abs(dx * ey - dy * ex))"
+      ],
+      "gate": "zealot and not lead and foes > 0 and shoot == 0 and friends >= 2 and backup >= 1 and dist <= 0.55 and min(abs(ex),abs(ey)) >= 0.08 and abs(ex * ay - ey * ax) > 0.005",
+      "name": "OpenSide",
+      "purpose": "When aligned allies crowd an approach, trailing Zealots close along the less occupied side. Expect more five-attacker states within three ticks.",
+      "reward": "where(dx * ex + dy * ey > 0 and (dx * ey - dy * ex) * (ex * ay - ey * ax) > 0,min(0.65,1.8 * (dx * ex + dy * ey)),where(dx * ex + dy * ey > 0,-0.06,-0.75))",
+      "success": "dx * ex + dy * ey > 0 and (dx * ey - dy * ex) * (ex * ay - ey * ax) > 0"
+    },
+    {
+      "features": [
+        "ranged - melee",
+        "ranged * min(1,2 * allygap)",
+        "melee * min(1,beside)",
+        "repeat"
+      ],
+      "gate": "stalker and shoot >= 2 and friends >= 1 and weak > 0.45",
+      "name": "ArmorMatch",
+      "purpose": "When several healthy targets enter range, Stalkers exploit their armor bonus against enemy Stalkers beyond allied melee reach. Expect earlier ranged casualties.",
+      "reward": "where(ranged and beside == 0,0.45,where(melee and beside > 0,-0.15,where(atk,0,-0.45)))",
+      "success": "atk and ranged and beside == 0"
+    },
+    {
+      "features": [
+        "repeat",
+        "atk * (1 - repeat)",
+        "where(dx * ex + dy * ey >= 0.7 * close,1,0)",
+        "where(dx * ex + dy * ey > 0,sign(dx * ax + dy * ay),0)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot == 1 and foes >= 2 and friends >= 1 and close >= 0.46 and shield > 0.55 and weak > 0.45",
+      "name": "DepthStep",
+      "purpose": "After attacking at range edge, shielded Stalkers advance one stride toward additional firing opportunities or immediately engage a replacement target. Expect broader legal coverage.",
+      "reward": "where(atk and not repeat,0.5,where(dx * ex + dy * ey >= 0.7 * close,0.24,where(repeat,-0.06,-0.5)))",
+      "success": "dx * ex + dy * ey >= 0.7 * close or (atk and not repeat)"
+    }
+  ],
+  "counterexample": "Zfarsame improved 1\u21924 wins despite pre-rear kills falling 1\u21920. Flanking can waste a clear approach, splitting damage risks trades, and advancing can sacrifice ready shots. Compare fresh paired wins within each stratum.",
+  "dependency": "EarlyTurn produced zero greedy flips across 101 activations. Removing it preserved 31 wins and 18 pre-rear kills (initially 16). Shared PPO may have absorbed alignment. Expect similar congestion without its logits.",
+  "deploy": {
+    "gate": "zealot and not lead and foes > 0 and shoot == 0 and (t < 16 or (t < 22 and friends >= 2 and (backup == 0 or dist > 0.55)))",
+    "name": "MeleeArrival",
+    "reason": "Preserve early assistance with 41/512 greedy flips. Half-strength extension helps late stragglers while limiting pursuit of distracting enemies and interference with crowded approaches.",
+    "scale": "where(t < 16,1,0.5)"
+  },
+  "diagnosis": "All five reached rear contact 32/32 both rounds. Wins rose 26\u219231 (Snear 8\u21928, Sfar 8\u21928, Znear 6\u21928, Zfar 4\u21927). Three sharing stayed 32/32. Loss 3 had four attackers and one mover at t15 and t18."
+}

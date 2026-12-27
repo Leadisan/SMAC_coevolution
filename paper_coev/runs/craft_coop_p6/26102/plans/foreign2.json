@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Greedy mining rose from 643 to 922 and iron delivery from 574 to 897. This opens a larger opportunity to finish positioning during remote trades. Of 396 failures after delivery, trace 782 loses both woods to simultaneous donations and 680 stalls approaching the forge. All 151 overlaps lose. Both supply orders work in 762 and 932. Trace 318 repeatedly pushes into a wall, while 447 shows miner oscillation. Preserve early upgrades and forging, which succeeds in all 501 ready states.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,2*(a==10)-1,1-2*(a==10))",
+        "role==1 and a==8"
+      ],
+      "gate": "(role==0 or role==1) and reqM and wood and fw and not mw and not pick",
+      "name": "contested_wood",
+      "purpose": "When both suppliers are ready, have the forager supply the miner and let the warrior retain forge wood.",
+      "reward": "where(role==1,2*(a==10)-1,where(a==10,-1,n_mwQty==1))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1)",
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "near*(1-2*(a>=1 and a<=4))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "clear_forge_route",
+      "purpose": "Choose unobstructed approaches to both stations and retain a valid forging position while awaiting deliveries.",
+      "reward": "where(n_win,1,n_near-near)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "where(where(role==0,lx,where(role==1,fx,mx))==0,a==1 or a==2,a==3 or a==4)",
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))"
+      ],
+      "gate": "(role==0 and not cut and not reserve and ((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright)))) or (role==1 and fReady and not fc and ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))) or (role==2 and pick and mMove and not mi and not iron and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright))))",
+      "name": "harvest_detour",
+      "purpose": "Accept a lateral step when a wall blocks a directly aligned harvest target, including after delayed starts and on available miner moves.",
+      "reward": "where(a>=1 and a<=4,where(where(role==0,n_lx*n_ly,where(role==1,n_fx*n_fy,n_mx*n_my))!=0,1,-1),0)",
+      "success": "where(role==0,n_lx*n_ly,where(role==1,n_fx*n_fy,n_mx*n_my))!=0"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "prev>=1 and prev<=4 and not win and ((role==0 and not near) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron))",
+      "name": "continue_detour",
+      "purpose": "Discourage immediate reversals that undo a sidestep, preserving useful facing turns and arrival at the forge.",
+      "reward": "0-(((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and not where(role==0,n_near or (n_faceL and not cut),where(role==1,n_faceF,n_faceM)))",
+      "success": "where(role==0,n_near or (n_faceL and not cut),where(role==1,n_faceF,n_faceM))"
+    }
+  ],
+  "prediction": "Next greedy evaluation will exceed 560 swords per 1024 fresh layouts. Resolving simultaneous donations should preserve more forge wood, although a hesitant forager could delay upgrades when the warrior defers.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty==1,1,-1)"
+    },
+    {
+      "gate": "role==0 and not win",
+      "name": "request_sequence",
+      "reward": "where(a==6 and (wood or (not cut and not reserve) or (fc and not fw)),-1,where(not mi and n_mi and n_wood,2*n_reqI-1,0))"
+    }
+  ]
+}

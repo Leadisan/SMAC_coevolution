@@ -1,0 +1,141 @@
+{
+ "diagnosis": "Round 2 recovered to 6/16 wins, with 5/8 near and 1/8 far. All 16 linked and 15 coordinated attacks. The opening approach and shared targeting still work, but every displayed battle lost an ally before killing an enemy. Both far Zealot examples advanced into isolation. Far Stalkers survived through tick 12 in all four games yet won none. The opportunity is to delay exposure, bring melee damage online sooner and preserve firing units through the first exchange. Excessive withdrawal could sacrifice decisive attacks.",
+ "prediction": "For 16 fresh, similarly balanced round-three games, I forecast 7 wins, approximately 5 near and 2 far. I expect at least one far Zealot win and fewer than four far leads dead by tick 12. Confidence is low given the small samples and uncertain learned coefficient signs.",
+ "invent": [
+  {
+   "name": "DelayEntry",
+   "purpose": "Give an unsupported vanguard alternatives to charging when withdrawal is difficult. Learn whether waiting or moving laterally lets reinforcements arrive before melee contact.",
+   "gate": "lead and t<7 and foes>0 and shoot==0 and ex>0 and x>0.34 and (friends==0 or ax< -0.45)",
+   "features": [
+    "(a==1)*(dist>0.3)",
+    "dy*where(friends>0,sign(ay),sign(0.5-y))",
+    "(a==4)*(friends==0)",
+    "(a==5)*(dist<0.45)",
+    "(a==1)*(prev==1)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "MeleeIntercept",
+   "purpose": "Help unengaged Zealots correct vertical separation before passing an approaching enemy and reduce wasted direction reversals near contact.",
+   "gate": "zealot and foes>0 and shoot==0 and (not lead or t>=7 or (friends>0 and ax>= -0.45))",
+   "features": [
+    "dy*sign(ey)*(abs(ey)>0.14 and ex>0.12)",
+    "dx*sign(ex)*(abs(ey)<=0.14)",
+    "where(abs(ey)>abs(ex),dy*sign(ey),dx*sign(ex))",
+    "(a==2 and prev==3) or (a==3 and prev==2)",
+    "(a==4 and prev==5) or (a==5 and prev==4)",
+    "dy*sign(ey)*(ey*ay>0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "ResumeFire",
+   "purpose": "Learn when to resume attacking after a movement command, distinguish useful continued escape from backtracking, and avoid advancing unnecessarily while already in range.",
+   "gate": "shoot>0 and prev>=2 and prev<=5 and (not lead or t>=7 or (friends>0 and ax>= -0.45) or weak<=0.5)",
+   "features": [
+    "atk*(prev==5)",
+    "atk*(prev==2 or prev==3)",
+    "atk*(prev==4)",
+    "(a==prev)*(shield<0.35)",
+    "(a==4 and prev==5) or (a==5 and prev==4)",
+    "(a==2 and prev==3) or (a==3 and prev==2)",
+    "(dx*ex+dy*ey>0)*(shield<0.5)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "LethalWindow",
+   "purpose": "Learn approximate finishing opportunities using enemy type and separate health and shield fractions. Allow immediate kills to override an earlier target without forcing switches between healthy enemies.",
+   "gate": "shoot>=2",
+   "features": [
+    "atk*(80*th+80*ts+melee*(20*th-30*ts)<=12+4*stalker*ranged)",
+    "atk*(80*th+80*ts+melee*(20*th-30*ts)<=28)",
+    "atk*(ts==0 and th<0.4 and a!=prev)",
+    "atk*(th+ts<=weak+0.12)*(melee-ranged)",
+    "atk*(th+ts<=weak+0.12)*(td<=close+0.08)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "DrawWest",
+   "scale": "where(x<=0.34,0.25,where(zealot and shoot==0 and friends==0,1.65,1.2))"
+  },
+  {
+   "name": "RapidApproach",
+   "scale": "where(foes>0 and shield<0.25 and ax< -0.12,0.6,1)"
+  },
+  {
+   "name": "ContactCommit",
+   "scale": "where(shield<0.3 and ax< -0.12 and weak>0.5,0.6,1)"
+  },
+  {
+   "name": "SharedFinish",
+   "scale": "1"
+  },
+  {
+   "name": "FrontRotation",
+   "scale": "where(weak<=0.5,0.25,1)"
+  },
+  {
+   "name": "StalkerSpacing",
+   "scale": "where(weak<=0.5,0.3,1)"
+  },
+  {
+   "name": "RallyTurn",
+   "scale": "where(x<=0.34 or (friends>=2 and ax>= -0.4),1.15,1)"
+  },
+  {
+   "name": "CommonReach",
+   "scale": "1"
+  },
+  {
+   "name": "ScreenExchange",
+   "scale": "where(weak<=0.65,0.7,1)"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and t<7 and x>0.34 and (friends==0 or ax< -0.48) and (foes==0 or ex>0) and weak>0.5 and (zealot or shoot==0 or t>0)",
+   "score": "-1.25*dx-1.15*atk+where(friends==0,0.45*(a==1)*(shoot==0),0.85*dy*ay)"
+  },
+  {
+   "when": "lead and stalker and t==0 and shoot>0",
+   "score": "0.7*atk-0.8*(a==4)"
+  },
+  {
+   "when": "not lead and t<10 and foes==0 and x<0.5",
+   "score": "1.2*dx-0.55*(a==1)+0.35*dy*ay"
+  },
+  {
+   "when": "shoot==0 and foes>0 and (not lead or t>=7 or x<=0.34 or ex<=0 or (friends>0 and ax>= -0.48)) and (shield>=0.25 or hp>=0.75 or friends==0)",
+   "score": "0.85*(dx*ex+dy*ey)+0.65*where(abs(ey)>abs(ex)*where(zealot and ex>0,0.75,1),dy*sign(ey),dx*sign(ex))-0.4*(a==1)"
+  },
+  {
+   "when": "shoot>0 and (not lead or t>=7 or x<=0.34 or (friends>0 and ax>= -0.48) or weak<=0.5)",
+   "score": "atk*(0.25+0.2*zealot+0.3*(prev<6))-0.35*(a==1)-0.65*(a==4)*(ex>0)*(stalker or shield<0.4)"
+  },
+  {
+   "when": "shoot>=2",
+   "score": "atk*(0.32*(th+ts<=weak+0.04)-0.9*min(1,th+ts-weak)-0.4*tx-0.2*(td-close)+0.08*(a==prev)+0.12*melee)"
+  },
+  {
+   "when": "weak<=0.5",
+   "score": "0.55*atk*(th+ts<=weak+0.04)"
+  },
+  {
+   "when": "shoot>=2 and weak<0.4",
+   "score": "0.3*atk*(80*th+80*ts+melee*(20*th-30*ts)<=12+4*stalker*ranged)"
+  },
+  {
+   "when": "friends>0 and foes>0 and prev>=6 and shield<0.36 and weak>0.5 and (ax*ex+ay*ey< -0.025 or (ax< -0.12 and ex>0)) and (stalker or hp<0.75 or (lead and t<14))",
+   "score": "1.25*where(abs(ax)>=abs(ay),dx*sign(ax),dy*sign(ay))-1.2*atk-0.6*(dx*ex+dy*ey)"
+  },
+  {
+   "when": "stalker and t>=12 and friends==0 and foes>0 and dist<0.32 and prev>=6 and weak>0.5",
+   "score": "-0.95*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))-0.55*atk"
+  }
+ ]
+}

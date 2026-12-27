@@ -1,0 +1,54 @@
+{
+  "diagnosis": "Greedy wins rose from 704 to 782, with 996 iron deliveries and perfect forging after timely arrival with materials. Simultaneous donations now account for 170 of 242 losses. Trace 154 wastes both woods, while 672 and 618 demonstrate successful opposite supply routes. Faster harvesting makes donor arbitration more valuable. Traces 581 and 664 also expose persistent wall collisions. Preserve both supply routes and strengthen inventory-dependent arbitration. The main risk is delaying the upgrade when the forager is slow.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0 and fw,1,-1)*where(a==10,-1,1)",
+        "where(role==0 and fw,-1,1)*((a==10)-(a==0))",
+        "where(role==0 and fw,(a>=1 and a<=4)-(a==10),(a==10)-(a==8 or a==6 or a==7))"
+      ],
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "donor_assignment",
+      "purpose": "Learn the same donation decision across sole and simultaneous supplier states, reversing warrior priority only when the forager actually has wood.",
+      "reward": "where(role==0 and fw,where(a==10,-1,0.5*(n_mwQty==1 and n_wood)),where(a==10,0.4,-0.5))",
+      "success": "n_mwQty==1 and where(fw,not n_fw and n_wQty==wQty,n_wQty<wQty)"
+    },
+    {
+      "features": [
+        "where(a==10,-1,where(near,where(iron,a==9,where(reqI,a==0,a==7)),a>=1 and a<=4))",
+        "where(a==10,-1,a==7 and not iron and not reqI)",
+        "where(a==10,-1,a>=1 and a<=4 and not near and ((a==1 and tx<0 and ux<0) or (a==2 and tx>0 and ux>0) or (a==3 and ty<0 and uy<0) or (a==4 and ty>0 and uy>0)))"
+      ],
+      "gate": "role==0 and not win and wood and (cut or reserve) and (fw or mw or pick)",
+      "name": "retain_forge_wood",
+      "purpose": "Transfer learned forge travel and iron requesting into simultaneous supply states so the warrior can progress while the forager pays for the pick.",
+      "reward": "-0.8*(a==10)+0.25*(dt-n_dt)+0.4*n_win",
+      "success": "n_win or (n_wood and n_mwQty==1 and not mw and not pick)"
+    },
+    {
+      "features": [
+        "(a==1)*(1-2*where(role==0,wleft,where(role==1,fleft,mleft)))+(a==2)*(1-2*where(role==0,wright,where(role==1,fright,mright)))+(a==3)*(1-2*where(role==0,wup,where(role==1,fup,mup)))+(a==4)*(1-2*where(role==0,wdown,where(role==1,fdown,mdown)))",
+        "((a==1 or a==2)-(a==3 or a==4))*where(role==0,(lx*ly!=0)*sign(abs(lx)-abs(ly)),where(role==1,(fx*fy!=0)*sign(abs(fx)-abs(fy)),(mx*my!=0)*sign(abs(mx)-abs(my))))",
+        "a==prev and ((a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown))))"
+      ],
+      "gate": "not win and ((role==0 and not cut and dl>1 and (not reserve or (fc and not fw and not wood))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1))",
+      "name": "open_harvest_route",
+      "purpose": "Prefer open movement and continue along the longer axis after sidestepping a wall. Penalize returning to blocked alignments.",
+      "reward": "-0.8*(a<=4)*where(role==0,(n_lx==0 and (n_ly*n_wup<0 or n_ly*n_wdown>0)) or (n_ly==0 and (n_lx*n_wleft<0 or n_lx*n_wright>0)),where(role==1,(n_fx==0 and (n_fy*n_fup<0 or n_fy*n_fdown>0)) or (n_fy==0 and (n_fx*n_fleft<0 or n_fx*n_fright>0)),(n_mx==0 and (n_my*n_mup<0 or n_my*n_mdown>0)) or (n_my==0 and (n_mx*n_mleft<0 or n_mx*n_mright>0))))",
+      "success": "where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm))"
+    }
+  ],
+  "prediction": "After round 3, greedy play will produce at least 850 swords in 1024 fresh layouts with the measured capability settings.",
+  "revise": [
+    {
+      "gate": "role<=1 and reqM and not mw and not pick and wood and fw and not win",
+      "name": "forager_priority",
+      "reward": "where(role==1,where(a==10,1,-1),where(a==10,-1,where(n_mwQty==1 and n_wood,1,0)))"
+    },
+    {
+      "gate": "not win and ((role==0 and not cut and (not reserve or (fc and not fw and not wood)) and dl>1 and ((lx==0 and (ly*wup<0 or ly*wdown>0)) or (ly==0 and (lx*wleft<0 or lx*wright>0)))) or (role==1 and fReady and not fc and df>1 and ((fx==0 and (fy*fup<0 or fy*fdown>0)) or (fy==0 and (fx*fleft<0 or fx*fright>0)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (my*mup<0 or my*mdown>0)) or (my==0 and (mx*mleft<0 or mx*mright>0)))))",
+      "name": "wall_detour",
+      "reward": "where(where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0)),0.65,-0.4*(a<=4))"
+    }
+  ]
+}

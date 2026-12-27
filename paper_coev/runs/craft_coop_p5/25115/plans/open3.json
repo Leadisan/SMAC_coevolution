@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Prospectively, faster mining should expose warrior positioning and request timing. Warm-start greedy loses 346 episodes after delivery, yet converts all 150 timely assemblies. In 709 the warrior repeats right through the deadline, while 959 reaches both stations and forges. Earlier iron also makes an outstanding wood request more consequential when the forager is delayed.",
+  "invent": [
+    {
+      "features": [
+        "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_access_C",
+      "purpose": "Move off the line of blocked stations and recognize steps into their shared neighborhood. Preserve the existing return and waiting policy.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a==7 and faceM",
+        "a==7 and reqW and fw",
+        "a==7 and (faceM or mi) and not wood and not fc and (not fReady or df>2)",
+        "a==6 and not wood and (iron or (mi and reqI)) and (fw or not fc)",
+        "a==6 and not wood and fw and not reqW",
+        "a==7 and near and t>=7 and (wood or (fc and not fw))"
+      ],
+      "gate": "role==0 and not win and pick and (not iron or not wood)",
+      "name": "delivery_window_C",
+      "purpose": "Ask for iron on the mining tick or alongside an incoming wood transfer. Allow iron first during a long forager delay and recover the wood request afterward.",
+      "reward": "where(not mi and n_mi,2*n_reqI-1,0-(mi and not reqI and not n_reqI and not n_iron))",
+      "success": "not mi and n_mi and n_reqI"
+    }
+  ],
+  "prediction": "On fresh standard layouts, round 3 greedy sword completions per iron delivery will exceed round 2 by at least five percentage points.",
+  "revise": [
+    {
+      "gate": "not win and (mw or pick) and ((role==0 and (not wood or not iron)) or (role==1 and fw and not wood))",
+      "name": "replenish_then_request_A",
+      "reward": "where(role==1,where(a==8 and n_wood,1,0-reqW),where((not wood and n_wood) or (not iron and n_iron),1,0-((a==6 and fc and not fw) or (a==7 and reqW and not wood and not fw and not fc and not faceM and not mi))))"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "diagnosis": "Greedy mining and delivery reached 1024/1024. All 32 losses now follow delivery, and every timely forge opportunity converts. Warriors 879 and 1016 repeatedly hit a wall or station, while 315 succeeds by approaching from the side. In 661, local timber pulls the warrior from an already usable forge position before remote replacement succeeds. Exploration still loses 26 upgrades, including 877 leaving the bench. Reliable early donation now permits safe positioning toward iron before upgrade, particularly valuable under miner cooldown. Preserve both supply routes, request handoffs and finishing interactions. Direct forager-to-miner supply remains untested in these batches.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)),-1,a>=1 and a<=4)",
+        "(a==3 or a==4)*((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1) or (ty==0 and uy==0))+(a==1 or a==2)*((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1) or (tx==0 and ux==0))",
+        "(a==prev)*(((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0))",
+        "((a==2)-(a==1))*sign(tx+ux)*(abs(tx+ux)>abs(ty+uy))+((a==4)-(a==3))*sign(ty+uy)*(abs(ty+uy)>abs(tx+ux))"
+      ],
+      "gate": "role==0 and not win and not near and not (wood and reqM) and (cut or wQty+mw+pick+fw>=2 or (reserve and dl>2+slowF))",
+      "name": "forge_bypass",
+      "purpose": "Choose clear detours around walls and station ends, then continue across the station line without reversing.",
+      "reward": "-0.52*(a>=1 and a<=4 and tx==n_tx and ty==n_ty)+0.25*((tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "(not bench)*(((a==2)-(a==1))*((bx>1)-(bx<-1))+((a==4)-(a==3))*((by>1)-(by<-1)))",
+        "bench and ((a==1 and mx<0 and bx<=0 and not mleft) or (a==2 and mx>0 and bx>=0 and not mright) or (a==3 and my<0 and by<=0 and not mup) or (a==4 and my>0 and by>=0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))",
+        "a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+      ],
+      "gate": "role==2 and not win and not pick and (not bench or (reqM and not mw and not faceM))",
+      "name": "bench_position",
+      "purpose": "Recover lost bench adjacency and use wood delivery time to approach iron safely before movement cooldown begins.",
+      "reward": "where(bench,where(n_bench,0.65*(dm-n_dm)+0.65*(n_faceM-faceM),-1),0.5*(db-n_db)+0.4*n_bench-0.06)",
+      "success": "n_bench and (not bench or n_dm<dm or (n_faceM and not faceM))"
+    }
+  ],
+  "prediction": "After four more batches, at least 1000 of 1024 fresh greedy development plays will forge within 18 ticks, up from 992.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not cut and wQty+mw+pick+fw<2 and (not reserve or (dl<=2+slowF and (not near or faceL))) and not (wood and reqM)",
+      "name": "local_timber",
+      "reward": "where(n_cut,1,0.4*(dl-n_dl)+0.4*(n_faceL-faceL)-0.03*(a<5))"
+    },
+    {
+      "gate": "role==0 and not win and not (wood and reqM) and not (near and wood and iron) and (cut or wQty+mw+pick+fw>=2 or (reserve and (near or dl>2+slowF)))",
+      "name": "forge_position",
+      "reward": "0.25*(dt-n_dt)+0.3*(n_near-near)-0.08*(a==0 and not near)"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+ "diagnosis": "Round 0 won 3/16, all with near Stalker leads. Far starts went 0/8 with no joint attacks. Near Zealots went 0/4 despite four joint attacks. The traces show isolated commitments, rear units drifting west and early losses before the first kill. Preserve supported fire and wounded-target focus. Earlier convergence opens opportunities for coordinated target selection and brief frontline relief. Excessive retreat risks losing damage and separating the team again. Round 1 performance and learned skill strengths are unavailable.",
+ "prediction": "On a fresh balanced 16-game round 2 evaluation, I expect 5-7 wins, including at least one far start and one Zealot lead, with at least two near Stalker wins. I expect fewer early lead deaths on far starts. Confidence is low, especially for Zealot conversions.",
+ "invent": [
+  {
+   "name": "SharedReach",
+   "purpose": "Favor targets accessible to the surrounding formation, especially when several enemies have similar vitality. Allow switching when a better finish appears.",
+   "gate": "shoot>=2 and friends>=2",
+   "features": [
+    "atk*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay))",
+    "atk*abs(ty-ay)",
+    "atk*(th+ts<=weak+0.12)*(1-abs(tx-ax)-abs(ty-ay))",
+    "atk*(a==prev)*(th+ts>weak+0.2)",
+    "atk*melee*(td<=close+0.12)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "StalkerSpacing",
+   "purpose": "Learn short evasive steps under close pressure and prompt return to firing. Previous attack is only a timing cue, with no assumption about weapon readiness.",
+   "gate": "stalker and friends>=1 and foes>0 and dist<0.48 and shoot>0 and weak>0.55 and (lead==0 or t>=7 or friends>=3)",
+   "features": [
+    "(prev>=6)*(0-dx*sign(ex)-dy*sign(ey))",
+    "(prev>=6)*(dx*ax+dy*ay)",
+    "atk*(prev>=2 and prev<=5)",
+    "atk*(prev>=6)*(dist<0.28)",
+    "(a==prev)*(a>=2 and a<=5)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "RegainContact",
+   "purpose": "Bring an offset or trailing fighter back toward visible teammates after the opening advance or a lost engagement, without pulling active fighters away from enemies.",
+   "gate": "foes==0 and friends>0 and (t>=9 or x>=0.36) and (ax>0.18 or abs(ay)>0.25)",
+   "features": [
+    "dx*sign(ax)*(abs(ax)>=abs(ay))+dy*sign(ay)*(abs(ay)>abs(ax))",
+    "dy*sign(ay)*(abs(ay)>0.25)",
+    "dx*(ax>0.25)",
+    "(a==prev)*(dx*ax+dy*ay>0)",
+    "dx*(ax<0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "ZealotEntry",
+   "purpose": "Learn how a healthy melee fighter closes from the side when teammates occupy its direct approach. Preserve forward pressure while allowing different entry angles.",
+   "gate": "zealot and hp>0.65 and friends>=2 and foes>0 and shoot==0 and (lead==0 or t>=7 or ax>= -0.25)",
+   "features": [
+    "(dx*ex+dy*ey)*(ax*ex+ay*ey>0)",
+    "(dy*ex-dx*ey)*sign(ax*ey-ay*ex)",
+    "dx*sign(ex)*(abs(ey)<0.25)+dy*sign(ey)*(abs(ex)<0.25)",
+    "(a==prev)*(ax*ex+ay*ey>0.08)",
+    "(dx*ex+dy*ey>0)*(dx*ax+dy*ay<0)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "VanguardWithdrawal",
+   "scale": "1"
+  },
+  {
+   "name": "RearAdvance",
+   "scale": "1"
+  },
+  {
+   "name": "SupportedApproach",
+   "scale": "where(lead and t<7 and ax< -0.32,0.25,1)"
+  },
+  {
+   "name": "SupportedFire",
+   "scale": "where(hp<0.7 and shield<0.15 and friends>=2 and weak>0.65 and ax*ex+ay*ey< -0.04 and prev>=6,0.35,1)"
+  },
+  {
+   "name": "SharedTarget",
+   "scale": "1"
+  },
+  {
+   "name": "FrontlineRelief",
+   "scale": "where(zealot and hp>0.8,0.45,1)"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and t<7 and x>0.30 and (friends==0 or ax< -0.32)",
+   "score": "0-1.25*dx-0.25*abs(dy)+0.65*dy*ay+atk*where(stalker and t==0 and friends>0,0.85,0-0.95)-0.4*(a==1)"
+  },
+  {
+   "when": "lead==0 and foes==0 and t<9 and x<0.46",
+   "score": "1.25*dx-0.25*(dx==0)+0.65*dy*sign(ay)*(abs(ay)>0.3 and x>0.3)"
+  },
+  {
+   "when": "foes==0 and friends>0 and (t>=9 or x>=0.46) and (ax>0.18 or abs(ay)>0.25)",
+   "score": "0.85*(dx*ax+dy*ay)+0.35*dy*sign(ay)*(abs(ay)>abs(ax))"
+  },
+  {
+   "when": "foes>0 and shoot==0 and friends>0 and (lead==0 or t>=7 or (friends>=2 and ax>= -0.32)) and (hp>0.65 or shield>0.2 or friends>=3)",
+   "score": "(0.65+0.3*zealot)*(dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex)))+0.35*(dx*ex+dy*ey)"
+  },
+  {
+   "when": "shoot>0 and friends>0 and (lead==0 or t>=7 or ax>= -0.32)",
+   "score": "atk*(0.48+0.14*zealot+0.35*(weak<0.65))"
+  },
+  {
+   "when": "shoot>=2 and friends>0 and (lead==0 or t>=7 or ax>= -0.32)",
+   "score": "atk*(0.26*(th+ts<=weak+0.06)-0.65*min(1,th+ts-weak)+0.17*(a==prev and th+ts<=weak+0.15)-0.25*abs(ty-ay)-0.22*abs(tx-ax))"
+  },
+  {
+   "when": "foes>0 and friends>=2 and shield<0.15 and hp<0.7 and weak>0.65 and ax*ex+ay*ey< -0.04 and prev>=6",
+   "score": "1.6*(dx*(ax-ex)+dy*(ay-ey))-0.48*atk"
+  }
+ ]
+}

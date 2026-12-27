@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Wood receipt is essentially identical to A, yet 230 upgraded miners never mine and only 508 mine by tick 11 versus A's 735. Trace 757 leaves the bench before upgrading, and 369 oscillates after upgrading. Trace 124 succeeds after a tick-2 warrior donation and immediate upgrade. Prioritize the earliest single supply while the miner is near its bench, alongside warrior navigation. Earlier supply cannot repair persistent miner loops.",
+  "invent": [
+    {
+      "features": [
+        "(not cut and not reserve)*where(faceL,a==5,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))",
+        "(cut or reserve)*(a==1 and min(tx,ux)<-1 or a==2 and max(tx,ux)>1 or a==3 and min(ty,uy)<-1 or a==4 and max(ty,uy)>1)",
+        "a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "near and reqI and not iron and a==0",
+        "reserve and not cut and not wood and faceL and a==5"
+      ],
+      "gate": "(role!=2) and (role==0 and not win)",
+      "name": "B_warrior_route",
+      "purpose": "Harvest the indispensable log and reach both stations efficiently. Use reserve wood to bypass harvesting and avoid stationary wall or station collisions.",
+      "reward": "where(cut or reserve,4e-1*(dt-n_dt)+3e-1*(n_near-near),5e-1*(dl-n_dl)+2e-1*(n_faceL-faceL)+6e-1*n_cut)-3e-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and (cut or not n_faceL))",
+      "success": "not near and n_near and (n_cut or reserve)"
+    },
+    {
+      "features": [
+        "where(faceF,a==5,((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy))",
+        "a==1 and fleft or a==2 and fright or a==3 and fup or a==4 and fdown",
+        "not mw and not pick and bench and a==5"
+      ],
+      "gate": "(role!=2) and (role==1 and fReady and not fc)",
+      "name": "B_forager_route",
+      "purpose": "Race to harvest when the miner still needs wood. Retain efficient replacement supply after a warrior donation.",
+      "reward": "4e-1*(df-n_df)+2e-1*(n_faceF-faceF)+4e-1*n_fc-3e-1*(a>=1 and a<=4 and n_fx==fx and n_fy==fy and not n_faceF)",
+      "success": "not fc and n_fc and not pick and not mw"
+    },
+    {
+      "features": [
+        "reqM and a==10 and (role==1 or not fw)",
+        "reqM and a==10 and bench and (role==1 or not fw)",
+        "role==0 and fw and a==10",
+        "role==0 and (a==6 or a==7)",
+        "role==1 and reqM and a==8",
+        "role==0 and not wood and not cut and faceL and a==5"
+      ],
+      "gate": "(role!=2) and (not mw and not pick and (role==0 or (role==1 and fReady)))",
+      "name": "B_first_supply",
+      "purpose": "Send the first available log immediately, including a warrior spare. Give the forager priority only when both already hold wood. Exploit bench availability without withholding wood from a displaced miner.",
+      "reward": "where(role==0 and n_mwQty>1,-1,(n_mwQty==1)*(4e-1+2e-1*n_bench+2e-1*(t<=4)+1e-1*slowM)-1e-1*(not n_mw))",
+      "success": "not mw and n_mwQty==1 and n_bench and t<=4"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (fw or not fc)",
+        "a==7 and not iron and (wood or (fw and reqW) or (fc and not fw)) and (mi or (pick and (t>=8 or dm<=2)))",
+        "a==6 or a==7"
+      ],
+      "gate": "(role!=2) and (role==0 and not win and (mw or pick or mi) and (not iron or not wood))",
+      "name": "B_trade_order",
+      "purpose": "Recover the warrior's donated log from the forager. Time iron requests to observable mining progress or the final ten ticks, reducing expiry and request churn during miner delays.",
+      "reward": "5e-1*(not mi and n_mi and n_reqI)+4e-1*(not wood and n_wood and fw)+4e-1*(not iron and n_iron)-1e-1*(a==6 or a==7)",
+      "success": "not mi and n_mi and n_reqI"
+    }
+  ],
+  "prediction": "With the miner frozen, I predict B's package beats A's by about 1 percentage point on fresh sword success. Earlier upgrades should help marginal routes, with a limited gain because many mining failures persist even after timely upgrades.",
+  "revise": []
+}

@@ -1,0 +1,88 @@
+{
+  "diagnosis": "Warm-start greedy converts 1018 upgrades into 696 mines, 630 deliveries and 303 swords. Exploring loses 455 episodes after upgrading. Traces 976 and 924 show persistent movement errors, while 63 and 126 succeed through different wood routes. All 303 timely forge opportunities convert. Reliable upgrades now make bench positioning and parallel forge travel valuable. Duplicate wood deliveries lose all 136 greedy overlaps. Capability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "where(where(role==0,faceL,faceF),2*(a==5)-1,sign(where(role==0,lx,fx))*((a==2)-(a==1))+sign(where(role==0,ly,fy))*((a==4)-(a==3)))",
+        "(a==5)"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc)",
+      "name": "tree_approach",
+      "purpose": "Harvest both required trees efficiently, skipping the warrior detour with reserve.",
+      "reward": "where(role==0,n_cut,n_fc)",
+      "success": "where(role==0,n_cut,n_fc)"
+    },
+    {
+      "features": [
+        "(a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown)))",
+        "(role==0 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))) or (role==2 and by==(a==4)-(a==3) and bx==(a==2)-(a==1))",
+        "(prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3)"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron)",
+      "name": "clear_steps",
+      "purpose": "Avoid walls, occupied stations and immediate reversals while preserving turns toward harvest sites.",
+      "reward": "0-((a>=1 and a<=4) and where(role==0,n_tx==tx and n_ty==ty and (faceL or not n_faceL),where(role==1,n_df==df and (faceF or not n_faceF),n_dm==dm and (faceM or not n_faceM))))",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_df!=df,n_dm!=dm))"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 and fw,0-1,1)",
+        "(a==10) and role==0 and (reserve or not fReady)"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "purpose": "Send the first available wood. Break simultaneous readiness in favor of the forager so the warrior retains forge wood.",
+      "reward": "where(n_mwQty>1,0-1,n_mwQty==1)",
+      "success": "n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4) and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))<dm",
+        "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm>1",
+      "name": "bench_position",
+      "purpose": "Use wood transit time to approach iron without leaving upgrade range, especially before miner cooldowns begin.",
+      "reward": "n_bench-1",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==5)-1,sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3)))",
+        "(a==0 and mMove)",
+        "(a==5)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "mine_approach",
+      "purpose": "Spend available movement ticks closing distance, turn into the deposit and mine immediately when facing it.",
+      "reward": "n_mi-(a==0 and mMove)",
+      "success": "n_mi"
+    },
+    {
+      "features": [
+        "where(not wood and (cut or reserve) and (fw or not fc),(a==6)-(a==7),(a==7)*(mi or (pick and dm<=4))-(a==6))",
+        "(a==7) and reqW and fw and (mi or (pick and dm<=3))",
+        "(a==7) and mi and not reqI"
+      ],
+      "gate": "role==0 and (mw or pick) and not win",
+      "name": "request_sequence",
+      "purpose": "Replace spent warrior wood through the forager, then arrange iron delivery during travel. Keep the local tree route when the forager supplied the miner.",
+      "reward": "0",
+      "success": "(not iron and n_iron) or (not wood and n_wood and fw)"
+    },
+    {
+      "features": [
+        "dt-max(0,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))-1)-max(0,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))-1)",
+        "where(near,where(wood and iron,2*(a==9)-1,1-2*(a>=1 and a<=4)),0-(a==0))",
+        "(a==9)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_position",
+      "purpose": "Travel toward the intersection of both station neighborhoods while iron is in transit. Hold position for delivery and preserve immediate forging.",
+      "reward": "n_win-(near and not n_near and not n_win)",
+      "success": "n_near and n_wood and n_iron and not (near and wood and iron)"
+    }
+  ],
+  "prediction": "After round 1, comparable fresh-layout greedy evaluation will exceed 400 swords per 1024 episodes. Exclusive supply should preserve forge wood, though prioritizing a ready forager risks missed transfers if the warrior defers and the forager gives elsewhere.",
+  "revise": []
+}

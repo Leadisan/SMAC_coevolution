@@ -1,0 +1,88 @@
+{
+  "diagnosis": "Only round-0 baseline feedback is measured (latest_measured_round=0, so no post-training skill_profiles or skill_loo deltas are available yet to observe empirical skill-induced near-vs-far offset). Baseline dev shows a severe near-vs-far gap: 8/16 near wins (stalker_near 4/8, zealot_near 4/8) vs 0/16 far wins (stalker_far 0/8, zealot_far 0/8). Four mechanisms drive losses across the traces and standing_tactics audit: (1) Far vanguard collapse: stalker_far lead never steps west and dies by tick 12 in 7/8 games (mean_lead_hp_at_link 0.493) while rear Zealots even step west at t=0; zealot_far lead charges east (x 46->51), linking at 0.309 HP and dying before first kill (mean tick 20.88). (2) Near-vs-far gate mismatch in standing_tactics: the uniform ax < -0.45 / t < 10 regroup gate over-holds linked Zealot leads when friendly Stalkers fire from 5-6 tiles behind (friends >= 3, ax around -0.50), delaying melee entry and gating off focus_fire_micro, while round-2 skills stalker_combat_spacing and target_lock_and_finish have no explicit revise_gate/route entries. (3) Post-link Stalker east-stepping and split fire: baseline traces show Stalkers walking east (a=4) or idling (a=1) while shoot > 0 (stalker_near win/loss t=6-28, zealot_near loss t=16-40) and 2v2 target splitting (zealot_far t=16-22), delaying first kills to 20.88-28.5 ticks in far strata. (4) Missing Zealot melee micro and survival conflict: Zealots stall entering melee until t=12-16 in stalker_near/stalker_far/zealot_far losses (rear_rapid_rally reward stops at t=12), and rear_rapid_rally marches critically low-HP units that peel out of range (shoot==0, foes>0) straight back into enemy fire. Fix by unifying type-aware near/far handoff gates across all 5 library skills, tuning routes so westernmost consensus (-tx) leads initial targeting before damaged-target focus ramps up, excluding critically wounded peelers from rear_rapid_rally, and inventing two non-overlapping round-3 skills: zealot_melee_engagement and zero-shaping low_vit_shield_peel.",
+  "invent": [
+    {
+      "features": [
+        "where(shoot == 0, max(-1, min(1, (dx * ex + dy * ey) * 3)), 0)",
+        "where(shoot > 0, atk, 0)",
+        "where(shoot > 0 and atk and td <= close + 0.06, where(th + ts <= weak + 0.25, 1, 0.4), 0)",
+        "where(a == 1, 1, 0)"
+      ],
+      "gate": "zealot == 1 and foes > 0 and (lead == 0 or t >= 10 or (friends >= 2 and (t >= 6 or abs(ay) <= 0.45) and ax >= -0.55 and (friends >= 3 or ax >= -0.42)))",
+      "name": "zealot_melee_engagement",
+      "purpose": "Give post-link Zealots dedicated melee combat discipline across all ticks: close rapidly on visible enemies when out of melee range (including t >= 12 and late-game chases), commit to adjacent melee attacks without wasteful pathing, and eliminate idling.",
+      "reward": "where(shoot > 0, where(atk, 0.12, -0.15 * where(a == 1, 1, 0)), where(shield >= 0.08 or hp >= 0.42 or friends < 2, 0.12 * max(-1, min(1, (dx * ex + dy * ey) * 2.5)) - 0.15 * where(a == 1, 1, 0), 0))"
+    },
+    {
+      "features": [
+        "max(-1, min(1, -(dx * ex + dy * ey) * 2.5))",
+        "max(-1, min(1, (dx * ax + dy * ay) * 2.5))",
+        "where(shoot > 0 and atk and th + ts <= weak + 0.1, where(stalker and dist >= 0.45, 1, 0.35), 0)",
+        "where(not atk, max(0, dx * ex + dy * ey) + where(a == 1, 1, 0), 0)"
+      ],
+      "gate": "foes > 0 and friends >= 1 and weak >= 0.35 and ((shield < 0.12 and hp < 0.55) or (stalker and shield < 0.15 and dist < 0.35)) and (lead == 0 or t >= 10 or (friends >= 2 and (t >= 6 or abs(ay) <= 0.45) and ((stalker and ax >= -0.40) or (zealot and ax >= -0.55 and (friends >= 3 or ax >= -0.42)))))",
+      "name": "low_vit_shield_peel",
+      "purpose": "Allow shield-broken, low-HP units with healthier allies nearby to peel behind teammates and shed aggro instead of dying early, while preserving safe-range Stalker fire and never aborting a kill on a critically weak enemy (weak < 0.35).",
+      "reward": "0"
+    }
+  ],
+  "prediction": "After round-3 training across the 32 dev games, overall wins should increase from baseline 8/32 (25%) to >= 20/32 (62.5%+), lifting far strata from 0/16 to >= 9/16 (stalker_far >= 4/8, zealot_far >= 5/8) while improving near strata from 8/16 to >= 11/16 (stalker_near >= 5/8, zealot_near >= 6/8) with no near-vs-far regression. Mean lead HP at link should exceed 0.75 in stalker_far (up from 0.493) and 0.70 in zealot_far (up from 0.309), with lead_dead_by_12 <= 2/8 in every stratum. Mean first kill tick should drop below 16 in far strata (from 28.5 / 20.88) and below 13 in near strata (from 15.75 / 14.25), and both zealot_melee_engagement and low_vit_shield_peel should yield positive skill_loo delta_total with non-negative delta_near and delta_far.",
+  "priority": [
+    {
+      "score": "where(friends < 2, 0.50 * where(friends > 0, dx * sign(ax) * min(1, abs(ax) * 2) + 0.6 * dy * sign(ay) * min(1, abs(ay) * 2), -dx) - 0.30 * atk, 0.28 * (dx * sign(ax) * min(1, abs(ax) * 2) + 0.55 * dy * sign(ay) * min(1, abs(ay) * 2)))",
+      "when": "lead == 1 and t < 10 and (friends < 2 or (t < 6 and abs(ay) > 0.45) or (stalker and ax < -0.40) or (zealot and (ax < -0.55 or (friends < 3 and ax < -0.42))))"
+    },
+    {
+      "score": "0.45 * dx + 0.30 * where(ax > 0.12, dy * sign(ay) * min(1, abs(ay) * 2), 0) - 0.35 * where(a == 1, 1, 0)",
+      "when": "lead == 0 and shoot == 0 and foes == 0 and t < 14 and x < 0.75"
+    },
+    {
+      "score": "where(atk, 0.28 * where(th + ts <= weak + 0.08, 1, -0.4) + 0.16 * where(th + ts <= weak + 0.12, max(-1, min(1, -tx * 2)), 0), -0.35 * where(a == 1 or (stalker and dx * ex + dy * ey > 0.1), 1, 0))",
+      "when": "shoot > 0 and (lead == 0 or t >= 10 or (friends >= 2 and (t >= 6 or abs(ay) <= 0.45) and ((stalker and ax >= -0.40) or (zealot and ax >= -0.55 and (friends >= 3 or ax >= -0.42)))))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and t < 10 and (friends < 2 or (t < 6 and abs(ay) > 0.45) or (stalker and ax < -0.40) or (zealot and (ax < -0.55 or (friends < 3 and ax < -0.42))))",
+      "name": "vanguard_regroup"
+    },
+    {
+      "gate": "shoot == 0 and ((lead == 0 and foes == 0 and t < 18 and x < 0.75) or (foes > 0 and (zealot or dist >= 0.55) and not (shield < 0.08 and hp < 0.38 and friends >= 2 and weak >= 0.35) and (lead == 0 or t >= 10 or (friends >= 2 and (t >= 6 or abs(ay) <= 0.45) and ((stalker and ax >= -0.40) or (zealot and ax >= -0.55 and (friends >= 3 or ax >= -0.42)))))))",
+      "name": "rear_rapid_rally"
+    },
+    {
+      "gate": "shoot > 0 and (lead == 0 or t >= 10 or (friends >= 2 and (t >= 6 or abs(ay) <= 0.45) and ((stalker and ax >= -0.40) or (zealot and ax >= -0.55 and (friends >= 3 or ax >= -0.42)))))",
+      "name": "focus_fire_micro"
+    },
+    {
+      "gate": "stalker == 1 and foes > 0 and (lead == 0 or t >= 10 or (friends >= 2 and (t >= 6 or abs(ay) <= 0.45) and ax >= -0.40))",
+      "name": "stalker_combat_spacing"
+    },
+    {
+      "gate": "shoot > 0 and (lead == 0 or t >= 10 or (friends >= 2 and (t >= 6 or abs(ay) <= 0.45) and ((stalker and ax >= -0.40) or (zealot and ax >= -0.55 and (friends >= 3 or ax >= -0.42)))))",
+      "name": "target_lock_and_finish"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_regroup",
+      "scale": "where(friends < 2, 1.35, where(ax < -0.55, 1.15, 0.85))"
+    },
+    {
+      "name": "rear_rapid_rally",
+      "scale": "where(foes == 0, 1.25, where(zealot, 1.05, 0.95))"
+    },
+    {
+      "name": "focus_fire_micro",
+      "scale": "where(weak < 1.95, 1.2, 1.0)"
+    },
+    {
+      "name": "stalker_combat_spacing",
+      "scale": "where(shoot > 0, 1.2, 1.0)"
+    },
+    {
+      "name": "target_lock_and_finish",
+      "scale": "where(weak < 0.55, 1.35, 1.15)"
+    }
+  ]
+}

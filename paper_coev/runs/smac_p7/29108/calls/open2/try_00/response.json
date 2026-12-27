@@ -1,0 +1,121 @@
+{
+  "diagnosis": "Round 0 won 6/8 near and 0/8 far despite 7/8 far links and 6/8 far joint attacks. Both illustrated far leads died at tick 13 before the first kill at 20. Preserve opening Stalker shots, rapid reinforcement and shared finishes. Pull the opening fight west, then let fresh Zealots take point. Excessive withdrawal risks losing damage and inviting the second wave. Round 1 results and learned skill effects are unavailable.",
+  "invent": [
+    {
+      "features": [
+        "-dx*(friends==0 or ax< -0.45)",
+        "atk*(friends>0 and ax>= -0.45)",
+        "atk*(dist>0.38)",
+        "-dx*(dist<0.28)",
+        "dx*(shoot==0 and friends>0 and ax>= -0.15)"
+      ],
+      "gate": "prev==5 and foes>0 and ex>0 and (lead or stalker)",
+      "name": "TurnAfterWithdrawal",
+      "purpose": "Learn when to resume firing after a westward step as support arrives, or continue withdrawing if still exposed.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "dx*(ax>0.15)",
+        "dy*sign(ey)*(abs(ey)>0.18)",
+        "dx*(abs(ey)<0.22)",
+        "dy*sign(ay)*(ay*ey>0)",
+        "(a==prev)*(dx*ex+dy*ey>0)"
+      ],
+      "gate": "zealot and shield>0.25 and friends>0 and foes>0 and shoot==0 and ax>0 and ex>0",
+      "name": "ZealotRelief",
+      "purpose": "Let a shielded Zealot behind its allies close on the nearest threat and assume the frontline role.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*min(1,abs(tx-ax)+abs(ty-ay))",
+        "atk*(abs(tx-ax)+abs(ty-ay)<0.35)",
+        "melee*(abs(tx-ax)+abs(ty-ay)<0.45)",
+        "atk*(th+ts<=weak+0.15)*(abs(tx-ax)+abs(ty-ay)<0.5)"
+      ],
+      "gate": "stalker and friends>0 and shoot>=2",
+      "name": "SupportFire",
+      "purpose": "Let ranged units favor enemies accessible to nearby allies when several targets have similar remaining vitality.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "dx*sign(ex)*(abs(ex)>=abs(ey))",
+        "dy*sign(ey)*(abs(ey)>abs(ex))",
+        "(a==1)",
+        "(a==prev)*(dx*ex+dy*ey>0)",
+        "(dx*ax+dy*ay)*(foes>friends+1)"
+      ],
+      "gate": "t>=14 and foes>0 and shoot==0",
+      "name": "LatePursuit",
+      "purpose": "Recover lost attack range and reduce idle decisions after the opening, while allowing an outnumbered unit to regroup.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 2 with both proposals, I predict 7\u20139 wins on 16 fresh balanced layouts, including at least two far wins and at least five near wins. I expect fewer isolated eastward openings by Zealot leads. The main failure risk is retreat continuing after support arrives.",
+  "priority": [
+    {
+      "score": "0.85*atk",
+      "when": "lead and stalker and t==0 and shoot>0"
+    },
+    {
+      "score": "-1.2*dx+0.45*dy*ay-0.25*atk",
+      "when": "lead and t<5 and x>0.33 and foes>0 and ex>0 and weak>0.55 and (friends==0 or ax< -0.4) and (zealot or shoot==0 or prev>=6 or (prev==5 and friends==0))"
+    },
+    {
+      "score": "0.85*dx-0.25*(a==1)",
+      "when": "not lead and t<7 and foes==0"
+    },
+    {
+      "score": "where(zealot,0.65,0.4)*(dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex)))-0.6*(a==1)",
+      "when": "foes>0 and shoot==0 and (not lead or t>=5 or (friends>0 and ax>= -0.4)) and (friends>0 or foes==1 or t<14)"
+    },
+    {
+      "score": "0.38*atk-0.35*(a==1)",
+      "when": "shoot>0 and friends>0 and (not lead or t>=5 or ax>= -0.4) and (shield>=0.3 or (zealot and hp>=0.6) or prev<6)"
+    },
+    {
+      "score": "atk*(0.22+0.15*(a==prev and th+ts<=weak+0.12)-min(1,1.6*(th+ts-weak))-0.32*tx)",
+      "when": "shoot>=2"
+    },
+    {
+      "score": "0.75*atk*(th+ts<=weak+0.06)",
+      "when": "shoot>0 and weak<=0.55"
+    },
+    {
+      "score": "-0.7*dx+0.55*dy*ay-0.12*atk",
+      "when": "friends>=2 and foes>0 and ex>0 and ax< -0.14 and shield<0.25 and (stalker or hp<0.6) and prev>=6 and weak>0.55 and (not lead or t>=5)"
+    },
+    {
+      "score": "-2.5*(dx*ex+dy*ey)+0.35*(dx*ax+dy*ay)-0.1*atk",
+      "when": "stalker and prev>=6 and foes>0 and dist<0.35 and weak>0.55 and (not lead or t>=5) and (friends<2 or ax>= -0.14 or ex<=0)"
+    }
+  ],
+  "route": [
+    {
+      "name": "DrawWest",
+      "scale": "where(weak<=0.55 or (friends>=2 and ax>= -0.48),0.35,1)"
+    },
+    {
+      "name": "RapidApproach",
+      "scale": "1"
+    },
+    {
+      "name": "ContactCommit",
+      "scale": "1"
+    },
+    {
+      "name": "SharedFinish",
+      "scale": "1"
+    },
+    {
+      "name": "FrontRotation",
+      "scale": "where(weak<=0.55,0.25,where(stalker and prev>=6 and dist<0.4,0.65,1))"
+    },
+    {
+      "name": "StalkerSpacing",
+      "scale": "where(weak<=0.55,0.3,1)"
+    }
+  ]
+}

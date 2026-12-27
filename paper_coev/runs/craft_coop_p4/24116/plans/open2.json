@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Round 1 remains unmeasured. Greedy upgraded 1021/1024 but mined only 6. Exploration delivered iron 12 times and forged twice. Both wins replenished warrior wood through the forager. Trace 169 stranded delivered iron without wood, and 143 repeatedly replaced requests. Faster harvesting would open simultaneous receipt and next-request opportunities. Preserve donation and harvesting skills, improve miner positioning during supply delays, and teach coordinated request switching.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==6)-1"
+      ],
+      "gate": "role==2 and not pick and not mw and not reqM",
+      "name": "early_miner_request",
+      "purpose": "Start the supply clock immediately and renew expired requests during delayed harvests.",
+      "reward": "n_reqM-1",
+      "success": "n_reqM"
+    },
+    {
+      "features": [
+        "2*((a==1 and mx<0 and bx<1 and not mleft) or (a==2 and mx>0 and bx>-1 and not mright) or (a==3 and my<0 and by<1 and not mup) or (a==4 and my>0 and by>-1 and not mdown))-1",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "faceM and a==0",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "stage_toward_iron",
+      "purpose": "Use waiting ticks to approach iron without sacrificing immediate upgrade access.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "2*((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))-1",
+        "ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))",
+        "tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))",
+        "not cut and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not near and (reserve or cut) and (wood or fReady or dl>2 or cut)",
+      "name": "forge_detour",
+      "purpose": "Escape blocked approaches and step alongside aligned stations before entering their shared neighborhood.",
+      "reward": "0-(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not n_faceL)",
+      "success": "n_near or (n_dt==dt and ((ty==0 and uy==0 and n_ty!=0) or (tx==0 and ux==0 and n_tx!=0)))"
+    }
+  ],
+  "prediction": "After round 2, at least 128 of 1024 fresh greedy plays will receive iron by t=14, compared with zero initially.",
+  "revise": [
+    {
+      "gate": "role==0 and not iron and not reqI and (mi or (pick and dm<=3 and (wood or (reqW and fw) or (not reqW and not fw and (not fReady or df>3)))))",
+      "name": "order_iron",
+      "reward": "n_reqI-1"
+    },
+    {
+      "gate": "role==0 and not wood and not reqW and (reserve or cut) and (mw or pick) and (iron or (fw and (not mi or reqI)) or (not mi and not reqI and fReady and df<=3))",
+      "name": "order_wood",
+      "reward": "n_reqW-1"
+    },
+    {
+      "gate": "role==0 and ((reqI and not iron and (wood or not fw)) or (reqW and not wood and not mi and not (fw and pick and dm<=3)))",
+      "name": "keep_order",
+      "reward": "0-(a==6 or a==7)"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy upgrades 1022/1024 times but mines three times and never requests iron. Preserve preparation. Trace 226 exposes navigation oscillation, 914 strands mined iron, and 488 wastes both wood deliveries. Exploring wins 941 and 537 demonstrate the supply chain. Partial run 942 shows that receiving one material and ordering the other can share a tick. Exploit that timing, prepare for mining during wood delays, and resolve competing timber and forge incentives.",
+  "invent": [
+    {
+      "features": [
+        "not faceM and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "dm==1 and not faceM and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and not reserve and reqM and bench and not mw and not pick",
+      "name": "Prepare mining position",
+      "purpose": "Without reserve wood, approach or face iron during the supply delay while retaining immediate upgrade access. This saves scarce movement ticks for slow miners.",
+      "reward": "where(not n_bench,-1,where(dm==n_dm,n_faceM-faceM,dm-n_dm))",
+      "success": "n_bench and n_mw and (n_faceM or n_dm<i_dm)"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw",
+        "a==6 and reqI and mi"
+      ],
+      "gate": "role==0 and (mw or pick) and not wood and not iron and ((reqW and fw) or (reqI and mi and (fw or not fc)))",
+      "name": "Exchange orders on receipt",
+      "purpose": "Use transfer-before-request timing to order the missing material during an incoming delivery.",
+      "reward": "(n_iron and n_reqW) or (n_wood and n_reqI and n_cut==cut)",
+      "success": "(n_iron and n_reqW) or (n_wood and n_reqI and n_cut==cut)"
+    },
+    {
+      "features": [
+        "where(where(role==2,mx==0,tx==0),(a==1 and not where(role==2,mleft,wleft)) or (a==2 and not where(role==2,mright,wright)),(a==3 and not where(role==2,mup,wup)) or (a==4 and not where(role==2,mdown,wdown)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==2 and pick and mMove and not mi and not iron and abs(bx)+abs(by)==1 and ((mx==0 and my*by>1) or (my==0 and mx*bx>1))) or (role==0 and (cut or reserve) and not near and not win and min(abs(tx)+abs(ty),abs(ux)+abs(uy))==1 and ((tx==0 and ux==0) or (ty==0 and uy==0)))",
+      "name": "Pass blocking stations",
+      "purpose": "Learn perpendicular detours when a table blocks the direct mining route or a forge station obstructs entry to the shared adjacency region.",
+      "reward": "0",
+      "success": "where(role==2,n_mx!=0 and n_my!=0,n_near or (n_tx!=0 and n_ty!=0))"
+    }
+  ],
+  "prediction": "After round 2, at least 64 of 1024 fresh greedy plays will forge within 18 ticks, versus zero at round 0.",
+  "revise": [
+    {
+      "gate": "role==1 and fReady and (not fc or fw)",
+      "name": "Forager harvest and allocation",
+      "reward": "where(fw,where(n_mwQty>1,-1,where(reqM and wood and not mw and not pick,n_mw and n_fw,(a==8 or a==10) and not n_fw)),where(n_fc or n_faceF>faceF,1,where(n_df<df,n_df>1,-1)))"
+    },
+    {
+      "gate": "role==0 and not cut and (not reserve or (not wood and ((fc and not fw) or (not fc and (faceL or (dl==1 and not fReady))))))",
+      "name": "Warrior local timber",
+      "reward": "where(n_cut or n_faceL>faceL,1,where(a==6 or a==7 or a==10,0,where(n_dl<dl,n_dl>1,-1)))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or (not fc and not faceL and (fReady or dl>1)))))",
+      "name": "Forge positioning and finish",
+      "reward": "where(n_win,1,dt-n_dt)"
+    },
+    {
+      "gate": "role==0 and not wood and (reserve or cut) and (mw or pick) and (fw or not fc) and (iron or (mi and reqI) or (not mi and not reqI and not (pick and faceM)))",
+      "name": "Replacement wood order",
+      "reward": "where(n_wood and n_cut==cut,1,-(fw and not reqW and not reqI and not n_reqW and not n_wood))"
+    }
+  ]
+}

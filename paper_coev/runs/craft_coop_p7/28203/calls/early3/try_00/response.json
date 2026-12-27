@@ -1,0 +1,146 @@
+{
+  "diagnosis": "Greedy wins rose from 339 to 648. Iron reached 997 teams, but 349 stopped there. All 648 ready teams forged. Traces 774, 206 and 91 show blocked approaches or oscillation, while 485 shows successful positioning before delivery. Double donations lost all 123 overlaps. Round 2 is unmeasured. Its supplier arbitration and bypass skills may reduce these losses, while bench staging creates a new risk of delayed upgrades.",
+  "invent": [
+    {
+      "features": [
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "a>=1 and a<=4 and (a<=2)!=(prev<=2)",
+        "a>=1 and a<=4 and a!=prev and (a<=2)==(prev<=2)"
+      ],
+      "gate": "role==0 and not win and prev>=1 and prev<=4 and (not near or (not cut and not reserve and not wood)) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "escape_repetition",
+      "purpose": "Learn to turn away from persistent obstructions and avoid immediately undoing a detour.",
+      "reward": "-(a==prev and n_tx==tx and n_ty==ty and not n_faceL)",
+      "success": "a>=1 and a<=4 and (a<=2)!=(prev<=2) and (n_tx!=tx or n_ty!=ty)"
+    },
+    {
+      "features": [
+        "db+2-max(1,abs(bx+(a==1)-(a==2)))-max(1,abs(by+(a==3)-(a==4)))",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "mw and a==0"
+      ],
+      "gate": "role==2 and not pick and not bench and (reqM or mw)",
+      "name": "bench_return",
+      "purpose": "Recover immediate upgrade access after staging outside the bench neighborhood.",
+      "reward": "db-n_db-(mw and not n_bench and n_db>=db)",
+      "success": "not bench and n_bench"
+    },
+    {
+      "features": [
+        "faceL and a==5",
+        "not faceL and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)",
+        "a==6 and (not fReady or df>2)"
+      ],
+      "gate": "role==0 and reserve and not wood and not cut and not fc and (mw or pick) and dl==1",
+      "name": "reserve_refill",
+      "purpose": "Use an adjacent local tree after spending the spare when delayed foraging would postpone forge readiness.",
+      "reward": "0",
+      "success": "n_cut and n_wood and not n_fc"
+    }
+  ],
+  "prediction": "With both interventions I predict over 700 greedy wins per 1024 fresh layouts, chiefly through fewer post-delivery failures. Regression is plausible if staging strands miners off-bench or detour preferences suppress necessary reversals.",
+  "priority": [
+    {
+      "score": "where(a==10,-2,1)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "where(a==10,2,-1)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "-6*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+      "when": "role==0 and not win and (not near or (not reserve and not cut and not wood))"
+    },
+    {
+      "score": "2*((a==1 or a==2) and ((tx==0 and ux==0) or (min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown)))+2*((a==3 or a==4) and ((ty==0 and uy==0) or (min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright)))",
+      "when": "role==0 and not near and (cut or reserve or (wood and (mw or pick)))"
+    },
+    {
+      "score": "-(a>=1 and a<=4 and a!=prev and (a<=2)==(prev<=2))",
+      "when": "role==0 and not near and (cut or reserve or (wood and (mw or pick))) and prev>=1 and prev<=4"
+    },
+    {
+      "score": "((a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0))+2*((lx==0 and ((ly<0 and wup) or (ly>0 and wdown)) and (a==1 or a==2)) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright)) and (a==3 or a==4)))",
+      "when": "role==0 and not cut and not reserve and not wood and not faceL"
+    },
+    {
+      "score": "2*(a==5)-(a>=1 and a<=4)",
+      "when": "role==0 and faceL and not cut and not reserve and not wood"
+    },
+    {
+      "score": "2*(a==6)-(a==7)",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and (fw or not fc) and not reqW"
+    },
+    {
+      "score": "-2*(a==7)",
+      "when": "role==0 and reqW and not fw and not fc and not wood and (cut or reserve) and not mi"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (mw or pick) and ((reqW and fw and t>=6) or ((mi or (pick and dm<=3)) and (wood or (reqW and fw) or (not cut and not reserve))))"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==11)",
+      "when": "role==2 and bench and mw and not pick"
+    },
+    {
+      "score": "-5*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+      "when": "role==2 and pick and not mi and not iron and mMove"
+    },
+    {
+      "score": "2*((mx==0 and ((my<0 and mup) or (my>0 and mdown)) and (a==1 or a==2)) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright)) and (a==3 or a==4)))",
+      "when": "role==2 and pick and not mi and not iron and mMove and not faceM"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(fw and wood,0,1)"
+    },
+    {
+      "name": "retain_last_log",
+      "scale": "2"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near,2,1)"
+    },
+    {
+      "name": "forge_bypass",
+      "scale": "2"
+    },
+    {
+      "name": "request_handoff",
+      "scale": "where(a==7 and not reqI and (mi or (pick and dm<=3)) and (wood or (fw and reqW)),2,1)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where(faceL,2,1)"
+    },
+    {
+      "name": "harvest_exit",
+      "scale": "1"
+    },
+    {
+      "name": "forager_access",
+      "scale": "1"
+    },
+    {
+      "name": "ore_access",
+      "scale": "where(faceM or (slowM and mMove),2,1)"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where(slowM and not mw,2,1)"
+    }
+  ]
+}

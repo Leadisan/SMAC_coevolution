@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Round 1 converted 643/935 iron deliveries, up from 411/851. Both supply orders work (938, 228), but all 139 double donations lost. Warrior stalls (661, 274) and miner collisions (1007) waste the remaining deadline. Round 2 may have improved arbitration and bench positioning, but its outcomes are unavailable. Exploit reliable upgrades to learn clear approaches before collisions and combine supply decisions with request timing. Reserve also permits an incidental local harvest during forager delay. The main risk is diversion from the forge for unnecessary wood.",
+  "invent": [
+    {
+      "features": [
+        "where(reqM and not mw and not pick,(a==10)*(1-2*fw),where(wood or (reqW and fw),a==7,a==6))",
+        "where(wood and fw and reqM and not mw and not pick,where(a==10,-1,1),0)",
+        "(a==7)*mi*(wood or (reqW and fw))"
+      ],
+      "gate": "role==0 and not win and not iron and ((wood and reqM and not mw and not pick) or ((mw or pick) and ((not wood and (cut or reserve) and not reqW and (fw or not fc)) or (not reqI and (wood or (reqW and fw)) and (mi or (pick and (dm<=2 or t>=9)))))))",
+      "name": "warrior_exchange_priority",
+      "purpose": "Share learning across exclusive donation, replacement wood requests and timely iron requests, including simultaneous incoming wood.",
+      "reward": "-1*(a==10 and fw)-0.35*(mi and not reqI and (wood or (reqW and fw)) and a!=7)",
+      "success": "(not mw and not pick and n_mwQty==1 and (not fw or n_wood)) or (a==6 and n_reqW) or (a==7 and n_reqI and n_wood)"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown))*(max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1)*(max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1)",
+        "(a==1 and not wleft and (min(tx,ux)<-1 or (tx==0 and ux==0))) or (a==2 and not wright and (max(tx,ux)>1 or (tx==0 and ux==0))) or (a==3 and not wup and (min(ty,uy)<-1 or (ty==0 and uy==0))) or (a==4 and not wdown and (max(ty,uy)>1 or (ty==0 and uy==0)))",
+        "((a==1 and not wleft) or (a==2 and not wright))*((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))+((a==3 and not wup) or (a==4 and not wdown))*((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1))",
+        "(a==0)*(iron or reqI)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick)))",
+      "name": "clear_forge_approach",
+      "purpose": "Choose an unobstructed approach to both stations, favoring direct entry and leaving the station axis before colliding.",
+      "reward": "0.5*n_near-0.45*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)-0.35*(a==0 and (iron or reqI))",
+      "success": "n_near and t<17"
+    },
+    {
+      "features": [
+        "(role==0)*((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))*(not ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))))",
+        "(role==2)*((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))*(not (by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+        "where(role==0,((a==2)-(a==1))*sign(lx)*(abs(lx)>abs(ly))+((a==4)-(a==3))*sign(ly)*(abs(ly)>abs(lx)),((a==2)-(a==1))*sign(mx)*(abs(mx)>abs(my))+((a==4)-(a==3))*sign(my)*(abs(my)>abs(mx)))",
+        "(a>=1 and a<=4)*where(role==0,ly==(a==4)-(a==3) and lx==(a==2)-(a==1),my==(a==4)-(a==3) and mx==(a==2)-(a==1))"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and not faceL and not (wood and (mw or pick))) or (role==2 and pick and mMove and not faceM and not mi and not iron))",
+      "name": "clear_resource_approach",
+      "purpose": "Prefer the longer clear axis toward required trees and ore, distinguishing productive facing turns from blocked travel.",
+      "reward": "-0.45*(a<=4 and where(role==0,n_ly==ly and n_lx==lx and not n_faceL,n_my==my and n_mx==mx and not n_faceM))",
+      "success": "where(role==0,n_faceL,n_faceM)"
+    },
+    {
+      "features": [
+        "((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)",
+        "(a>=1 and a<=4)*(my==(a==4)-(a==3) and mx==(a==2)-(a==1))*(not faceM)",
+        "(a==0)*faceM",
+        "(a>=1 and a<=4)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)*(not (my==(a==4)-(a==3) and mx==(a==2)-(a==1)))"
+      ],
+      "gate": "role==2 and not win and bench and reqM and not mw and not pick",
+      "name": "ore_before_upgrade",
+      "purpose": "Use delivery latency for clear bench-preserving ore approaches and pre-facing, especially when upgraded movement will be intermittent.",
+      "reward": "0.4*(n_mw and n_bench and (n_dm<i_dm or n_faceM))-0.55*(not n_bench)",
+      "success": "n_mw and n_bench and (n_faceM or n_dm<i_dm)"
+    }
+  ],
+  "prediction": "After round 3, more than 75% of iron deliveries will convert to swords across 1024 fresh greedy base-layout plays, versus 68.8% at round 1.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not cut and not (wood and (mw or pick)) and (not reserve or (faceL and not wood and not fReady and not near))) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM)))",
+      "name": "resource_approach",
+      "reward": "where(a==5,0.75,where(role==0,0.3*(dl-n_dl)+0.4*(n_faceL-faceL),where(role==1,0.3*(df-n_df)+0.4*(n_faceF-faceF),0.35*(dm-n_dm)+0.4*(n_faceM-faceM))))"
+    },
+    {
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick))) and not (wood and reqM and not mw and not pick and not fw) and not (reserve and not wood and not cut and faceL and not fReady)",
+      "name": "forge_entry",
+      "reward": "0.45*n_near-0.18*(not n_near and a<=4)-0.3*(a==0)"
+    }
+  ]
+}

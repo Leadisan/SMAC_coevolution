@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Greedy reached 838 swords and 1021 iron deliveries. All 153 duplicate wood shipments lost, accounting for 82% of failures. Traces 231 and 267 show simultaneous harvest followed by double shipment. Successes 477 and 957 demonstrate both exclusive routes. The current single_supplier gate excludes the warrior precisely when its learned give feature would reverse sign. Reliable mining now makes preserving forge wood the highest-value improvement. Exploring 620 also shows costly bench departure. Capability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==7)-1",
+        "(a==7)-(a==5)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and not reserve and not wood and not cut and faceL and fReady and not fc and faceF and not reqI",
+      "name": "stagger_harvest",
+      "purpose": "Let the warrior request iron while the forager harvests, then harvest locally during the forager's shipment. Use actual readiness to accommodate delayed foragers.",
+      "reward": "where(n_fw,(a==7)-(a==5),0)",
+      "success": "a==7 and n_reqI and n_fw and not n_cut"
+    },
+    {
+      "features": [
+        "where(fw,1-2*(a==10),2*(a==10)-1)",
+        "where(fw,(a==7)-(a==10),(a==10)-(a==7))",
+        "where(fw,(a>=1 and a<=4)-(a==10),(a==10)-(a>=1 and a<=4))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "supplier_choice",
+      "purpose": "Train warrior dispatch and restraint together across common shipment states. Send available wood immediately when the forager lacks it, including reserve starts.",
+      "reward": "where(fw,where(a==10,0-1,n_mwQty==1 and n_wood),where(a==10 and n_mwQty==1,1,0-1))",
+      "success": "n_mwQty==1 and where(fw,n_wood,a==10)"
+    },
+    {
+      "features": [
+        "max(0,abs(bx)-1)+max(0,abs(by)-1)-max(0,abs(bx+(a==1)-(a==2))-1)-max(0,abs(by+(a==3)-(a==4))-1)",
+        "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1",
+        "(a==0)"
+      ],
+      "gate": "role==2 and mMove and not pick and not bench and (reqM or mw)",
+      "name": "bench_return",
+      "purpose": "Recover upgrade range after an exploratory departure before miner movement cooldowns begin.",
+      "reward": "where(n_bench,1,0-(n_db>db))",
+      "success": "n_bench"
+    }
+  ],
+  "prediction": "Round 3 greedy evaluation will exceed 885 swords per 1024 fresh layouts under the measured capability mix. Earlier iron requests should separate simultaneous harvests and preserve forge wood. Slow miners risk outlasting those requests.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,where(a==10,0-1,n_mwQty==1 and n_wood),a==10 and n_mw)"
+    },
+    {
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw)) and not (reqM and not mw and not pick and not reserve and not wood and faceL and fReady and not fc and faceF and not reqI)) or (role==1 and fReady and not fc)",
+      "name": "tree_approach",
+      "reward": "where(role==0,n_cut,n_fc)"
+    }
+  ]
+}

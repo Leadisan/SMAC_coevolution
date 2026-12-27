@@ -1,0 +1,89 @@
+{
+  "diagnosis": "Warm-start greedy delivered iron 918 times but forged only 420 times. All 420 timely arrivals with materials succeeded. Trace 466 stalls against the stations, 297 neglects the warrior tree after direct miner supply, and 599 duplicates donations. All 118 overlaps lost. Trace 754 shows that early warrior donation followed by replacement works. Round 1 is unmeasured. Its navigation and trade skills could make efficient final approaches and coordinated waiting more valuable.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 or a==2)*(tx==ux and abs(tx)==1)+(a==3 or a==4)*(ty==uy and abs(ty)==1)",
+        "(a==1 or a==2)*(tx==ux and ((ty<0 and wup) or (ty>0 and wdown)))+(a==3 or a==4)*(ty==uy and ((tx<0 and wleft) or (tx>0 and wright)))",
+        "near*(a==0)",
+        "(a>=1 and a<=4 and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not win and (cut or reserve)",
+      "name": "forge_lane",
+      "purpose": "Keep the warrior one tile beside the station line, distinguish obstructed approaches and hold position through delivery.",
+      "reward": "-(near and not n_near and not n_win)",
+      "success": "near and n_near and ((not iron and n_iron) or (not wood and n_wood))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+        "(a==3 or a==4)*((fx<0 and fleft) or (fx>0 and fright))+(a==1 or a==2)*((fy<0 and fup) or (fy>0 and fdown))",
+        "(a==5)*faceF"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_path",
+      "purpose": "Recover from blocked tree approaches and shorten replacement delivery, particularly after delayed starts.",
+      "reward": "-(a>=1 and a<=4 and n_df>df and not ((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown)))",
+      "success": "not fc and n_fc"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*where(role==0,lx*(abs(lx)==1),where(role==1,fx*(abs(fx)==1),mx*(abs(mx)==1)))+((a==4)-(a==3))*where(role==0,ly*(abs(ly)==1),where(role==1,fy*(abs(fy)==1),my*(abs(my)==1)))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl==3 and lx!=0 and ly!=0) or (role==1 and fReady and not fc and df==3 and fx!=0 and fy!=0) or (role==2 and pick and mMove and not mi and not iron and dm==3 and mx!=0 and my!=0)",
+      "name": "straight_arrival",
+      "purpose": "Save a facing turn by resolving the shorter axis first when three steps from a harvest target. This is especially valuable on miner cooldowns.",
+      "reward": "-where(role==0,n_dl==2 and n_lx!=0 and n_ly!=0,where(role==1,n_df==2 and n_fx!=0 and n_fy!=0,n_dm==2 and n_mx!=0 and n_my!=0))",
+      "success": "where(role==0,n_dl==2 and (n_lx==0 or n_ly==0),where(role==1,n_df==2 and (n_fx==0 or n_fy==0),n_dm==2 and (n_mx==0 or n_my==0)))"
+    }
+  ],
+  "prediction": "After round 2 I predict either intervention alone will exceed 420 greedy wins per 1024 comparable layouts. Overcommitting to direct forager supply could regress performance if the warrior still neglects its tree.",
+  "priority": [
+    {
+      "score": "where(fw,-2,1)*(a==10)",
+      "when": "role==0 and reqM and wood and not mw and not pick"
+    },
+    {
+      "score": "2*((a==10)-(a==8))",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not (reqW and fw) and not mi"
+    },
+    {
+      "score": "(a==7)-(a==6)",
+      "when": "role==0 and pick and not iron and (wood or (fc and not fw) or (reqW and fw)) and (mi or t>=6 or dm<=2)"
+    },
+    {
+      "score": "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+      "when": "role==0 and not near and (cut or reserve)"
+    },
+    {
+      "score": "-(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "essential_tree",
+      "scale": "where(mw or pick,2,1)"
+    },
+    {
+      "name": "forge_approach",
+      "scale": "where(not near and ((tx==0 and ux==0) or (ty==0 and uy==0)),2,1)"
+    },
+    {
+      "name": "obstacle_clearance",
+      "scale": "where(role==0 and near and (cut or reserve),0,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "1+slowM"
+    },
+    {
+      "name": "iron_finish",
+      "scale": "1+slowM"
+    }
+  ]
+}

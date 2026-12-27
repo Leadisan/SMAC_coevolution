@@ -1,0 +1,53 @@
+{
+  "diagnosis": "All 24 teams linked and shared a target, yet only 3/12 far and 7/12 near teams won. Example winners generally assembled more attackers by tick 10. Reinforce saved two far games, while near gains and losses balanced.",
+  "invent": [
+    {
+      "features": [
+        "atk",
+        "atk*(prev < 6)",
+        "atk*(shoot > 1)*(2*(th+ts == weak)-1)",
+        "atk*(ranged-melee)"
+      ],
+      "gate": "shoot > 0 and friends > 0 and (lead == 0 or t >= 8)",
+      "name": "concentrate",
+      "purpose": "Convert allied contact into sustained attacks on vulnerable shared targets.",
+      "reward": "-0.45*(prev < 6)*(1-atk)-0.6*atk*min(1,th+ts-weak)",
+      "success": "atk and shoot > 1 and th+ts == weak"
+    }
+  ],
+  "prediction": "Faster visible-enemy approaches and supported fire should increase simultaneous attacks by tick 10 and improve far wins. Earlier melee exposure may increase rear casualties and cost some near wins despite faster first kills.",
+  "priority": [
+    {
+      "score": "-0.85*dx-0.55*atk",
+      "when": "lead and t < 8 and friends == 0"
+    },
+    {
+      "score": "-0.7*dx+dy*ay-0.3*atk",
+      "when": "lead and t >= 2 and t < 8 and friends > 0 and ax < -0.55"
+    },
+    {
+      "score": "0.85*dx",
+      "when": "lead == 0 and t < 12 and foes == 0 and friends < 4"
+    },
+    {
+      "score": "where(zealot,0.85,0.55)*where(abs(ex) >= abs(ey),dx*sign(ex),dy*sign(ey))",
+      "when": "lead == 0 and t < 18 and foes > 0 and shoot == 0"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 0 and shoot == 0 and (t < 12 or (t < 18 and foes > 0))",
+      "name": "reinforce"
+    }
+  ],
+  "route": [
+    {
+      "name": "regroup",
+      "scale": "where(friends == 0,2,where(t >= 2 and ax < -0.55,1.5,1))"
+    },
+    {
+      "name": "reinforce",
+      "scale": "where(foes == 0 and friends < 4,0,1)"
+    }
+  ]
+}

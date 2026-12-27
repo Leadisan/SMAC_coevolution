@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk*(beside == 1)*(support <= 2)",
+        "atk*(beside == 1)*sign(-ty*ay)",
+        "atk*(beside == 1)*min(1,4*abs(ty-ay))",
+        "atk*(beside >= 2)*min(1,th+ts)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak >= 0.55",
+      "name": "Wingmate",
+      "purpose": "When melee contact spreads, the outside Stalker supports a lone adjacent ally on its wing, shortening that duel before the formations merge.",
+      "reward": "where(atk == 0,-0.18,where(prev >= 6,0,where(beside == 1 and support <= 2 and ty*ay < 0 and th+ts <= weak+0.18,0.18,where(beside >= 2 and th+ts >= 1.25,-0.10,0))))",
+      "success": "atk and beside == 1 and support <= 2 and ty*ay < 0 and th+ts <= weak+0.18"
+    },
+    {
+      "features": [
+        "dx*(pressure == 1)",
+        "dx*max(-1,min(1,4*(abs(ey)-abs(ex))))",
+        "where(a == 4 and prev == 4,1,0)",
+        "dy*sign(ey)*min(1,0.5*backup)"
+      ],
+      "gate": "zealot and t < 26 and friends >= 2 and backup >= 1 and shoot == 0 and foes >= 3 and pressure <= 1 and dist <= 0.58 and ex >= -0.08 and abs(ey) >= 0.12",
+      "name": "Channel",
+      "purpose": "When a lateral opponent occupies the approach, an unengaged Zealot advances through the opening to intercept the presumed eastern reinforcement wave sooner.",
+      "reward": "where(prev == 4 and pressure == 1 and abs(ey) > abs(ex) and shield >= 0.35,where(a == 4,0.22,where(dy*ey > 0,-0.22,where(a == 5,-0.22,0))),0)",
+      "success": "a == 4 and pressure == 1 and abs(ey) > abs(ex) and shield >= 0.35"
+    },
+    {
+      "features": [
+        "atk*(th+ts <= 0.22)*(beside >= 2)",
+        "repeat*(th+ts <= 0.22)*min(1,0.5*beside)",
+        "atk*(th+ts <= 0.22)*(beside == 0)",
+        "atk*ranged*(th+ts > 0.22)*(beside == 0)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak <= 0.22",
+      "name": "Rollover",
+      "purpose": "When several allies surround a nearly defeated opponent, Stalkers transfer damage to an uncovered ranged enemy, potentially reducing wasted finishing volleys.",
+      "reward": "where(atk == 0,-0.20,where(th+ts <= 0.22,where(beside >= 2,-0.16,where(beside == 0,0.20,0)),0))",
+      "success": "atk and ranged and th+ts > 0.22 and beside == 0 and repeat == 0"
+    }
+  ],
+  "counterexample": "Layout 1 won after five attacked together before rear. Diversion could sacrifice that kill, particularly when adjacent allies cannot fire. Judge by paired fresh win differences equally weighted across all four strata.",
+  "dependency": "Precommit assumes Shoulder opens side duels and central lanes. Removing it should reduce Wingmate and Channel opportunities but increase crowded Rollover opportunities. Test action flips, contact distribution and first kills before losses.",
+  "deploy": {
+    "gate": "lead == 0 and zealot and t < 20 and foes > 0 and shoot == 0 and backup >= 1 and ex > 0.12 and dist <= 0.65 and (prev != 2 or ey > 0) and (prev != 3 or ey < 0)",
+    "name": "Shoulder",
+    "reason": "Preserve initial lane opening, soften continued turns and release steering after crossing enemy latitude. Wide approaches may still need another full turn.",
+    "scale": "where((prev == 2 or prev == 3) and abs(ey) < ex,0.45,1)"
+  },
+  "diagnosis": "All 32 reached rear intact, yet far won 8/16 versus near 15/16. Layout 3 had triple fire at rear but lost someone before killing. Shoulder might spread melee contact without distributing ranged support."
+}

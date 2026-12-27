@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "dx*ex+dy*ey >= max(abs(ex),abs(ey))-0.07",
+        "(dx*ex+dy*ey > 0)*(abs(dx)-abs(dy))*sign(ay*sign(ey)-ax*sign(ex))*(abs(abs(ex)-abs(ey)) <= 0.07)",
+        "(a == prev)*(dx*ex+dy*ey < max(abs(ex),abs(ey))-0.07)",
+        "(dx*ex+dy*ey > 0)*(dx*ax+dy*ay < 0)*(backup >= 2)"
+      ],
+      "gate": "zealot and lead == 0 and friends >= 2 and foes > 0 and shoot == 0 and dist <= 0.65 and t < 20",
+      "name": "InsideCut",
+      "purpose": "After convergence, trailing Zealots choose the less crowded of comparable closing directions. Expect earlier melee eligibility, risking detours around moving enemies.",
+      "reward": "where(dx*ex+dy*ey < max(abs(ex),abs(ey))-0.07,-0.35,where(abs(abs(ex)-abs(ey)) <= 0.07 and dx*ax+dy*ay > min(ax*sign(ex),ay*sign(ey)),-0.12,where(dist <= 0.30,0.22,0)))",
+      "success": "dx*ex+dy*ey >= max(abs(ex),abs(ey))-0.07 and (abs(abs(ex)-abs(ey)) > 0.07 or dx*ax+dy*ay <= min(ax*sign(ex),ay*sign(ey)))"
+    },
+    {
+      "features": [
+        "atk*(beside > 0)",
+        "atk*min(1,0.5*(support-beside))",
+        "atk*(beside > 0)*(td > close)",
+        "repeat*where(beside > 0,1,-1)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak > 0.55 and t < 22",
+      "name": "TagIn",
+      "purpose": "When allies reach contact, Stalkers select enemies already beside teammates. Expect faster melee damage conversion, risking missed kills on isolated wounded targets.",
+      "reward": "where(atk,where(beside > 0,where(prev < 6,0.32,0),where(allygap > 0.50,-0.12,0)),-0.35)",
+      "success": "atk and beside > 0"
+    },
+    {
+      "features": [
+        "atk*(prev == 4)",
+        "atk*min(1,5*(close-0.34))",
+        "(dx*ex+dy*ey > 0)*min(1,0.5*backup)",
+        "(a == 4)*(shoot == 1)"
+      ],
+      "gate": "stalker and friends >= 2 and backup >= 1 and shoot >= 1 and close > 0.34 and t < 21",
+      "name": "Plant",
+      "purpose": "Once teammates arrive, Stalkers fire from the range edge instead of advancing through melee lanes. Expect earlier volleys, risking poor subsequent target access.",
+      "reward": "where(atk,where(prev == 4,0.25,0),where(a == 4,-0.35,where(dx*ex+dy*ey > 0,-0.12,0)))",
+      "success": "atk and prev >= 2 and prev <= 5"
+    }
+  ],
+  "counterexample": "Loss 3 had four attacking enemy 10 and one moving north at rear, kill and loss t17. Win 0 had five attacking enemy 9, kill t13 before loss t18. Congestion could make north necessary.",
+  "dependency": "Rendezvous recorded 86 ticks, zero flips, zero saves/losses. Removal should preserve opportunities at fixed weights. Shared PPO could explain shifts. Test five shooters at rear, kills before losses and paired fresh wins across strata.",
+  "deploy": {
+    "gate": "lead == 0 and shoot == 0 and (t < 10 or (t < 17 and stalker and friends >= 2 and foes > 0))",
+    "name": "RapidSupport",
+    "reason": "Preserve opening support and cautiously extend approach guidance to late Stalkers. Extrapolation could expose them before melee allies establish contact.",
+    "scale": "where(t < 10,1,0.65)"
+  },
+  "diagnosis": "Rear reach stayed 32/32. Intact arrivals converted 23/32\u219222/31. Three-way sharing rose 30\u219231, pre-rear kills 4\u21926, intact first-kill starts 16\u219220. Wins stayed 23/32 (Stalker near 8\u21927, far 6\u21925, Zealot near 8\u21927, far 1\u21924)."
+}

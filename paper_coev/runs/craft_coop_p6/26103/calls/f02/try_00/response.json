@@ -1,0 +1,87 @@
+{
+  "diagnosis": "Only warm-start outcomes are available. Greedy upgrades 1014 times, yet 402 runs stop there and 389 stop after delivery. Trace 786 repeatedly walks into walls. Trace 361 receives both materials but misses the forge. Earlier supply and positioning skills should open more time for navigation and overlapping requests. Preserve single-supplier coordination, since all 119 double donations failed. The main risk is that detour penalties discourage necessary backtracking.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and mx<0-abs(my) and not mleft) or (a==2 and mx>abs(my) and not mright) or (a==3 and my<0-abs(mx) and not mup) or (a==4 and my>abs(mx) and not mdown)",
+        "(mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my))) and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and ((a==3 and not mup) or (a==4 and not mdown)))",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not win and dm>1",
+      "name": "iron_detour",
+      "purpose": "Go around walls and the miner table, then advance along the longer axis before returning to the original line.",
+      "reward": "-0.8*(n_dm==dm)-0.45*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))",
+      "success": "n_dm<dm"
+    },
+    {
+      "features": [
+        "where(role==1,(fx==0 and where(fy<0,fup,fdown) and ((a==1 and not fleft) or (a==2 and not fright))) or (fy==0 and where(fx<0,fleft,fright) and ((a==3 and not fup) or (a==4 and not fdown))),(lx==0 and where(ly<0,wup,wdown) and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and where(lx<0,wleft,wright) and ((a==3 and not wup) or (a==4 and not wdown))))",
+        "where(role==1,(a==1 and fx<0-abs(fy)) or (a==2 and fx>abs(fy)) or (a==3 and fy<0-abs(fx)) or (a==4 and fy>abs(fx)),(a==1 and lx<0-abs(ly)) or (a==2 and lx>abs(ly)) or (a==3 and ly<0-abs(lx)) or (a==4 and ly>abs(lx)))",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "(role==1 and fReady and not fc and df>1) or (role==0 and not reserve and not cut and dl>1)",
+      "name": "tree_detour",
+      "purpose": "Break blocked approaches to either indispensable log, including after a delayed forager starts.",
+      "reward": "-0.8*(a>=1 and a<=4 and where(role==1,n_df==df,n_dl==dl))-0.45*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))",
+      "success": "where(role==1,n_df<df,n_dl<dl)"
+    },
+    {
+      "features": [
+        "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+        "(a==1 and min(tx,ux)<0-max(abs(ty),abs(uy)) and not wleft) or (a==2 and max(tx,ux)>max(abs(ty),abs(uy)) and not wright) or (a==3 and min(ty,uy)<0-max(abs(tx),abs(ux)) and not wup) or (a==4 and max(ty,uy)>max(abs(tx),abs(ux)) and not wdown)",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_entry",
+      "purpose": "Approach the open side of the station pair and escape repeated blocked moves during remote deliveries.",
+      "reward": "-0.8*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)-0.4*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7) and not n_near)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "2*(a==11)-1",
+        "(a==1 and bx<-1 and not mleft) or (a==2 and bx>1 and not mright) or (a==3 and by<-1 and not mup) or (a==4 and by>1 and not mdown)"
+      ],
+      "gate": "role==2 and not pick and mw",
+      "name": "upgrade_recovery",
+      "purpose": "Recover bench access after prepositioning and upgrade immediately when wood arrives, especially before movement cooldowns matter.",
+      "reward": "where(n_pick,1,0.45*(db-n_db)-0.2)",
+      "success": "n_pick"
+    },
+    {
+      "features": [
+        "2*where((reqW and fw) or (not fw and (mi or dm<=2) and not (reqI and mi)),a==7,a==6)-1",
+        "(a==7 and reqW and fw) or (a==6 and reqI and mi)",
+        "(a==7 and reqW and not fw and not mi and dm>2) or (a==6 and reqI and not mi and not fw and dm<=2)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not wood and not iron and pick and not win and (fw or not fc)",
+      "name": "paired_requests",
+      "purpose": "When both materials are missing after upgrade, request the available shipment first and switch requests on its transfer tick. Allow early iron delivery when the forager is delayed.",
+      "reward": "where(n_wood or n_iron,0.6+0.4*((n_wood and n_reqI) or (n_iron and n_reqW)),-0.3*((fw and not n_reqW) or (mi and not n_reqI)))",
+      "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+    },
+    {
+      "features": [
+        "2*(a==5 or (not faceL and ((a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0))))-1"
+      ],
+      "gate": "role==0 and reserve and slowF and not wood and not cut and (mw or pick) and not fc and dl==1 and (not fReady or df>=3)",
+      "name": "reserve_replacement",
+      "purpose": "Replace donated reserve wood locally when the tree is adjacent and the delayed forager still has substantial travel.",
+      "reward": "where(n_cut,0.8,0.2*(n_faceL-faceL))",
+      "success": "n_cut and n_wood"
+    }
+  ],
+  "prediction": "After round 2, greedy play will complete at least 320 native swords in 1024 fresh layouts drawn from the warm-start flag distribution.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (cut or reserve) and ((not wood and (fw or not fc) and (iron or not pick)) or (wood and not iron and (mi or (pick and (near or dm<=2)))))",
+      "name": "request_sequence",
+      "reward": "where(wood,where(n_iron,1,-0.25*(not n_reqI)),where(n_wood,1,-0.25*(not n_reqW)))"
+    },
+    {
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(near,-1*(not n_near),0.45*(dt-n_dt)+0.35*n_near))"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "diagnosis": "Warm-start greedy delivered iron 880 times but forged only 347 swords. All 120 double supplies failed. Traces 904 and 41 demonstrate both viable supply routes, while 464 wasted both logs and 223 reached the forge one tick late. Round 1 outcomes are unavailable. If supplier arbitration improves, the warrior can defer speculative requests and combine receipts with the next request. Faster approaches and reliable bench positioning matter especially with miner cooldowns. The main risk is switching requests before the expected transfer occurs.",
+  "invent": [
+    {
+      "features": [
+        "a==6 or a==7",
+        "a==5 or ((a==2)-(a==1)==lx and (a==4)-(a==3)==ly)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and not mw and not pick",
+      "name": "defer_requests",
+      "purpose": "Spend opening ticks collecting mandatory warrior wood while the miner requests the first available log.",
+      "reward": "0-(a==6 or a==7)",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*where(role==0,lx,where(role==1,fx,mx))==1 or ((a==4)-(a==3))*where(role==0,ly,where(role==1,fy,my))==1"
+      ],
+      "gate": "(role==0 and not cut and (not reserve or (fc and not fw and not wood)) and abs(ly*lx)==2) or (role==1 and fReady and not fc and abs(fy*fx)==2) or (role==2 and pick and mMove and not mi and not iron and not win and abs(my*mx)==2)",
+      "name": "straight_approach",
+      "purpose": "Approach resources along the final axis to save a facing turn, especially before miner cooldowns.",
+      "reward": "0-where(role==0,abs(n_ly*n_lx)==1,where(role==1,abs(n_fy*n_fx)==1,abs(n_my*n_mx)==1))",
+      "success": "where(role==0,n_dl==2 and n_ly*n_lx==0,where(role==1,n_df==2 and n_fy*n_fx==0,n_dm==2 and n_my*n_mx==0))"
+    },
+    {
+      "features": [
+        "db+2-max(1,abs(by+(a==3)-(a==4)))-max(1,abs(bx+(a==1)-(a==2)))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "a==11"
+      ],
+      "gate": "role==2 and not pick and (reqM or mw)",
+      "name": "bench_access",
+      "purpose": "Keep prepositioning compatible with immediate upgrades and recover bench access after an unexpected delivery.",
+      "reward": "where(mw,where(n_pick,1,db-n_db),0-(not n_bench and n_db>=db))",
+      "success": "n_pick or (n_mw and not mw and n_bench)"
+    },
+    {
+      "features": [
+        "(a==7)*reqW+(a==6)*reqI",
+        "a==7 and mi"
+      ],
+      "gate": "role==0 and (mw or pick) and not wood and not iron and ((reqW and fw and (mi or t>=7 or dm<=4)) or (reqI and mi and (fw or not fc)))",
+      "name": "trade_handoff",
+      "purpose": "Request the remaining material on the same tick as a confirmed incoming transfer, accommodating either delivery order.",
+      "reward": "(n_wood and n_reqI) or (n_iron and n_reqW)",
+      "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 2, more than half of greedy iron deliveries will convert to swords across 1024 fresh layouts with warm-start capabilities.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+      "name": "clear_path",
+      "reward": "0-((a>=1 and a<=4 and n_ty==ty and n_tx==tx and not (n_faceL and not faceL and not cut)) or (((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and not (n_faceL and not cut) and not n_near))"
+    }
+  ]
+}

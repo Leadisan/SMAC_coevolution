@@ -1,0 +1,31 @@
+{
+  "diagnosis": "Round 0 remains the only measurement. In 104 and 878 suppliers repeat their approach after facing the resource. In 309 and 722 the forager continues down after exhausting the vertical offset. In 482 the forager stops and harvests immediately. For immediate execution, turn when an axis is exhausted, harvest when facing, and switch requests during delivery as in 524. For learning, connect these decisions across successive states and reinforce completed handoffs.",
+  "invent": [
+    {
+      "features": [
+        "2*where(where(role==1,faceF,faceM),a==do,((a==right)-(a==left))*where(role==1,fx,mx)+((a==down)-(a==up))*where(role==1,fy,my)>0)-1",
+        "a==prev and (where(role==1,faceF,faceM) or ((prev==up or prev==down) and where(role==1,fy,my)==0) or ((prev==left or prev==right) and where(role==1,fx,mx)==0))"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and (fx==0 or fy==0)) or (role==2 and not stone and not ms and (mx==0 or my==0)))",
+      "name": "finish_straight_run",
+      "purpose": "Learn one consistent action preference across straight approaches, perpendicular turns and immediate harvesting. Discourage ineffective repetition without penalizing productive consecutive moves.",
+      "reward": "-0.25*(a==prev and where(role==1,not n_fw and (faceF or (n_df>=df and not n_faceF)),not n_ms and (faceM or (n_dm>=dm and not n_faceM))))",
+      "success": "where(role==1,n_fw or (not faceF and n_faceF),n_ms or (not faceM and n_faceM))"
+    },
+    {
+      "features": [
+        "(2*((a==askS and reqW) or (a==askW and reqS))-1)*where((reqW and fw) or (reqS and ms),1,-1)",
+        "((reqW and not fw) or (reqS and not ms))*(((a==right)-(a==left))*sign(tx)*(abs(tx)>1)+((a==down)-(a==up))*sign(ty)*(abs(ty)>1))",
+        "near and a==wait and ((reqW and not fw) or (reqS and not ms))",
+        "t==7 and ((a==askS and reqW and fw) or (a==askW and reqS and ms))"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and t<=7 and ((reqW and (fw or (faceF and t<=6))) or (reqS and (ms or (faceM and t<=6))))",
+      "name": "harvest_then_switch",
+      "purpose": "Preserve the first request while its supplier harvests, using that tick for table progress. Reverse the preference once stocked and request the second material during the first transfer.",
+      "reward": "0.4*((reqW and fw and n_wood and n_reqS) or (reqS and ms and n_stone and n_reqW))",
+      "success": "(reqW and fw and n_wood and n_reqS) or (reqS and ms and n_stone and n_reqW) or (reqW and not fw and n_fw and n_reqW) or (reqS and not ms and n_ms and n_reqS)"
+    }
+  ],
+  "prediction": "After the final three PPO batches, greedy wins will exceed 500/1024 on fresh layouts.",
+  "revise": []
+}

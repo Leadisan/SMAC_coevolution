@@ -1,0 +1,80 @@
+{
+  "diagnosis": "A receives wood in 1008/1024 greedy plays and upgrades in 988, but mines in only 424. Trace 858 shows the miner wandering off the bench with wood. Prioritize the earliest clean handoff while the miner is still nearby. Preserve the warrior's second wood and return route as in 289. Duplicate sends lost all 111 plays, and 586 lost despite receiving iron. The frozen miner limits the attainable gain.",
+  "invent": [
+    {
+      "features": [
+        "where(faceL,2*(a==5)-1,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "a==6"
+      ],
+      "gate": "(role!=2) and (role==0 and not reserve and not cut and not win)",
+      "name": "A_local_wood",
+      "purpose": "Harvest immediately when both trees are necessary. Avoid spending the opening tick requesting wood.",
+      "reward": "where(n_cut,1,dl-n_dl-(a==6))",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "where(faceF,2*(a==5)-1,((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy))",
+        "(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown"
+      ],
+      "gate": "(role!=2) and (role==1 and fReady and not fc and not win)",
+      "name": "A_fast_foraging",
+      "purpose": "Get the alternate supply moving immediately after any delay. Reduce wall stalls such as 897.",
+      "reward": "where(n_fc,1,df-n_df)",
+      "success": "n_fc and not fc"
+    },
+    {
+      "features": [
+        "where(role==0 and fw,1-2*(a==10),2*(a==10)-1)",
+        "bench*(a==10)*(role==1 or not fw)",
+        "a==8"
+      ],
+      "gate": "(role!=2) and (reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and fReady)))",
+      "name": "A_first_supplier",
+      "purpose": "Send the first available wood immediately, especially at the bench. If both hold wood, the forager supplies and the warrior keeps the forge stock.",
+      "reward": "where(n_mwQty>1,-1,where(n_mw,1,0-bench))",
+      "success": "n_mwQty==1 and mwQty==0"
+    },
+    {
+      "features": [
+        "(a==6)+(a==8)",
+        "(a==7)*(not fw)",
+        "fw*(a==8)"
+      ],
+      "gate": "(role!=2) and ((mw or pick) and (cut or reserve) and not wood and (fw or not fc) and (role==0 or (role==1 and fw and reqW and fReady)))",
+      "name": "A_replace_wood",
+      "purpose": "After the warrior supplies, request the forager's wood while walking back. Keep the request live through transfer.",
+      "reward": "where(n_wood,1,0-(not n_reqW))",
+      "success": "n_wood and not wood"
+    },
+    {
+      "features": [
+        "(a==7)-(a==6)",
+        "mi*(a==7)",
+        "reqI*(a==6)"
+      ],
+      "gate": "(role!=2) and (role==0 and not iron and (mi or (pick and (faceM or t>=7))) and (wood or (fw and reqW) or (fc and not fw and not cut)))",
+      "name": "A_iron_window",
+      "purpose": "Request iron when mining is imminent or a request can cover the remaining delivery window. Allow switching on the wood transfer tick.",
+      "reward": "where(n_iron,1,0-(not n_reqI))",
+      "success": "n_iron and not iron"
+    },
+    {
+      "features": [
+        "(a==1)*((min(tx,ux)<-1)-(max(tx,ux)>0))+(a==2)*((max(tx,ux)>1)-(min(tx,ux)<0))+(a==3)*((min(ty,uy)<-1)-(max(ty,uy)>0))+(a==4)*((max(ty,uy)>1)-(min(ty,uy)<0))",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "(((a==2)-(a==1)==tx) and ((a==4)-(a==3)==ty)) or (((a==2)-(a==1)==ux) and ((a==4)-(a==3)==uy))",
+        "near*(a>=1 and a<=4)",
+        "near*wood*iron*(a==9)"
+      ],
+      "gate": "(role!=2) and (role==0 and (cut or reserve) and not win)",
+      "name": "A_forge_return",
+      "purpose": "Reach the intersection of both station neighborhoods and stay available for remote delivery. Preserve the existing reliable forge action.",
+      "reward": "where(n_win,1,dt-n_dt-(not near and a>=1 and a<=4 and n_ty==ty and n_tx==tx))",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "After three frozen-miner batches, I predict A's package beats transferred B by about 1 percentage point on fresh native sword success, with more upgrades by tick 5. The advantage should be greatest when the warrior can supply before the forager.",
+  "revise": []
+}

@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Warm-start greedy delivered iron 838 times but forged only 262 swords. Every team ready before the deadline forged. Trace 333 arrived one tick late, 574 lost both logs to simultaneous supply, and 801 completed a clean relay. Round 1 may have improved supply and navigation, but no subsequent results are available. Faster upgrades make the warrior's harvest position, parallel travel and request timing especially valuable. Delaying an upgrade for positioning risks losing time when the route is blocked.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(lx)*sign(lx*(tx+ux))+((a==4)-(a==3))*sign(ly)*sign(ly*(ty+uy))",
+        "((a==1 and lx==-1) or (a==2 and lx==1))*sign(lx*(tx+ux-2*lx))+((a==3 and ly==-1) or (a==4 and ly==1))*sign(ly*(ty+uy-2*ly))",
+        "(a==1 and lx<0 and min(tx,ux)<-1) or (a==2 and lx>0 and max(tx,ux)>1) or (a==3 and ly<0 and min(ty,uy)<-1) or (a==4 and ly>0 and max(ty,uy)>1)"
+      ],
+      "gate": "role==0 and not cut and not reserve and lx!=0 and ly!=0",
+      "name": "harvest_exit",
+      "purpose": "Choose the approach to the warrior tree that leaves a shorter return trip to the forge.",
+      "reward": "0",
+      "success": "n_dl<dl and n_dt<dt"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft and (min(tx,ux)<-1 or (tx==0 and ux==0))) or (a==2 and not wright and (max(tx,ux)>1 or (tx==0 and ux==0))) or (a==3 and not wup and (min(ty,uy)<-1 or (ty==0 and uy==0))) or (a==4 and not wdown and (max(ty,uy)>1 or (ty==0 and uy==0)))",
+        "(a==1 and tx==-1 and ux==-1) or (a==2 and tx==1 and ux==1) or (a==3 and ty==-1 and uy==-1) or (a==4 and ty==1 and uy==1)",
+        "a>=1 and a<=4 and abs(tx+(a==1)-(a==2))<=1 and abs(ux+(a==1)-(a==2))<=1 and abs(ty+(a==3)-(a==4))<=1 and abs(uy+(a==3)-(a==4))<=1 and tx+ux+2*((a==1)-(a==2))!=0 and ty+uy+2*((a==3)-(a==4))!=0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Approach an accessible side of the station pair and avoid stepping back into its occupied center line.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a==7)*reqW+(a==6)*reqI",
+        "(a==7 and reqW and mi) or (a==6 and reqI and fw)"
+      ],
+      "gate": "role==0 and not win and ((reqW and fw and not wood and not iron and (mi or (pick and dm<=4))) or (reqI and mi and not wood and (cut or reserve) and (fw or not fc)))",
+      "name": "request_handoff",
+      "purpose": "Use the receipt tick to request the other ingredient while the current supplier can still deliver.",
+      "reward": "(a==7 and n_wood and n_reqI) or (a==6 and n_iron and n_reqW)",
+      "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "a==11 and mw and slowM"
+      ],
+      "gate": "role==2 and not pick and bench and not faceM and (not mw or (slowM and (t==1 or t==4 or t==7 or t==10 or t==13)))",
+      "name": "prepare_mining",
+      "purpose": "Use supply waits and the tick before a slow miner cooldown to approach or face iron while retaining bench access.",
+      "reward": "n_faceM and n_bench and not n_pick",
+      "success": "n_bench and (n_faceM or n_dm<dm)"
+    }
+  ],
+  "prediction": "After round 2, greedy play will forge at least 400 swords in 1024 comparable fresh layouts.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_approach",
+      "reward": "where(n_win,1,where(a>=1 and a<=4,where(ty==n_ty and tx==n_tx,-1,sign(dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))),0))"
+    },
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_position",
+      "reward": "where(n_pick,1,where(a>=1 and a<=4,where(n_bench,where(n_faceM and not faceM,1,where(my==n_my and mx==n_mx,-1,sign(dm-n_dm))),where(bench,-1,sign(db-n_db))),0))"
+    }
+  ]
+}

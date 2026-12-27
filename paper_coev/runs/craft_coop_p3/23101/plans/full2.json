@@ -1,0 +1,54 @@
+{
+  "diagnosis": "Greedy wins rose to 656/1024. Delivery works on all 1,744 eligible greedy ticks. The main remaining failure is navigation. In #596, #864 and #752 the warrior repeatedly walks into an initial wall despite receiving both materials. Execute a sideways step immediately on these layouts, then resume table approach. For learning, distinguish blocked moves from useful detours and teach suppliers to approach along a straight final segment. In #885 the miner's diagonal approach costs the tick needed to craft. Preserve the successful simultaneous request and delivery seen in #307 and #722.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),-1,1)",
+        "where(abs(tx)>1 and where(tx<0,wleft,wright),where((a==3 and ty<=0 and wup==0) or (a==4 and ty>=0 and wdown==0),1,-1),0)",
+        "where(abs(ty)>1 and where(ty<0,wup,wdown),where((a==1 and tx<=0 and wleft==0) or (a==2 and tx>=0 and wright==0),1,-1),0)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and win==0 and near==0",
+      "name": "table_detour",
+      "purpose": "Escape an obstructed table route by stepping sideways toward the table's row or column, allowing either side when aligned.",
+      "reward": "-0.9*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+      "success": "n_dt<=dt and (n_tx!=tx or n_ty!=ty) and ((abs(tx)>1 and where(tx<0,wleft,wright)) or (abs(ty)>1 and where(ty<0,wup,wdown)))"
+    },
+    {
+      "features": [
+        "where((a==1 and where(role==1,fleft,mleft)==0) or (a==2 and where(role==1,fright,mright)==0) or (a==3 and where(role==1,fup,mup)==0) or (a==4 and where(role==1,fdown,mdown)==0),1,-1)",
+        "where(((a==1 or a==2) and where(role==1,fx,mx)==0) or ((a==3 or a==4) and where(role==1,fy,my)==0),1,-1)"
+      ],
+      "gate": "win==0 and ((role==1 and fw==0 and wood==0 and (fx==0 or where(fx<0,fleft,fright)) and (fy==0 or where(fy<0,fup,fdown))) or (role==2 and ms==0 and stone==0 and (mx==0 or where(mx<0,mleft,mright)) and (my==0 or where(my<0,mup,mdown))))",
+      "name": "supplier_detour",
+      "purpose": "Give both suppliers a way around walls when every distance-reducing direction is blocked.",
+      "reward": "where(where(role==1,n_df>df,n_dm>dm),0.5,-0.9)",
+      "success": "where(role==1,n_df>df,n_dm>dm)"
+    },
+    {
+      "features": [
+        "where(where(role==1,df,dm)==3 and abs(where(role==1,fx,mx))==1,where((a==1 and where(role==1,fx,mx)<0 and where(role==1,fleft,mleft)==0) or (a==2 and where(role==1,fx,mx)>0 and where(role==1,fright,mright)==0),1,-1),0)",
+        "where(where(role==1,df,dm)==3 and abs(where(role==1,fy,my))==1,where((a==3 and where(role==1,fy,my)<0 and where(role==1,fup,mup)==0) or (a==4 and where(role==1,fy,my)>0 and where(role==1,fdown,mdown)==0),1,-1),0)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "win==0 and ((role==1 and fw==0 and wood==0) or (role==2 and ms==0 and stone==0))",
+      "name": "supplier_final_approach",
+      "purpose": "At distance three, eliminate the one-square offset first so the final advance also faces the resource. Discourage immediate backtracking after detours.",
+      "reward": "-0.45*where(role==1,df==3 and abs(n_fx)==1 and abs(n_fy)==1,dm==3 and abs(n_mx)==1 and abs(n_my)==1)-0.55*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "where(role==1,df==3 and n_df==2 and (n_fx==0 or n_fy==0),dm==3 and n_dm==2 and (n_mx==0 or n_my==0))"
+    },
+    {
+      "features": [
+        "(a==6 and reqS and faceM==0 and (fw or faceF)) or (a==7 and reqW and faceF==0 and (ms or faceM))",
+        "(a==6 and reqS and faceM and fw==0) or (a==7 and reqW and faceF and ms==0)"
+      ],
+      "gate": "role==0 and win==0 and wood==0 and stone==0 and t<8 and ((reqS and ms==0) or (reqW and fw==0))",
+      "name": "request_before_harvest",
+      "purpose": "When the outstanding supplier is still travelling, redirect to the supplier ready to harvest. Preserve a request whose supplier is about to harvest, avoiding the premature switch in #37.",
+      "reward": "where((a==6 and reqS and faceM==0 and n_fw and n_reqW) or (a==7 and reqW and faceF==0 and n_ms and n_reqS),0.45,where((a==6 and reqS and n_ms and n_fw==0) or (a==7 and reqW and n_fw and n_ms==0),-0.5,0))",
+      "success": "(a==6 and reqS and n_reqW and n_fw and n_ms==0) or (a==7 and reqW and n_reqS and n_ms and n_fw==0)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy table reach will rise from 816 to at least 900 of 1024 fresh layouts, with at least 750 swords crafted.",
+  "revise": []
+}

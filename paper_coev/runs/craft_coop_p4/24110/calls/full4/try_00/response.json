@@ -1,0 +1,45 @@
+{
+  "diagnosis": "Greedy wins rose from 675 to 931. Mining by t=15 reached 963, beating the 825 prediction. Reliable donations and upgrades now expose navigation failures. In 804 and 492, a successful sidestep is immediately reversed because harvest alignment favors returning to the blocked line. All 42 forager-to-miner routes lost, often associated with stalled warrior collection. Trace 948 oscillates after receiving both materials, while winner 16 reaches the forge early and holds. Preserve trading and immediate interactions. Use incoming wood to prepare blocked miners before cooldowns begin.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,1)",
+        "where((a<=2)!=(prev<=2) and ((a==2)-(a==1))*where(role==0,lx,where(role==1,fx,mx))+((a==4)-(a==3))*where(role==0,ly,where(role==1,fy,my))>0,1,-1)"
+      ],
+      "gate": "((role==0 and not wood and not cut and not reserve and lx!=0 and ly!=0) or (role==1 and fReady and not fc and fx!=0 and fy!=0) or (role==2 and pick and mMove and not mi and not iron and mx!=0 and my!=0)) and ((prev==1)-(prev==2))*where(role==0,lx,where(role==1,fx,mx))+((prev==3)-(prev==4))*where(role==0,ly,where(role==1,fy,my))==1",
+      "name": "finish_detour",
+      "purpose": "Continue around an obstacle after moving sideways. Suppress the reversal that earns distance progress while recreating the blockage.",
+      "reward": "-2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "(a<=2)!=(prev<=2) and where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm))"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4 and ((a<=2)==(mx==0)) and abs(bx-(a==2)+(a==1))<=1 and abs(by-(a==4)+(a==3))<=1 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)),1,-1)",
+        "where(a==0,1,-1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and (wood or fw) and dm>1 and ((mx==0 and by!=0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my)))) or (my==0 and bx!=0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx)))))",
+      "name": "bench_bypass",
+      "purpose": "When a supplier is ready and the direct ore route is blocked, sidestep within bench range on the delivery tick to save an upgraded movement tick.",
+      "reward": "where(n_bench,n_mw and n_mx!=0 and n_my!=0,-1)",
+      "success": "n_bench and n_mw and n_mx!=0 and n_my!=0"
+    }
+  ],
+  "prediction": "After four more batches, at least 955 of 1024 fresh greedy episodes will forge within 18 ticks, up from 931.",
+  "revise": [
+    {
+      "gate": "((role==0 and not wood and not cut and dl==3 and lx!=0 and ly!=0 and not reserve) or (role==1 and fReady and not fc and df==3 and fx!=0 and fy!=0) or (role==2 and pick and mMove and not mi and not iron and dm==3 and mx!=0 and my!=0)) and ((prev==2)-(prev==1))*where(role==0,lx,where(role==1,fx,mx))+((prev==4)-(prev==3))*where(role==0,ly,where(role==1,fy,my))>=0",
+      "name": "align_for_harvest",
+      "reward": "-where(role==0,n_dl==2 and abs(n_lx)==1,where(role==1,n_df==2 and abs(n_fx)==1,n_dm==2 and abs(n_mx)==1))"
+    },
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick and (faceM or (dm>1 and (mx==0 or mx*bx<0 or by==0 or where(mx>0,mright,mleft)) and (my==0 or my*by<0 or bx==0 or where(my>0,mdown,mup)))) and not ((wood or fw) and dm>1 and ((mx==0 and by!=0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my)))) or (my==0 and bx!=0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx))))))",
+      "name": "bench_hold",
+      "reward": "-(not n_bench or n_dm>dm or n_faceM<faceM)"
+    },
+    {
+      "gate": "role==0 and not near and not win and (wood or cut or (reserve and (dl>2 or reqW or fw))) and not (wood and reqM and not mw and not pick)",
+      "name": "forge_lane",
+      "reward": "-(a>=1 and a<=4 and n_tx==tx and n_ty==ty)-2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))+where(ty==uy,(ty==0)-(n_ty==0),where(tx==ux,(tx==0)-(n_tx==0),0))"
+    }
+  ]
+}

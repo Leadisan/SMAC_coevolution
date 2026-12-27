@@ -1,0 +1,121 @@
+{
+  "diagnosis": "Greedy wins rose from 137 to 413. All 1024 miners upgraded, opening reliable practice on ore pursuit, but only 260 upgraded no farther from ore than initially. Another 384 stopped before mining. Trace 325 shows repeated vertical reversals. Iron delivery now succeeds in 626/640 mined episodes, exposing forge navigation as the next bottleneck. Trace 353 oscillates outside the stations while 919 and 996 complete both handoffs. All 413 timely arrivals with materials forged. Simultaneous wood donations increased to 121, with zero wins. Preserve extraction, delivery and crafting while improving positioning and donor arbitration. Changed capability performance remains unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "a==0",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1",
+        "a>=1 and a<=4 and (faceM or ((a==2)-(a==1))*mx+((a==4)-(a==3))*my<=0)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_staging",
+      "purpose": "Use the wait for wood to shorten the subsequent mining trip without sacrificing upgrade readiness.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_mw and n_bench and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "my==0 and ((a==2)-(a==1))*sign(mx)>0",
+        "mx==0 and ((a==4)-(a==3))*sign(my)>0",
+        "(mx==0 and (a==1 or a==2)) or (my==0 and (a==3 or a==4))",
+        "a==0",
+        "slowM and a>=1 and a<=4 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not faceM and ((mx==0 and ((my<0 and not mup) or (my>0 and not mdown)) and not (bx==0 and by==sign(my))) or (my==0 and ((mx<0 and not mleft) or (mx>0 and not mright)) and not (by==0 and bx==sign(mx))))",
+      "name": "clear_ore_approach",
+      "purpose": "Finish an unobstructed aligned approach without oscillating across the ore axis or wasting available moves.",
+      "reward": "-(n_dm>=dm and not n_faceM)",
+      "success": "not faceM and n_faceM"
+    },
+    {
+      "features": [
+        "a==0",
+        "(tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4))",
+        "(tx==ux and abs(tx)==1)*((a==4)-(a==3))*sign(ty+uy)+(ty==uy and abs(ty)==1)*((a==2)-(a==1))*sign(tx+ux)",
+        "(tx==ux and abs(tx)==1 and ((a==2)-(a==1))==tx) or (ty==uy and abs(ty)==1 and ((a==4)-(a==3))==ty)",
+        "(max(abs(ty),abs(uy))<=1)*((a==2)-(a==1))*sign(tx+ux)+(max(abs(tx),abs(ux))<=1)*((a==4)-(a==3))*sign(ty+uy)"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "station_approach",
+      "purpose": "Approach both stations along a walkable neighboring row or column and eliminate premature waiting.",
+      "reward": "-(a==0)+(tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "role==0 and a==10 and not fw and (faceF or not fReady or reserve)",
+        "role==0 and fw and a>=1 and a<=4",
+        "role==0 and fw and a==7",
+        "role==1 and a==10 and wood",
+        "role==1 and a==8 and wood and reqW"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and wood))",
+      "name": "donor_timing",
+      "purpose": "Give the warrior responsibility before forager readiness and the forager responsibility when both can supply. Assign individual credit for yielding during contention.",
+      "reward": "where(role==0,where(fw,-(a==10),a==10 and n_mwQty==1),a==10 and n_mwQty==1)",
+      "success": "n_mwQty==1 and n_wood"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 500 greedy wins per 1024 fresh standard layouts after round 2. Excessive preference for direct approaches could regress on layouts requiring detours, especially when slowM removes recovery moves.",
+  "priority": [
+    {
+      "score": "where(a>=1 and a<=4,where(not faceM and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0,1,-2),0)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==10)*where(fw,-2,2)",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*((a==10)-(a==8))",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*((a==6)-(a==7))",
+      "when": "role==0 and not wood and not iron and (cut or reserve) and (mw or pick) and (fw or not fc) and not reqW"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and (dm<=2 or t>=7))) and (wood or (reqW and fw) or (fc and not fw))"
+    },
+    {
+      "score": "2*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))-(a==0)",
+      "when": "role==2 and pick and mMove and not mi and not iron and not faceM"
+    },
+    {
+      "score": "-4*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+      "when": "role==2 and mMove and not mi and not iron"
+    },
+    {
+      "score": "-2*(a==0)+2*((tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4)))+((a==2)-(a==1))*sign(tx+ux)*(max(abs(tx),abs(ux))>1)+((a==4)-(a==3))*sign(ty+uy)*(max(abs(ty),abs(uy))>1)",
+      "when": "role==0 and not near and (cut or (reserve and (wood or fw or not fc)))"
+    },
+    {
+      "score": "-4*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))",
+      "when": "role==0 and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "bench_position",
+      "scale": "where(bench and reqM and not mw and a>=1 and a<=4,0,1)"
+    },
+    {
+      "name": "avoid_obstacles",
+      "scale": "1+(a==prev and a>=1 and a<=4)"
+    },
+    {
+      "name": "allocate_wood",
+      "scale": "where(role==0 and fw and reqM and not mw and not pick,0,1)"
+    },
+    {
+      "name": "mine_iron",
+      "scale": "1+(dm==1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "1+(not near and dt==1 and a>=1 and a<=4)"
+    }
+  ]
+}

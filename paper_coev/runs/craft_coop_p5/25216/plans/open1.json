@@ -1,0 +1,58 @@
+{
+  "diagnosis": "Greedy upgraded 1022, mined 975 and delivered 861, yet forged only 426. The strongest opportunity is warrior positioning while the miner works. Trace 613 wastes delivered iron through movement, while 220 and 133 finish after reaching both stations. All 126 overlapping deliveries lost. A's reliable mining permits a short wait for an imminent forager harvest to save warrior trading actions.",
+  "invent": [
+    {
+      "features": [
+        "(a==1)*(min(tx,ux)<-1)*(1-wleft)+(a==2)*(max(tx,ux)>1)*(1-wright)+(a==3)*(min(ty,uy)<-1)*(1-wup)+(a==4)*(max(ty,uy)>1)*(1-wdown)",
+        "(a==2)-(a==1)==tx and (a==4)-(a==3)==ty",
+        "(a==2)-(a==1)==ux and (a==4)-(a==3)==uy",
+        "near*(a==0)",
+        "near*(a>=1 and a<=4)"
+      ],
+      "gate": "(role!=2) and (role==0 and (cut or reserve) and not win and not (near and wood and iron))",
+      "name": "A_forge_position",
+      "purpose": "Move into the intersection of both station neighborhoods immediately after securing the wood supply. Stay there while arranging trades.",
+      "reward": "dt-n_dt-(near and not n_near)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1)*where(role==0,wleft,fleft)+(a==2)*where(role==0,wright,fright)+(a==3)*where(role==0,wup,fup)+(a==4)*where(role==0,wdown,fdown)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(role==1 or (not cut and not reserve))*(((a==2)-(a==1))*sign(where(role==0,lx,fx))+((a==4)-(a==3))*sign(where(role==0,ly,fy)))"
+      ],
+      "gate": "(role!=2) and ((role==0 and not win and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc))",
+      "name": "A_clear_route",
+      "purpose": "Break repeated wall collisions and reversals on tree and forge approaches. Preserve turns that establish harvest facing.",
+      "reward": "where(role==1,df-n_df+n_faceF-faceF+2*n_fc,where(not cut and not reserve,dl-n_dl+n_faceL-faceL+2*n_cut,0))-(a>=1 and a<=4 and where(role==0,ty==n_ty and tx==n_tx and not n_faceL,fy==n_fy and fx==n_fx and not n_faceF))",
+      "success": "(role==0 and not cut and n_cut) or (role==1 and not fc and n_fc)"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 and (fw or (fReady and faceF and not fc and t<6 and dm<=5 and not slowM)),-1,1)",
+        "(a==10)*(role==0 and fw)",
+        "a==8"
+      ],
+      "gate": "(role!=2) and (role<2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw)))",
+      "name": "A_single_supplier",
+      "purpose": "Give the forager priority when both hold wood. Allow the warrior to move instead of donating if the forager can harvest now and mining has slack. Otherwise supply immediately, including from reserve.",
+      "reward": "where(n_mwQty>1,role-1,where(not fw and n_fw and t<6 and dm<=5 and not slowM,0,2*n_mw-1))",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==6)*(not wood)",
+        "(a==7)*(wood or (reqW and fw))",
+        "(a==7)*(mi or (pick and dm<=3) or t>=6)",
+        "a==8"
+      ],
+      "gate": "(role!=2) and ((mw or pick) and not win and ((role==0 and (not wood or not iron)) or (role==1 and fw and reqW and not wood)))",
+      "name": "A_trade_sequence",
+      "purpose": "Replace donated wood promptly. Switch to iron as the forager delivers or mining approaches completion, avoiding idle iron and premature replacement of wood requests.",
+      "reward": "n_wood-wood+n_iron-iron+(not mi and n_mi and n_reqI)-(n_fw and not n_wood and not n_reqW)-(n_mi and n_wood and not n_reqI)",
+      "success": "not iron and n_iron and n_wood"
+    }
+  ],
+  "prediction": "With the miner frozen, predict A's package beats transferred B by about 1 percentage point on fresh greedy sword success. The advantage should concentrate where the forager is about to harvest and the warrior still has substantial travel.",
+  "revise": []
+}

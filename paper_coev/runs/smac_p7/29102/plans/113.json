@@ -1,0 +1,143 @@
+{
+ "diagnosis": "Round 2 recovered to 6/16 wins. All 16 teams linked and attacked jointly, yet far Zealot teams lost all four. Their example charged east before support and lost the lead seven ticks before the first kill. Far Stalkers improved to 3/4, supporting the opening shot and withdrawal. Near Stalkers still advanced with depleted shields. Preserve rapid reinforcement and focus fire while improving front-line survival and subsequent engagements.",
+ "prediction": "For round 3 I forecast 7/16 wins on comparable fresh layouts, including at least one far Zealot win and at least two far Stalker wins. I expect fewer unsupported eastward Zealot openings. Excessive withdrawal could delay melee damage and erase that gain. Four games per group give little certainty.",
+ "invent": [
+  {
+   "name": "zealot_contact_patience",
+   "purpose": "Learn when to hold ground instead of charging or retreating too far while the first opponents approach. Permit a different response once enemies reach melee range.",
+   "gate": "lead and zealot and t<7 and 3*x>1 and weak>1 and (friends==0 or 2*ax< -1)",
+   "features": [
+    "where(shoot==0,(a==1)-(a==4),0)",
+    "where(foes>0 and 2*dist>1,(a==5)-(a==1),0)",
+    "where(shoot>0 and shield>0,atk-(a==5),0)",
+    "where(prev==5 and shoot==0,(a==1)-(a==5),0)",
+    "where(friends>0,dy*sign(ay)-(a==4),0)"
+   ],
+   "reward": "where(t==0 and friends==0 and shoot==0,-1*(a==4),0)"
+  },
+  {
+   "name": "front_line_handoff",
+   "purpose": "Let a depleted unit yield its position to nearby allies when enemies and allies lie on opposite sides. Learn whether to resume attacking after one step. Retreating a Zealot unnecessarily can expose the Stalkers.",
+   "gate": "friends>=2 and foes>0 and 4*shield<1 and 3*weak>2 and ax*ex+ay*ey<0 and 3*dist<2",
+   "features": [
+    "where(prev>=6,3*(dx*(ax-ex)+dy*(ay-ey))-atk,0)",
+    "where(prev>=2 and prev<=5,atk-(a==prev),0)",
+    "where(2*hp<1,3*(dx*ax+dy*ay)-(a==1),0)",
+    "where(4*(ax*ax+ay*ay)<1,3*sign(ex*ay-ey*ax)*(ey*dx-ex*dy),0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "melee_reach_focus",
+   "purpose": "Allow Stalkers to favor enemies near the allied formation when several targets have similar vitality. The visible ally centroid is an imperfect estimate of melee access.",
+   "gate": "stalker and shoot>=2 and friends>=2 and 2*weak>1",
+   "features": [
+    "atk*(4*(th+ts-weak)<=1)*(9*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay))<=1)",
+    "atk*(4*(th+ts-weak)<=1)*(9*((tx-ex)*(tx-ex)+(ty-ey)*(ty-ey))<=1)",
+    "where(atk and 4*(th+ts-weak)<=1,3*(ex*ex+ey*ey-tx*tx-ty*ty),0)",
+    "where(atk and a==prev and ts==0,1,0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "renew_contact",
+   "purpose": "Learn to close promptly after losing attack access while distinguishing a safe pursuit behind allies from an exposed chase ahead of them.",
+   "gate": "t>=7 and shoot==0 and foes>0 and friends>0 and prev>=6",
+   "features": [
+    "where(ax*ex+ay*ey>0,3*(dx*ex+dy*ey)-(a==1),0)",
+    "where(ax*ex+ay*ey<=0,3*(dx*ax+dy*ay),0)",
+    "where(2*shield>=1,dx*sign(ex)+dy*sign(ey),0)",
+    "where(abs(ey)>abs(ex),dy*sign(ey)-(a==1),dx*sign(ex)-(a==1))"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "draw_pair_west",
+   "scale": "1"
+  },
+  {
+   "name": "rear_launch",
+   "scale": "1"
+  },
+  {
+   "name": "contact_intercept",
+   "scale": "where(lead and t<5+zealot and 3*x>1 and weak>1 and (friends==0 or 2*ax< -1),0,1)"
+  },
+  {
+   "name": "stalker_rotation",
+   "scale": "1"
+  },
+  {
+   "name": "shared_target_choice",
+   "scale": "1"
+  },
+  {
+   "name": "secure_elimination",
+   "scale": "1"
+  },
+  {
+   "name": "support_distance_transition",
+   "scale": "where(stalker and 2*shield<1 and friends>=2 and 10*ax< -1 and prev>=6,0,1)"
+  },
+  {
+   "name": "melee_flank_entry",
+   "scale": "where(lead and t<6 and 3*x>1 and (friends==0 or 2*ax< -1),0,1)"
+  },
+  {
+   "name": "supported_fire_cycle",
+   "scale": "where(prev>=6 and 2*shield<1 and 10*ax< -1 and ex>0,0,1)"
+  },
+  {
+   "name": "western_target_order",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and stalker and t==0 and shoot>0 and weak>1",
+   "score": "atk-(a==4)-(a==1)"
+  },
+  {
+   "when": "lead and stalker and t<5 and 3*x>1 and weak>1 and (friends==0 or 2*ax< -1) and (t>0 or shoot==0)",
+   "score": "2*(a==5)-(a==4)-(a==1)-atk+where(friends>0,dy*ay,0)"
+  },
+  {
+   "when": "lead and zealot and t<6 and 3*x>1 and weak>1 and (friends==0 or 2*ax< -1)",
+   "score": "2*(a==5)-2*(a==4)-atk+where(shoot==0 and t<3,a==1,0)+where(friends>0,2*dy*ay,0)"
+  },
+  {
+   "when": "lead==0 and t<6 and foes==0",
+   "score": "dx-(a==1)+where(ax>0,dy*ay,0)"
+  },
+  {
+   "when": "zealot and foes>0 and shoot==0 and (lead==0 or t>=6 or 3*x<=1 or (friends>0 and 2*ax>=-1))",
+   "score": "2*(dx*ex+dy*ey)-(a==1)"
+  },
+  {
+   "when": "stalker and shoot==0 and foes>0 and friends>0 and ax>=0 and (lead==0 or t>=5)",
+   "score": "dx*ex+dy*ey-(a==1)"
+  },
+  {
+   "when": "shoot>0 and weak<=1",
+   "score": "atk*(1-3*(th+ts-weak))-(a==1)"
+  },
+  {
+   "when": "shoot>=2 and weak>1 and (lead==0 or t>=5+zealot or 3*x<=1 or (friends>0 and 2*ax>=-1))",
+   "score": "atk*(1-tx-2*(th+ts-weak))-(a==1)"
+  },
+  {
+   "when": "shoot==1 and weak>1 and (lead==0 or t>=5+zealot or 3*x<=1 or (friends>0 and 2*ax>=-1)) and (zealot or prev<6 or (2*shield>=1 and 5*dist>=2))",
+   "score": "atk-(a==1)"
+  },
+  {
+   "when": "stalker and shoot>0 and friends>0 and (ax<0 or 2*shield<1)",
+   "score": "-2*(a==4)"
+  },
+  {
+   "when": "stalker and shoot>0 and friends>=2 and prev>=6 and 10*ax< -1 and 2*shield<1 and 3*weak>2 and ex>0",
+   "score": "2*(a==5)+2*dy*ay-atk-(a==1)"
+  }
+ ]
+}

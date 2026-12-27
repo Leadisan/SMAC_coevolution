@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Iron arrived in 1,015 episodes. Single deliveries won 402/653 via warrior and 120/221 via forager. All 150 double deliveries failed. Approach saved 133 versus 21 losses, yet warrior 1019 repeatedly hit a wall and 982 missed the forge with both materials.",
+  "invent": [
+    {
+      "features": [
+        "(a>=left and a<=down)-2*((a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown)",
+        "(a==left or a==right)*(wup or wdown)+(a==up or a==down)*(wleft or wright)",
+        "(a==prev)*((a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown)"
+      ],
+      "gate": "role==0 and not win and (wleft or wright or wup or wdown) and (not near or (not cut and not reserve))",
+      "name": "WallDetour",
+      "purpose": "Teach warriors to take open sideways steps when direct progress is blocked.",
+      "reward": "-0.7*(a>=left and a<=down and n_tx==tx and n_ty==ty and not (not cut and not faceL and n_faceL))",
+      "success": "(n_tx!=tx and (wup or wdown)) or (n_ty!=ty and (wleft or wright))"
+    },
+    {
+      "features": [
+        "(a==left)*(max(tx,ux)>=1)+(a==right)*(min(tx,ux)<=-1)+(a==up)*(max(ty,uy)>=1)+(a==down)*(min(ty,uy)<=-1)",
+        "((a==right)-(a==left)==tx and (a==down)-(a==up)==ty) or ((a==right)-(a==left)==ux and (a==down)-(a==up)==uy)",
+        "max(abs(tx+(a==left)-(a==right)),abs(ux+(a==left)-(a==right)))<=1 and max(abs(ty+(a==up)-(a==down)),abs(uy+(a==up)-(a==down)))<=1"
+      ],
+      "gate": "role==0 and not win and (cut or reserve)",
+      "name": "ForgePosition",
+      "purpose": "Reach the intersection of both station neighborhoods and retain it while awaiting trades.",
+      "reward": "0.6*(n_near-near)-0.08*(not n_near)",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "Per 1,024 comparable layouts, expect fewer than 100 double deliveries and over 550 swords. Foragers should supply a larger share of winning picks, with smaller gains under slowF because warriors often deliver before foragers are ready.",
+  "priority": [
+    {
+      "score": "0.85*(1-2*(a==giveM))",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "0.85*(2*(a==giveM)-1)",
+      "when": "role==1 and reqM and wood and fw and not mw and not pick"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

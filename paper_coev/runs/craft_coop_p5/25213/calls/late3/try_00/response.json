@@ -1,0 +1,47 @@
+{
+  "diagnosis": "Greedy wins rose from 646 to 924. All 1024 miners mine, and all 924 timely forge opportunities convert. Of 100 losses, 99 follow iron delivery. Double supply still loses 32/32 (416, 562), and 45 warriors never harvest. Trace 136 repeats a blocked tree approach and 680 walks into the furnace. Successful 737 and 383 show that warrior-first supply and replacement work reliably. Exploring still exposes wasted miner movement before upgrade (616) and late mining (308).",
+  "invent": [
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and (ty+(a==3)!=(a==4) or tx+(a==1)!=(a==2)) and (uy+(a==3)!=(a==4) or ux+(a==1)!=(a==2)) and where(cut or reserve,where(tx==0 and ux==0,a==1 or a==2,where(ty==0 and uy==0,a==3 or a==4,(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1))),where(lx==0 and dl>1 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))),a==1 or a==2,where(ly==0 and dl>1 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))),a==3 or a==4,(a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0))))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))",
+      "name": "B_open_route",
+      "purpose": "Learn unobstructed progress and lateral detours using the same coefficient on ordinary routes and blocked approaches.",
+      "reward": "0.65*(not cut and not reserve)*((dl>1 and ((lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright)))))-(n_dl>1 and ((n_lx==0 and ((n_ly<0 and n_wup) or (n_ly>0 and n_wdown))) or (n_ly==0 and ((n_lx<0 and n_wleft) or (n_lx>0 and n_wright))))))",
+      "success": "where(cut or reserve,n_near,n_faceL)"
+    },
+    {
+      "features": [
+        "where(mw,a==11,a==0 or (a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and abs(my+(a==3)-(a==4))+abs(mx+(a==1)-(a==2))<dm))",
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "a==11 and mw"
+      ],
+      "gate": "role==2 and bench and not pick and (reqM or mw)",
+      "name": "B_ready_bench",
+      "purpose": "Use supply latency to approach iron without losing upgrade access. Preserve scarce movement ticks when the miner slows down.",
+      "reward": "-0.45*(not n_bench and not n_pick)-0.35*(mw and not n_pick)",
+      "success": "n_pick or (not mw and n_mw and n_bench)"
+    }
+  ],
+  "prediction": "After three more batches, fewer than 16 of 1024 fresh standard greedy plays will double-send wood, down from 32.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "B_preserve_wood",
+      "reward": "where(n_mwQty>1,-1,where(not n_mw,-0.2,where(wood and fw and ((role==0 and a!=10) or (role==1 and a==10)),0.15,0.85)))"
+    },
+    {
+      "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+      "name": "B_blocked_moves",
+      "reward": "-where(a==prev,1,0.4)*(a>=1 and a<=4 and n_ty==ty and n_tx==tx and not n_faceL)"
+    },
+    {
+      "gate": "role==0 and not cut and (not reserve or (faceL and (not wood or not near)))",
+      "name": "B_local_wood",
+      "reward": "0.35*(dl-n_dl)+0.25*(n_faceL-faceL)+0.85*n_cut"
+    }
+  ]
+}

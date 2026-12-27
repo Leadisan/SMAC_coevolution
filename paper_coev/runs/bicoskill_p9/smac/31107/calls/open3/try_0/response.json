@@ -1,0 +1,44 @@
+{
+  "diagnosis": "Near teams always linked and shared targets, yet Stalker leads won 8/8 and Zealot leads 3/8. Far teams lost 16/16 despite six joint engagements. Earlier commitment by reinforcements and preserving ranged damage after contact look valuable.",
+  "invent": [
+    {
+      "features": [
+        "-3 * (dx * ex + dy * ey)",
+        "dx * ax + dy * ay",
+        "atk",
+        "atk * (1 - weak)"
+      ],
+      "gate": "stalker and friends > 0 and shoot > 0 and prev >= 6 and dist < 0.36 and (not lead or t >= 9)",
+      "name": "StalkerSpacing",
+      "purpose": "Learn when to step away from close pressure after an attack attempt while retaining support.",
+      "reward": "0",
+      "success": "dx * ex + dy * ey < -0.08"
+    }
+  ],
+  "prediction": "Expect more far joint engagements, earlier first kills and improved Zealot win rates. Pressured Stalkers should make fewer consecutive attack attempts but survive longer, potentially delaying finishes and costing some stalker_near wins.",
+  "priority": [
+    {
+      "score": "where(friends == 0, -0.85 * dx, 0.8 * (dx * sign(ax) * (abs(ax) >= abs(ay)) + dy * sign(ay) * (abs(ay) > abs(ax)))) - 0.55 * atk * (prev >= 6 or zealot)",
+      "when": "lead and t < 9 and (friends == 0 or ax < -0.32 or abs(ay) > 0.4)"
+    },
+    {
+      "score": "0.85 * dx",
+      "when": "not lead and t < 14 and shoot == 0 and foes == 0"
+    },
+    {
+      "score": "0.35 * (dx * sign(ex) + dy * sign(ey)) + 0.5 * (dx * ex + dy * ey == max(abs(ex), abs(ey)))",
+      "when": "shoot == 0 and foes > 0 and ((not lead and t < 14) or (zealot and (t >= 9 or (friends > 0 and ax >= -0.32 and abs(ay) <= 0.4))))"
+    },
+    {
+      "score": "0.45 * atk + 0.35 * atk * (th + ts == weak)",
+      "when": "friends > 0 and shoot > 0 and (prev < 6 or zealot) and (not lead or t >= 9 or (ax >= -0.32 and abs(ay) <= 0.4))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "friends > 0 and shoot > 0 and (not lead or t >= 9 or (ax >= -0.32 and abs(ay) <= 0.4))",
+      "name": "ConcentratedFire"
+    }
+  ],
+  "route": []
+}

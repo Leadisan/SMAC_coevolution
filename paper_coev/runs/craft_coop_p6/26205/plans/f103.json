@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Round 1 delivered iron in 991/1024 greedy plays but forged only 522. Trace 323 repeatedly walks into a station, 650 misses the adjacent tree, and 296 stalls after upgrading. All 522 timely arrivals with materials forged. Double donations lost all 149 overlaps. Round 2 is unmeasured, so retain its donor arbitration and detours. Reliable supply opens opportunities to position before upgrading and request iron during wood receipt.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1",
+        "where(ty==uy and abs(ty)==1,((a==2)-(a==1))*sign(tx+ux),where(tx==ux and abs(tx)==1,((a==4)-(a==3))*sign(ty+uy),0))",
+        "((a==1 or a==2)-(a==3 or a==4))*((ty==uy and abs(ty)==1)-(tx==ux and abs(tx)==1))",
+        "not cut and a>=1 and a<=4 and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Recognize actual forging squares and follow the usable side of either station orientation, including direct reserve approaches.",
+      "reward": "where(n_near,1,where(a==0,-1,0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "2*((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown)))-1",
+        "2*(a>=1 and a<=4 and where(role==0,(ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)),by==(a==4)-(a==3) and bx==(a==2)-(a==1)))-1",
+        "a==prev and a>=1 and a<=4 and where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or faceT,(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve))) or (role==2 and not mi and not iron and mMove)",
+      "name": "clear_step",
+      "purpose": "Suppress repeated collisions with walls and stations during logging, forge approach and mining while preserving useful turns toward resources.",
+      "reward": "where(a>=1 and a<=4 and where(role==0,n_ty==ty and n_tx==tx and n_faceL<=faceL,n_my==my and n_mx==mx and n_faceM<=faceM),-1,0)",
+      "success": "a>=1 and a<=4 and where(role==0,n_ty!=ty or n_tx!=tx,n_my!=my or n_mx!=mx)"
+    },
+    {
+      "features": [
+        "where(where(role==0,faceL,where(role==1,faceF,faceM)),2*(a==5)-1,2*(a>=1 and a<=4 and (a==4)-(a==3)==where(role==0,ly,where(role==1,fy,my)) and (a==2)-(a==1)==where(role==0,lx,where(role==1,fx,mx)))-1)",
+        "a==5"
+      ],
+      "gate": "(role==0 and dl==1 and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and df==1 and not fc) or (role==2 and pick and dm==1 and not mi and not iron and (mMove or faceM))",
+      "name": "final_turn",
+      "purpose": "Turn into an adjacent required resource and harvest immediately, including mining during movement cooldown.",
+      "reward": "where(where(role==0,n_cut or n_faceL>faceL,where(role==1,n_fc or n_faceF>faceF,n_mi or n_faceM>faceM)),1,where(a<=5,-1,0))",
+      "success": "where(role==0,n_cut>cut,where(role==1,n_fc>fc,n_mi>mi))"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)),1,-1)",
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))!=1",
+        "slowM*(a>=1 and a<=4)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_approach",
+      "purpose": "Use wood transit time for unobstructed progress toward iron without losing upgrade access, especially before slow miner cooldowns begin.",
+      "reward": "0",
+      "success": "n_bench and n_dm<dm"
+    }
+  ],
+  "prediction": "After round 3, greedy wins will exceed 640/1024 on fresh standard layouts. Cleaner approaches should convert more deliveries, although switching requests during wood receipt risks losing the replacement log if the forager delays.",
+  "revise": [
+    {
+      "gate": "role==0 and not iron and (wood or (fc and not fw) or (reqW and fw and (mw or pick))) and (mi or (pick and (t>=6+slowM or dm<=2)))",
+      "name": "iron_window",
+      "reward": "where(n_iron,1,where(reqW and fw and a==7 and not n_wood,-1,where(n_reqI,0,-1)))"
+    }
+  ]
+}

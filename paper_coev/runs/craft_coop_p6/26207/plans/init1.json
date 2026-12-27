@@ -1,0 +1,107 @@
+{
+  "diagnosis": "Greedy delivers iron in 838/1024 plays but finishes only 262. All 262 ready at both stations forge. Trace 333 arrives one tick late, 574 wastes both logs on the miner, and 923 repeatedly hits walls. Trace 801 shows the relay works. Reliable upgrades now make parallel forge travel and early miner positioning valuable. Reserve can bypass the warrior tree, though relying on a delayed forager risks starvation.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+        "(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)",
+        "(a==5)-faceL*(a!=5)"
+      ],
+      "gate": "role==0 and not cut and not win and (not reserve or (fc and not fw and not wood))",
+      "name": "warrior_harvest",
+      "purpose": "Secure the indispensable local log, recovering it after a wasted reserve.",
+      "reward": "where(n_cut,1,where(a>=1 and a<=4,where(dl==n_dl,n_faceL-1,sign(dl-n_dl)),0))",
+      "success": "n_cut"
+    },
+    {
+      "features": [
+        "(a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1)",
+        "(tx==0 and ux==0)*(a==1 or a==2)+(ty==0 and uy==0)*(a==3 or a==4)",
+        "(a>=1 and a<=4)*(1-2*near)",
+        "(a==0 and near and (wood or reqW) and (iron or reqI))",
+        "(a==9)-near*wood*iron*(a!=9)"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_approach",
+      "purpose": "Travel to the intersection of both station neighborhoods while trades proceed. Sidestep aligned stations and hold position once ready.",
+      "reward": "where(n_win,1,where(a>=1 and a<=4,where(ty==n_ty and tx==n_tx,-1,sign(dt-n_dt)),0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "role==0 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))",
+        "role==2 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)"
+      ],
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron))",
+      "name": "clear_moves",
+      "purpose": "Break wall collisions and immediate reversals on unfamiliar layouts.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,ty!=n_ty or tx!=n_tx,where(role==1,fy!=n_fy or fx!=n_fx,my!=n_my or mx!=n_mx))"
+    },
+    {
+      "features": [
+        "(a==10)*(1-2*(role==1 and wood))",
+        "(a==8)*(1-2*(reqM and not wood and not mw and not pick))",
+        "a==0 and role==1 and wood and reqM and not reqW"
+      ],
+      "gate": "(role==0 and wood and reqM and not mw and not pick) or (role==1 and fw)",
+      "name": "single_supplier",
+      "purpose": "Let the warrior supply when already stocked. Otherwise send forager wood directly to the miner. Preserve the second log for forging.",
+      "reward": "where(n_mwQty>1,-1,where((a==10 and n_mw) or (a==8 and not n_fw),1,0))",
+      "success": "(a==10 and n_mwQty==1) or (a==8 and not n_fw and n_wood)"
+    },
+    {
+      "features": [
+        "(a==6)*(2*((cut or reserve) and wQty+mw+pick<2 and (fw or not fc) and (not reqI or mi))-1)",
+        "(a==7)*(2*((mi or (pick and (dm<=3 or near))) and (wood or (reqW and fw) or (not cut and not reserve)))-1)",
+        "(a==7 and mi and not reqI)",
+        "(a==6 and reqI and not mi) or (a==7 and reqW and not wood and not fw)"
+      ],
+      "gate": "role==0 and not win and (not wood or not iron or (not pick and not mw))",
+      "name": "request_sequence",
+      "purpose": "Request replacement wood after committing stock, then request iron before mining finishes. Avoid overwriting a needed wood request.",
+      "reward": "where((a==6 and (wQty+mw+pick>=2 or (fc and not fw))) or (a==7 and reqW and not wood and not fw and not mi),-1,0)",
+      "success": "(reqI and not iron and n_iron) or (reqW and fw and not n_fw and n_wood)"
+    },
+    {
+      "features": [
+        "(a==6 and not reqM and not mw) or a==11",
+        "(a>=1 and a<=4)*(2*(abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1)-1)",
+        "(abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a==0 and bench and reqM and not mw",
+        "(a==11)-bench*mw*(a!=11)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_position",
+      "purpose": "Request immediately and use waiting ticks to approach iron within bench reach, especially before slow miner movement begins.",
+      "reward": "where(n_pick,1,where(a>=1 and a<=4,where(n_bench,sign(dm-n_dm),-1),0))",
+      "success": "n_pick"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(where(role==1,fx,mx))+((a==4)-(a==3))*sign(where(role==1,fy,my))",
+        "(a==5)-where(role==1,faceF,faceM)*(a!=5)",
+        "(a>=1 and a<=4 and where(role==1,df,dm)==1 and where(role==1,fy,my)==(a==4)-(a==3) and where(role==1,fx,mx)==(a==2)-(a==1))"
+      ],
+      "gate": "(role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "resource_finish",
+      "purpose": "Turn toward adjacent resources and harvest promptly after delay or upgrade.",
+      "reward": "where(a>=1 and a<=4 and where(role==1,df==n_df and not n_faceF,dm==n_dm and not n_faceM),-1,0)",
+      "success": "where(role==1,n_fc,n_mi)"
+    },
+    {
+      "features": [
+        "(a==8)-(a==0)"
+      ],
+      "gate": "role==2 and mi and reqI and not iron",
+      "name": "iron_dispatch",
+      "purpose": "Use the first available transfer tick to leave time for forging.",
+      "reward": "where(n_iron,1,-1)",
+      "success": "n_iron"
+    }
+  ],
+  "prediction": "After round 1, greedy play will complete at least 350 swords in 1024 comparable fresh layouts, up from 262.",
+  "revise": []
+}

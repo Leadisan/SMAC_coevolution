@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Iron deliveries rose from 947 to 1,023. Double sends lost all 124 episodes, while forager-only supply won 192/238. Equipped warrior 361 repeatedly moved up toward the table. Approach saved 113 wins against eight losses, supporting targeted corrections.",
+  "invent": [
+    {
+      "features": [
+        "(a==askI)-(a==giveM)",
+        "(a==wait)-(a==giveM)",
+        "(a>=left and a<=down)-(a==giveM)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick and not win",
+      "name": "KeepSwordWood",
+      "purpose": "Let a stocked forager supply the miner while the warrior retains forging wood.",
+      "reward": "where(n_mwQty>1,-1,0.6*(n_mw and n_wood)-0.15*(not n_mw))",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "where(((a==right)-(a==left)==tx and (a==down)-(a==up)==ty) or ((a==right)-(a==left)==ux and (a==down)-(a==up)==uy),-1,a>=left and a<=down)",
+        "((a==left)*(1-wleft)+(a==right)*(1-wright))*(tx==0 or ux==0)+((a==up)*(1-wup)+(a==down)*(1-wdown))*(ty==0 or uy==0)",
+        "a==prev and a>=left and a<=down"
+      ],
+      "gate": "role==0 and not win and (abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1) and (not near or (not cut and not reserve))",
+      "name": "StationDetour",
+      "purpose": "Step around stations obstructing the tree or shared forging position.",
+      "reward": "-0.9*(a>=left and a<=down and n_tx==tx and n_ty==ty and not (not cut and not faceL and n_faceL))",
+      "success": "(n_tx!=tx or n_ty!=ty) and where(cut or reserve,n_dt<=dt,n_dl<=dl)"
+    }
+  ],
+  "prediction": "On fresh layouts, double sends should fall below 9% and sword completion exceed 78%. Earlier iron requests should increase request renewals with slow miners, while station detours reduce failures after both materials arrive.",
+  "priority": [
+    {
+      "score": "0.85*where(role==1,1,-1)*(2*(a==giveM)-1)",
+      "when": "role!=2 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "0.85*(2*(a==askI)-1)",
+      "when": "role==0 and faceL and faceF and fReady and not fc and not cut and not wood and reqM and not mw and not pick and not reqI"
+    },
+    {
+      "score": "0.85*(2*(a==giveM)-1)",
+      "when": "role==0 and reserve and wood and reqM and not fw and not mw and not pick"
+    },
+    {
+      "score": "0.75*(2*(a==askW)-1)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or (fReady and not fc and df<=3 and not reqI))"
+    },
+    {
+      "score": "-0.85*(((a==right)-(a==left)==tx and (a==down)-(a==up)==ty) or ((a==right)-(a==left)==ux and (a==down)-(a==up)==uy))",
+      "when": "role==0 and not near and not (wood and fw and reqM)"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "Approach",
+      "scale": "where(role==0 and (((a==right)-(a==left)==tx and (a==down)-(a==up)==ty) or ((a==right)-(a==left)==ux and (a==down)-(a==up)==uy) or (a==do and faceF and fReady and not fc and reqM and not wood and not reqI)),0,1)"
+    }
+  ]
+}

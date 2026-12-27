@@ -1,0 +1,45 @@
+{
+  "diagnosis": "Greedy upgraded 721 of 722 supplied miners but mined none. Exploration delivered iron once, too late and without forge wood. Trace 71 demonstrates concurrent replacement wood and iron ordering. Earlier mining could now expose the reverse ordering when the forager is delayed. Preserve the upgrade and navigation skills, strengthen timely donations, and teach the warrior to approach the tree with the return trip in mind and avoid blocked station approaches. Intermediate gains remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "((a==2 and lx>0)-(a==1 and lx<0))*sign(tx+ux-2*lx)+((a==4 and ly>0)-(a==3 and ly<0))*sign(ty+uy-2*ly)"
+      ],
+      "gate": "role==0 and not wood and not cut and not reserve and lx!=0 and ly!=0 and not where(lx<0,wleft,wright) and not where(ly<0,wup,wdown)",
+      "name": "tree_return",
+      "purpose": "Prefer tree approaches that leave the warrior closer to the forge when both approach axes are available.",
+      "reward": "where(dl==2 and n_dl==1,sign(dt-n_dt),0)",
+      "success": "n_dl==1 and n_dt<=dt"
+    },
+    {
+      "features": [
+        "where(ty==0 and uy==0,(a==3 and not wup) or (a==4 and not wdown),where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),(a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1)))",
+        "not cut and dl==1 and ((a==2)-(a==1))*lx+((a==4)-(a==3))*ly>0",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not near and (wood or (reqW and (cut or reserve))) and not (wood and reqM and not mw and not pick) and not (not iron and not reqI and (mw or pick) and (wood or fw or (mi and cut and t>=13)))",
+      "name": "forge_access",
+      "purpose": "Approach both stations through an open neighboring lane, stepping sideways when aligned with the occupied station tiles.",
+      "reward": "-(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "After round four, at least 64 of 1024 fresh greedy episodes will forge a sword by t=17, up from zero at baseline.",
+  "revise": [
+    {
+      "gate": "(role==0 and wood and reqM and not mw and not pick) or (role==1 and fw and (reqW or (reqM and not mw and not pick)))",
+      "name": "wood_allocation",
+      "reward": "where(role==0 and fw,-(a==10),2*where(reqM and not mw and not pick,a==10 and n_mw,a==8 and n_wQty>wQty)-1)"
+    },
+    {
+      "gate": "(role==0 and ((near and wood and iron and not win) or (not iron and not reqI and ((wood and (mw or pick or (reqM and fw))) or (reqW and fw and (mw or pick)) or (reqW and cut and mi and not fc and (near or t>=13)) or (not reserve and not cut and not faceL and fc and not fw and (mi or (pick and faceM))))))) or (role==2 and ((not pick and not mw and not reqM) or (mi and reqI)))",
+      "name": "iron_exchange",
+      "reward": "where(role==0,where(iron,n_win,n_reqI),where(mi,n_iron,n_reqM))-1"
+    },
+    {
+      "gate": "role==0 and not win and (wood or (reqW and (cut or reserve))) and not (wood and reqM and not mw and not pick) and not (near and wood and iron) and not (not iron and not reqI and (mw or pick) and (wood or fw or (reqW and cut and mi and not fc and (near or t>=13))))",
+      "name": "forge_position",
+      "reward": "where(near,n_near-1,sign(dt-n_dt+(ty==0 and uy==0)+(tx==0 and ux==0)-(n_ty==0 and n_uy==0)-(n_tx==0 and n_ux==0)))"
+    }
+  ]
+}

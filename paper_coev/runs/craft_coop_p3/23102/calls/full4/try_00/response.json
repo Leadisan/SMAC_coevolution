@@ -1,0 +1,36 @@
+{
+  "diagnosis": "Greedy won 1010/1024. All 14 losses obtained both materials, 11 too late. In 503 the warrior switched away from wood exactly when it was harvested. Immediately replay ticks 7\u201310 as 053, 785, 008, 900, using the overlapping handoff demonstrated in 923. In 211 and 206 the warrior repeatedly sidestepped toward its diagonal tree beside a wall. Both should try left first. Train harvest anticipation and tree-aware detours while preserving the reliable delivery and crafting skills.",
+  "invent": [
+    {
+      "features": [
+        "(faceF and not wood and (a == askW or (reqW and a != askS))) or (faceM and not stone and (a == askS or (reqS and a != askW)))",
+        "near and a == wait and ((reqW and faceF and not wood) or (reqS and faceM and not stone))",
+        "(reqW and faceF and not faceM and a == askS) or (reqS and faceM and not faceF and a == askW)"
+      ],
+      "gate": "role == 0 and not win and not fw and not ms and ((faceF and not wood) or (faceM and not stone))",
+      "name": "cover_pending_harvest",
+      "purpose": "Keep or establish the request that enables delivery immediately after a supplier harvests.",
+      "reward": "where((n_fw and not n_wood) or (n_ms and not n_stone),where((n_fw and n_reqW) or (n_ms and n_reqS),0.4,-0.6),0)",
+      "success": "(n_fw and n_reqW and not n_wood) or (n_ms and n_reqS and not n_stone)"
+    },
+    {
+      "features": [
+        "where(abs(tx) <= 1,((a == left and not wleft) or (a == right and not wright)) and (cut or lx != where(a == left,-1,1) or (ly != 0 and ly != sign(ty))),((a == up and not wup) or (a == down and not wdown)) and (cut or ly != where(a == up,-1,1) or (lx != 0 and lx != sign(tx))))",
+        "not cut and where(abs(tx) <= 1,ly == sign(ty) and ((lx == -1 and a == left) or (lx == 1 and a == right)),lx == sign(tx) and ((ly == -1 and a == up) or (ly == 1 and a == down)))"
+      ],
+      "gate": "role == 0 and not near and not win and ((abs(tx) <= 1 and where(ty < 0,wup,wdown)) or (abs(ty) <= 1 and where(tx < 0,wleft,wright)))",
+      "name": "clear_table_detour",
+      "purpose": "Choose a free sidestep that leaves the next forward square clear of the local tree, especially when either side initially looks equally short.",
+      "reward": "where(not cut and ((tx == 0 and n_tx != tx and n_lx == 0 and n_ly == sign(ty)) or (ty == 0 and n_ty != ty and n_ly == 0 and n_lx == sign(tx))),-0.8,0)",
+      "success": "where(abs(tx) <= 1,n_tx != tx and not where(ty < 0,n_wup,n_wdown) and (n_cut or n_lx != 0 or n_ly != sign(ty)),n_ty != ty and not where(tx < 0,n_wleft,n_wright) and (n_cut or n_ly != 0 or n_lx != sign(tx)))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play will obtain both materials by tick nine in at least 1017/1024 fresh layouts and win at least 1014/1024.",
+  "revise": [
+    {
+      "gate": "role == 0 and not near and not win",
+      "name": "table_route_during_requests",
+      "reward": "where(t+dt == i_dt and ((abs(tx) <= 1 and where(ty < 0,wup,wdown) and n_tx != tx and not where(ty < 0,n_wup,n_wdown) and (n_cut or n_lx != 0 or n_ly != sign(ty))) or (abs(ty) <= 1 and where(tx < 0,wleft,wright) and n_ty != ty and not where(tx < 0,n_wleft,n_wright) and (n_cut or n_ly != 0 or n_lx != sign(tx)))),0.7,0)"
+    }
+  ]
+}

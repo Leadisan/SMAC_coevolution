@@ -1,0 +1,47 @@
+{
+  "diagnosis": "Greedy wins rose to 648/1024. Keep the delivery sequence seen in 154 and 641, switching requests as the first delivery arrives and crafting immediately when ready. Dispatch and crafting succeeded on every greedy activation. Navigation now limits performance. In 136 the warrior repeatedly pushed right into a wall and the miner pushed up into another. In 989 both suppliers pushed into walls for ten ticks. In 175 the forager kept moving left after reaching its tree. For immediate play, sidestep blocked approaches, continue around the obstruction, then turn and harvest. During PPO, penalize stalled movement and missed harvests while preserving the successful handoffs.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown),(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "where(role==1,((fx<0 and fleft) or (fx>0 and fright)) and ((a==3 and not fup) or (a==4 and not fdown)),((mx<0 and mleft) or (mx>0 and mright)) and ((a==3 and not mup) or (a==4 and not mdown)))",
+        "where(role==1,((fy<0 and fup) or (fy>0 and fdown)) and ((a==1 and not fleft) or (a==2 and not fright)),((my<0 and mup) or (my>0 and mdown)) and ((a==1 and not mleft) or (a==2 and not mright)))",
+        "(prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3)",
+        "a==prev and a>=1 and a<=4 and where(role==1,fleft*(a==1)+fright*(a==2)+fup*(a==3)+fdown*(a==4),mleft*(a==1)+mright*(a==2)+mup*(a==3)+mdown*(a==4))"
+      ],
+      "gate": "not win and ((role==1 and not fw and not wood and df>1) or (role==2 and not ms and not stone and dm>1))",
+      "name": "supplier_detour",
+      "purpose": "Choose an open approach, sidestep a blocking wall and avoid immediately undoing the sidestep.",
+      "reward": "-0.65*where(role==1,n_df==df,n_dm==dm)",
+      "success": "where(role==1,n_df<df,n_dm<dm)"
+    },
+    {
+      "features": [
+        "((a==1 and tx< -1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty< -1 and not wup) or (a==4 and ty>1 and not wdown)) and (cut or dl!=1 or lx*((a==2)-(a==1))+ly*((a==4)-(a==3))!=1)",
+        "((tx< -1 and wleft) or (tx>1 and wright) or (not cut and dl==1 and lx*tx>1)) and ((a==3 and not wup) or (a==4 and not wdown))",
+        "((ty< -1 and wup) or (ty>1 and wdown) or (not cut and dl==1 and ly*ty>1)) and ((a==1 and not wleft) or (a==2 and not wright))",
+        "(prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3)",
+        "a==prev and (wleft*(a==1)+wright*(a==2)+wup*(a==3)+wdown*(a==4))"
+      ],
+      "gate": "role==0 and not win and not near",
+      "name": "table_detour",
+      "purpose": "Recognize blocked routes to crafting range, use the other axis and preserve opportunities to collect local wood.",
+      "reward": "-0.65*(a>=1 and a<=4 and n_ty==ty and n_tx==tx and not (not cut and not wood and not faceL and n_faceL))",
+      "success": "n_near or n_dt<dt"
+    },
+    {
+      "features": [
+        "where(where(role==1,faceF,faceM),a==5,where(role==1,fx,mx)*((a==2)-(a==1))+where(role==1,fy,my)*((a==4)-(a==3))==1)",
+        "where(role==1,faceF,faceM) and a==prev",
+        "where(role==1,faceF,faceM) and a==5"
+      ],
+      "gate": "not win and ((role==1 and df==1 and not fw and not wood) or (role==2 and dm==1 and not ms and not stone))",
+      "name": "finish_harvest",
+      "purpose": "Turn once toward an adjacent resource and use do immediately when facing it.",
+      "reward": "-0.55*where(role==1,not n_fw and (faceF or not n_faceF),not n_ms and (faceM or not n_faceM))",
+      "success": "where(role==1,n_fw,n_ms)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy sword completions will reach at least 730 of 1024 fresh layouts by tick 10.",
+  "revise": []
+}

@@ -1,0 +1,100 @@
+{
+  "diagnosis": "Round 1 improved greedy wins from 286 to 421. All 421 forge-ready episodes converted, yet 557 ended after iron delivery. Trace 483 oscillates beside the stations, while 274 uses mining time to arrive early. All 130 double donations failed. Round 2 already targets both failures, but its results are unavailable. Faster harvesting now offers extra travel time and makes donor arbitration more important. Miner positioning recorded only 10 improvements in 3358 active ticks.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*where(role==0,lx,where(role==1,fx,mx))+((a==4)-(a==3))*where(role==0,ly,where(role==1,fy,my))==1",
+        "where(role==0,dl,where(role==1,df,dm))==3 and ((a==2)-(a==1))*where(role==0,lx,where(role==1,fx,mx))+((a==4)-(a==3))*where(role==0,ly,where(role==1,fy,my))==2"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and dl>2 and min(abs(lx),abs(ly))==1) or (role==1 and fReady and not fc and df>2 and min(abs(fx),abs(fy))==1) or (role==2 and pick and mMove and not mi and not iron and dm>2 and min(abs(mx),abs(my))==1))",
+      "name": "straight_finish",
+      "purpose": "Align before closing on a resource to save a turning tick, especially under miner cooldown.",
+      "reward": "0-where(role==0,abs(n_lx)==1 and abs(n_ly)==1,where(role==1,abs(n_fx)==1 and abs(n_fy)==1,abs(n_mx)==1 and abs(n_my)==1))",
+      "success": "where(role==0,n_dl<dl and n_lx*n_ly==0,where(role==1,n_df<df and n_fx*n_fy==0,n_dm<dm and n_mx*n_my==0))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1)==lx)*(abs(max(abs(tx),abs(ux))-1)-abs(max(abs(tx-lx),abs(ux-lx))-1))",
+        "((a==4)-(a==3)==ly)*(abs(max(abs(ty),abs(uy))-1)-abs(max(abs(ty-ly),abs(uy-ly))-1))"
+      ],
+      "gate": "role==0 and not reserve and not cut and abs(lx)==1 and abs(ly)==1 and not win",
+      "name": "short_return",
+      "purpose": "Choose the warrior tree's approach side that leaves a shorter trip to the forge when both approaches require a turn.",
+      "reward": "0-(n_dl==1 and n_dt>dt)",
+      "success": "n_dl==1 and n_dt<=dt"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)-(a==0)",
+        "(a==1 or a==2) and ((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))",
+        "(a==3 or a==4) and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1))"
+      ],
+      "gate": "role==0 and (cut or reserve) and wood and (mw or pick) and not near and not win",
+      "name": "travel_during_mining",
+      "purpose": "Use remaining mining and delivery ticks for travel once both wood allocations are secure. Learn lateral escape when a wall blocks the direct approach.",
+      "reward": "0-(n_tx==tx and n_ty==ty and a!=7)",
+      "success": "n_near or n_dt<dt"
+    }
+  ],
+  "prediction": "With both interventions, predict more than 500 greedy swords per 1024 fresh plays and fewer than 100 double donations. Regression is plausible if faster synchronized harvests increase simultaneous donations or straight approaches encounter walls.",
+  "priority": [
+    {
+      "score": "2*((a==1 and (min(tx,ux)<-1 or (tx==0 and ux==0))) or (a==2 and (max(tx,ux)>1 or (tx==0 and ux==0))) or (a==3 and (min(ty,uy)<-1 or (ty==0 and uy==0))) or (a==4 and (max(ty,uy)>1 or (ty==0 and uy==0))))-(a>=1 and a<=4)-(a==0)",
+      "when": "role==0 and (cut or reserve) and not near and not win"
+    },
+    {
+      "score": "-4*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (reserve and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)))))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "(2*role-1)*(3*(a==10)-1)",
+      "when": "role<=1 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "where(max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))!=1,-2,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))+(a==0 and abs(by)==1 and abs(bx)==1 and by*my<=0 and bx*mx<=0)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "(1+fw)*(a==6)-(a==7)",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and (fw or not fc) and not reqW and (not reqI or mi) and (fw or not mi or reqI)"
+    },
+    {
+      "score": "3*(a==10)-1",
+      "when": "role==0 and (reserve or slowF) and reqM and wood and not fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==7)-(a==6)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and dm<=2)) and (wood or (reqW and fw) or (mi and not fw))"
+    },
+    {
+      "score": "((a==2)-(a==1))*mx+((a==4)-(a==3))*my==1",
+      "when": "role==2 and slowM and pick and mMove and not mi and not iron and dm==3 and min(abs(mx),abs(my))==1"
+    }
+  ],
+  "route": [
+    {
+      "name": "forge_approach",
+      "scale": "where(((a==1 or a==2) and tx==ux and abs(tx)==1) or ((a==3 or a==4) and ty==uy and abs(ty)==1),0,1)"
+    },
+    {
+      "name": "forge_hold",
+      "scale": "where(wood and (iron or reqI),2,1)"
+    },
+    {
+      "name": "harvest_heading",
+      "scale": "where((role==0 and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))) or (role==1 and ((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))) or (role==2 and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))),0,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(slowM and (by*my>0 or bx*mx>0 or by==0 or bx==0),1,0)"
+    },
+    {
+      "name": "retain_and_depart",
+      "scale": "where(not near,2,1)"
+    }
+  ]
+}

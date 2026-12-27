@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Greedy wins rose from 628 to 762. Mining reached 998 and every ready warrior forged. The largest recoverable loss is simultaneous donation, with 0/123 greedy and 0/131 sampled wins. Successful 834 and 652 demonstrate both viable supply orders. In 303 and 630 the forager supplies the miner but the warrior requests exhausted wood and repeatedly hits a station. In 406 both materials arrive but the warrior stalls against the furnace. Keep early solo donation for delayed teammates and the existing mining sequence. Flag-specific gains remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(2*role-1)*(2*(a==10)-1)",
+        "(role==0)*((a==7)-(a==10))",
+        "(role==0 and not near)*((a>=1 and a<=4)-(a==10))"
+      ],
+      "gate": "role<2 and reqM and not mw and not pick and wood and fw",
+      "name": "C_split_delivery",
+      "purpose": "When both suppliers are ready, send forager wood immediately and retain warrior wood, including under miner slowdown.",
+      "reward": "where(role==0,where(a==10,-2,n_mw),2*(a==10)-1)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "faceL*(2*(a==5)-1)",
+        "dl==1 and not faceL and (a==2)-(a==1)==lx and (a==4)-(a==3)==ly",
+        "(a==7)-(a==6)",
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)"
+      ],
+      "gate": "role==0 and not win and not cut and not wood and fc and not fw",
+      "name": "C_local_wood",
+      "purpose": "After the forager's wood is spent, finish the surviving warrior tree and request iron. Recover even if the reserve was donated.",
+      "reward": "2*n_cut-(a==6)",
+      "success": "n_cut and n_wood"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(1-2*(((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy) or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)))",
+        "not cut and ((lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown))))",
+        "a==prev and a>=1 and a<=4 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy))"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not wood)) and (abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "C_station_detour",
+      "purpose": "Distinguish traversable steps from station collisions during both tree and forge approaches. Learn lateral exits even when they initially lose distance.",
+      "reward": "-(a>=1 and a<=4 and tx==n_tx and ty==n_ty and not (not cut and not faceL and n_faceL))",
+      "success": "(not near and n_near) or (not cut and not faceL and n_faceL)"
+    }
+  ],
+  "prediction": "On 1024 matched fresh standard greedy layouts, simultaneous donations will fall below 80 episodes after round 3.",
+  "revise": [
+    {
+      "gate": "(mw or pick) and not win and ((role==0 and ((not wood and (fw or not fc)) or (wood and not iron))) or (role==1 and fw and reqW and not wood))",
+      "name": "A_trade_sequence",
+      "reward": "n_wood-wood+n_iron-iron+(not mi and n_mi and n_reqI)-(n_fw and not n_wood and not n_reqW)-(n_mi and n_wood and not n_reqI)"
+    },
+    {
+      "gate": "role==0 and (cut or (reserve and (wood or fw or not fc))) and not win and not (near and wood and iron)",
+      "name": "A_forge_position",
+      "reward": "dt-n_dt-(near and not n_near)"
+    },
+    {
+      "gate": "role==0 and (cut or (reserve and (wood or fw or not fc))) and not near and not win",
+      "name": "B_station_approach",
+      "reward": "0"
+    }
+  ]
+}

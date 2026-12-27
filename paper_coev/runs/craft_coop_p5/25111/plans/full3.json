@@ -1,0 +1,80 @@
+{
+  "diagnosis": "Greedy wins rose from 302 to 579. All 1024 miners upgrade, but 285 never mine. Trace 117 shows repeated reversals after upgrading, while 711 mines too late. Earlier mining makes wood conservation more valuable. All 132 simultaneous supplies lost, including 997 and 707 despite iron delivery. B_keep_stock succeeded 0/132 times. Reverse supply priority to match the warrior's learned behavior. Preserve the replacement sequence in 567 and 725 and the reliable forge action (579/579). Capability adaptations remain prospective because the traces show no flag variation.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==10)-1",
+        "(a==10)-(a==6 or a==7)",
+        "fw*(2*(a==10)-1)"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick and not win",
+      "name": "C_warrior_priority",
+      "purpose": "Make warrior supply predictable whenever stocked, including immediate reserve supply and delayed foraging. Learn from ordinary supplies as well as ties.",
+      "reward": "where(a==10 and n_mw,1,-1)",
+      "success": "fw and a==10 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "where(wood,1-2*(a==10),2*(a==10 or a==8)-1)",
+        "where(wood,2*(a==0)-1,1-2*(a==0))",
+        "where(reqM and not mw and not pick and not wood,2*(a==10)-1,1-2*(a==10))",
+        "reqW*(a==8)"
+      ],
+      "gate": "role==1 and fReady and fw and not win and ((reqM and not mw and not pick) or reqW)",
+      "name": "C_forager_routing",
+      "purpose": "Send to the miner when the warrior lacks wood. In ties hold for the replacement request, using successful uncontested deliveries to train the opposite action preference.",
+      "reward": "where(reqM and not mw and not pick,where(wood,where(a==10,-1,n_mwQty==1),2*(a==10)-1),2*(a==8)-1)",
+      "success": "wood and reqM and not mw and n_mwQty==1 and n_fw"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "2*(((a==1 and not mleft and mdir!=2) or (a==2 and not mright and mdir!=1) or (a==3 and not mup and mdir!=4) or (a==4 and not mdown and mdir!=3)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "((a==2)-(a==1))*sign(mx)*(abs(mx)>=abs(my))+((a==4)-(a==3))*sign(my)*(abs(my)>=abs(mx))",
+        "(a==mdir)-((a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3))"
+      ],
+      "gate": "role==2 and pick and mMove and dm>1 and not mi and not iron and not win",
+      "name": "C_miner_escape",
+      "purpose": "Break approach oscillations. Prefer open nonreversing steps and longer-axis progress, retaining direction across movement cooldowns. Leave facing and extraction to B_mine.",
+      "reward": "0-((prev<=4) and ((a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3)))",
+      "success": "n_dm<dm and not ((a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3))"
+    },
+    {
+      "features": [
+        "2*((max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))-1",
+        "(a==0)*(dm<=2)",
+        "slowM*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "C_stage_iron",
+      "purpose": "Use wood waiting time to approach iron without leaving upgrade range. Save scarce post-upgrade moves when slowM is active.",
+      "reward": "where(not n_bench,-1,where(n_faceM and not faceM,1,0))",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)))-1",
+        "(a==wdir)*((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "where(not cut and not reserve,((a==2)-(a==1))*sign(lx)*(abs(lx)>=abs(ly))+((a==4)-(a==3))*sign(ly)*(abs(ly)>=abs(lx)),(a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1))"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))",
+      "name": "C_warrior_clear_step",
+      "purpose": "Reduce repeated station collisions during tree approach and forge return, including stranded material holders such as 787.",
+      "reward": "0",
+      "success": "where(not cut and not reserve,n_faceL or n_dl<dl,n_near or n_dt<dt)"
+    }
+  ],
+  "prediction": "After three further batches, greedy native sword completion will reach at least 680/1024 within 18 ticks on fresh layouts.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and fReady and not wood))",
+      "name": "A_first_supplier",
+      "reward": "where(n_mwQty==1,1,0-bench)"
+    },
+    {
+      "gate": "0",
+      "name": "B_keep_stock",
+      "reward": "0"
+    }
+  ]
+}

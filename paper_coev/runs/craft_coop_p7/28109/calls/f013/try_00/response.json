@@ -1,0 +1,99 @@
+{
+  "diagnosis": "Greedy wins rose from 273 to 702 to 890. All 1024 miners upgraded and 999 mined, opening a larger opportunity in wood conservation. Of 87 failures after iron delivery, 62 involved duplicate donations, with zero wins. Contested_delivery achieved zero greedy successes. Traces 777 and 736 show both suppliers donating, while 497 and 17 demonstrate the reliable warrior-first handoff. Preserve that convention and teach the forager to retain replacement wood. Repeated blocked moves in 879 and 967 explain another recoverable failure mode. Cooldown and reserve adaptations remain prospective.",
+  "invent": [
+    {
+      "features": [
+        "a==wait and wood and not reqW",
+        "a==giveM and wood",
+        "a==giveW and (wood or mw or pick)"
+      ],
+      "gate": "role==1 and fw and not win and ((wood and reqM and not mw and not pick) or (not wood and reqW and (mw or pick)))",
+      "name": "replacement_stock",
+      "purpose": "Teach the forager to preserve replacement wood when the warrior can supply the miner, then complete the return transfer.",
+      "reward": "where(wood,where(n_mwQty>1,-1,where(n_mwQty==1 and a!=giveM,1,0)),where(a==giveW and n_wood,1,0))",
+      "success": "wood and a!=giveM and n_mwQty==1 and (n_fw or n_wood)"
+    },
+    {
+      "features": [
+        "a==where(role==0,wdir,mdir)",
+        "a>=left and a<=down and (a*where(role==0,wdir,mdir)==2 or a*where(role==0,wdir,mdir)==12)",
+        "a>=left and a<=down and ((a<=right)!=(where(role==0,wdir,mdir)<=right)) and not ((a==left and where(role==0,wleft,mleft)) or (a==right and where(role==0,wright,mright)) or (a==up and where(role==0,wup,mup)) or (a==down and where(role==0,wdown,mdown)))"
+      ],
+      "gate": "not win and ((role==0 and not ((cut or reserve) and near) and ((wdir==left and wleft) or (wdir==right and wright) or (wdir==up and wup) or (wdir==down and wdown) or faceT or (uy==(wdir==down)-(wdir==up) and ux==(wdir==right)-(wdir==left)))) or (role==2 and pick and mMove and not mi and not iron and ((mdir==left and mleft) or (mdir==right and mright) or (mdir==up and mup) or (mdir==down and mdown) or (by==(mdir==down)-(mdir==up) and bx==(mdir==right)-(mdir==left)))))",
+      "name": "blocked_heading",
+      "purpose": "Learn when to turn sideways or retreat after facing an impassable square, including station obstructions and cooldown interruptions.",
+      "reward": "0",
+      "success": "a>=left and a<=down and where(role==0,n_ty!=ty or n_tx!=tx or n_faceL>faceL,n_my!=my or n_mx!=mx or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "a==wait and dm>max(1,max(0,abs(my-by)-1)+max(0,abs(mx-bx)-1))",
+        "abs(mx-bx)>1 and (a==right)-(a==left)==sign(mx-bx) and abs(bx-sign(mx-bx))<=1 and (by!=0 or bx!=sign(mx-bx)) and not where(a==left,mleft,mright)",
+        "abs(my-by)>1 and (a==down)-(a==up)==sign(my-by) and abs(by-sign(my-by))<=1 and (bx!=0 or by!=sign(my-by)) and not where(a==up,mup,mdown)",
+        "dm==1 and (a==right)-(a==left)==mx and (a==down)-(a==up)==my"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM and not win",
+      "name": "bench_edge",
+      "purpose": "Use pending supply time to reach the ore-facing edge of bench range before movement cooldowns begin.",
+      "reward": "where(n_mw and n_bench,sign(i_dm-n_dm+n_faceM-i_faceM),0)",
+      "success": "n_mw and n_bench and n_dm-n_faceM<i_dm-i_faceM"
+    }
+  ],
+  "prediction": "With both interventions, predict at least 925 greedy swords per 1024 comparable fresh layouts and fewer than 20 duplicate donations. Regression is plausible if the warrior starts deferring contested gifts while the forager also waits, especially under delayed supply.",
+  "priority": [
+    {
+      "score": "2*where(role==0,1,-1)*where(a==giveM,1,-1)",
+      "when": "not win and (role==0 or role==1) and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==giveM)",
+      "when": "role==0 and reserve and wood and reqM and not mw and not pick and not fw and not win"
+    },
+    {
+      "score": "(1+fw)*(a==askW)",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and not reqW and (fw or not fc) and (not reqI or mi or iron) and not win"
+    },
+    {
+      "score": "(1+mi)*(a==askI)",
+      "when": "role==0 and not iron and not reqI and (wood or (reqW and fw)) and (mi or (pick and dm<=2)) and not win"
+    },
+    {
+      "score": "-2*(a>=left and a<=down)",
+      "when": "role==0 and near and (cut or reserve) and (wood or fw or not fc) and not win"
+    },
+    {
+      "score": "2*(a>=left and a<=down and ((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)>0 and (dm==1 or (abs(by+(a==up)-(a==down))<=1 and abs(bx+(a==left)-(a==right))<=1 and (by!=(a==down)-(a==up) or bx!=(a==right)-(a==left)))) and not ((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)))",
+      "when": "role==2 and slowM and bench and reqM and not mw and not pick and not faceM and not win"
+    },
+    {
+      "score": "where(a>=left and a<=down and ((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left))),-2,1)",
+      "when": "role==0 and not win and not ((cut or reserve) and near) and (wleft or wright or wup or wdown or abs(ty)+abs(tx)==1 or abs(uy)+abs(ux)==1)"
+    },
+    {
+      "score": "where(a>=left and a<=down and ((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or (by==(a==down)-(a==up) and bx==(a==right)-(a==left))),-2,1)",
+      "when": "role==2 and pick and mMove and not mi and not iron and not win and (mleft or mright or mup or mdown or abs(by)+abs(bx)==1)"
+    }
+  ],
+  "route": [
+    {
+      "name": "contested_delivery",
+      "scale": "0"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==1 and wood and reqM and not mw and not pick and a==giveM,0,1)"
+    },
+    {
+      "name": "clear_path",
+      "scale": "where(a==prev and a>=left and a<=down,2,1)"
+    },
+    {
+      "name": "wood_harvest",
+      "scale": "1-((a==left and where(role==0,wleft,fleft)) or (a==right and where(role==0,wright,fright)) or (a==up and where(role==0,wup,fup)) or (a==down and where(role==0,wdown,fdown)) or (role==0 and a>=left and a<=down and ((ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left)))))"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "1-((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or (a>=left and a<=down and by==(a==down)-(a==up) and bx==(a==right)-(a==left)))"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+ "diagnosis": "Wins fell from 6 to 5 to 4 per 16 games. Latest far layouts went 0/8 despite seven links and six joint attacks. Both far examples lost the lead at tick 13 before killing anyone. The isolated Zealot advanced east and the Stalker stayed exposed. Rear convergence and shared targeting still work, especially near. Earlier withdrawal could buy a healthier five-unit engagement. Excessive retreat risks surrendering opening damage and delaying melee contact.",
+ "prediction": "For round 3, I forecast 5–7 wins on a fresh balanced 16-game set, including 1–2 far wins and fewer than seven leads dead by tick 12. The key uncertainty is whether an earlier westward move preserves enough damage output to improve the first exchange.",
+ "invent": [
+  {
+   "name": "rendezvous_turn",
+   "purpose": "Learn when to withdraw, correct vertical separation and turn back into combat as support approaches. Avoid immediately undoing a useful retreat.",
+   "gate": "lead and t<8 and weak>1 and (ex>0 or prev==5)",
+   "features": [
+    "dx*where(friends==0,-1,1+2*ax)",
+    "dy*sign(ay)*(abs(ay)>abs(ax))",
+    "(a==4)*(prev==5)*(shoot==0)",
+    "atk*(friends>=2)*(2*ax>=-1)",
+    "(a==5)*(prev==5)*(friends>0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "screen_exchange",
+   "purpose": "Let healthy Zealots behind teammates take over contact while exposed depleted Zealots yield ground. Reevaluate the role every decision.",
+   "gate": "zealot and friends>=2 and foes>0 and 2*weak>1",
+   "features": [
+    "2*(dx*ex+dy*ey)*(ax*ex+ay*ey>0)*(shoot==0)",
+    "3*(dx*ax+dy*ay)*(ax*ex+ay*ey<0)*(2*shield<1)",
+    "atk*(td==close)*(ax*ex+ay*ey>0)",
+    "atk*(prev<6)*(2*shield>=1)",
+    "(a==prev)*(a>=2)*(a<=5)*(dx*ex+dy*ey<0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "volley_window",
+   "purpose": "Recognize opponents within roughly one or two hits of defeat using type-specific remaining vitality. Learn when switching targets or reaching farther is worthwhile.",
+   "gate": "shoot>0 and weak<=1",
+   "features": [
+    "atk*(8*ranged*(th+ts)+melee*(10*th+5*ts)<=3)",
+    "atk*(8*ranged*(th+ts)+melee*(10*th+5*ts)<=1)",
+    "atk*(prev>=6)*(a!=prev)*(th+ts==weak)",
+    "atk*(th+ts==weak)*(4*(td-close)>1)",
+    "atk*(ts==0)*(th+ts==weak)*(friends>=2)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "western_lure",
+   "scale": "where(prev==5 and friends>0 and 3*ax>=-2,0,1)"
+  },
+  {
+   "name": "rear_advance",
+   "scale": "1"
+  },
+  {
+   "name": "intercept",
+   "scale": "1"
+  },
+  {
+   "name": "shared_reach",
+   "scale": "1"
+  },
+  {
+   "name": "finish_together",
+   "scale": "1"
+  },
+  {
+   "name": "stalker_relief",
+   "scale": "1"
+  },
+  {
+   "name": "zealot_rotation",
+   "scale": "1"
+  },
+  {
+   "name": "approach_lane",
+   "scale": "1"
+  },
+  {
+   "name": "front_target",
+   "scale": "1"
+  },
+  {
+   "name": "duel_spacing",
+   "scale": "where(lead and t<6,0,1)"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and stalker and t==0 and shoot>0",
+   "score": "atk"
+  },
+  {
+   "when": "lead and t<5 and ex>0 and weak>1 and (friends==0 or 2*ax< -1) and (zealot or t>0 or shoot==0) and (prev!=5 or friends==0 or 3*ax< -2)",
+   "score": "2*(a==5)-1-dx-atk"
+  },
+  {
+   "when": "lead and t<7 and prev==5 and shoot==0 and (friends==0 or 2*ax< -1)",
+   "score": "2*dy*ay-(a==4)"
+  },
+  {
+   "when": "lead==0 and t<8 and foes==0 and shoot==0",
+   "score": "-(a==5)-(a==1)"
+  },
+  {
+   "when": "zealot and foes>0 and shoot==0 and 2*shield>=1 and (lead==0 or t>=7 or (friends>=2 and 2*ax>=-1))",
+   "score": "2*(dx*ex+dy*ey)-(a==1)"
+  },
+  {
+   "when": "friends>=2 and foes>=2 and prev>=6 and 2*shield<1 and 2*weak>1 and 4*ax< -1 and ex>0 and (stalker or (lead and t<13))",
+   "score": "2*(dx*ax+dy*ay)-dx*ex-dy*ey"
+  },
+  {
+   "when": "shoot>0 and friends>0 and weak<=1",
+   "score": "atk*max(0,1-3*(th+ts-weak))"
+  }
+ ]
+}

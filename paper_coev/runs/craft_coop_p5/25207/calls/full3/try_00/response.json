@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Greedy wins rose from 582 to 773. All 1024 upgraded, 999 received iron and every timely assembly won. Wood allocation now dominates losses. All 137 double donations lost, including 403 and 765. C_yield failed on all 133 sampled opportunities despite its penalty. The warrior donated on 811 of 811 greedy opportunities, so teach the forager to defer instead. Successful 590 and 512 demonstrate the subsequent refill route. Repeated blocked moves still strand the warrior in 423 and 351 and the miner in 510. Preserve harvesting, requests and forging while improving these exceptions and pre-upgrade positioning for slow miners.",
+  "invent": [
+    {
+      "features": [
+        "2*where(mw or pick,a==8,where(wood,a==0,a==10))-1",
+        "(2*(a==0)-1)*(2*wood-1)",
+        "(1-2*(a==10))*wood",
+        "(2*(a==10)-1)*(not wood and not mw and not pick)"
+      ],
+      "gate": "role==1 and fw and ((reqM and not mw and not pick) or (reqW and not wood and (mw or pick)))",
+      "name": "D_supplier_priority",
+      "purpose": "Let the warrior donate when both hold wood. Save the forager's wood for the existing refill policy. Supply directly whenever the warrior is empty.",
+      "reward": "where(wood,where(a==10,-1,2*(n_mwQty==1 and (n_fw or n_wood))-1),0)",
+      "success": "wood and n_mwQty==1 and n_fw"
+    },
+    {
+      "features": [
+        "2*(a==prev)-1",
+        "((a==1 or a==2)-(a==3 or a==4))*((prev>=3)-(prev<=2))",
+        "(a>=1 and a<=4)*where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)"
+      ],
+      "gate": "not win and ((role==0 and (not near or (not cut and not reserve and not wood)) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown))) or (role==2 and pick and mMove and not mi and not iron and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown))))",
+      "name": "D_wall_escape",
+      "purpose": "Break repeated wall collisions with a perpendicular move, including on scarce miner movement ticks.",
+      "reward": "-(a==prev or a==0)",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    },
+    {
+      "features": [
+        "2*where(faceL,a==5,(a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1))-1",
+        "(2*(a==5)-1)*faceL*(mw or pick)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and dl==1 and not win",
+      "name": "D_finish_tree",
+      "purpose": "Turn and harvest promptly when the warrior still needs local wood, especially after direct forager supply.",
+      "reward": "where(faceL,2*n_cut-1,0)",
+      "success": "n_cut and n_wood"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))<=1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1)",
+        "(a>=1 and a<=4)*slowM*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))<=1)",
+        "(2*(a==0)-1)*faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not pick and not mw",
+      "name": "D_stage_miner",
+      "purpose": "Use wood transit time to approach iron without leaving upgrade range. Save movement ticks before cooldowns start.",
+      "reward": "-(not n_bench and (wood or fw))",
+      "success": "n_bench and n_dm<dm"
+    }
+  ],
+  "prediction": "After three batches, greedy native sword completion will exceed 820 of 1024 fresh layouts with the same capability mix.",
+  "revise": [
+    {
+      "gate": "0",
+      "name": "C_yield",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "B_keep_wood",
+      "reward": "where(a==10,n_mwQty==1,-(not n_mw))"
+    },
+    {
+      "gate": "role==1 and fw and ((reqM and not wood and not mw and not pick) or (reqW and (mw or pick)))",
+      "name": "B_direct_supply",
+      "reward": "where(mw or pick,(a==8)*(n_wQty>wQty),(a==10)*(n_mwQty==1))"
+    }
+  ]
+}

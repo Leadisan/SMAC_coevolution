@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Round 0 is the only measurement. Greedy reached 1023 upgrades, 958 mines, 852 deliveries and 390 swords. All 390 timely forge opportunities converted. Trace 496 oscillates after delivery, 387 double-sends wood, and 296 stalls at the deposit approach. Successes 99 and 848 establish both viable supply routes. The miner can now learn to use pre-upgrade waiting time and avoid wasted moves.",
+  "invent": [
+    {
+      "features": [
+        "a==6 and not reqM and not mw",
+        "a==11 and bench and mw",
+        "a==0 and bench and reqM and not mw",
+        "sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_setup",
+      "purpose": "Use supply latency to approach iron while retaining immediate upgrade access, especially with delayed foraging or slow mining.",
+      "reward": "where(n_pick,1,where(n_bench,dm-n_dm,-1))",
+      "success": "n_pick and (dm<i_dm or faceM)"
+    },
+    {
+      "features": [
+        "sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))",
+        "a==5 and faceM",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a>=1 and a<=4 and dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_route",
+      "purpose": "Spend available movement ticks approaching iron, distinguish bench collisions from useful facing turns, and mine immediately.",
+      "reward": "where(n_mi,1,where(dm!=n_dm,dm-n_dm,0-(mMove and (faceM or not n_faceM))))",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "near and a==0 and (reqI or reqW)",
+        "near and a>=1 and a<=4",
+        "not cut and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_entry",
+      "purpose": "Complement forge_position with exact landing geometry, obstacle recognition and stable waiting through either outstanding request.",
+      "reward": "where(n_win or (n_near and not near),1,0-(a>=1 and a<=4 and (near or (n_tx==tx and n_ty==ty))))",
+      "success": "n_near and not near and (n_wood or n_reqW)"
+    }
+  ],
+  "prediction": "After round 2, more than 523 of 1024 fresh ordinary greedy episodes will reach mining by the end of tick 10.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "retain_forge_wood",
+      "reward": "where(role==1,(a==10)-(a==8),where(fw,0-(a==10),n_mwQty==1))"
+    },
+    {
+      "gate": "not win and ((role==0 and (not iron or (not wood and (fw or not fc)))) or (role==1 and fw and (mw or pick) and reqW))",
+      "name": "iron_handoff",
+      "reward": "where(role==1,n_wood and not wood,(n_iron and not iron)+(n_wood and not wood and reqW)-(a==6 and (wood or (fc and not fw)))-(a==7 and reqW and not n_wood and (n_fw or not n_fc)))"
+    }
+  ]
+}

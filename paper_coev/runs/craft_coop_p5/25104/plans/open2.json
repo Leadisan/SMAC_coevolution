@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Warm-start greedy play reaches 1015 upgrades but only 471 mines. Sampled play loses 591 episodes after upgrading. Miner 833 repeatedly moves left, while 340 loses the bench before upgrading. Earlier single-supplier dispatch should create more usable mining ticks. In 155 the forager replaces donated wood successfully, while 106 wastes both units on the miner.",
+  "invent": [
+    {
+      "features": [
+        "a==6 and not reqM and not mw",
+        "a==11",
+        "db-max(0,abs(by+(a==3)-(a==4))-1)-max(0,abs(bx+(a==1)-(a==2))-1)",
+        "a==0 and bench and reqM and not mw",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_control",
+      "purpose": "Request wood promptly, preserve bench access and upgrade immediately on receipt.",
+      "reward": "where(n_pick,1,db-n_db-(mw and bench))",
+      "success": "not pick and n_pick and t<=6"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "a==5 and faceM",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==0 and mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win",
+      "name": "mine_iron",
+      "purpose": "Use available movement ticks to approach iron, turn into the deposit and mine even during movement cooldown.",
+      "reward": "where(n_mi,1,dm-n_dm-(mMove and dm==n_dm and not n_faceM))",
+      "success": "not mi and n_mi and t<=14"
+    },
+    {
+      "features": [
+        "a==6 and (fw or not fc)",
+        "a==6 and fw",
+        "a==8 and reqW"
+      ],
+      "gate": "(mw or pick) and not wood and (cut or reserve) and ((role==0 and not reqW) or (role==1 and fw and reqW))",
+      "name": "replace_wood",
+      "purpose": "After warrior donation, request replacement timber and have the forager deliver it as soon as available.",
+      "reward": "where(role==1,n_wood,0-(fw and not n_reqW))",
+      "success": "not wood and n_wood and (mw or pick)"
+    }
+  ],
+  "prediction": "After round 2, at least 620 of 1024 fresh greedy standard-layout episodes will reach mining by tick 15, versus 469 at warm start.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "first_supplier",
+      "reward": "where(role==0 and fw,0-(a==10),where(a==10 and n_mw,1,-1))"
+    },
+    {
+      "gate": "role==1 and fReady and not fc and ((not mw and not pick) or (not wood and (cut or reserve)))",
+      "name": "early_forager_harvest",
+      "reward": "where(n_fc,1,df-n_df+n_faceF-faceF)"
+    }
+  ]
+}

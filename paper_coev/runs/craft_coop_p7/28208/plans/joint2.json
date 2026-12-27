@@ -1,0 +1,112 @@
+{
+  "diagnosis": "Greedy wins rose from 421 to 691, with 1,001 iron deliveries and perfect conversion once positioned with materials. Wood allocation is now critical. All 138 overlapping donations failed, as did all 172 episodes receiving iron without wood. Trace 788 shows the forager supplying during warrior harvest, while 228 shows successful early warrior donation and replacement. Traces 383 and 763 expose blocked tree approaches. Bench positioning recorded only one success and 618 negative rewards. Preserve both supply paths and improve collision avoidance, detours and pre-upgrade positioning.",
+  "invent": [
+    {
+      "features": [
+        "where(wood,1-2*(a==10),where(fw,1,-1)*((a==5)-(a==0 or a==7)))",
+        "not wood and not fw and a==7",
+        "wood and fw and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and ((not wood and not cut and faceL and (fw or (fReady and faceF and not fc))) or (wood and fw))",
+      "name": "Harvest synchronization",
+      "purpose": "Learn when to stagger simultaneous harvests, collect during forager delivery and retain warrior wood when both suppliers are ready.",
+      "reward": "where(fw,where(a==10,-1,n_mwQty==1 and n_wood),0)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and where(role==0,(ly<0 and wup) or (ly>0 and wdown) or (ly!=0 and ((tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))),(my<0 and mup) or (my>0 and mdown) or (my!=0 and bx==0 and by==sign(my)))",
+        "(a==3 or a==4) and where(role==0,(lx<0 and wleft) or (lx>0 and wright) or (lx!=0 and ((ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))),(mx<0 and mleft) or (mx>0 and mright) or (mx!=0 and by==0 and bx==sign(mx)))",
+        "((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and where(role==0,dl>1,dm>1)",
+        "((a==2)-(a==1))*sign(lx-tx-ux)*(role==0 and lx==0)+((a==4)-(a==3))*sign(ly-ty-uy)*(role==0 and ly==0)"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not faceL) or (role==2 and pick and not mi and not iron and mMove and not faceM)",
+      "name": "Harvest detour",
+      "purpose": "Learn lateral escapes when walls or stations obstruct the required tree or iron approach and avoid immediately undoing detours.",
+      "reward": "0",
+      "success": "where(role==0,n_faceL,n_faceM)"
+    },
+    {
+      "features": [
+        "a==0 and (mx==0 or bx==-sign(mx)) and (my==0 or by==-sign(my))",
+        "(a==1 and mx>=0) or (a==2 and mx<=0) or (a==3 and my>=0) or (a==4 and my<=0)",
+        "a>=1 and a<=4 and dm==1 and not faceM and my==(a==4)-(a==3) and mx==(a==2)-(a==1)",
+        "slowM and a==0 and dm<=i_dm"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "Protect mining distance",
+      "purpose": "Learn to hold a productive bench position when every approach would leave upgrade range, while retaining useful facing turns before cooldowns.",
+      "reward": "-(n_dm>dm or not n_bench or n_faceM<faceM)",
+      "success": "n_mw and n_bench and n_dm-n_faceM<=i_dm-i_faceM"
+    }
+  ],
+  "prediction": "Next-round greedy completion will exceed 750/1024 on comparable fresh layouts, with fewer than 70 overlapping donations. Excessive waiting before upgrade could offset gains when miner movement is slow.",
+  "priority": [
+    {
+      "score": "where((a==10)==(role==1),2,-2)",
+      "when": "reqM and not mw and not pick and wood and fw and (role==0 or role==1)"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "2*(a==8)",
+      "when": "role==1 and fw and reqW and not wood and (mw or pick)"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not reqW"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and (wood or (fc and not fw) or (not cut and not reserve and (mw or pick)))"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (mw or pick) and ((reqW and fw) or ((mi or (pick and dm<=3)) and (wood or (fc and not fw))))"
+    },
+    {
+      "score": "(a==0)-2*(a>=1 and a<=4 and (abs(by+(a==3)-(a==4))>1 or abs(bx+(a==1)-(a==2))>1 or (a==1 and mx>=0) or (a==2 and mx<=0) or (a==3 and my>=0) or (a==4 and my<=0)) and not (dm==1 and my==(a==4)-(a==3) and mx==(a==2)-(a==1)))",
+      "when": "role==2 and reqM and bench and not mw and not pick"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+      "when": "role==2 and pick and mMove and not mi and not iron"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "Single supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "Harvest approach",
+      "scale": "where((role==0 and faceL) or (role==2 and faceM),2,1)"
+    },
+    {
+      "name": "Obstacle recovery",
+      "scale": "where(role==1,1,where(a==prev and a>=1 and a<=4,2,1))"
+    },
+    {
+      "name": "Bench positioning",
+      "scale": "where(bench and a==0,2,1)"
+    },
+    {
+      "name": "Request handover",
+      "scale": "where(reqW and fw and a==7,2,1)"
+    },
+    {
+      "name": "Forge return",
+      "scale": "where(near,2,1)"
+    }
+  ]
+}

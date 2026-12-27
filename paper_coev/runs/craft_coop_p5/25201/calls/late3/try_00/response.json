@@ -1,0 +1,50 @@
+{
+  "diagnosis": "Greedy swords rose from 390 to 611 to 774. All 1024 miners upgraded, 999 mined, and all 774 timely forge opportunities converted. The largest remaining loss is simultaneous wood donation, with 144 overlaps and zero wins, also 142 overlaps in exploration. Trace 440 reaches the forge with iron but no wood. Successful traces 489 and 609 demonstrate both supply routes. Traces 875 and 525 expose repeated movement into walls by the warrior and miner. Reliable upgrading now makes coordinated wood retention, obstacle detours and request timing especially valuable. Capability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "wood*(1-2*(a==10))",
+        "wood*((a>=1 and a<=4)-(a==10))",
+        "(not wood)*((a==0 or a==6 or a==7)-(a==5))"
+      ],
+      "gate": "role==0 and not pick and not mw and ((reqM and wood and fw) or (not wood and not cut and not fc and faceL and faceF and fReady))",
+      "name": "resolve_wood_tie",
+      "purpose": "Let the forager fund the pick when both suppliers become ready together. Preserve warrior wood and allow immediate warrior donation when the forager is delayed.",
+      "reward": "where(wood,(n_wood and n_mwQty==1)-(a==10),(n_fw and n_faceL and not n_cut)-(n_fw and n_cut))",
+      "success": "where(wood,n_wood and n_mwQty==1,n_fw and n_faceL and not n_cut)"
+    },
+    {
+      "features": [
+        "where(role==0,(ly==0)*where(lx<0,wleft,wright)-(lx==0)*where(ly<0,wup,wdown),(my==0)*where(mx<0,mleft,mright)-(mx==0)*where(my<0,mup,mdown))*((a==3 or a==4)-(a==1 or a==2))",
+        "(a==prev)*where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "where(role==0,((wleft or wright) and ((a==3 and not wup) or (a==4 and not wdown))) or ((wup or wdown) and ((a==1 and not wleft) or (a==2 and not wright))),((mleft or mright) and ((a==3 and not mup) or (a==4 and not mdown))) or ((mup or mdown) and ((a==1 and not mleft) or (a==2 and not mright))))"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and min(abs(lx),abs(ly))<=1) or (role==2 and pick and not mi and not iron and mMove and min(abs(mx),abs(my))<=1))",
+      "name": "blocked_axis_detour",
+      "purpose": "Teach perpendicular escape from an aligned wall on the warrior tree and miner ore routes. A reversible obstruction penalty compensates for the temporary increase in target distance.",
+      "reward": "2*where(role==0,(ly==0)*where(lx<0,wleft,wright)+(lx==0)*where(ly<0,wup,wdown)-(n_ly==0)*where(n_lx<0,n_wleft,n_wright)-(n_lx==0)*where(n_ly<0,n_wup,n_wdown),(my==0)*where(mx<0,mleft,mright)+(mx==0)*where(my<0,mup,mdown)-(n_my==0)*where(n_mx<0,n_mleft,n_mright)-(n_mx==0)*where(n_my<0,n_mup,n_mdown))",
+      "success": "where(role==0,(ly==0 and n_ly!=0 and where(lx<0,wleft,wright)) or (lx==0 and n_lx!=0 and where(ly<0,wup,wdown)),(my==0 and n_my!=0 and where(mx<0,mleft,mright)) or (mx==0 and n_mx!=0 and where(my<0,mup,mdown)))"
+    },
+    {
+      "features": [
+        "a==6 and not reqW and (iron or (mi and reqI) or fw or (fReady and faceF))",
+        "a==7 and not iron and not reqI and ((fw and reqW) or (mi and not fw and not (fReady and faceF)))",
+        "a==6 and reqI and not mi and not fw and not (fReady and faceF)",
+        "a==7 and reqW and not fw and not mi and (not fReady or df>dm+1)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve) and (mw or pick) and not wood and (fw or not fc)",
+      "name": "staggered_receipts",
+      "purpose": "Order requests by observable supplier readiness after the warrior funds the pick. Exploit simultaneous receipt and request replacement when foraging or mining is delayed.",
+      "reward": "(n_wood and not wood)+(n_iron and not iron)",
+      "success": "(n_wood and n_iron) or (n_wood and n_reqI and not iron) or (n_iron and n_reqW and not iron)"
+    }
+  ],
+  "prediction": "After round 3, I predict at least 825 native swords within 18 ticks on 1024 fresh ordinary greedy plays.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and (not iron or (not wood and (fw or not fc)))) or (role==1 and fw and (mw or pick) and reqW))",
+      "name": "iron_handoff",
+      "reward": "where(role==1,n_wood and not wood,(n_iron and not iron)+(n_wood and not wood and reqW)-(a==6 and (wood or (fc and not fw)))-(a==7 and reqW and not n_wood and not mi and (fw or (fReady and faceF))))"
+    }
+  ]
+}

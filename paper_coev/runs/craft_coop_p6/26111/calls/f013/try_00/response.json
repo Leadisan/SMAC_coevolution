@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Greedy mining rose from 862 to 958 and swords from 575 to 734. Reliable supply now exposes a coordination failure. All 152 overlapping donations lost, including traces 59 and 488. Trace 131 shows the forager can supply the miner while the warrior keeps its harvest. Of 957 iron deliveries, 223 still failed. Traces 280, 86 and 139 show repeated blocked moves despite learned approach skills. Preserve successful delivery timing and specialize donor selection and obstacle detours.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==giveM)",
+        "where(a==giveM,-1,a>=left and a<=down and not near)",
+        "where(a==giveM,-1,a==askI or (near and a==wait))"
+      ],
+      "gate": "role==0 and not win and wood and fw and reqM and not mw and not pick",
+      "name": "yield_to_forager",
+      "purpose": "When both suppliers are ready, let the forager supply the miner and retain warrior wood for immediate forge travel.",
+      "reward": "where(a==giveM,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a==up or a==down)-(a==left or a==right)",
+        "(a==up)*(1-2*where(role==0,wup,mup))+(a==down)*(1-2*where(role==0,wdown,mdown))",
+        "((a==down)-(a==up))*sign(where(role==0,where(cut or reserve,ty,ly),my))"
+      ],
+      "gate": "not win and ((role==0 and ((not cut and (not reserve or (fc and not fw and not wood)) and dl>1 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)) or lx*((prev==left)-(prev==right))==1)) or ((cut or (reserve and (wood or fw or not fc))) and not near and ty==0 and uy==0))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)) or mx*((prev==left)-(prev==right))==1)))",
+      "name": "vertical_bypass",
+      "purpose": "Step vertically around horizontal obstructions, continue past the corner before realigning, and approach horizontal forge stations from an open side.",
+      "reward": "0",
+      "success": "(a==up or a==down) and where(role==0,ty!=n_ty,my!=n_my)"
+    },
+    {
+      "features": [
+        "(a==left or a==right)-(a==up or a==down)",
+        "(a==left)*(1-2*where(role==0,wleft,mleft))+(a==right)*(1-2*where(role==0,wright,mright))",
+        "((a==right)-(a==left))*sign(where(role==0,where(cut or reserve,tx,lx),mx))"
+      ],
+      "gate": "not win and ((role==0 and ((not cut and (not reserve or (fc and not fw and not wood)) and dl>1 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)) or ly*((prev==up)-(prev==down))==1)) or ((cut or (reserve and (wood or fw or not fc))) and not near and tx==0 and ux==0))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)) or my*((prev==up)-(prev==down))==1)))",
+      "name": "horizontal_bypass",
+      "purpose": "Step horizontally around vertical obstructions, resist immediate reversal after sidestepping, and reach the side of vertical forge stations.",
+      "reward": "0",
+      "success": "(a==left or a==right) and where(role==0,tx!=n_tx,mx!=n_mx)"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy plays from the same distribution, round 3 will produce at least 810 swords. Exclusive donation should preserve more forge wood. The main risk is that detours consume scarce movement ticks for slow miners.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and wood and not fw and reqM and not mw and not pick) or (role==1 and fw and (reqM or reqW)))",
+      "name": "wood_allocation",
+      "reward": "where(role==1,where(reqM and not mw and not pick,2*(a==giveM and n_mw)-1,where(reqW and not wood,2*(a==giveW and n_wood)-1,0)),2*(a==giveM and n_mwQty==1)-1)"
+    }
+  ]
+}

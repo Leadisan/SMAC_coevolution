@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Prospectively, earlier mining should expose late iron orders and unnecessary warrior travel. Trace 660 converts on tick 17, while 696 receives iron one tick too late. Direct forager supply in 628 frees the warrior to retain its harvest. When the warrior supplies instead, the existing replacement skill creates an opportunity to request iron on the same tick as incoming wood. Preserve both routes and the reserve shortcut.",
+  "invent": [
+    {
+      "features": [
+        "a==7",
+        "a==7 and reqW and fw and not wood",
+        "a==6",
+        "a==0 and near and reqI"
+      ],
+      "gate": "role==0 and not iron and not win and (mi or (pick and dm<=2)) and (wood or (reqW and fw) or (fc and not fw and not cut))",
+      "name": "delivery_window",
+      "purpose": "Post iron orders before mining finishes and switch requests during an assured wood transfer. Protect an outstanding wood order until its supplier is ready.",
+      "reward": "where(n_iron,1,where(reqW and fw and not wood and not n_wood,-1,n_reqI-1))",
+      "success": "n_iron and t<=16"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(lx)*(sign(lx)==sign(tx+ux-2*lx))+((a==4)-(a==3))*sign(ly)*(sign(ly)==sign(ty+uy-2*ly))",
+        "((a==2)-(a==1))*sign(tx+ux)*(abs(tx+ux)>2)+((a==4)-(a==3))*sign(ty+uy)*(abs(ty+uy)>2)"
+      ],
+      "gate": "role==0 and not reserve and not cut and lx!=0 and ly!=0 and not win",
+      "name": "harvest_exit",
+      "purpose": "Choose between equally short tree approaches using the eventual forge direction. Save return travel when the warrior needs its own tree.",
+      "reward": "-((n_dl<dl) and (n_dt>dt) and (lx*(tx+ux)>0 or ly*(ty+uy)>0))",
+      "success": "n_dl==1 and n_dt<=dt"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+        "(a==5)*faceF",
+        "(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown",
+        "(a==1 or a==2)*(fx==0)+(a==3 or a==4)*(fy==0)"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_finish",
+      "purpose": "Recover scarce supply ticks after delayed starts and reduce late tree stalls such as 373.",
+      "reward": "where(n_fc,1,where(n_df==df and not n_faceF,-1,df-n_df))",
+      "success": "n_fc and t<=11"
+    }
+  ],
+  "prediction": "On paired fresh layouts with slowF, slowM or both, round three will increase greedy sword completion over round two, with fewer episodes ending in delivered iron without a sword.",
+  "revise": [
+    {
+      "gate": "role==0 and not iron and (mw or pick) and (wood or (fw and reqW) or (fc and not fw and not cut)) and (t>=6 or mi or (pick and dm<=2)) and not win",
+      "name": "iron_reservation",
+      "reward": "where(n_iron,1,where(reqW and fw and not wood and not n_wood,-1,n_reqI-reqI))"
+    },
+    {
+      "gate": "(mw or pick) and not wood and (fw or not fc) and ((role==0 and not (reqW and fw)) or (role==1 and fw)) and not win",
+      "name": "replace_donated_wood",
+      "reward": "where(n_wood,1,n_reqW-reqW)"
+    }
+  ]
+}

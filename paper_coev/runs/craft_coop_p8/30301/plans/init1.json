@@ -1,0 +1,83 @@
+{
+  "diagnosis": "Round 0 baseline achieves only 318/1024 (31.1%) greedy wins (263/1024, 25.7% exploring) despite iron reaching Warrior in 920/1024 (89.8%) greedy episodes (last_stage_counts=[4,2,46,52,602,318]). Evidence reveals four dominant bottlenecks: (1) Warrior navigation & wall/station deadlocks: Warrior reaches near=1 in only 479/1024 greedy episodes (545 never reach forge; 100% win rate 318/318 once near with materials) and fails to harvest its own tree in 155/1024 episodes; traces 317, 67, 541, 104, 986, 930 show persistent wall-spamming, table/furnace blocking, and up/down oscillation (up=3995, down=3883 vs left=2526, right=2102). (2) Simultaneous wood-transfer overlap and misrouting: both Warrior and Forager execute giveM on the same tick in 136/1024 greedy (89/1024 exploring) episodes with 0 wins (mwQty=2 strands wood on Miner; traces 341, 955), and Forager sometimes supplies Warrior before Miner (trace 739), delaying the upgrade-mine critical path. (3) Miner wall deadlocks and bench-leaving: 46 greedy (86 exploring) episodes stall after upgrade on adjacent walls (traces 104, 537) and 2 greedy (13 exploring) stall after stepping off the bench before upgrading (traces 606, 947). (4) Request timing waste: Warrior spams askW at t=0 (1171 uses in greedy) even when Forager supplies Miner, occasionally overwrites reqI with useless askW when fc=1 and fw=0 (trace 955), or fails to set reqI in time (52 greedy episodes mine iron without delivery; trace 541). Prospectively for ability shifts (slowF, slowM, reserve), Round 1 also embeds reserve=1 fast Miner dispatch at t=1, skipping Warrior tree harvest when Forager can cover second wood, Miner pre-positioning toward iron while staying at bench before slowM cooldowns activate, and minor-axis-first harvest approaches that save 1 facing tick per harvest. Library is empty so route and priority are returned empty.",
+  "invent": [
+    {
+      "features": [
+        "where(faceF, a == 5, where(df == 1, (fx == -1 and a == 1) or (fx == 1 and a == 2) or (fy == -1 and a == 3) or (fy == 1 and a == 4), (a == 1 and fx < 0 and not fleft) or (a == 2 and fx > 0 and not fright) or (a == 3 and fy < 0 and not fup) or (a == 4 and fy > 0 and not fdown)))",
+        "df > 1 and fx != 0 and fy != 0 and where(abs(fy) <= abs(fx), (a == 3 and fy < 0 and not fup) or (a == 4 and fy > 0 and not fdown), (a == 1 and fx < 0 and not fleft) or (a == 2 and fx > 0 and not fright))",
+        "df > 1 and not ((fx < 0 and not fleft) or (fx > 0 and not fright) or (fy < 0 and not fup) or (fy > 0 and not fdown)) and where(fy == 0, (a == 3 and not fup and (prev != 4 or fdown)) or (a == 4 and not fdown and (prev != 3 or fup)), where(fx == 0, (a == 1 and not fleft and (prev != 2 or fright)) or (a == 2 and not fright and (prev != 1 or fleft)), (a == 1 and not fleft and prev != 2) or (a == 2 and not fright and prev != 1) or (a == 3 and not fup and prev != 4) or (a == 4 and not fdown and prev != 3)))",
+        "(a == 1 and fleft) or (a == 2 and fright) or (a == 3 and fup) or (a == 4 and fdown)"
+      ],
+      "gate": "role == 1 and not fc and fReady",
+      "name": "forager_tree_harvest",
+      "purpose": "Wall-aware, minor-axis-first Forager approach and harvest to eliminate wall deadlocks and save facing ticks.",
+      "reward": "0.2 * (df - n_df) + 0.2 * (n_faceF - faceF) + 0.8 * (n_fc - fc) - 0.35 * ((a == 1 and fleft) or (a == 2 and fright) or (a == 3 and fup) or (a == 4 and fdown))",
+      "success": "n_fc and not fc"
+    },
+    {
+      "features": [
+        "(reqM and not pick and not mw) and (a == 10)",
+        "((pick or mw) and reqW and not wood) and (a == 8)",
+        "(not pick and not mw) and (a == 8)"
+      ],
+      "gate": "role == 1 and fw",
+      "name": "forager_wood_supply",
+      "purpose": "Route Forager wood to Miner first on the critical path, then to Warrior once Miner is supplied.",
+      "reward": "0.8 * (a == 10 and n_mw and not mw and not pick) + 0.8 * (a == 8 and (pick or mw) and n_wood and not wood) - 0.6 * (a == 8 and not pick and not mw)",
+      "success": "(a == 10 and n_mw and not mw and not pick) or (a == 8 and (pick or mw) and n_wood and not wood)"
+    },
+    {
+      "features": [
+        "where(mw and bench, a == 11, (not mw and not reqM) and (a == 6))",
+        "(not bench) and ((a == 1 and bx < -1 and not mleft) or (a == 2 and bx > 1 and not mright) or (a == 3 and by < -1 and not mup) or (a == 4 and by > 1 and not mdown))",
+        "(bench and not mw and reqM) and ((a == 1 and mx < 0 and not mleft and bx <= 0 and not (by == 0 and bx == -1)) or (a == 2 and mx > 0 and not mright and bx >= 0 and not (by == 0 and bx == 1)) or (a == 3 and my < 0 and not mup and by <= 0 and not (bx == 0 and by == -1)) or (a == 4 and my > 0 and not mdown and by >= 0 and not (bx == 0 and by == 1)))",
+        "bench and ((a == 1 and bx == 1) or (a == 2 and bx == -1) or (a == 3 and by == 1) or (a == 4 and by == -1))"
+      ],
+      "gate": "role == 2 and not pick",
+      "name": "miner_bench_upgrade",
+      "purpose": "Keep Miner at bench to request wood and upgrade immediately, while pre-positioning around bench toward iron before slowM cooldowns apply.",
+      "reward": "0.8 * (n_pick - pick) + 0.3 * (n_reqM - reqM) * (not mw) + 0.4 * (n_bench - bench) + 0.25 * (db - n_db) + 0.15 * (dm - n_dm)",
+      "success": "n_pick and not pick"
+    },
+    {
+      "features": [
+        "where(faceM, a == 5, where(dm == 1, (mx == -1 and a == 1) or (mx == 1 and a == 2) or (my == -1 and a == 3) or (my == 1 and a == 4), (a == 1 and mx < 0 and not mleft and not (by == 0 and bx == -1)) or (a == 2 and mx > 0 and not mright and not (by == 0 and bx == 1)) or (a == 3 and my < 0 and not mup and not (bx == 0 and by == -1)) or (a == 4 and my > 0 and not mdown and not (bx == 0 and by == 1))))",
+        "dm > 1 and mx != 0 and my != 0 and where(abs(my) <= abs(mx), (a == 3 and my < 0 and not mup and not (bx == 0 and by == -1)) or (a == 4 and my > 0 and not mdown and not (bx == 0 and by == 1)), (a == 1 and mx < 0 and not mleft and not (by == 0 and bx == -1)) or (a == 2 and mx > 0 and not mright and not (by == 0 and bx == 1)))",
+        "dm > 1 and not ((mx < 0 and not mleft and not (by == 0 and bx == -1)) or (mx > 0 and not mright and not (by == 0 and bx == 1)) or (my < 0 and not mup and not (bx == 0 and by == -1)) or (my > 0 and not mdown and not (bx == 0 and by == 1))) and where(my == 0, (a == 3 and not mup and not (bx == 0 and by == -1) and (prev != 4 or mdown or (bx == 0 and by == 1))) or (a == 4 and not mdown and not (bx == 0 and by == 1) and (prev != 3 or mup or (bx == 0 and by == -1))), where(mx == 0, (a == 1 and not mleft and not (by == 0 and bx == -1) and (prev != 2 or mright or (by == 0 and bx == 1))) or (a == 2 and not mright and not (by == 0 and bx == 1) and (prev != 1 or mleft or (by == 0 and bx == -1))), (a == 1 and not mleft and prev != 2) or (a == 2 and not mright and prev != 1) or (a == 3 and not mup and prev != 4) or (a == 4 and not mdown and prev != 3)))",
+        "(a == 1 and (mleft or (by == 0 and bx == -1))) or (a == 2 and (mright or (by == 0 and bx == 1))) or (a == 3 and (mup or (bx == 0 and by == -1))) or (a == 4 and (mdown or (bx == 0 and by == 1)))"
+      ],
+      "gate": "role == 2 and pick and not mi and not iron",
+      "name": "miner_iron_harvest",
+      "purpose": "Wall- and bench-aware minor-axis-first Miner navigation and iron mining to eliminate Stage-2 deadlocks and save ticks under slowM.",
+      "reward": "0.2 * (dm - n_dm) + 0.2 * (n_faceM - faceM) + 0.8 * (n_mi - mi) - 0.35 * ((a == 1 and (mleft or (by == 0 and bx == -1))) or (a == 2 and (mright or (by == 0 and bx == 1))) or (a == 3 and (mup or (bx == 0 and by == -1))) or (a == 4 and (mdown or (bx == 0 and by == 1))))",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "(not fw) and (a == 10)",
+        "fw and (a == 10)"
+      ],
+      "gate": "role == 0 and wood and reqM and not pick and not mw",
+      "name": "warrior_wood_dispatch",
+      "purpose": "Send Warrior wood (including reserve wood at t=1) to Miner when Forager has none, and suppress Warrior giveM when Forager also holds wood to eliminate 0%-win overlap.",
+      "reward": "0.8 * (a == 10 and not fw and n_mw and n_mwQty == 1) - 1.0 * (n_mwQty > 1 and mwQty <= 1)",
+      "success": "(a == 10 and not fw and n_mw and n_mwQty == 1) or (fw and a != 10 and n_mw and n_mwQty == 1)"
+    },
+    {
+      "features": [
+        "where(faceL, a == 5, where(dl == 1, (lx == -1 and a == 1) or (lx == 1 and a == 2) or (ly == -1 and a == 3) or (ly == 1 and a == 4), (a == 1 and lx < 0 and not wleft and not (ty == 0 and tx == -1) and not (uy == 0 and ux == -1)) or (a == 2 and lx > 0 and not wright and not (ty == 0 and tx == 1) and not (uy == 0 and ux == 1)) or (a == 3 and ly < 0 and not wup and not (tx == 0 and ty == -1) and not (ux == 0 and uy == -1)) or (a == 4 and ly > 0 and not wdown and not (tx == 0 and ty == 1) and not (ux == 0 and uy == 1))))",
+        "dl > 1 and lx != 0 and ly != 0 and where(abs(ly) <= abs(lx), (a == 3 and ly < 0 and not wup and not (tx == 0 and ty == -1) and not (ux == 0 and uy == -1)) or (a == 4 and ly > 0 and not wdown and not (tx == 0 and ty == 1) and not (ux == 0 and uy == 1)), (a == 1 and lx < 0 and not wleft and not (ty == 0 and tx == -1) and not (uy == 0 and ux == -1)) or (a == 2 and lx > 0 and not wright and not (ty == 0 and tx == 1) and not (uy == 0 and ux == 1)))",
+        "dl > 1 and not ((lx < 0 and not wleft and not (ty == 0 and tx == -1) and not (uy == 0 and ux == -1)) or (lx > 0 and not wright and not (ty == 0 and tx == 1) and not (uy == 0 and ux == 1)) or (ly < 0 and not wup and not (tx == 0 and ty == -1) and not (ux == 0 and uy == -1)) or (ly > 0 and not wdown and not (tx == 0 and ty == 1) and not (ux == 0 and uy == 1))) and where(ly == 0, (a == 3 and not wup and not (tx == 0 and ty == -1) and not (ux == 0 and uy == -1) and (prev != 4 or wdown or (tx == 0 and ty == 1) or (ux == 0 and uy == 1))) or (a == 4 and not wdown and not (tx == 0 and ty == 1) and not (ux == 0 and uy == 1) and (prev != 3 or wup or (tx == 0 and ty == -1) or (ux == 0 and uy == -1))), where(lx == 0, (a == 1 and not wleft and not (ty == 0 and tx == -1) and not (uy == 0 and ux == -1) and (prev != 2 or wright or (ty == 0 and tx == 1) or (uy == 0 and ux == 1))) or (a == 2 and not wright and not (ty == 0 and tx == 1) and not (uy == 0 and ux == 1) and (prev != 1 or wleft or (ty == 0 and tx == -1) or (uy == 0 and ux == -1))), (a == 1 and not wleft and prev != 2) or (a == 2 and not wright and prev != 1) or (a == 3 and not wup and prev != 4) or (a == 4 and not wdown and prev != 3)))",
+        "(a == 6) or (a == 1 and (wleft or (ty == 0 and tx == -1) or (uy == 0 and ux == -1))) or (a == 2 and (wright or (ty == 0 and tx == 1) or (uy == 0 and ux == 1))) or (a == 3 and (wup or (tx == 0 and ty == -1) or (ux == 0 and uy == -1))) or (a == 4 and (wdown or (tx == 0 and ty == 1) or (ux == 0 and uy == 1)))"
+      ],
+      "gate": "role == 0 and not cut and not (wood and (pick or mw)) and not (fw and (pick or mw)) and (fc or not reserve or (not fReady and dl <= df + 2)) and not (wood and reqM and not pick and not mw and not fw)",
+      "name": "warrior_tree_harvest",
+      "purpose": "Obstacle-aware minor-axis-first Warrior tree harvesting when Warrior wood is needed, suppressing premature askW waste.",
+      "reward": "0.2 * (dl - n_dl) + 0.2 * (n_faceL - faceL) + 0.8 * (n_cut - cut) - 0.35 * ((a == 1 and (wleft or (ty == 0 and tx == -1) or (uy == 0 and ux == -1))) or (a == 2 and (wright or (ty == 0 and tx == 1) or (uy == 0 and ux == 1))) or (a == 3 and (wup or (tx == 0 and ty == -1) or (ux == 0 and uy == -1))) or (a == 4 and (wdown or (tx == 0 and ty == 1) or (ux == 0 and uy == 1)))) - 0.2 * (a == 6)",
+      "success": "n_cut and not cut"
+    }
+  ],
+  "prediction": "After Round 1 PPO training (3 batches), greedy win rate will increase from 31.1% (318/1024) to at least 70% (>=715/1024), with near_forge rising from 46.8% to >=80% (>=820/1024), simultaneous giveM overlap dropping from 13.3% (136/1024) to <=2% (<=20/1024), and Miner Stage-2 post-upgrade mining failures dropping from 46 to <=12. Plausible cause of regression: if the 5-feature warrior_forge_and_reqs skill under-converges within 3 batches or PPO over-penalizes detour steps relative to request/wait actions, Warrior could delay askW/askI or hesitate near forge obstacles, increasing Stage-3 iron-delivery stalls or late forge arrivals after t=17.",
+  "priority": [],
+  "route": []
+}

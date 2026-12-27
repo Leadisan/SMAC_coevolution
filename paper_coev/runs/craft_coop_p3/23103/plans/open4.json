@@ -1,0 +1,33 @@
+{
+  "diagnosis": "Greedy warriors requested stone only 7 times despite 705 miner harvests. Execute 409\u2019s request switch during delivery and 495\u2019s final approach during delivery. For learning, count remaining table steps and unqueued materials together. Also fix a supplier inefficiency visible in 683. Both suppliers moved up from offsets of two rows and one column, requiring an extra facing turn. Moving horizontally first would have enabled harvest one tick earlier on a clear path. Only baseline outcomes are available.",
+  "invent": [
+    {
+      "features": [
+        "(a==6 and not wood and not reqW and (not reqS or stone or ms)) or (a==7 and not stone and not reqS and (not reqW or wood or fw))",
+        "(a==1 and tx< -1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty< -1 and not wup) or (a==4 and ty>1 and not wdown)",
+        "(a==6 or a==7) and t+(not wood and not reqW)+(not stone and not reqS)>=8",
+        "a==5 and faceL and not wood",
+        "a>=1 and a<=4 and ((reqW and fw) or (reqS and ms)) and dt==1"
+      ],
+      "gate": "role==0 and not win and t<=8 and t+dt+(not wood and not reqW)+(not stone and not reqS)<=9 and (dt>0 or (t<=7 and ((not wood and not reqW and (not reqS or stone or ms)) or (not stone and not reqS and (not reqW or wood or fw)))))",
+      "name": "preserve_finish_budget",
+      "purpose": "Learn to spend scarce warrior ticks on table progress, productive requests or immediate local harvest. Credit movement during delivery and switches that preserve the incoming material.",
+      "reward": "-0.45*(n_dt+(not n_wood and not n_reqW)+(not n_stone and not n_reqS)>=dt+(not wood and not reqW)+(not stone and not reqS))*(not (not faceL and n_faceL and not cut and not wood and t+dt<8))",
+      "success": "n_dt+(not n_wood and not n_reqW)+(not n_stone and not n_reqS)<dt+(not wood and not reqW)+(not stone and not reqS)"
+    },
+    {
+      "features": [
+        "(a==1 and where(role==1,fx,mx)==-1) or (a==2 and where(role==1,fx,mx)==1) or (a==3 and where(role==1,fy,my)==-1) or (a==4 and where(role==1,fy,my)==1)",
+        "a==prev and a>=1 and a<=4",
+        "((a==1 or a==2) and abs(where(role==1,fx,mx))==2) or ((a==3 or a==4) and abs(where(role==1,fy,my))==2)"
+      ],
+      "gate": "not win and t<=5 and ((role==1 and not fw and not wood and df==3 and fx!=0 and fy!=0 and ((fx==-1 and not fleft) or (fx==1 and not fright) or (fy==-1 and not fup) or (fy==1 and not fdown))) or (role==2 and not ms and not stone and dm==3 and mx!=0 and my!=0 and ((mx==-1 and not mleft) or (mx==1 and not mright) or (my==-1 and not mup) or (my==1 and not mdown))))",
+      "name": "straight_harvest_finish",
+      "purpose": "At a two-by-one offset, clear the shorter axis first so the next movement reaches the resource already facing it. Leave blocked approaches to existing navigation skills.",
+      "reward": "-0.5*(abs(where(role==1,n_fx,n_mx))==1 and abs(where(role==1,n_fy,n_my))==1)",
+      "success": "where(role==1,n_df==2 and (n_fx==0 or n_fy==0),n_dm==2 and (n_mx==0 or n_my==0))"
+    }
+  ],
+  "prediction": "After round 4, at least 150 of 1024 fresh greedy episodes will craft by tick 10, compared with 3 at baseline.",
+  "revise": []
+}

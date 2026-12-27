@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Round 2 raised greedy wins from 416 to 654. All 1024 miners upgraded, but 120 never mined and 235 deliveries went unfinished. Overlapping donations wasted both logs in 127 plays with zero wins. Successful 573 and 713 show both supply routes work. Failures 697 and 762 repeatedly walk into stations en route to wood, while 483 stalls after upgrading. Preserve delivery and forge execution, which converted all 654 timely setups. Improve supplier arbitration, obstacle avoidance and miner positioning before cooldowns begin.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0 and fw,1-2*(a==10),2*(a==10)-1)",
+        "(role==0 and fw)*(1-2*(a==10))"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "C_priority",
+      "purpose": "Give the forager exclusive priority on ties and use the warrior immediately when the forager is unavailable, including during slowF.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (role==1 or not fw or a!=10)"
+    },
+    {
+      "features": [
+        "where(a>4,0,where(a==0 or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-1,where(cut or reserve or (wood and (mw or pick)),((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1)),((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))))",
+        "where(a>4,0,1-2*(a==0 or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))))"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve or (wood and (mw or pick)),not near,not faceL)",
+      "name": "C_warrior_route",
+      "purpose": "Learn clear approaches to the tree and forge. Prefer open sideways moves over repeatedly pushing against a wall or station.",
+      "reward": "-(not cut and not reserve and not (wood and (mw or pick)) and a>=1 and a<=4 and tx==n_tx and ty==n_ty and not n_faceL)",
+      "success": "where(cut or reserve or (wood and (mw or pick)),n_near,n_faceL)"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==0)-1,where(a==0,0,where(((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (dm==1 or (abs(bx-(a==2)+(a==1))<=1 and abs(by-(a==4)+(a==3))<=1 and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))),1,-1)))",
+        "(a==0)*(faceM or dm==1)",
+        "slowM*((a==2)-(a==1))*sign(mx)+slowM*((a==4)-(a==3))*sign(my)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "C_bench_position",
+      "purpose": "Spend the supply wait moving closer to iron without losing bench access. Hold a useful facing, especially before slowM takes effect.",
+      "reward": "0",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "where(a==0 or (a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)),-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "where(a>=1 and a<=4 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3))),1+2*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)),-1)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and not faceM",
+      "name": "C_mine_route",
+      "purpose": "Use each available mining move for clear progress or a sidestep around the bench and walls. Retain the learned cooldown harvest.",
+      "reward": "0",
+      "success": "n_dm<dm or n_faceM"
+    }
+  ],
+  "prediction": "After round 3, greedy overlapping donations will fall below 60 per 1024 fresh native episodes and sword completions will exceed 725.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "A_first_supply",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mw),2*(a==10)-1)"
+    },
+    {
+      "gate": "role==2 and not pick",
+      "name": "B_stage",
+      "reward": "where(n_pick,1,where((not mw and not reqM and a!=6) or (mw and bench) or n_db>db,-1,where(db>0,sign(db-n_db),sign(dm-n_dm+n_faceM-faceM))))"
+    }
+  ]
+}

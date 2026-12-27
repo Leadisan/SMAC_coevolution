@@ -1,0 +1,78 @@
+{
+  "diagnosis": "Warm-start greedy delivered 916 irons but forged 271 swords. Trace 35 stalls with both materials, 923 repeatedly hits walls, and all 125 overlapping donations fail. Round 1 outcomes are unavailable. Improved harvesting and positioning should make simultaneous supplier readiness more valuable. Favoring the ready forager then preserves warrior wood and frees the warrior to travel. Early iron requests can save another tick, but risk displacing an unfinished wood request.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "role==0 and a>=1 and a<=4 and not near"
+      ],
+      "gate": "role<=1 and reqM and not mw and not pick and wood and fw and not win",
+      "name": "forager_priority",
+      "purpose": "When both suppliers are ready, let the forager fund the pick and preserve the warrior's forge wood.",
+      "reward": "where(role==1,where(a==10,0.65,-0.65),-0.85*(a==10))+0.35*(n_mwQty==1 and n_wood and not n_fw)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a==7",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and reqW and fw and (mw or pick) and (mi or faceM or t>=7 or (pick and dm<=3))",
+      "name": "exchange_request",
+      "purpose": "Request iron on the tick the forager delivers replacement wood, exploiting transfer order.",
+      "reward": "where(a==7,where(n_wood and n_reqI,0.85,-0.55),0)",
+      "success": "a==7 and n_wood and n_reqI"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "a>=1 and a<=4 and ((tx==0 and ux==0 and a<=2) or (ty==0 and uy==0 and a>=3))",
+        "wood and iron and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Recognize unobstructed moves directly into forging range and sidestep the ends of the station pair.",
+      "reward": "-0.45*(a==0)-0.35*(wood and iron and a>=6 and a!=9)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "where(where(role==0,faceL,where(role==1,faceF,faceM)),a==5,((a==2)-(a==1))*where(role==0,lx,where(role==1,fx,mx))+((a==4)-(a==3))*where(role==0,ly,where(role==1,fy,my))==1)"
+      ],
+      "gate": "not win and ((role==0 and dl==1 and not cut and (not reserve or (fc and not fw and not wood))) or (role==1 and fReady and not fc and df==1) or (role==2 and pick and not mi and not iron and dm==1 and (mMove or faceM)))",
+      "name": "face_and_take",
+      "purpose": "Distinguish the final facing move from harvesting immediately, including mining during movement cooldown.",
+      "reward": "-0.35*(a<=4 and not where(role==0,n_faceL and not faceL,where(role==1,n_faceF and not faceF,n_faceM and not faceM)))",
+      "success": "where(role==0,n_cut,where(role==1,n_fc,n_mi))"
+    },
+    {
+      "features": [
+        "where(where(role==0,lx,where(role==1,fx,mx))==0,(a==1 and not where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and not where(role==0,wright,where(role==1,fright,mright))),(a==3 and not where(role==0,wup,where(role==1,fup,mup))) or (a==4 and not where(role==0,wdown,where(role==1,fdown,mdown))))"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and dl>1 and ((lx==0 and (ly*wup<0 or ly*wdown>0)) or (ly==0 and (lx*wleft<0 or lx*wright>0)))) or (role==1 and fReady and not fc and df>1 and ((fx==0 and (fy*fup<0 or fy*fdown>0)) or (fy==0 and (fx*fleft<0 or fx*fright>0)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (my*mup<0 or my*mdown>0)) or (my==0 and (mx*mleft<0 or mx*mright>0)))))",
+      "name": "wall_detour",
+      "purpose": "Learn perpendicular escapes when a wall blocks the only distance-reducing harvest direction.",
+      "reward": "-0.45*(a<=4 and where(role==0,n_lx==0 or n_ly==0,where(role==1,n_fx==0 or n_fy==0,n_mx==0 or n_my==0)))",
+      "success": "where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "dm==1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my==1"
+      ],
+      "gate": "role==2 and not pick and bench and not faceM and not win and ((reqM and not mw) or (mw and slowM and (t==4 or t==7 or t==10 or t==13)))",
+      "name": "upgrade_timing",
+      "purpose": "Use supply waits to approach iron inside bench range. With slow mining, take a useful step just before cooldown and upgrade on the restricted tick.",
+      "reward": "where(mw,0.9*(n_bench and (n_dm<dm or n_faceM))-0.45*(not n_pick and n_dm>=dm and not n_faceM),0)",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "After round 2, greedy play will forge at least 420 swords on 1024 fresh layouts with the warm-start capability settings.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_donor",
+      "reward": "where(n_mwQty>1,-1,0.85*n_mw-0.25)"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "diagnosis": "Greedy wins rose from 615 to 913. All 1024 miners upgraded, and all 1003 mined irons arrived. Reliable harvesting now makes simultaneous supply the largest avoidable loss. All 62 overlaps failed, including 406 and 822. Preserve the successful split routes in 355 and 504. Repeated blocked moves in 1008 and 391 expose a second gap. Delayed teammates and spare wood remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(1-wood)*where(fw,1,-1)*((a==5)-(a==7))",
+        "wood*((a==7)-(a==10))",
+        "wood*((a==0)*near+(a>=1 and a<=4)*(1-near)-(a==10))"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and ((wood and fw) or (not wood and not cut and faceL and (fw or (fReady and faceF and not fc and not reqI and dm<=5 and not slowM))))",
+      "name": "harvest_stagger",
+      "purpose": "Spend a predicted simultaneous harvest tick requesting iron, then cut while the forager supplies. Retain warrior wood if both already harvested.",
+      "reward": "not fw and n_fw and n_reqI and not n_cut",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(mx==0)*(where(my>0,mdown,mup) or (bench and bx==0 and by*my>0))*((a==1)*(1-mleft)+(a==2)*(1-mright))",
+        "(my==0)*(where(mx>0,mright,mleft) or (bench and by==0 and bx*mx>0))*((a==3)*(1-mup)+(a==4)*(1-mdown))",
+        "((prev==1 and mx==1) or (prev==2 and mx==-1))*((a==4)-(a==3))*sign(my)+((prev==3 and my==1) or (prev==4 and my==-1))*((a==2)-(a==1))*sign(mx)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and not faceM",
+      "name": "ore_bypass",
+      "purpose": "Leave an obstructed ore axis and continue past the obstacle before correcting the lateral offset.",
+      "reward": "((mx==0 and where(my>0,mdown,mup)) or (my==0 and where(mx>0,mright,mleft)))-((n_mx==0 and where(n_my>0,n_mdown,n_mup)) or (n_my==0 and where(n_mx>0,n_mright,n_mleft)))",
+      "success": "((mx==0 and where(my>0,mdown,mup)) or (my==0 and where(mx>0,mright,mleft))) and n_mx!=0 and n_my!=0"
+    },
+    {
+      "features": [
+        "(lx==0)*where(ly>0,wdown,wup)*((a==1)*(1-wleft)+(a==2)*(1-wright))",
+        "(ly==0)*where(lx>0,wright,wleft)*((a==3)*(1-wup)+(a==4)*(1-wdown))",
+        "((prev==1 and lx==1) or (prev==2 and lx==-1))*((a==4)-(a==3))*sign(ly)+((prev==3 and ly==1) or (prev==4 and ly==-1))*((a==2)-(a==1))*sign(lx)"
+      ],
+      "gate": "role==0 and not cut and not faceL and not win and (not reserve or (not wood and fc and not fw))",
+      "name": "timber_bypass",
+      "purpose": "Recognize blocked tree approaches before a failed move and carry the sidestep through the next turn.",
+      "reward": "((lx==0 and where(ly>0,wdown,wup)) or (ly==0 and where(lx>0,wright,wleft)))-((n_lx==0 and where(n_ly>0,n_wdown,n_wup)) or (n_ly==0 and where(n_lx>0,n_wright,n_wleft)))",
+      "success": "((lx==0 and where(ly>0,wdown,wup)) or (ly==0 and where(lx>0,wright,wleft))) and n_lx!=0 and n_ly!=0"
+    }
+  ],
+  "prediction": "I predict at least 930 greedy wins per 1024 comparable fresh layouts after round three, driven by fewer duplicate donations. Early iron requests could regress completion if slow mining forces costly renewals.",
+  "priority": [
+    {
+      "score": "1.25-3*(a==10)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "1.25*((a==7)-(a==5))",
+      "when": "role==0 and reqM and not mw and not pick and not wood and not cut and faceL and faceF and fReady and not fc and not reqI and dm<=5 and not slowM"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and not mw and not pick and wood and not fw and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and not win and ((not cut and not reserve and not mw and not pick) or (fc and not fw))"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and not win and (slowF or reserve) and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not reqW"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and faceM)) and (wood or (reqW and fw) or (fc and not fw))"
+    },
+    {
+      "score": "-3*((a==1)*(wleft or (ty==0 and tx==-1) or (uy==0 and ux==-1))+(a==2)*(wright or (ty==0 and tx==1) or (uy==0 and ux==1))+(a==3)*(wup or (tx==0 and ty==-1) or (ux==0 and uy==-1))+(a==4)*(wdown or (tx==0 and ty==1) or (ux==0 and uy==1)))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "(tx==0 and ux==0)*(a==1 or a==2)+(ty==0 and uy==0)*(a==3 or a==4)",
+      "when": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)))"
+    },
+    {
+      "score": "1.25*((lx==0 and (a==1 or a==2)) or (ly==0 and (a==3 or a==4)))",
+      "when": "role==0 and not cut and not reserve and not faceL and ((lx==0 and where(ly>0,wdown,wup)) or (ly==0 and where(lx>0,wright,wleft)))"
+    },
+    {
+      "score": "-3*((a==1)*(mleft or (bx==-1 and by==0))+(a==2)*(mright or (bx==1 and by==0))+(a==3)*(mup or (by==-1 and bx==0))+(a==4)*(mdown or (by==1 and bx==0)))",
+      "when": "role==2 and not mi and not iron and (not pick or mMove)"
+    },
+    {
+      "score": "1.25*((mx==0 and (a==1 or a==2)) or (my==0 and (a==3 or a==4)))",
+      "when": "role==2 and pick and mMove and not mi and not iron and not faceM and ((mx==0 and (where(my>0,mdown,mup) or (bench and bx==0 and by*my>0))) or (my==0 and (where(mx>0,mright,mleft) or (bench and by==0 and bx*mx>0))))"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "1+(wood and fw)"
+    },
+    {
+      "name": "supply_tempo",
+      "scale": "1+(wood and fw and reqM and a!=6)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "1-(a==5 and reqM and not mw and not pick and not wood and faceL and faceF and fReady and not fc and not reqI and dm<=5 and not slowM)"
+    },
+    {
+      "name": "request_handoff",
+      "scale": "1+(a==7 and not iron and (mi or (pick and dm<=3)) and (wood or (fc and not fw) or (reqW and fw)))"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "1+(slowM and bench and reqM and not mw and a>=1 and a<=4)"
+    },
+    {
+      "name": "wall_detour",
+      "scale": "2"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Round 2 greedy reached 1007 iron deliveries and 762 swords. Both supply routes work, but all 164 overlapping donations failed, including trace 869. Reliable upgrades now make preserving the warrior's wood especially valuable. Trace 833 used mining time to reach the forge, while 874 and 352 repeatedly walked into stations. Trace 754 also shows a station blocking tree access. Keep both supply routes, strengthen tie resolution and teach lateral detours. Over-suppressing warrior donations could delay upgrades when the forager is slow.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "where(near,a==0,a>=1 and a<=4)-(a==10)",
+        "(a==7)-(a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "wood_tie",
+      "purpose": "Let the ready forager supply the miner while the warrior keeps wood and continues toward the forge.",
+      "reward": "(n_mwQty==1 and n_wood and not n_fw)-(n_mwQty>1)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "((a==1 and tx+ux<=0) or (a==2 and tx+ux>=0))*((tx==0 and abs(ty)<abs(uy)) or (ux==0 and abs(uy)<abs(ty)))",
+        "((a==3 and ty+uy<=0) or (a==4 and ty+uy>=0))*((ty==0 and abs(tx)<abs(ux)) or (uy==0 and abs(ux)<abs(tx)))",
+        "(a==1 or a==2)*((wup and ty<0) or (wdown and ty>0))",
+        "(a==3 or a==4)*((wleft and tx<0) or (wright and tx>0))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_detour",
+      "purpose": "Step around the nearer station toward the shared forging area when a direct approach is blocked.",
+      "reward": "-0.55*(a>=1 and a<=4 and tx==n_tx and ty==n_ty and not (not cut and n_faceL and not faceL))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*where(role==0,(wup and ly<0) or (wdown and ly>0) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)),(mup and my<0) or (mdown and my>0) or (bx==0 and by==sign(my)))",
+        "(a==3 or a==4)*where(role==0,(wleft and lx<0) or (wright and lx>0) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)),(mleft and mx<0) or (mright and mx>0) or (by==0 and bx==sign(mx)))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not faceL) or (role==2 and pick and mMove and not faceM and not mi and not iron and not win)",
+      "name": "harvest_detour",
+      "purpose": "Learn perpendicular moves around stations and walls obstructing the warrior's tree or the upgraded miner's deposit.",
+      "reward": "-0.5*(a>=1 and a<=4 and where(role==0,tx==n_tx and ty==n_ty and not n_faceL,mx==n_mx and my==n_my and not n_faceM))",
+      "success": "where(role==0,n_faceL,n_faceM)"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy baseline layouts after round 3, overlapping donations will fall below 100 and sword completions will exceed 820 within 18 ticks.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_wood_supplier",
+      "reward": "where(role==0 and fw,-0.9*(a==10),where(a==10 and n_mw,0.35+0.35*(wood or slowM),-0.2))"
+    },
+    {
+      "gate": "role==0 and not cut and not win and (not reserve or (not wood and not fw and (faceL or fc)))",
+      "name": "warrior_harvest",
+      "reward": "0.24*(dl-n_dl+n_faceL-faceL+2*n_cut)"
+    },
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_preposition",
+      "reward": "(0.12+0.12*slowM)*(dm-n_dm+n_faceM-faceM)+0.4*(db-n_db)-0.4*(mw and bench and not n_pick)"
+    }
+  ]
+}

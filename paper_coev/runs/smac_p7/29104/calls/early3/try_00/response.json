@@ -1,0 +1,110 @@
+{
+  "diagnosis": "Round 1 won 4/16, including 3/4 near Stalker games. Supported focus fire remains valuable. Far Stalker cooperation improved to two joint attacks and one win, but four of eight far leads still died by tick 12. Zealot leads won 0/8 despite five joint attacks. Their early eastward charge can expose them until death before the first enemy falls. Preserve ranged opening shots, pull melee leads back earlier and rotate exposed fighters briefly. Excessive withdrawal risks losing damage and separating the formation.",
+  "invent": [
+    {
+      "features": [
+        "dy*sign(ay)*(abs(ay)>abs(ax))",
+        "(a==5)*(abs(ax)>=abs(ay))",
+        "atk*(ax*ax+ay*ay<0.14)",
+        "atk*(friends<3)*(ax*ax+ay*ay>0.25)",
+        "(a==4)*(ax*ex+ay*ey<0)"
+      ],
+      "gate": "lead and t<11 and friends>0 and weak>0.5 and (ax< -0.12 or abs(ay)>0.28)",
+      "name": "RallyBearing",
+      "purpose": "Learn when vertical separation warrants a lateral rendezvous and when the lead can safely turn back into combat.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "(prev>=6)*(ax*ex+ay*ey< -0.025)*(dx*sign(ax)+dy*sign(ay))",
+        "atk*(prev>=6)*(ax*ex+ay*ey< -0.025)",
+        "atk*(prev>=2 and prev<=5)*(ax*ex+ay*ey>= -0.025)",
+        "(dx*ex+dy*ey)*(prev>=2 and prev<=5)*(ax*ex+ay*ey>=0)",
+        "atk*(hp<0.5)*(foes>friends)"
+      ],
+      "gate": "friends>=2 and shoot>0 and weak>0.55 and shield<0.5 and (lead==0 or t>=3)",
+      "name": "ShieldTurn",
+      "purpose": "Learn to yield before shields disappear and resume firing after moving behind support. The exposed role can pass between fighters.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "melee*(prev>=6)*(td>=0.38)",
+        "ranged*(prev>=6)",
+        "(prev>=6)*(close>=0.38)*(0-dx*ex-dy*ey)",
+        "atk*(prev>=2 and prev<=5)*(close>=0.38)",
+        "atk*(foes==1)*(hp+shield>th+ts)",
+        "(prev>=6)*(dx*sign(0.5-x)+dy*sign(0.5-y))*(x<0.15 or x>0.85 or y<0.15 or y>0.85)"
+      ],
+      "gate": "stalker and t>=12 and friends<=1 and foes>0 and foes<=2 and shoot>0 and weak>0.4",
+      "name": "DuelSpacing",
+      "purpose": "Learn how surviving Stalkers trade shots at intermediate range, distinguish melee pursuit from ranged exchanges and resume attacking after separation.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3, I predict 5\u20137 wins on 16 fresh, equally stratified layouts, including at least one Zealot-lead win and at most three far leads dead by tick 12. Confidence is low because round 2 measurements are unavailable and the new coefficients start at zero.",
+  "priority": [
+    {
+      "score": "where(a==5,1.25,where(stalker and t==0 and atk,1.15,where(dy!=0,-0.45+2.4*dy*ay,-1.25)))",
+      "when": "lead and t<9 and x>0.27 and weak>0.5 and (friends==0 or ax< -0.32+0.16*(zealot or friends<3))"
+    },
+    {
+      "score": "where(a==4,1.25,where(a==5 or a==1,-1.25,-0.35+0.4*dy*sign(0.5-y)*(abs(y-0.5)>0.08)))",
+      "when": "lead==0 and foes==0 and t<12 and x<0.47"
+    },
+    {
+      "score": "(0.7+0.45*zealot)*(dx*sign(ex)*where(abs(ex)>=abs(ey),1,0.3)+dy*sign(ey)*where(abs(ey)>abs(ex),1,0.3))",
+      "when": "foes>0 and shoot==0 and (lead==0 or t>=9 or x<=0.27 or (friends>0 and ax>= -0.32+0.16*(zealot or friends<3))) and (shield>=0.22 or friends<2 or ax*ex+ay*ey>= -0.025)"
+    },
+    {
+      "score": "atk*(0.38+0.12*(prev<6)+0.5*(shoot>1 and th+ts<=weak+0.06)+0.78*(th+ts<=0.5)-0.55*min(1,th+ts-weak)-0.38*tx*(shoot>1))",
+      "when": "shoot>0 and (lead==0 or t>=9 or x<=0.27 or weak<=0.5 or (friends>0 and ax>= -0.32+0.16*(zealot or friends<3)))"
+    },
+    {
+      "score": "1.9*(dx*(ax-ex)+dy*(ay-ey))-0.5*atk",
+      "when": "friends>=2 and foes>0 and prev>=6 and (shield<0.22 or (stalker and shield<0.36 and t<12)) and weak>0.55 and ax*ex+ay*ey< -0.025"
+    }
+  ],
+  "route": [
+    {
+      "name": "VanguardWithdrawal",
+      "scale": "where(zealot,1.6,where(prev>=6,1.4,1))"
+    },
+    {
+      "name": "RearAdvance",
+      "scale": "where(t<7,1.4,1.1)"
+    },
+    {
+      "name": "SupportedApproach",
+      "scale": "where(lead and t<9 and x>0.27 and (friends==0 or ax< -0.32+0.16*(zealot or friends<3)),0.2,1)"
+    },
+    {
+      "name": "SupportedFire",
+      "scale": "where(lead and t<9 and x>0.27 and weak>0.5 and (friends==0 or ax< -0.32+0.16*(zealot or friends<3)),0.2,where(shield<0.25 and prev>=6 and weak>0.55 and ax*ex+ay*ey< -0.025,0.7,1))"
+    },
+    {
+      "name": "SharedTarget",
+      "scale": "1"
+    },
+    {
+      "name": "FrontlineRelief",
+      "scale": "1"
+    },
+    {
+      "name": "RallyTiming",
+      "scale": "1"
+    },
+    {
+      "name": "ZealotScreen",
+      "scale": "where(lead and t<9 and x>0.27 and ax< -0.16,0.25,1)"
+    },
+    {
+      "name": "StalkerFootwork",
+      "scale": "where(weak<=0.55,0.5,1)"
+    },
+    {
+      "name": "GroupReach",
+      "scale": "1"
+    }
+  ]
+}

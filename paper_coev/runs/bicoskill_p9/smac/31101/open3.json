@@ -1,0 +1,1514 @@
+{
+ "ck": "db8aaec63b965688a8eb13f41aba534d5cde2a7c07eb867edd9549b393765b71",
+ "parent": "open2",
+ "parent_model": "610ce264f74a73008beb7881f5a377755107c7e81c312874d2acd2b59698ad1d",
+ "rng": 3110103,
+ "bank": [
+  {
+   "name": "rally_west",
+   "purpose": "Draw incoming enemies toward reinforcements while preserving the lead.",
+   "gate": "lead and t < 9 and (friends == 0 or ax < -0.35 or (ax <= 0 and abs(ay) > 0.45))",
+   "features": [
+    "-dx",
+    "atk",
+    "dy * sign(ay)",
+    "where(friends == 0, -dx, dx * ax + dy * ay)"
+   ],
+   "reward": "where(where(friends == 0 or -ax >= abs(ay), -dx, dy * sign(ay)) > 0, 0.5, -1)",
+   "success": "where(friends == 0 or -ax >= abs(ay), -dx, dy * sign(ay)) > 0"
+  },
+  {
+   "name": "rapid_relief",
+   "purpose": "Bring rear units east promptly and close on visible opponents.",
+   "gate": "lead == 0 and t < 11 and shoot == 0",
+   "features": [
+    "dx",
+    "dx * sign(ex)",
+    "dy * sign(ey)",
+    "where(foes == 0, dx, dx * ex + dy * ey)"
+   ],
+   "reward": "where(where(foes == 0, dx, where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))) > 0, 0.25, -0.75)",
+   "success": "where(foes == 0, dx, where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))) > 0"
+  },
+  {
+   "name": "opening_volley",
+   "purpose": "Convert newly supported firing opportunities into concentrated attacks.",
+   "gate": "t < 18 and friends >= 2 and shoot > 0 and prev < 6 and (lead == 0 or t >= 9 or (ax >= -0.35 and abs(ay) <= 0.45))",
+   "features": [
+    "atk",
+    "atk * (th + ts <= weak + 0.05)",
+    "atk * (td <= close + 0.04)",
+    "atk * ranged"
+   ],
+   "reward": "where(atk, -0.5 * (th + ts > weak + 0.05), -0.7)",
+   "success": "atk and th + ts <= weak + 0.05"
+  },
+  {
+   "name": "finish_wounded",
+   "purpose": "Maintain concentrated damage after the opening volley until a wounded opponent falls.",
+   "gate": "friends >= 2 and prev >= 6 and shoot > 0 and weak < 2 and (lead == 0 or t >= 9 or (ax >= -0.35 and abs(ay) <= 0.45))",
+   "features": [
+    "atk",
+    "atk * (th + ts <= weak + 0.05)",
+    "atk * (a == prev)",
+    "atk * ranged"
+   ],
+   "reward": "where(atk, -0.5 * (th + ts > weak + 0.05), -0.4)",
+   "success": "atk and th + ts <= weak + 0.05"
+  },
+  {
+   "name": "melee_pursuit",
+   "purpose": "Bring unengaged Zealots into striking distance after opening movement ends.",
+   "gate": "zealot and foes > 0 and shoot == 0 and (t >= 11 or (lead and t >= 9))",
+   "features": [
+    "where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))",
+    "dx * ex + dy * ey",
+    "dx * ax + dy * ay",
+    "a == prev"
+   ],
+   "reward": "where(where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey)) > 0, 0, where(dx * ex + dy * ey > 0.11, -0.1, -0.55))",
+   "success": "dx * ex + dy * ey > 0.11"
+  }
+ ],
+ "tactics": {
+  "revise_gate": [
+   {
+    "name": "rally_west",
+    "gate": "lead and t < 9 and (friends == 0 or ax < -0.35 or (ax <= 0 and abs(ay) > 0.45)) and (zealot or friends == 0 or t > 0 or shoot == 0)"
+   }
+  ],
+  "priority": [
+   {
+    "when": "lead and t < 9 and (friends == 0 or ax < -0.35 or (ax <= 0 and abs(ay) > 0.45)) and (zealot or friends == 0 or t > 0 or shoot == 0)",
+    "score": "where(where(friends == 0 or -ax >= abs(ay), -dx, dy * sign(ay)) > 0, 0.85, -0.65)"
+   },
+   {
+    "when": "lead == 0 and t < 11 and shoot == 0",
+    "score": "where(foes == 0, where(a == 4, 0.85, -0.5), 0.7 * where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey)))"
+   },
+   {
+    "when": "friends >= 1 and shoot >= 2 and (lead == 0 or t >= 9 or (ax >= -0.35 and abs(ay) <= 0.45))",
+    "score": "atk * (0.75 * (th + ts <= weak + 0.05) - 0.3 - 0.55 * tx)"
+   }
+  ],
+  "route": []
+ },
+ "usage": [
+  [
+   688,
+   688
+  ],
+  [
+   3552,
+   3552
+  ],
+  [
+   1079,
+   1079
+  ],
+  [
+   10510,
+   10510
+  ],
+  [
+   1652,
+   1652
+  ]
+ ],
+ "actor_change": 0.2155197411775589,
+ "weights": [
+  0.5813500285148621,
+  0.43101999163627625,
+  0.659309983253479,
+  0.740369975566864,
+  0.5245699882507324,
+  0.3310900032520294,
+  0.4165399968624115,
+  0.5471699833869934,
+  0.49334999918937683,
+  0.5499600172042847,
+  0.5295900106430054,
+  0.26069000363349915,
+  0.37049001455307007,
+  0.5587499737739563,
+  0.3357200026512146,
+  0.3538599908351898,
+  0.47828999161720276,
+  0.13021999597549438,
+  0.25644001364707947,
+  0.3533399999141693
+ ],
+ "weight_update": [
+  0.4620102047920227,
+  0.49276304244995117,
+  0.4048402011394501,
+  0.29273751378059387,
+  0.4606908857822418,
+  0.36006873846054077,
+  0.34770622849464417,
+  0.41219618916511536,
+  0.29447898268699646,
+  0.42347005009651184,
+  0.43198585510253906,
+  0.42127859592437744,
+  0.29666072130203247,
+  0.36281946301460266,
+  0.37570053339004517,
+  0.4170818030834198,
+  0.4782947897911072,
+  0.13022424280643463,
+  0.2564413547515869,
+  0.35333651304244995
+ ],
+ "ledger": [
+  {
+   "batch": 0,
+   "updates": [
+    [
+     -0.0006025588954798877,
+     0.027531074360013008,
+     9.441375732421875e-05
+    ],
+    [
+     -0.00042218356975354254,
+     0.0218990296125412,
+     0.7855558395385742
+    ],
+    [
+     -0.004630322568118572,
+     0.02245941571891308,
+     0.862267017364502
+    ],
+    [
+     -0.005574414040893316,
+     0.02128581888973713,
+     0.7919082641601562
+    ]
+   ],
+   "steps": 512,
+   "idle": 184,
+   "cue": 1061,
+   "games": 8,
+   "wins": 3,
+   "mean_reward": 0.23804668881348334,
+   "mean_abs_bonus": 0.008870312256476609
+  },
+  {
+   "batch": 1,
+   "updates": [
+    [
+     -0.0005825026892125607,
+     0.02216879464685917,
+     0.00011539459228515625
+    ],
+    [
+     -0.0022837072610855103,
+     0.021460210904479027,
+     0.19387435913085938
+    ],
+    [
+     -0.004424157552421093,
+     0.021019481122493744,
+     0.3254537582397461
+    ],
+    [
+     -0.006425903644412756,
+     0.02018551342189312,
+     0.5078296661376953
+    ]
+   ],
+   "steps": 512,
+   "idle": 88,
+   "cue": 920,
+   "games": 8,
+   "wins": 5,
+   "mean_reward": 0.27010570585844107,
+   "mean_abs_bonus": 0.007998437245987589
+  },
+  {
+   "batch": 2,
+   "updates": [
+    [
+     -0.0005661945906467736,
+     0.02263074740767479,
+     9.918212890625e-05
+    ],
+    [
+     -0.002699256408959627,
+     0.022401342168450356,
+     0.40108633041381836
+    ],
+    [
+     -0.0038583234418183565,
+     0.021974431350827217,
+     0.6961710453033447
+    ],
+    [
+     -0.0047693862579762936,
+     0.021391116082668304,
+     0.8859481811523438
+    ]
+   ],
+   "steps": 512,
+   "idle": 160,
+   "cue": 923,
+   "games": 8,
+   "wins": 6,
+   "mean_reward": 0.28155638022872154,
+   "mean_abs_bonus": 0.007162499781770748
+  },
+  {
+   "batch": 3,
+   "updates": [
+    [
+     -0.0006305955466814339,
+     0.026112833991646767,
+     0.0001010894775390625
+    ],
+    [
+     -0.0016742853913456202,
+     0.025439314544200897,
+     0.14576053619384766
+    ],
+    [
+     -0.0029404587112367153,
+     0.02456536702811718,
+     0.3031121492385864
+    ],
+    [
+     -0.0037151924334466457,
+     0.023595236241817474,
+     0.47205591201782227
+    ]
+   ],
+   "steps": 512,
+   "idle": 128,
+   "cue": 927,
+   "games": 8,
+   "wins": 6,
+   "mean_reward": 0.2950319852679968,
+   "mean_abs_bonus": 0.007598437317938078
+  },
+  {
+   "batch": 4,
+   "updates": [
+    [
+     -0.0005077021196484566,
+     0.033133141696453094,
+     0.0001220703125
+    ],
+    [
+     -0.001315750298090279,
+     0.03268352150917053,
+     0.09978103637695312
+    ],
+    [
+     -0.002783265896141529,
+     0.03191481903195381,
+     0.2625904083251953
+    ],
+    [
+     -0.003656037850305438,
+     0.030947288498282433,
+     0.4233074188232422
+    ]
+   ],
+   "steps": 512,
+   "idle": 152,
+   "cue": 847,
+   "games": 8,
+   "wins": 5,
+   "mean_reward": 0.2679323762131389,
+   "mean_abs_bonus": 0.006103124795117765
+  },
+  {
+   "batch": 5,
+   "updates": [
+    [
+     -0.0005819029756821692,
+     0.02402651309967041,
+     8.58306884765625e-05
+    ],
+    [
+     -0.0013306709006428719,
+     0.02259707823395729,
+     0.21919822692871094
+    ],
+    [
+     -0.0019260591361671686,
+     0.021311447024345398,
+     0.4168434143066406
+    ],
+    [
+     -0.002561256056651473,
+     0.020741278305649757,
+     0.5715141296386719
+    ]
+   ],
+   "steps": 512,
+   "idle": 56,
+   "cue": 941,
+   "games": 8,
+   "wins": 4,
+   "mean_reward": 0.2603496540978085,
+   "mean_abs_bonus": 0.006729687327606371
+  },
+  {
+   "batch": 6,
+   "updates": [
+    [
+     -0.0005631080130115151,
+     0.02897362969815731,
+     0.0001010894775390625
+    ],
+    [
+     -0.0028868888039141893,
+     0.025869064033031464,
+     0.17067623138427734
+    ],
+    [
+     -0.005229887552559376,
+     0.02367343008518219,
+     0.38718223571777344
+    ],
+    [
+     -0.00633796863257885,
+     0.023502979427576065,
+     0.6234617233276367
+    ]
+   ],
+   "steps": 512,
+   "idle": 120,
+   "cue": 1015,
+   "games": 8,
+   "wins": 3,
+   "mean_reward": 0.25062711296777707,
+   "mean_abs_bonus": 0.006578124735824531
+  },
+  {
+   "batch": 7,
+   "updates": [
+    [
+     -0.0005829175352118909,
+     0.03568757697939873,
+     0.0001926422119140625
+    ],
+    [
+     -0.0027090231887996197,
+     0.03659176081418991,
+     0.19669532775878906
+    ],
+    [
+     -0.005038048606365919,
+     0.0360214039683342,
+     0.38992881774902344
+    ],
+    [
+     -0.006394534837454557,
+     0.03456209972500801,
+     0.5730419158935547
+    ]
+   ],
+   "steps": 512,
+   "idle": 184,
+   "cue": 802,
+   "games": 8,
+   "wins": 3,
+   "mean_reward": 0.219353176507866,
+   "mean_abs_bonus": 0.006282812302742968
+  },
+  {
+   "batch": 8,
+   "updates": [
+    [
+     -0.0005236695287749171,
+     0.030617453157901764,
+     0.000118255615234375
+    ],
+    [
+     -0.0023631290532648563,
+     0.027361590415239334,
+     0.20430564880371094
+    ],
+    [
+     -0.003008065279573202,
+     0.025062095373868942,
+     0.40259361267089844
+    ],
+    [
+     -0.003266629995778203,
+     0.024590827524662018,
+     0.5655689239501953
+    ]
+   ],
+   "steps": 512,
+   "idle": 208,
+   "cue": 754,
+   "games": 8,
+   "wins": 5,
+   "mean_reward": 0.2639255960821174,
+   "mean_abs_bonus": 0.005812499848616426
+  },
+  {
+   "batch": 9,
+   "updates": [
+    [
+     -0.0005808959831483662,
+     0.019759908318519592,
+     5.245208740234375e-05
+    ],
+    [
+     -0.0018548588268458843,
+     0.019264431670308113,
+     0.2826957702636719
+    ],
+    [
+     -0.003723855596035719,
+     0.01921931654214859,
+     0.5744028091430664
+    ],
+    [
+     -0.004829978104680777,
+     0.019059550017118454,
+     0.8190240859985352
+    ]
+   ],
+   "steps": 512,
+   "idle": 104,
+   "cue": 1005,
+   "games": 8,
+   "wins": 4,
+   "mean_reward": 0.2731837930477923,
+   "mean_abs_bonus": 0.007309374772376032
+  },
+  {
+   "batch": 10,
+   "updates": [
+    [
+     -0.0006011694786138833,
+     0.0198221318423748,
+     0.0002384185791015625
+    ],
+    [
+     -0.0022692501079291105,
+     0.019053740426898003,
+     0.2650032043457031
+    ],
+    [
+     -0.0035120751708745956,
+     0.018146300688385963,
+     0.508514404296875
+    ],
+    [
+     -0.0039665428921580315,
+     0.017450174316763878,
+     0.6549358367919922
+    ]
+   ],
+   "steps": 512,
+   "idle": 72,
+   "cue": 963,
+   "games": 8,
+   "wins": 4,
+   "mean_reward": 0.28814817684178706,
+   "mean_abs_bonus": 0.006982812315982301
+  },
+  {
+   "batch": 11,
+   "updates": [
+    [
+     -0.0004857289313804358,
+     0.02793874405324459,
+     0.00010728836059570312
+    ],
+    [
+     -0.0008098850958049297,
+     0.02741262875497341,
+     0.17994403839111328
+    ],
+    [
+     -0.0012166282394900918,
+     0.0272186528891325,
+     0.34210205078125
+    ],
+    [
+     -0.0014859928051009774,
+     0.02717060223221779,
+     0.46936798095703125
+    ]
+   ],
+   "steps": 512,
+   "idle": 240,
+   "cue": 864,
+   "games": 8,
+   "wins": 5,
+   "mean_reward": 0.26913871720898896,
+   "mean_abs_bonus": 0.0055687498115730705
+  }
+ ],
+ "training_resets": [
+  {
+   "seed": 13060000,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "1e961f1f4b6f9278e2d93f274c02d4d182f80e725ff1da9ad04bc63e6d48b79f",
+   "slot": 1,
+   "initial_gap": 7.570914268493652
+  },
+  {
+   "seed": 13060001,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "efc3d5274c27cc86475957ffa26c6717eae3f82388aceed9daaff7951143cfee",
+   "slot": 4,
+   "initial_gap": 7.893904209136963
+  },
+  {
+   "seed": 13060002,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "cd38055bc9b4b4de82f47a2876c56d98b74ceabab719b2bbde8c91590ea31dac",
+   "slot": 1,
+   "initial_gap": 11.909164428710938
+  },
+  {
+   "seed": 13060003,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "d011ff94b763584aee94ab08eccfb9d7f50cdfa22e65d41ab9ac8268a127ecea",
+   "slot": 4,
+   "initial_gap": 13.610148429870605
+  },
+  {
+   "seed": 13060004,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "c4c7259a5bd74fbbd9bc2b386c8b0ae0eec9c0530dcdc705fadbe10de7b5a22e",
+   "slot": 1,
+   "initial_gap": 7.967714786529541
+  },
+  {
+   "seed": 13060005,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "d8620fd44a2d35c6871b61ffb274c398649adcd9bc3649a214756745e03d562f",
+   "slot": 4,
+   "initial_gap": 8.711880683898926
+  },
+  {
+   "seed": 13060006,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "0654cd218e33ce0964e674bcc1fbead0c6db78bd92914d6b48489807cef96398",
+   "slot": 1,
+   "initial_gap": 11.601653099060059
+  },
+  {
+   "seed": 13060007,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "c635f1863b09909cea77e458e1681a5cc81e4893386b32c8702d8454bca8fc76",
+   "slot": 4,
+   "initial_gap": 13.364081382751465
+  },
+  {
+   "seed": 13060008,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "420683338c8b629486f0eaa805a3849235c36a2fec788b6b9d489f8963a93128",
+   "slot": 1,
+   "initial_gap": 9.448626518249512
+  },
+  {
+   "seed": 13060009,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "34d95a9d4946fa9046ef5a3ddf7049fe46f3d6aced65c4cd483e5d48e996358e",
+   "slot": 4,
+   "initial_gap": 8.253496170043945
+  },
+  {
+   "seed": 13060010,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "b27f8f006d973864941604bef1cc62708f8e28175615a59891c434a392311cbe",
+   "slot": 1,
+   "initial_gap": 11.926153182983398
+  },
+  {
+   "seed": 13060011,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "7ad937647632d0ee31c5a2c95641482843e0541a88927f9ed9523e2b46462b13",
+   "slot": 4,
+   "initial_gap": 11.122708320617676
+  },
+  {
+   "seed": 13060012,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "08560512aeee94a0bd259a08038fa7172cd67463052d328ff815b8a28b9e1f8c",
+   "slot": 1,
+   "initial_gap": 7.623069763183594
+  },
+  {
+   "seed": 13060013,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "dc4d49d2de6d3a762a57b4774414274b0680ff0bee49273408372a56eede82b1",
+   "slot": 4,
+   "initial_gap": 7.77622652053833
+  },
+  {
+   "seed": 13060014,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "ee58b7459d2db85351febc6bbcf29025f723bba0858c4a8bc66a3e037ea651b2",
+   "slot": 1,
+   "initial_gap": 11.472685813903809
+  },
+  {
+   "seed": 13060015,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "8617ded14189e1303be25da5451d6a0a9ba28f9d2d8310f5ee729bad16b96654",
+   "slot": 4,
+   "initial_gap": 12.347180366516113
+  },
+  {
+   "seed": 13060016,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "4f30713f9eb6b5647f9c0f0d6e0886ca9e5d8d24d0e06fff0e0c0ad4d2ca0516",
+   "slot": 1,
+   "initial_gap": 7.372974872589111
+  },
+  {
+   "seed": 13060017,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "4c9fdbce1481411a21e18bc698268a0898f7bbbeaea61bf4a2748765929978b2",
+   "slot": 4,
+   "initial_gap": 7.9637250900268555
+  },
+  {
+   "seed": 13060018,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "98a2822b6e8d0d848a8ef55c6812b75b1ccc1cd003bf2f3af3cdc4451f493998",
+   "slot": 1,
+   "initial_gap": 11.79219913482666
+  },
+  {
+   "seed": 13060019,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "47919007ade2233422cb8ca412784e36746e057f26651168813f42d1e31647a6",
+   "slot": 4,
+   "initial_gap": 11.67153549194336
+  },
+  {
+   "seed": 13060020,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "8da3a52f9b9761e8edf6027ac2c4dff4c9a55f45364239a0402f9da5022c2f9b",
+   "slot": 1,
+   "initial_gap": 7.747777462005615
+  },
+  {
+   "seed": 13060021,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "a59f3bca3bccebbe875f0fd39961174e21bf5b869928d22b6e20a184afcd17cc",
+   "slot": 4,
+   "initial_gap": 9.071504592895508
+  },
+  {
+   "seed": 13060022,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "6094a82a9bea06e3cc21cc922e240fb6f6af74b77e6227195494ab9c177ee674",
+   "slot": 1,
+   "initial_gap": 13.362357139587402
+  },
+  {
+   "seed": 13060023,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "e3aa594f0b9d2533347e5315ce2d3a7025059549aad6e98c68ca1daf5f6dc552",
+   "slot": 4,
+   "initial_gap": 12.108856201171875
+  },
+  {
+   "seed": 13060024,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "4d2a0272679acca26f36d7903055ff63fd8128cc86a160421792b541a2faa47c",
+   "slot": 1,
+   "initial_gap": 7.610331058502197
+  },
+  {
+   "seed": 13060025,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "8dc2ad7154a06bcc87dde2d7f4ea29c6fa1c56a4147321a93fb5722b010b6996",
+   "slot": 4,
+   "initial_gap": 8.21472454071045
+  },
+  {
+   "seed": 13060026,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "17bc123a1f315cb18e2ffac43ea9194e25494b77e3ec2b6745e1edbe97ab653b",
+   "slot": 1,
+   "initial_gap": 13.497664451599121
+  },
+  {
+   "seed": 13060027,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "ec3dd9ae6adf0487e89a360e31243bc5665a66a8bb889a4f5adcbd45264e8e0f",
+   "slot": 4,
+   "initial_gap": 11.426836967468262
+  },
+  {
+   "seed": 13060028,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "f396db488a1f0c5eddfbcd2e34baa5ee25f14d23186b2207398101a39317c87e",
+   "slot": 1,
+   "initial_gap": 8.118081092834473
+  },
+  {
+   "seed": 13060029,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "5ad54d9c7aa696a30c9a449f1def11ff896aa972424742b47220b5b05cce80b7",
+   "slot": 4,
+   "initial_gap": 8.213052749633789
+  },
+  {
+   "seed": 13060030,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "6d60186bb66dbed98f5931a66fc8ea1702f3fc796f609c26bedba647e1cba10d",
+   "slot": 1,
+   "initial_gap": 12.582193374633789
+  },
+  {
+   "seed": 13060031,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "9fe8f5242f858d02a068bd48265e312bf0305df80b3657c08b6ebc331e36f6eb",
+   "slot": 4,
+   "initial_gap": 12.424612045288086
+  },
+  {
+   "seed": 13060032,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "4807fb54345b713cf7d68d2e264259b6bb43f1e01957f5721d4363dd4ca3c338",
+   "slot": 1,
+   "initial_gap": 8.38725471496582
+  },
+  {
+   "seed": 13060033,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "2430a3ded2461d51ba7d1d741aee6863ad8eaf4be0578dd391244240858217d7",
+   "slot": 4,
+   "initial_gap": 9.193578720092773
+  },
+  {
+   "seed": 13060034,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "4089a40a057cb87e10ecfd971ed1645474bbe8f4b570d4b87282d2a5611d91d2",
+   "slot": 1,
+   "initial_gap": 12.86647891998291
+  },
+  {
+   "seed": 13060035,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "fd5943f0e0a93172f457deed4c9c40fd13425d983bbc75c000da1327bb95cd25",
+   "slot": 4,
+   "initial_gap": 12.05372142791748
+  },
+  {
+   "seed": 13060036,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "855919a2211a90ef87139a27720d2329b516126dc6960c1136b13cb3b719426e",
+   "slot": 1,
+   "initial_gap": 7.318417549133301
+  },
+  {
+   "seed": 13060037,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "72b62238db95e13541b0e2e80b20d27b4bea2e12e9921295dfdbac435d981a6f",
+   "slot": 4,
+   "initial_gap": 8.454373359680176
+  },
+  {
+   "seed": 13060038,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "9a77f3298cdd0577245cbb04efdea63fe6287b49f96f97c998c83b2806eb0999",
+   "slot": 1,
+   "initial_gap": 11.965468406677246
+  },
+  {
+   "seed": 13060039,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "73f99a6a998a510af30c378107697de26253f8b48eaeb1ff783dedce3ccc2168",
+   "slot": 4,
+   "initial_gap": 13.271973609924316
+  },
+  {
+   "seed": 13060040,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "5db03f5fdd77ea8b4105e4ce328e49bd7211e2c88908408b2008f53cbda640eb",
+   "slot": 1,
+   "initial_gap": 8.227371215820312
+  },
+  {
+   "seed": 13060041,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "aee646e2c42c6a305236d896ba53a05d81ad88fbe581d9f7e2084846de158bfd",
+   "slot": 4,
+   "initial_gap": 8.22231674194336
+  },
+  {
+   "seed": 13060042,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "24d49023036ec58b96b6f5b172036e2e458ec21a897269be6e7d7b4e90c472ae",
+   "slot": 1,
+   "initial_gap": 11.500199317932129
+  },
+  {
+   "seed": 13060043,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "4ec0cdfdde52ef3c2dedd74a4e0b2e5f71fee9e5cda01242b1aca7db78092e9a",
+   "slot": 4,
+   "initial_gap": 13.10167407989502
+  },
+  {
+   "seed": 13060044,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "491a5d977946dc467897a7d82c6ab2aa34be1b7f2eeb4f53f8ade6f4d186e57f",
+   "slot": 1,
+   "initial_gap": 8.290117263793945
+  },
+  {
+   "seed": 13060045,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "b15c062cb00891b97aa5ba5371d45d10f7afe982465417aad44eaf6fd85494cc",
+   "slot": 4,
+   "initial_gap": 8.30561351776123
+  },
+  {
+   "seed": 13060046,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "816894978b42339529fa0af5a0bfd80f4f0eb6d6b4706c9a402527892f7786cc",
+   "slot": 1,
+   "initial_gap": 11.848907470703125
+  },
+  {
+   "seed": 13060047,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "3fc39d5b11fca8bccf45416db1bb45f74183da84ddb0135d04688cfb9925933d",
+   "slot": 4,
+   "initial_gap": 12.113643646240234
+  },
+  {
+   "seed": 13060048,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "289b7bf4e4903e820ad95ea2f6eaebdd9ececf466cb412fb2588b545180ca918",
+   "slot": 1,
+   "initial_gap": 7.383842468261719
+  },
+  {
+   "seed": 13060049,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "2d42a5b4fa4fb21c7d9c9d133507f3e35475c39431ed2027343e69933520ff56",
+   "slot": 4,
+   "initial_gap": 8.061600685119629
+  },
+  {
+   "seed": 13060050,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "84682ab9998e78c683e8b4edc88254a10e2025c8fab81d8b19a1e6c049b05273",
+   "slot": 1,
+   "initial_gap": 11.933320999145508
+  },
+  {
+   "seed": 13060051,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "cf52a6b397aaf285b3a1ee5c6f0fab83cb2adebb1cccb709b25513b4beb3b641",
+   "slot": 4,
+   "initial_gap": 11.393025398254395
+  },
+  {
+   "seed": 13060052,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "822d68cea32ed085a72568e182446faeab0fbc91d2505a6912001d1f2b0ad1e4",
+   "slot": 1,
+   "initial_gap": 8.009278297424316
+  },
+  {
+   "seed": 13060053,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "f6aca58a247fc54d910f5afae33a1c9d2f824fe39c79d106cc348081f44cdfd3",
+   "slot": 4,
+   "initial_gap": 8.22244644165039
+  },
+  {
+   "seed": 13060054,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "e498b5ecddbb46a9113730ae96fa40c37f21737d6b5ec44958849ce27b311c41",
+   "slot": 1,
+   "initial_gap": 12.878769874572754
+  },
+  {
+   "seed": 13060055,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "cfd9bdfb2795a5e5e9edd5923ef8b5ebc102a8ba84e0ae728b695ad6f4235645",
+   "slot": 4,
+   "initial_gap": 11.88493537902832
+  },
+  {
+   "seed": 13060056,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "4c430affb3d8d0dafda5c24153b4f3e43c706fd91eef34244f4a43fc3195add1",
+   "slot": 1,
+   "initial_gap": 8.16377067565918
+  },
+  {
+   "seed": 13060057,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "f30addcdbe803ccea42d6a9666f46d877f1bfc42ec270fd7486d798ce5d96ad2",
+   "slot": 4,
+   "initial_gap": 7.292361736297607
+  },
+  {
+   "seed": 13060058,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "b471ea3ce94294cfaf35c23e97c9727469a1d2b8c850c92d28f9e8b3ad3572a2",
+   "slot": 1,
+   "initial_gap": 12.481124877929688
+  },
+  {
+   "seed": 13060059,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "e735ab13a000397eebe48f1e3c792a25aac33b3f00884a4cf8243a1e3e3b4d81",
+   "slot": 4,
+   "initial_gap": 12.660595893859863
+  },
+  {
+   "seed": 13060060,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "53d8f59050f1f1222aecfcbc5e1a6106ebb572ad61ffac05c7afe90acb7b9cfa",
+   "slot": 1,
+   "initial_gap": 8.98563289642334
+  },
+  {
+   "seed": 13060061,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "dfbe3bcd0504527fccbe0cea2935467329cf4c054a75d30a546199790a72097d",
+   "slot": 4,
+   "initial_gap": 8.583830833435059
+  },
+  {
+   "seed": 13060062,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "e371dceeef1647396fff56e277fb0bbb1e8ca0dafdddb4e5d0e6ca688df039af",
+   "slot": 1,
+   "initial_gap": 11.996129035949707
+  },
+  {
+   "seed": 13060063,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "b201b56924510cae02f58c0c8a4afb49cb2d9768a5b94eb26edb23654494ce7d",
+   "slot": 4,
+   "initial_gap": 13.100677490234375
+  },
+  {
+   "seed": 13060064,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "04b8014daaefe038303ed0252af96d4e123682f6bd6af3984e967d686c54f3c0",
+   "slot": 1,
+   "initial_gap": 7.901798725128174
+  },
+  {
+   "seed": 13060065,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "1fba36fcbea7b04799c433487390ed964427cebec61eb18a3d25ba5f7fbe11f4",
+   "slot": 4,
+   "initial_gap": 7.712319374084473
+  },
+  {
+   "seed": 13060066,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "35369a055edae1a56b3c7daad2d79dace06929129a6953c063a582ba66cadfb5",
+   "slot": 1,
+   "initial_gap": 11.471590042114258
+  },
+  {
+   "seed": 13060067,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "b854fd65f8094cbd1d25432849f0d60a84bd82307e5c3bb7bf693db2d59e862f",
+   "slot": 4,
+   "initial_gap": 12.225312232971191
+  },
+  {
+   "seed": 13060068,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "fd0ca2eca5ec96e19ca2ffb39150bd373d5700945dcc1ef2c5f1dcecf74ec1d5",
+   "slot": 1,
+   "initial_gap": 8.06626033782959
+  },
+  {
+   "seed": 13060069,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "413e63766a78bc28f677a92b6fcd04861aeee1044157c191bcf31c2b1319c066",
+   "slot": 4,
+   "initial_gap": 8.930586814880371
+  },
+  {
+   "seed": 13060070,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "57f67a36b209ea717c4632d38c6f56042ecd1c31b1f1fa710c3db1e814b9fefc",
+   "slot": 1,
+   "initial_gap": 11.782495498657227
+  },
+  {
+   "seed": 13060071,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "f5430b0316da5eff201a27f799ca59a46ca1a4e4f41f7bb91d80525bfdd92d65",
+   "slot": 4,
+   "initial_gap": 13.617572784423828
+  },
+  {
+   "seed": 13060072,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "6e969c1775b70772656d0f74c7acd5e5cf0a8fc9cbd7f37ff15f6f2629c8d7dc",
+   "slot": 1,
+   "initial_gap": 8.184267044067383
+  },
+  {
+   "seed": 13060073,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "b83bf207561435834ba84f6b9c7781d4290c1ed0ac1aec418fd6ca3c24920412",
+   "slot": 4,
+   "initial_gap": 7.511286735534668
+  },
+  {
+   "seed": 13060074,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "2d9c783cd08c6c4ff83e7188665c203a0218a89a94a402082e3f69f2cafa0be6",
+   "slot": 1,
+   "initial_gap": 13.506978988647461
+  },
+  {
+   "seed": 13060075,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "a5bdaddeb9c7740c0aadf83bda9ebbf82d912542b969307f142d7fb4fab19182",
+   "slot": 4,
+   "initial_gap": 12.288820266723633
+  },
+  {
+   "seed": 13060076,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "49dc1e1292f77ee01d5bec88c79cf40435bd5225e9bcb4d0bafae0cb09722f90",
+   "slot": 1,
+   "initial_gap": 7.5136895179748535
+  },
+  {
+   "seed": 13060077,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "49c4090b9a31938c890d1c7e166fe14abcef5c3e1e0ca81abe217e3f84670853",
+   "slot": 4,
+   "initial_gap": 7.718374252319336
+  },
+  {
+   "seed": 13060078,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "fcffea639fcac5edd75d8414971356de48224b1aca4c3588ebc74c1f41391c78",
+   "slot": 1,
+   "initial_gap": 11.034049987792969
+  },
+  {
+   "seed": 13060079,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "f72eb1d734f504fde44e0e8221c50896a952b71c7685b69eee049c935c090289",
+   "slot": 4,
+   "initial_gap": 11.421481132507324
+  },
+  {
+   "seed": 13060080,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "9605eee4ce9e95cade681275a38a8d34e66e8eeca73a94a4948f3d6700af55fe",
+   "slot": 1,
+   "initial_gap": 8.822199821472168
+  },
+  {
+   "seed": 13060081,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "69188bac31d60f85f7e4d1d28c344560412e840b85c6e0fb6008365b39e5ef57",
+   "slot": 4,
+   "initial_gap": 9.119247436523438
+  },
+  {
+   "seed": 13060082,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "c8807083caddabb954aa08ce8cc30e9209689ce23b2e47f2589b5b185669df8b",
+   "slot": 1,
+   "initial_gap": 11.305334091186523
+  },
+  {
+   "seed": 13060083,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "1a86a8c19ab311470d48622ab399937a321c4b7e6ea61548eb8a837102adbf42",
+   "slot": 4,
+   "initial_gap": 12.322041511535645
+  },
+  {
+   "seed": 13060084,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "55b6d83b1e60a89515d6f4043b1dc9286e1d301eae190a6b9b0e1e1fe3163fcd",
+   "slot": 1,
+   "initial_gap": 8.782072067260742
+  },
+  {
+   "seed": 13060085,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "72a5744baecb7f49fe08c213459623945fca9e13b708fecd8d39b13502eead31",
+   "slot": 4,
+   "initial_gap": 9.102214813232422
+  },
+  {
+   "seed": 13060086,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "9b9187e647fc0146d08d556e6ba81b0ea3aa85330c82487665a8e48efa49b3af",
+   "slot": 1,
+   "initial_gap": 11.172017097473145
+  },
+  {
+   "seed": 13060087,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "f155fa1a2e8abb915f4bb30b2647fcc9c97afc84e2572cf88d31cedc13b643bd",
+   "slot": 4,
+   "initial_gap": 12.768552780151367
+  },
+  {
+   "seed": 13060088,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "a22e61a765d362a8e4de6f76f87e516003672f3dd13253dfde09794c6ff6764e",
+   "slot": 1,
+   "initial_gap": 8.448952674865723
+  },
+  {
+   "seed": 13060089,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "69538d07fb68f074684cdda80dc95fa6ce1d30a4ce789f3f310cdedab4bd0948",
+   "slot": 4,
+   "initial_gap": 8.013564109802246
+  },
+  {
+   "seed": 13060090,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "55ea549d7680a2ed9796fb1643bca274307bd72d2b6bb16d00f6b7c0e1fb8c21",
+   "slot": 1,
+   "initial_gap": 12.682563781738281
+  },
+  {
+   "seed": 13060091,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "2dab2daf5fa92d41485046f82872ec03968f5c7cd364f68dd66cbeb6d9f53258",
+   "slot": 4,
+   "initial_gap": 11.518360137939453
+  },
+  {
+   "seed": 13060092,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "b804c8d9b0979599809a18ce844282a06031c64c1e3cd92030d782c513eb8007",
+   "slot": 1,
+   "initial_gap": 7.356935977935791
+  },
+  {
+   "seed": 13060093,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "7d84832ee5c459f0cceb3c8f205e66c1c9cc203b9a3110c298f59c37e4d4a977",
+   "slot": 4,
+   "initial_gap": 8.014808654785156
+  },
+  {
+   "seed": 13060094,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "491345b778faf8ee15a95b8a412af0bc0925a5e6972fe69f3eee043af9f454e3",
+   "slot": 1,
+   "initial_gap": 11.840327262878418
+  },
+  {
+   "seed": 13060095,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "134c60c5efa46ce1c7aad8775f5539bae8c35c8d193648c2f7d69bac7a360b8a",
+   "slot": 4,
+   "initial_gap": 12.358359336853027
+  },
+  {
+   "seed": 13060096,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "2caf500905ae1a4ec5c1b9e62bfd0dbe06c566511d8cb6257e7ed96d9f3cb2c4",
+   "slot": 1,
+   "initial_gap": 7.379380702972412
+  },
+  {
+   "seed": 13060097,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "bde8238724e9030f4fb2d06e26fbe692f37af4c74fc71199e1eb2a7483881380",
+   "slot": 4,
+   "initial_gap": 8.391858100891113
+  },
+  {
+   "seed": 13060098,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "8af2aaaaf0dbe50214ad3f078fe77a2ce10b34942e0f749f49029f42c60dfb18",
+   "slot": 1,
+   "initial_gap": 13.325828552246094
+  },
+  {
+   "seed": 13060099,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "b9b6baa06add98a8d62bd0711487d7e012a656bf876526db6818ecf20beb94a3",
+   "slot": 4,
+   "initial_gap": 12.49362850189209
+  },
+  {
+   "seed": 13060100,
+   "far": false,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "80603a6bdbaf5b41650e156ed21cfbb1c1c8d73669485320a149a0e8d944d18f",
+   "slot": 1,
+   "initial_gap": 8.956791877746582
+  },
+  {
+   "seed": 13060101,
+   "far": false,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "fe032ceb8c261fb60cf10494e43ff73b19aaf86316a44e1dc4bf1b5676f3bce4",
+   "slot": 4,
+   "initial_gap": 8.732820510864258
+  },
+  {
+   "seed": 13060102,
+   "far": true,
+   "vanguard": "stalker",
+   "shift": false,
+   "initial_state_hash": "f6ef3353a2120fca15ed9ffd6f337f5133675ba1f4c8a52b02b9b3dc08387d2d",
+   "slot": 1,
+   "initial_gap": 12.536766052246094
+  },
+  {
+   "seed": 13060103,
+   "far": true,
+   "vanguard": "zealot",
+   "shift": false,
+   "initial_state_hash": "d57f45c0fe2bfbf32923c71454d52a070229c1c58be5aded6194c1127759dfcc",
+   "slot": 4,
+   "initial_gap": 11.220968246459961
+  }
+ ],
+ "dev": [],
+ "probe_dev": [],
+ "skill_profiles": {},
+ "probe": {},
+ "hits": [],
+ "preflight": [
+  [
+   121,
+   121
+  ],
+  [
+   554,
+   554
+  ],
+  [
+   72,
+   72
+  ],
+  [
+   666,
+   666
+  ],
+  [
+   150,
+   150
+  ]
+ ]
+}

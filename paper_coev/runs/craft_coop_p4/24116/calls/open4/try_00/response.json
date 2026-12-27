@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Rounds 1\u20133 remain unmeasured. Initially 1021 greedy plays upgraded but only 6 mined. Trace 14 oscillated after upgrade. Both sampled wins used warrior donation and forager replenishment, while 169 reached the forge with iron but lacked wood. Earlier routing skills could now enable faster deliveries, but keep_order penalizes requesting wood during iron receipt before the forager finishes. Preserve the opening, improve blocked approaches and exploit simultaneous receipt and ordering.",
+  "invent": [
+    {
+      "features": [
+        "2*(((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and mx!=0 and my!=0",
+      "name": "clear_ore_step",
+      "purpose": "Choose an unobstructed descending axis when the miner's bench or a wall blocks the other.",
+      "reward": "0",
+      "success": "n_dm<dm"
+    },
+    {
+      "features": [
+        "2*((a==1 and not where(role==1,fleft,wleft)) or (a==2 and not where(role==1,fright,wright)) or (a==3 and not where(role==1,fup,wup)) or (a==4 and not where(role==1,fdown,wdown)))-1",
+        "(where(role==1,fx,lx)==0 and (a==1 or a==2)) or (where(role==1,fy,ly)==0 and (a==3 or a==4))"
+      ],
+      "gate": "(role==1 and fReady and not fc and df>1 and (fx==0 or (fx<0 and fleft) or (fx>0 and fright)) and (fy==0 or (fy<0 and fup) or (fy>0 and fdown))) or (role==0 and not reserve and not cut and dl>1 and (lx==0 or (lx<0 and wleft) or (lx>0 and wright)) and (ly==0 or (ly<0 and wup) or (ly>0 and wdown)))",
+      "name": "tree_bypass",
+      "purpose": "Recover from blocked direct approaches to either essential tree.",
+      "reward": "where(role==1,n_df>df,n_dl>dl)",
+      "success": "(role==1 and n_df>df) or (role==0 and n_dl>dl)"
+    },
+    {
+      "features": [
+        "2*(lx==(a==2)-(a==1) and ly==(a==4)-(a==3))-1",
+        "a==0"
+      ],
+      "gate": "role==0 and reserve and near and not wood and not cut and dl==1 and not faceL and fReady and not fw and (fc or df>3) and (not mi or reqI)",
+      "name": "local_wood_turn",
+      "purpose": "Use an adjacent warrior tree without leaving the forge when replacement wood is distant.",
+      "reward": "n_faceL",
+      "success": "n_faceL and n_near"
+    }
+  ],
+  "prediction": "After round 4, at least 96 of 1024 fresh greedy plays will forge by t=17, versus zero initially.",
+  "revise": [
+    {
+      "gate": "role==0 and not wood and not iron and (reserve or cut) and ((reqI and mi and (fw or not fc)) or (reqW and fw and (mi or (pick and (dm<=3 or t>=7)))))",
+      "name": "chain_orders",
+      "reward": "where(reqI,n_reqW*(2*n_iron-1),n_reqI*(2*n_wood-1))"
+    },
+    {
+      "gate": "role==0 and ((reqI and not iron and (wood or (not mi and (not fw or dm<=2)) or (mi and fc and not fw))) or (reqW and not wood and not mi and not (fw and pick and (dm<=3 or t>=7))))",
+      "name": "keep_order",
+      "reward": "0-(a==6 or a==7)"
+    },
+    {
+      "gate": "role==0 and not iron and not reqI and (mi or (wood and (mw or pick) and t>=7) or (pick and dm<=3 and (wood or (reqW and fw) or (not reqW and not fw and (not fReady or df>3)))))",
+      "name": "order_iron",
+      "reward": "n_reqI-1"
+    },
+    {
+      "gate": "prev>=1 and prev<=4 and ((role==2 and pick and mMove and not mi and not iron and dm>1) or (role==1 and fReady and not fc and df>1) or (role==0 and not reserve and not cut and dl>1))",
+      "name": "avoid_reversal",
+      "reward": "0-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+    }
+  ]
+}

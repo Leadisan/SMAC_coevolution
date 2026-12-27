@@ -1,0 +1,29 @@
+{
+  "diagnosis": "Greedy won 100/1024. Miner 709 closed the one-square axis first and harvested on tick 3. Miner 467 had the same absolute offsets but needed an extra turn and harvested on tick 4. Existing progress rewards treat both opening moves equally. Wins 205 and 709 also synchronized a request, the previous delivery and the next harvest. Execute craft immediately in states like 883 on tick 9. Train the earlier movement and request decisions that create more such opportunities. Later rounds remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,(a==left and fx==-1 and not fleft) or (a==right and fx==1 and not fright) or (a==up and fy==-1 and not fup) or (a==down and fy==1 and not fdown),(a==left and mx==-1 and not mleft) or (a==right and mx==1 and not mright) or (a==up and my==-1 and not mup) or (a==down and my==1 and not mdown))"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and df==3 and fx!=0 and fy!=0) or (role==2 and not stone and not ms and dm==3 and mx!=0 and my!=0))",
+      "name": "straight_harvest_entry",
+      "purpose": "At a two-by-one offset, close the shorter open axis first so the next move approaches the resource facing it.",
+      "reward": "0.15*where(role==1,n_df==2 and (n_fx==0 or n_fy==0),n_dm==2 and (n_mx==0 or n_my==0))",
+      "success": "where(role==1,n_df==2 and (n_fx==0 or n_fy==0),n_dm==2 and (n_mx==0 or n_my==0))"
+    },
+    {
+      "features": [
+        "a==askS and not stone and not reqS and (ms or faceM)",
+        "a==askW and not wood and not reqW and (fw or faceF)",
+        "(a==askS and faceM and not ms and reqW and fw) or (a==askW and faceF and not fw and reqS and ms)"
+      ],
+      "gate": "role==0 and not win and t<8 and (wood or cut or not faceL or (reqW and fw)) and not (reqW and not wood and not fw and faceF) and not (reqS and not stone and not ms and faceM) and ((not stone and not reqS and (ms or faceM)) or (not wood and not reqW and (fw or faceF)))",
+      "name": "request_on_harvest",
+      "purpose": "Request a supplier's material during its harvest, including while the previous supplier gives. Preserve a pending request whose supplier is about to harvest.",
+      "reward": "0.35*((a==askS and n_reqS and not ms and n_ms) or (a==askW and n_reqW and not fw and n_fw))",
+      "success": "(a==askS and n_reqS and not ms and n_ms and not wood and n_wood) or (a==askW and n_reqW and not fw and n_fw and not stone and n_stone)"
+    }
+  ],
+  "prediction": "After round 3, greedy play will craft at least 200 swords in 1024 fresh layouts.",
+  "revise": []
+}

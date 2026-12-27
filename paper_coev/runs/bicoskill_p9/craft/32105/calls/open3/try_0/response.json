@@ -1,0 +1,75 @@
+{
+  "diagnosis": "Of 1,014 upgrades, 659 stalled before mining. Miner reversals wasted turns in 616. All 143 duplicate wood deliveries failed. Warrior 637 received iron but missed the forge, while 912 secured replacement wood and forged on the final tick.",
+  "invent": [
+    {
+      "features": [
+        "(mx==0 and (a==left or a==right)) or (my==0 and (a==up or a==down))",
+        "(abs(mx)==1 and bx==mx and by*my>0 and abs(by)<abs(my) and (a==right)-(a==left)==mx) or (abs(my)==1 and by==my and bx*mx>0 and abs(bx)<abs(mx) and (a==down)-(a==up)==my)",
+        "a==prev and a>=left and a<=down",
+        "dm==1 and where(faceM,a==do,(a==right)-(a==left)==mx and (a==down)-(a==up)==my)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "ore_lane",
+      "purpose": "Learn lateral detours, avoid premature turns toward obstructed ore, and finish mining promptly.",
+      "reward": "where(n_mi,1,-0.15*mMove)",
+      "success": "n_mi>mi"
+    },
+    {
+      "features": [
+        "a==giveM",
+        "role==0 and a>=left and a<=down"
+      ],
+      "gate": "(role==0 or role==1) and reqM and not mw and not pick and wood and fw",
+      "name": "split_stock",
+      "purpose": "Coordinate simultaneous suppliers so the miner receives one wood and the warrior retains forge stock.",
+      "reward": "where(n_mwQty>1,-1,where(n_mw,where(n_wood,1,0.2),0))",
+      "success": "n_mwQty==1 and n_wood"
+    }
+  ],
+  "prediction": "On fresh layouts, expect more than 110 swords and fewer than 143 duplicate deliveries per 1,024 episodes. Miners should wait more before upgrading but reverse less afterward, improving mining completion especially under slowM.",
+  "priority": [
+    {
+      "score": "where(mw and bench,0.85*(2*(a==upgrade)-1),where(not mw and not reqM,0.85*(2*(a==askW)-1),0.85*sign(db+1-max(abs(bx-(a==right)+(a==left)),abs(by-(a==down)+(a==up))))))",
+      "when": "role==2 and not pick and (mw or not reqM or not bench)"
+    },
+    {
+      "score": "where(faceM,0.85*(2*where(pick,a==do,a==wait)-1),where((not pick and max(abs(bx-(a==right)+(a==left)),abs(by-(a==down)+(a==up)))>1) or (a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or (bx==(a==right)-(a==left) and by==(a==down)-(a==up)),-0.85,0.85*(((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my))+where(pick,-0.65,0.35)*(a==wait)))",
+      "when": "role==2 and not mi and not iron and (pick or (bench and reqM and not mw))"
+    },
+    {
+      "score": "0.85*(a==giveW)",
+      "when": "role==2 and mi and reqI"
+    },
+    {
+      "score": "0.85*where(mw or pick,(a==giveW)-(a==giveM),(a==giveM)-(a==giveW))",
+      "when": "role==1 and fw"
+    },
+    {
+      "score": "0.85*where(fw,0-(a==giveM),2*(a==giveM)-1)",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "0.85*((a==askW)-(a==askI))",
+      "when": "role==0 and not wood and (cut or (reserve and (mw or pick))) and (fw or not fc)"
+    },
+    {
+      "score": "0.85*((a==askI)-(a==askW))",
+      "when": "role==0 and not iron and (mi or (pick and dm<=4)) and (wood or (fc and not fw))"
+    },
+    {
+      "score": "where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)),-0.85,0.65*where(tx==0 and ux==0,(a==left or a==right)-(a==up or a==down),where(ty==0 and uy==0,(a==up or a==down)-(a==left or a==right),((a==right)-(a==left))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==down)-(a==up))*((max(ty,uy)>1)-(min(ty,uy)<-1)))))",
+      "when": "role==0 and not near and (wood or cut or (reserve and (mw or pick)))"
+    },
+    {
+      "score": "0.85*((a==forge)-(a>=left and a<=down))",
+      "when": "role==0 and near and (wood or cut or (reserve and (mw or pick)))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "role==0 and not win and (wood or cut or (reserve and (mw or pick)))",
+      "name": "forge_approach"
+    }
+  ],
+  "route": []
+}

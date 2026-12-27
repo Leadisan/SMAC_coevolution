@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk * (th + ts == weak) * min(1, 0.5 * beside)",
+        "atk * (th + ts == weak) * (allygap > 0.24)",
+        "repeat * (th + ts == weak) * (beside >= 2)",
+        "atk * (th + ts > weak) * (support >= 1) * (beside == 0)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak <= 0.4",
+      "name": "Handoff",
+      "purpose": "When allies surround a dying enemy, Stalkers redirect spare shots onto another target, aiming for an earlier second kill without delaying the first.",
+      "reward": "where(not atk, -0.7, where(th + ts > weak, 0, where(beside >= 2 or (beside == 1 and weak <= 0.16), -0.45, where(repeat, 0, 0.35))))",
+      "success": "atk and th + ts > weak and support >= 1 and beside == 0"
+    },
+    {
+      "features": [
+        "(dx * ax + dy * ay > 0.05) * (dx * ex + dy * ey >= 0.17)",
+        "(dx * ex + dy * ey > 0) * (dx * ex + dy * ey < 0.32)",
+        "atk * (allygap <= 0.24) * (td > 0.48)",
+        "repeat * (support >= 2)"
+      ],
+      "gate": "not lead and stalker and prev >= 6 and shoot == 1 and foes >= 2 and friends >= 2 and pressure == 0 and ax * ex + ay * ey > 0.03 and t < 30",
+      "name": "StepIn",
+      "purpose": "After attacking at range behind advancing allies, rear Stalkers take one connecting step to bring additional enemies into shooting range sooner.",
+      "reward": "where(dx * ax + dy * ay > 0.05 and dx * ex + dy * ey >= 0.17 and dist * dist - 0.44 * (dx * ex + dy * ey) >= 0.05, 0.35, where(atk, 0, -0.45))",
+      "success": "dx * ax + dy * ay > 0.05 and dx * ex + dy * ey >= 0.17 and dist * dist - 0.44 * (dx * ex + dy * ey) >= 0.05"
+    },
+    {
+      "features": [
+        "ranged * (td >= 0.14) * (prev < 6)",
+        "ranged * (beside == 0) * (td >= 0.12)",
+        "melee * (beside >= 2) * (prev < 6)",
+        "ranged * (tx * ax + ty * ay < 0)"
+      ],
+      "gate": "zealot and friends >= 1 and shoot >= 2 and weak > 0.45 and t < 36",
+      "name": "Tag",
+      "purpose": "Upon gaining multiple melee targets, Zealots strike an exposed enemy Stalker near their reach limit before it can escape contact.",
+      "reward": "where(not atk, -0.6, where(prev < 6 and ranged and td >= 0.14 and beside <= 1, 0.4, where(prev < 6 and melee and beside >= 2, -0.15, 0)))",
+      "success": "atk and prev < 6 and ranged and td >= 0.14 and beside <= 1"
+    }
+  ],
+  "counterexample": "OpenLane advanced the first kill 28\u219218 in saved game 10 but delayed it 15\u219216 in lost game 3. Both issued five matching attacks. Adjacent allies may lack ready weapons, making redirected shots costly.",
+  "dependency": "OpenLane flipped 30/379 active decisions, saving two games and losing two. Removing it preserved eight early kills but reduced three-way sharing 32\u219230 and intact first-kill starts 24\u219222. I predict fewer covered finishes and smaller handoff gains.",
+  "deploy": {
+    "gate": "not lead and zealot and t < 18 and foes > 0 and shoot == 0 and backup >= 1 and min(abs(ex), abs(ey)) >= 0.12 and abs(ay * sign(ey) - ax * sign(ex)) >= 0.05",
+    "name": "OpenLane",
+    "reason": "Preserve clear separation like win 10. Soften detours when both directions approach teammates as in loss 3, risking renewed congestion.",
+    "scale": "where(ax * ex > 0 and ay * ey > 0, 0.5, 1)"
+  },
+  "diagnosis": "All 32 reached rear intact. Wins rose 23\u219225 after shared PPO, also 25 with OpenLane disabled. Snear/Sfar/Znear/Zfar won 8/7/8/2 of eight. Test whether fewer redundant volleys improve second-kill timing and paired fresh-layout wins across strata."
+}

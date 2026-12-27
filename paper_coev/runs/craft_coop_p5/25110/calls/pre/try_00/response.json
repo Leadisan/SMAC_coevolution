@@ -1,0 +1,101 @@
+{
+  "second": {
+    "diagnosis": "Warm-start greedy loses 211 games after upgrade and 423 after iron delivery. In 60 the miner repeatedly pushes into its bench. In 228 early wood waits eight ticks for upgrade. In 450 the equipped warrior oscillates, whereas 147 waits at the forge and wins. The first package should improve supply and positioning. Direct miner training can now convert those earlier deliveries into usable time.",
+    "invent": [
+      {
+        "features": [
+          "a==askW",
+          "a==upgrade",
+          "a>=left and a<=down and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))==1",
+          "((a==right)-(a==left))*sign(bx)*(abs(bx)>1)+((a==down)-(a==up))*sign(by)*(abs(by)>1)",
+          "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)"
+        ],
+        "gate": "role==2 and not pick",
+        "name": "ReadyPick",
+        "purpose": "Request immediately, preserve bench access through delivery and upgrade promptly.",
+        "reward": "where(n_pick,1,0-(mw or not n_bench or (not n_mw and not n_reqM)))",
+        "success": "not pick and n_pick and t<=5"
+      },
+      {
+        "features": [
+          "((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)",
+          "a>=left and a<=down and by==(a==down)-(a==up) and bx==(a==right)-(a==left)",
+          "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+          "dm>1 and ((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up))",
+          "(abs(mx)==1 and mx==(a==right)-(a==left)) or (abs(my)==1 and my==(a==down)-(a==up))",
+          "a==do",
+          "a==wait",
+          "a==giveW"
+        ],
+        "gate": "role==2 and pick and not iron and ((not mi and (mMove or faceM)) or (mi and reqI))",
+        "name": "MineIron",
+        "purpose": "Navigate around the bench and walls, align with the deposit, harvest even during movement cooldowns and dispatch immediately.",
+        "reward": "where(mi,where(n_iron,1,-1),where(n_mi,1,0-(faceM or (n_dm>=dm and not n_faceM))))",
+        "success": "not mi and n_mi and t<=14"
+      },
+      {
+        "features": [
+          "a>=left and a<=down and max(abs(ty+(a==up)-(a==down)),abs(tx+(a==left)-(a==right)))==1 and max(abs(uy+(a==up)-(a==down)),abs(ux+(a==left)-(a==right)))==1",
+          "near and a>=left and a<=down",
+          "near and a==wait",
+          "not near and ((ty==uy and abs(ty)==1 and (a==up or a==down)) or (tx==ux and abs(tx)==1 and (a==left or a==right)))",
+          "a==do and reserve and not wood and not fw",
+          "a==forge"
+        ],
+        "gate": "role==0 and (cut or reserve) and not win and (near or dt<=2)",
+        "name": "ForgeFooting",
+        "purpose": "Complement ReturnToForge with exact final-step geometry and retain a usable square during remote trades.",
+        "reward": "where(n_win,1,0-(near and not n_near))",
+        "success": "not near and n_near and t<=16"
+      }
+    ],
+    "prediction": "On matched fresh greedy layouts, round 2 will increase the fraction mined by tick 12 by at least five percentage points over round 1.",
+    "revise": []
+  },
+  "third": {
+    "diagnosis": "If bench discipline and mining improve, waiting for wood becomes useful positioning time, especially before slowM cooldowns. Earlier iron also makes the reverse delivery order valuable when slowF delays replacement wood. In 334 the warrior receives wood three ticks before asking for iron. In 52 the final delivery leaves no forge tick. Preserve exclusive supply because all 112 greedy overlaps failed.",
+    "invent": [
+      {
+        "features": [
+          "a>=left and a<=down and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))==1 and abs(my+(a==up)-(a==down))+abs(mx+(a==left)-(a==right))<dm",
+          "a==wait and faceM",
+          "a>=left and a<=down and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))>1",
+          "slowM and ((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)>0"
+        ],
+        "gate": "role==2 and bench and reqM and not mw and not pick",
+        "name": "PositionBeforeUpgrade",
+        "purpose": "Use the outstanding wood request to approach iron without sacrificing immediate upgrade access. Exploit unrestricted movement before slowM activates.",
+        "reward": "where(not n_bench,-1,where(n_mw and n_faceM,1,dm-n_dm))",
+        "success": "not mw and n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+      },
+      {
+        "features": [
+          "a==askI and reqW and fw",
+          "a==askW and reqI and mi",
+          "a==askI and not fw and (mi or (pick and dm<=2))",
+          "a==askW and (fw or faceF) and not mi",
+          "a==askW and reqI and not mi and not fw",
+          "a==askI and reqW and not fw and slowF"
+        ],
+        "gate": "role==0 and not win and (mw or pick) and not wood and not iron and (cut or reserve) and (fw or not fc)",
+        "name": "SequenceDeliveries",
+        "purpose": "Request the ready material first and switch requests on its transfer tick. Allow iron to arrive before delayed replacement wood.",
+        "reward": "where(n_wood,n_reqI,where(n_iron,n_reqW,0-((n_fw or n_mi) and not ((n_reqW and n_fw) or (n_reqI and n_mi)))))",
+        "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+      }
+    ],
+    "prediction": "On matched fresh greedy layouts with slowF or slowM, round 3 will improve native sword completion by at least two percentage points over round 2.",
+    "revise": [
+      {
+        "gate": "not win and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and ((role==0 and (iron or not (mi or (pick and dm<=2)))) or (role==1 and fw and reqW))",
+        "name": "ReplaceWarriorLog",
+        "reward": "n_wood-(n_fw and not n_reqW and not n_wood and not (n_reqI and n_mi))"
+      },
+      {
+        "gate": "role==0 and not win and not iron and (mw or pick) and (wood or (reqW and fw) or (not cut and not reserve) or (not fw and (mi or (pick and dm<=2))))",
+        "name": "BookIronEarly",
+        "reward": "0-(not n_reqI and not n_iron and (n_mi or (n_pick and n_faceM)) and not (n_reqW and n_fw))"
+      }
+    ]
+  }
+}

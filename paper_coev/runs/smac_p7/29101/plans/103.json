@@ -1,0 +1,134 @@
+{
+ "diagnosis": "Round 2 won 6/16, up from 4/16. All 16 linked and 15 achieved joint fire, yet only one Zealot-led team won. Both sampled Zealot losses opened east into concentrated damage. The winning far Stalker team concentrated five attacks before its first loss, while the losing example split fire and took until tick 37 for its first kill. Preserve Stalker withdrawal and rear advance. Improve Zealot survival, melee arrival and target selection. Excessive retreat risks surrendering damage and separating the formation.",
+ "prediction": "With both parts adopted, my round 3 forecast on 16 fresh balanced layouts is 7 wins, comprising 3 Stalker-near, 2 Stalker-far, 1 Zealot-near and 1 Zealot-far. I expect at most two Zealot leads dead by tick 12. Confidence is low because the opening preference was already strong and new coefficients start at zero.",
+ "invent": [
+  {
+   "name": "BreakCharge",
+   "purpose": "Teach an isolated Zealot to interrupt an eastward charge or premature attack and resume withdrawal until allies catch up.",
+   "gate": "lead and zealot and t<10 and x>0.31 and (friends==0 or ax< -0.23) and weak>0.65",
+   "features": [
+    "where(a==5,1,-1)*(t==0)",
+    "where(a==5,1,-1)*(prev==4 or prev>=6)",
+    "-atk*(friends<2 or ax< -0.45)",
+    "-dx*(shield<0.65)",
+    "dy*sign(ay)*(friends>0)*(prev==5)"
+   ],
+   "reward": "-0.65*(t<5)*(atk+(a==4))"
+  },
+  {
+   "name": "MeleeAccess",
+   "purpose": "Help approaching Zealots resolve oblique approaches and find a second path around allied congestion.",
+   "gate": "zealot and foes>0 and shoot==0 and friends>=1 and (lead==0 or t>=10 or ax>= -0.23) and hp+shield>=0.85",
+   "features": [
+    "(a==prev)*(prev>=2 and prev<=5)*(dist<0.55)",
+    "where(abs(ex)>=abs(ey),dy*sign(ey),dx*sign(ex))*(abs(ex)>0.12 and abs(ey)>0.12)",
+    "(dx*sign(ex)+dy*sign(ey))*(dx*ax+dy*ay>0.08)",
+    "where(prev==4 or prev==5,dy*sign(ey),dx*sign(ex))*(dist<0.65)",
+    "(dx*ex+dy*ey)*(friends>=3)*(dist<0.5)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "CoveringFire",
+   "purpose": "Let Stalkers distinguish targets accessible to the allied formation when several enemies have comparable vitality, while retaining clear finishes.",
+   "gate": "stalker and friends>=1 and shoot>=2",
+   "features": [
+    "atk*(th+ts<=weak+0.18)*(1-2*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay)))",
+    "atk*(th+ts<=weak+0.18)*(td-close)",
+    "atk*(a!=prev)*(prev>=6)*(th+ts<=weak+0.06)",
+    "atk*(th+ts<=weak+0.15)*(ranged-melee)*(friends>=2)",
+    "atk*(weak<0.7)*(th+ts>weak+0.12)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "FrontRotation",
+   "purpose": "Allow an exposed, depleted Zealot to yield position after attacking and let healthier allies absorb pressure. Release it immediately for a vulnerable target.",
+   "gate": "zealot and friends>=2 and foes>=1 and shield<0.25 and hp+shield<1.15 and weak>0.65 and dist<0.48 and ax*ex+ay*ey<0",
+   "features": [
+    "(prev>=6)*(dx*sign(ax)+dy*sign(ay))",
+    "(prev>=6)*(-dx*sign(ex)-dy*sign(ey))",
+    "atk*(prev>=6)*(hp<0.7)",
+    "atk*(prev<6)*(shoot>0)",
+    "(dx*ax+dy*ay)*(foes>=3)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "OpeningWithdrawal",
+   "scale": "where(friends>0 and ax>= -0.23,0.35,where(zealot,2,1.2))"
+  },
+  {
+   "name": "RearAdvance",
+   "scale": "where(t<5,1.5,where(t<7,1.25,1))"
+  },
+  {
+   "name": "CloseToContact",
+   "scale": "where(lead and t<8+2*zealot and x>0.31 and ax< -0.23,0,1)"
+  },
+  {
+   "name": "SupportedFire",
+   "scale": "where(lead and t<8+2*zealot and x>0.31 and ax< -0.23 and (zealot or t>0) and weak>0.65,0,1)"
+  },
+  {
+   "name": "SharedFinish",
+   "scale": "where(lead and t<8+2*zealot and x>0.31 and (friends==0 or ax< -0.23) and (zealot or t>0) and weak>0.65,where(zealot,0,0.25),1)"
+  },
+  {
+   "name": "StalkerRelief",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and stalker and t==0 and shoot>0",
+   "score": "0.7*atk"
+  },
+  {
+   "when": "lead and t<8+2*zealot and x>0.31 and (zealot or t>0 or shoot==0) and (friends==0 or ax< -0.23) and (stalker or weak>0.65)",
+   "score": "where(a==5,1.25,where(dy*ay>0 and friends>0,-0.35,-1.25))"
+  },
+  {
+   "when": "lead==0 and t<11 and foes==0 and x<0.38",
+   "score": "where(a==4,1.25,where(a==5,-1.25,-0.65+0.65*dy*sign(0.5-y)*(abs(y-0.5)>0.14)))"
+  },
+  {
+   "when": "lead and t<8+2*zealot and x<=0.31 and shoot==0 and (friends==0 or ax< -0.23)",
+   "score": "0.75*dy*sign(ay)-0.85*(a==4)-0.45*(a==5)"
+  },
+  {
+   "when": "foes>0 and shoot==0 and (lead==0 or t>=8+2*zealot or (friends>0 and ax>= -0.23)) and (hp+shield>=1 or ax>0 or foes==1)",
+   "score": "0.8*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))+0.25*(dx*sign(ex)+dy*sign(ey))"
+  },
+  {
+   "when": "zealot and shoot==0 and foes>0 and friends>=2 and dist<0.6 and abs(ex)>0.12 and abs(ey)>0.12 and hp+shield>=1 and (lead==0 or t>=10 or ax>= -0.23)",
+   "score": "0.25*where(prev==4 or prev==5,dy*sign(ey),dx*sign(ex))"
+  },
+  {
+   "when": "shoot>0 and friends>=1 and (lead==0 or t>=8+2*zealot or ax>= -0.23 or x<=0.31) and (hp+shield>=1.2 or weak<=0.65 or (zealot and (prev<6 or ax>= -0.23 or shield>=0.25)))",
+   "score": "0.55*atk"
+  },
+  {
+   "when": "shoot>=2 and (lead==0 or t>=8+2*zealot or x<=0.31 or (friends>0 and ax>= -0.23) or weak<=0.65)",
+   "score": "atk*(0.48*(th+ts<=weak+0.08)+0.12*(a==prev)*(th+ts<=weak+0.12)-min(1,2*(th+ts-weak))-0.3*tx-0.25*(td-close))"
+  },
+  {
+   "when": "stalker and shoot>=2 and friends>=2 and weak>0.65 and (lead==0 or t>=8 or ax>= -0.23 or x<=0.31)",
+   "score": "0.35*atk*(th+ts<=weak+0.18)*(0.5-min(1.5,(tx-ax)*(tx-ax)+(ty-ay)*(ty-ay)))"
+  },
+  {
+   "when": "stalker and friends>=1 and foes>0 and prev>=6 and shield<0.45 and dist<0.48 and weak>0.65 and ax*ex+ay*ey<0",
+   "score": "0.55*where(abs(ex)>=abs(ey),-dx*sign(ex),-dy*sign(ey))+0.35*(dx*ax+dy*ay)"
+  },
+  {
+   "when": "zealot and friends>=2 and foes>0 and prev>=6 and shield<0.2 and hp<0.9 and dist<0.45 and weak>0.75 and ax< -0.23 and ex>0",
+   "score": "0.8*(a==5)+0.3*dy*sign(ay)-0.35*atk-0.6*(a==4)"
+  },
+  {
+   "when": "shoot>0 and weak<=0.65 and (lead==0 or t>=8 or friends>=1 or x<=0.31)",
+   "score": "0.7*atk*(th+ts<=weak+0.06)"
+  }
+ ]
+}

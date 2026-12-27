@@ -1,0 +1,84 @@
+{
+  "diagnosis": "Greedy wins rose from 174 to 690 to 838. Mining and delivery now succeed in 1013 plays, exposing wood contention as the main bottleneck. All 132 simultaneous donations lost, accounting for 71% of failures. The existing tie skill succeeded zero times in both greedy and sampled play. Traces 357 and 525 show synchronized harvests followed by double donation, while 625 and 463 demonstrate successful staggered supply in either order. Bench positioning also produced 832 negative rewards and zero successes. Sampled play still loses time on mining and blocked approaches.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==7 or a==0)-1",
+        "(a==7 and not reqI)-(a==5)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not fc and not wood and not mw and not pick and fReady and faceL and faceF",
+      "name": "stagger_harvest",
+      "purpose": "Let the warrior defer a synchronized cut by one tick while the forager secures the miner's wood. Use the spare action for an iron request or wait.",
+      "reward": "where(n_fc and n_cut,-1,n_fc and n_fw and n_faceL and not n_cut)",
+      "success": "n_fc and n_fw and not n_cut and n_faceL"
+    },
+    {
+      "features": [
+        "where(abs(lx)==1,sign(ly)*((a==4)-(a==3)),sign(lx)*((a==2)-(a==1)))",
+        "((a==2)-(a==1)==lx) or ((a==4)-(a==3)==ly)"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>2 and ((abs(lx)==1 and ((tx==lx and ty==sign(ly)) or (ux==lx and uy==sign(ly)))) or (abs(ly)==1 and ((ty==ly and tx==sign(lx)) or (uy==ly and ux==sign(lx)))))",
+      "name": "pass_station",
+      "purpose": "Continue around a station after stepping sideways instead of returning to the obstructed approach line.",
+      "reward": "-(n_dl<dl and (n_lx==0 or n_ly==0))",
+      "success": "n_dl<dl and n_lx!=0 and n_ly!=0"
+    }
+  ],
+  "prediction": "I predict at least 910 greedy swords per 1024 next round if simultaneous donations fall below 50. Regression is plausible if staggering delays the first wood delivery or bench movement sacrifices upgrade readiness, especially with slowM.",
+  "priority": [
+    {
+      "score": "where(a==7,1.25,where(a==0,1,-1.25))",
+      "when": "role==0 and not reserve and not cut and not fc and not wood and not mw and not pick and fReady and faceL and faceF"
+    },
+    {
+      "score": "where(a==10,-1.25,1.25)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "1.25*(a==10)",
+      "when": "role==1 and fw and reqM and not mw and not pick and wood"
+    },
+    {
+      "score": "where(a==0,0.5,where(a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)) and abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))<dm,1.25,-1.25))",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and (slowF or reserve) and (mw or pick) and not wood and not reqW and (fw or not fc)"
+    },
+    {
+      "score": "1.25*(a==7)",
+      "when": "role==0 and pick and fw and reqW and not wood and not iron and (mi or dm+2*slowM<=6)"
+    },
+    {
+      "score": "where((lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown))),1.25,-1.25)",
+      "when": "role==0 and not cut and not reserve and dl>1 and (lx==0 or ly==0) and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown) or (tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)))"
+    },
+    {
+      "score": "where((mx==0 and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and ((a==3 and not mup) or (a==4 and not mdown))),1.25,-1.25)",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1 and (mx==0 or my==0) and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown) or (bx==sign(mx) and by==sign(my)))"
+    }
+  ],
+  "route": [
+    {
+      "name": "warrior_tree",
+      "scale": "where(faceL and faceF and fReady and not fc and not reserve and not wood and not mw and not pick,0,1)"
+    },
+    {
+      "name": "retain_on_tie",
+      "scale": "2"
+    },
+    {
+      "name": "wood_allocation",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "bench_positioning",
+      "scale": "0"
+    },
+    {
+      "name": "lateral_detour",
+      "scale": "1.5"
+    }
+  ]
+}

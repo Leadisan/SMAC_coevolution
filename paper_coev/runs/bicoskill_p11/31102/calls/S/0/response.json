@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "where(0.44 * (dx * ex + dy * ey) >= dist * dist, 1, 0)",
+        "1.7 * (ex * dy - ey * dx) * sign(ey * ax - ex * ay)",
+        "(dx * ax + dy * ay < 0) * (dx * ex + dy * ey > 0)",
+        "(a == prev) * (backup >= 2)"
+      ],
+      "gate": "zealot and not lead and t < 24 and shoot == 0 and foes > 0 and friends >= 2 and backup >= 1 and dist > 0.222 and dist <= 0.56",
+      "name": "Shoulder",
+      "purpose": "When approaching crowded combat after ranged contact, rear Zealots enter melee from the less occupied side while preserving immediate striking opportunities.",
+      "reward": "where(0.44 * (dx * ex + dy * ey) >= dist * dist, 0.16, where(0.44 * max(abs(ex), abs(ey)) >= dist * dist or dx * ex + dy * ey <= 0.12, -0.12, where((ex * dy - ey * dx) * (ex * ay - ey * ax) < 0, 0.06, 0)))",
+      "success": "dx * ex + dy * ey > 0.12 and (ex * dy - ey * dx) * (ex * ay - ey * ax) < 0 and (0.44 * (dx * ex + dy * ey) >= dist * dist or 0.44 * max(abs(ex), abs(ey)) < dist * dist)"
+    },
+    {
+      "features": [
+        "atk * (th + ts <= weak + 0.01) * (beside >= 2)",
+        "repeat * (beside > 0) * (th + ts <= 0.45)",
+        "ranged * (allygap > 0.24) * (th + ts > weak + 0.01)",
+        "atk * (th + ts <= weak + 0.01) * (support == 0)"
+      ],
+      "gate": "stalker and shoot >= 2 and friends >= 2 and weak <= 0.75",
+      "name": "Cede",
+      "purpose": "After opening damage, Stalkers leave nearly dead enemies to adjacent teammates when sufficiently covered, redirecting shots toward unattended enemy Stalkers.",
+      "reward": "where(atk, where(th + ts <= weak + 0.01, where(beside >= 2, -0.14, where(beside == 0 and not repeat, 0.07, 0)), 0), -0.16)",
+      "success": "atk and not repeat and ranged and beside == 0 and th + ts > weak + 0.01"
+    },
+    {
+      "features": [
+        "(a == 4) * shield * (ax < 0)",
+        "(a == 4) * (weak <= 1.1) * (pressure <= 2)",
+        "repeat * (beside > 0) * (th + ts <= 1.1)",
+        "atk * (beside == 0 or ranged)"
+      ],
+      "gate": "zealot and not lead and t < 26 and prev >= 6 and shoot > 0 and foes >= 3 and foes > pressure and backup >= 1 and shield > 0.2",
+      "name": "Fence",
+      "purpose": "After engaging a damaged front line, shielded rear Zealots spend one attack opportunity advancing east to intercept approaching reinforcements ahead of friendly shooters.",
+      "reward": "where(a == 4, where(ax < 0 and weak <= 1.1 and pressure <= 2, 0.05, -0.08), where(atk, where(ax < 0 and weak <= 1.1 and pressure <= 2 and beside > 0, -0.06, 0), -0.12))",
+      "success": "a == 4 and ax < 0 and weak <= 1.1 and pressure <= 2"
+    }
+  ],
+  "counterexample": "An unobstructed swing can beat a detour. Adjacent allies may be cooling down, leaving a ceded victim alive. An eastward screen may miss diagonal reinforcements and expose its Zealot.",
+  "dependency": "Plant may occupy lanes while creating wounded targets. Removing it should reduce gains from earlier simultaneous melee contact, shot redistribution and interception. Compare incremental wins on paired fresh layouts with Plant enabled and disabled, weighting strata equally.",
+  "deploy": {
+    "gate": "stalker and not lead and t < 19 and shoot > 0 and pressure == 0 and friends > 0 and (prev < 6 or backup < 2)",
+    "name": "Plant",
+    "reason": "Preserve uncrowded opening shots, soften clustered openings and suppress crowded follow-through. Clearer melee access may cost early damage. Training and independent priorities remain fixed.",
+    "scale": "where(backup >= 2, 0.65, 1.0)"
+  },
+  "diagnosis": "All 32 reached rear intact without earlier kills. Near shared targets universally, yet Stalker leads won 8/8 and Zealot leads 4/8. Far won 3/16. Suspect competing approach lanes limit melee participation."
+}

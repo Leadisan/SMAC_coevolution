@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Round 1 improved total dev wins from 16/32 to 17/32 (stalker_near 8/8, stalker_far 8/8, zealot_near 0/8, zealot_far 1/8) and revealed three clear near-vs-far / unit-type effects in skill_loo and skill_profiles: (1) vanguard_regroup shows a strong far-positive LOO offset (delta_far=+3, delta_near=0, saved=3, lost=0) and learned the exact right directional pull across all four strata (west +1.63/+1.94 on Stalker, +1.27/+1.33 on Zealot; atk -1.21 to -1.39). On Stalkers this flips enough steps (20 flips on stalker_far, chosen +0.276/+1.823) for 16/16 wins with 5.0 alive at first kill; on Zealots, however, scale=1.0 is too weak to overcome the pretrained Zealot's strong east/attack prior (chosen -0.920 on zealot_far and -1.216 on zealot_near; only 8 and 1 flips over 96 steps each). Consequently, the Zealot vanguard walks east from x=0.46 to x=0.51-0.53 at ticks 0-1, feeds 1v2 alone, reaches link-up at only 0.326 (far) / 0.684 (near) HP, dies at tick 12-13 before the first enemy kill (alive_at_first_kill 3.88/4.25), and forces rear Zealots to walk until ticks 13-20 to reach melee. (2) focus_fire_execute has a near-negative LOO offset (delta_near=-1, delta_far=0, saved=0, lost=1): its +0.43 to +0.68 mean attack-over-move bias (chosen +0.81 to +1.17, east/west 0.0) and heavy ranged-vs-melee weight (0.514) override movement/kiting and cost a zealot_near win while saving 0 games. (3) damaged_pullback has zero LOO impact (delta_total=0, delta_near=0, delta_far=0), near-zero directional signal on Stalkers (west +0.004/+0.037), and an inverted eastward bias on zealot_near (east +0.453, west -0.453, atk +0.276) caused by dx*ax+dy*ay pointing east when a damaged rear ally trails the frontline. Plan: keep Stalker vanguard_regroup unchanged (16/16), double vanguard_regroup to scale=2.0 on Zealot with a horizontal-only Zealot gate (preventing west overshoot once aligned), add a mutually-exclusive +/-0.85 Zealot vanguard regroup priority (~7.0 immediate logit swing at step 0), disable focus_fire_execute and damaged_pullback (revise_gate='0'), and invent three strictly disjoint skills: dedicated zealot_vanguard_retreat, cleaner post-link crit_hp_aggro_drop (away-from-enemy, no eastward ally drift), and zealot_melee_engage for faster post-link Zealot closing.",
+  "invent": [
+    {
+      "features": [
+        "where(friends > 0, min(1, max(-1, 2 * (dx * ax + dy * ay))), -dx)",
+        "-dx",
+        "atk",
+        "where(foes > 0, -(dx * ex + dy * ey), 0)"
+      ],
+      "gate": "lead == 1 and zealot == 1 and t < 10 and x > 0.15 and (friends < 3 or ax < -0.35 or abs(ay) > 0.38)",
+      "name": "zealot_vanguard_retreat",
+      "purpose": "Dedicated Zealot vanguard regroup skill that overcomes the pretrained Zealot forward/attack prior to pull west and vertically toward rear allies before engaging.",
+      "reward": "where(t < 8 and x > 0.18 and (friends < 3 or ax < -0.35 or abs(ay) > 0.38), where(friends > 0 and abs(ay) > abs(ax) and abs(ay) > 0.25, dy * sign(ay), -dx) - 0.6 * atk, 0)"
+    },
+    {
+      "features": [
+        "-(dx * ex + dy * ey)",
+        "-dx",
+        "atk",
+        "where(atk, where(th + ts <= 0.40, 1, -1), 0)"
+      ],
+      "gate": "friends >= 2 and foes > 0 and shield < 0.08 and hp < 0.40 and (lead == 0 or (stalker and (t >= 12 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35))) or (zealot and (t >= 10 or (friends >= 3 and ax >= -0.35 and abs(ay) <= 0.38))))",
+      "name": "crit_hp_aggro_drop",
+      "purpose": "Allow critically low-HP post-link units to step directly away from enemies to drop aggro and preserve DPS while still executing nearly-dead targets.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "dx * ex + dy * ey",
+        "where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))",
+        "where(friends > 0, min(1, max(-1, 2 * (dx * ax + dy * ay))), 0)"
+      ],
+      "gate": "zealot == 1 and foes > 0 and shoot == 0 and (shield >= 0.08 or hp >= 0.40) and (lead == 0 or t >= 10 or (friends >= 3 and ax >= -0.35 and abs(ay) <= 0.38))",
+      "name": "zealot_melee_engage",
+      "purpose": "Guide healthy post-link Zealots with visible enemies out of melee range to close rapidly along the dominant axis while maintaining team cohesion.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "On Round 2 dev evaluation: (1) vanguard_regroup chosen logit on zealot_far and zealot_near will flip from strongly negative (-0.92/-1.22) to positive (>= +0.5) with >= 18 flips per Zealot stratum as the Zealot vanguard pulls west from tick 0 instead of walking east to x=0.52; (2) mean_lead_hp_at_link will rise from 0.326 to >= 0.70 on zealot_far and from 0.684 to >= 0.85 on zealot_near, with lead_dead_by_12 <= 1 combined across both Zealot strata and mean_alive_at_first_kill >= 4.5; (3) Zealot wins will jump from 1/16 to >= 8/16 while Stalker strata remain >= 15/16 (>= 23/32 total wins), and disabling focus_fire_execute will eliminate its -1 near LOO drag.",
+  "priority": [
+    {
+      "score": "-0.85 * dx - 0.85 * atk + where(friends > 0 and abs(ay) > 0.30, 0.35 * dy * sign(ay), 0)",
+      "when": "lead == 1 and zealot == 1 and t < 9 and x > 0.15 and (friends < 3 or ax < -0.35)"
+    },
+    {
+      "score": "0.85 * dy * sign(ay) - 0.85 * atk",
+      "when": "lead == 1 and zealot == 1 and t < 10 and x > 0.15 and friends >= 3 and ax >= -0.35 and abs(ay) > 0.38"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and x > 0.15 and where(stalker, t < 12 and (friends < 3 or ax < -0.25 or abs(ay) > 0.35), t < 9 and (friends < 3 or ax < -0.35))",
+      "name": "vanguard_regroup"
+    },
+    {
+      "gate": "0",
+      "name": "focus_fire_execute"
+    },
+    {
+      "gate": "0",
+      "name": "damaged_pullback"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_regroup",
+      "scale": "where(zealot, 2.0, 1.0)"
+    }
+  ]
+}

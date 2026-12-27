@@ -1,0 +1,46 @@
+{
+ "diagnosis": "Baseline loses forward units before far linkup (0/16 W2 4p) and converts only 1/4 W2 4p games due to wounded attrition and Wave-2 Colossus splash. Add wounded aggro-swap and anti-Colossus spread/focus while tightening Zealot linkup.",
+ "prediction": "Tighter Zealot linkup and wounded aggro-swap should raise W2 4p+ reach and mean W2 HP across near and far strata, while anti-Colossus focus-burst and splash-spreading should lift W2 4p conversion well above 25%.",
+ "invent": [
+  {
+   "features": [
+    "where(hp + shield < 0.95 and hp + shield < whp, -approach, 0)",
+    "where(hp + shield < 0.95 and hp + shield < whp and (hp + shield < 0.65 or prev >= 6), -atk, 0)",
+    "where(hp + shield >= 1.15 and whp < 0.90 and hp + shield > whp + 0.30 and (ecol == 0 or wdist > 0.35), dx * max(-1, min(1, 2 * (wx + ex))) + dy * max(-1, min(1, 2 * (wy + ey))), 0)",
+    "where(hp + shield >= 1.15 and whp < 0.90 and hp + shield > whp + 0.30 and atk == 1, 1 - min(1, abs(tx - wx) + abs(ty - wy)), 0)"
+   ],
+   "gate": "foes > 0 and friends >= 1 and not (lead == 1 and t < 15 and ecol == 0 and x > 0.12 and (friends <= 1 or ax < where(zealot == 1, -0.20, -0.30))) and ((hp + shield < 0.95 and hp + shield < whp and (whp >= 0.55 or friends >= 2) and dist < where(ecol > 0, 0.85, where(zealot == 1, 0.52, 0.70))) or (hp + shield >= 1.15 and whp < 0.90 and hp + shield > whp + 0.30))",
+   "name": "wounded_preserve",
+   "purpose": "Pull back the most-wounded ally to drop aggro while healthy allies intercept and peel threats.",
+   "reward": "where(hp + shield < 0.95 and hp + shield < whp, where(hp + shield < 0.65 or prev >= 6, -0.7 * approach - 0.3 * atk - where(a == 1, 0.3, 0), -0.4 * approach + 0.3 * atk - where(a == 1, 0.3, 0)), where(atk == 1, 0.5 * (1 - min(1, abs(tx - wx) + abs(ty - wy))), where(ecol == 0 or wdist > 0.35, 0.5 * (dx * max(-1, min(1, 2 * (wx + ex))) + dy * max(-1, min(1, 2 * (wy + ey)))), 0) - where(a == 1, 0.3, 0)))"
+  },
+  {
+   "features": [
+    "where(atk == 1, tcol, 0)",
+    "where(clump > 0, -(dx * max(-1, min(1, 3 * ax)) + dy * max(-1, min(1, 3 * ay))), 0)",
+    "where(clump > 0, where(abs(ay * ex - ax * ey) > 0.02, where(ay * ex - ax * ey > 0, -1, 1), where(lead == 1, 1, -1)) * (dy * max(-1, min(1, 2 * ex)) - dx * max(-1, min(1, 2 * ey))), 0)",
+    "where(clump >= 2 or (clump > 0 and prev >= 6), -atk, 0)"
+   ],
+   "gate": "ecol > 0 and foes > 0",
+   "name": "anti_colossus",
+   "purpose": "Focus-burst Wave-2 Colossus while spreading clumped allies radially and laterally out of splash.",
+   "reward": "where(atk == 1, where(clump >= 2 or (clump > 0 and prev >= 6), -0.3, where(tcol == 1, 0.8, 0.2)), where(clump > 0, where(clump >= 2 or prev >= 6, 0.4, 0.25) * (-(dx * max(-1, min(1, 3 * ax)) + dy * max(-1, min(1, 3 * ay))) + where(abs(ay * ex - ax * ey) > 0.02, where(ay * ex - ax * ey > 0, -1, 1), where(lead == 1, 1, -1)) * (dy * max(-1, min(1, 2 * ex)) - dx * max(-1, min(1, 2 * ey)))) - where(a == 1, 0.3, 0), where(a == 1, -0.3, 0)))"
+  }
+ ],
+ "route": [
+  {
+   "name": "focus_fire",
+   "scale": "where(hp + shield < 0.65 and hp + shield < whp and (whp >= 0.55 or friends >= 2) and dist < where(ecol > 0, 0.85, where(zealot == 1, 0.52, 0.70)), 0.35, where(ecol > 0 and (clump >= 2 or (clump > 0 and prev >= 6)), 0.5, 1.0))"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "(lead == 1 and t < 15 and ecol == 0 and x > 0.12 and (friends <= 1 or ax < where(zealot == 1, -0.20, -0.30))) or (lead == 0 and foes == 0 and t < 24 and ecol == 0)",
+   "name": "opening_linkup"
+  },
+  {
+   "gate": "foes > 0 and not (lead == 1 and t < 15 and ecol == 0 and x > 0.12 and (friends <= 1 or ax < where(zealot == 1, -0.20, -0.30)))",
+   "name": "focus_fire"
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "(dy*ex-dx*ey)*sign(ey*ax-ex*ay)",
+        "dy*sign(ey)*(ey*ay < 0)",
+        "abs(dy)*min(1,5*(ex-abs(ey)))",
+        "dx*(prev == 2 or prev == 3)"
+      ],
+      "gate": "zealot and lead == 0 and t < 22 and foes > 0 and shoot == 0 and backup >= 2 and dist <= 0.70 and ex > 0.18 and ex > abs(ey)",
+      "name": "OutsideStep",
+      "purpose": "After converging behind teammates, approaching Zealots take the outside corner toward an offset enemy to open another melee attack lane.",
+      "reward": "where(prev == 4 and abs(ey) > 0.10 and ey*ay < 0,where(dy*ey > 0,0.18,-0.10),0)",
+      "success": "prev == 4 and abs(ey) > 0.10 and ey*ay < 0 and dy*ey > 0"
+    },
+    {
+      "features": [
+        "ranged*(beside == 0)",
+        "melee*min(1,beside)",
+        "atk*(td > close)*min(1,4*max(0,allygap-0.24))",
+        "repeat*(beside > 0)"
+      ],
+      "gate": "stalker and t < 24 and shoot >= 2 and friends >= 2 and backup >= 1 and weak > 0.45",
+      "name": "ArmorSplit",
+      "purpose": "When teammates arrive alongside them, Stalkers allocate opening shots to uncovered armored enemies while melee allies occupy closer opponents.",
+      "reward": "where(atk,where(prev < 6,where(ranged and beside == 0,0.18,where(melee and beside > 0,-0.06,0)),0),-0.20)",
+      "success": "atk and ranged and beside == 0 and prev < 6"
+    },
+    {
+      "features": [
+        "atk*min(1,3*max(0,ax+0.50))",
+        "atk*min(1,0.5*pressure)",
+        "(shoot == 0)*min(1,3*(dx*ex+dy*ey))*shield",
+        "(shoot == 0)*(abs(ex-0.18*dx)+abs(ey-0.18*dy) < 0.22)"
+      ],
+      "gate": "lead and prev == 5 and t < 18 and friends >= 2 and foes > 0 and (t >= 8 or ax >= -0.35) and (shoot > 0 or (zealot and dist <= 0.50 and backup >= 1 and shield > 0.20))",
+      "name": "Countercharge",
+      "purpose": "After drawing opponents west and seeing reinforcements arrive, the vanguard immediately fires or closes the final melee gap to initiate joint contact.",
+      "reward": "where(shoot > 0,where(atk,0.18,-0.18),where(dx*ex+dy*ey >= max(abs(ex),abs(ey)),0.14,-0.18))",
+      "success": "where(shoot > 0,atk,dx*ex+dy*ey >= max(abs(ex),abs(ey)))"
+    }
+  ],
+  "counterexample": "A clear approach makes lateral movement wasteful. Allies beside an enemy might be unable to finish it, making split damage costly. Turning before reinforcements can attack could sacrifice the vanguard.",
+  "dependency": "Rendezvous remains untested. Removing it may stagger arrivals, reducing lane conflicts, covered targets and safe countercharges. Predict more melee attackers at rear with the follow-up. Compare paired fresh wins within each stratum under identical redeployment.",
+  "deploy": {
+    "gate": "lead == 0 and t < 10 and shoot == 0 and not (zealot and friends == 4 and foes == 0 and ax > 0.04 and abs(ay) > max(0.15,ax))",
+    "name": "RapidSupport",
+    "reason": "Reduce competing eastward pressure during Rendezvous corrections while preserving ordinary reinforcement speed. Excessive lateral correction could delay contact on far layouts.",
+    "scale": "where(zealot and friends == 4 and foes == 0 and ax > 0.04 and abs(ay) > max(0.09,0.6*ax),0.5,1)"
+  },
+  "diagnosis": "Near won 16/16, Stalker-far 6/8 and Zealot-far 1/8. Everyone reached rear alive. Win 0 had five legal attackers there, losses 3 and 14 had three. Congested melee approaches could explain part of that gap."
+}

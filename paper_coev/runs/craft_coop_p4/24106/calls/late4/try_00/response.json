@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Greedy improved from 733 to 868 swords. All 1024 upgraded, but 30 failed to mine, 25 mined without delivery and 101 received iron without forging. Every timely arrival with materials succeeded. Traces 503 and 326 repeatedly walk into stations, 846 stalls before harvesting, and 750 wastes scarce miner moves. Fast transfers now expose navigation errors. Preserve the successful request overlap seen in 458 and 607. Prevent straight_finish from immediately undoing detours.",
+  "invent": [
+    {
+      "features": [
+        "2*where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),where(ty==0 and uy==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)))-1",
+        "(tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and where(wood,iron or where(mw or pick,reqI,not reqM or (fw and reqI)),reqW and not (not iron and fw and (mw or pick) and (mi or t>=14)))",
+      "name": "forge_entry",
+      "purpose": "Approach the open side of the station pair. When aligned with both stations, step perpendicular to their axis before continuing toward the forge.",
+      "reward": "(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)",
+      "success": "n_near or (tx==0 and ux==0 and n_tx!=0) or (ty==0 and uy==0 and n_ty!=0)"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)) and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3)))-1",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve,not near and where(wood,iron or where(mw or pick,reqI,not reqM or (fw and reqI)),reqW and not (not iron and fw and (mw or pick) and (mi or t>=14))),dl>1)",
+      "name": "warrior_clearance",
+      "purpose": "Reuse unobstructed movement across tree and forge travel. Avoid walking into either station, an uncut spare tree or the previous tile.",
+      "reward": "-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "where(cut or reserve,n_near,n_faceL)"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not mleft and mdir!=2) or (a==2 and not mright and mdir!=1) or (a==3 and not mup and mdir!=4) or (a==4 and not mdown and mdir!=3)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "2*((a==1 and mx<0 and not mleft and mdir!=2) or (a==2 and mx>0 and not mright and mdir!=1) or (a==3 and my<0 and not mup and mdir!=4) or (a==4 and my>0 and not mdown and mdir!=3))-1",
+        "slowM and prev==0 and ((a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3))"
+      ],
+      "gate": "role==2 and pick and mMove and dm>1 and not mi and not iron",
+      "name": "miner_bypass",
+      "purpose": "Keep moving around obstacles after upgrading. Use facing to remember the last movement direction across cooldown ticks.",
+      "reward": "-((prev!=11) and ((a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3)))",
+      "success": "n_dm<dm and ((a==1 and mdir!=2) or (a==2 and mdir!=1) or (a==3 and mdir!=4) or (a==4 and mdir!=3))"
+    },
+    {
+      "features": [
+        "2*(a==0)-1"
+      ],
+      "gate": "role==2 and not pick and bench and reqM and not mw and (faceM or (dm>1 and (mx==0 or bx*mx<0) and (my==0 or by*my<0)))",
+      "name": "bench_hold",
+      "purpose": "Hold the closest feasible bench position while awaiting wood, preserving immediate upgrade access when supplier timing changes.",
+      "reward": "-(not n_bench or n_dm>dm or (faceM and not n_faceM))",
+      "success": "n_mw and n_bench and n_dm<=dm"
+    }
+  ],
+  "prediction": "After four more batches, at least 900 of 1024 fresh greedy plays will forge within 18 ticks.",
+  "revise": [
+    {
+      "gate": "(role==0 and not reserve and not cut and dl>2 and min(abs(lx),abs(ly))==1 and not ((lx==1 and prev==1) or (lx==-1 and prev==2) or (ly==1 and prev==3) or (ly==-1 and prev==4))) or (role==1 and fReady and not fc and df>2 and min(abs(fx),abs(fy))==1) or (role==2 and pick and mMove and not mi and not iron and dm>2 and min(abs(mx),abs(my))==1 and not ((mx==1 and mdir==1) or (mx==-1 and mdir==2) or (my==1 and mdir==3) or (my==-1 and mdir==4)))",
+      "name": "straight_finish",
+      "reward": "-where(role==0,n_dl==2 and abs(n_lx)==1,where(role==1,n_df==2 and abs(n_fx)==1,n_dm==2 and abs(n_mx)==1))"
+    }
+  ]
+}

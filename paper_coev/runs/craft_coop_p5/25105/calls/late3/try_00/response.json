@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Greedy wins rose from 449 to 638. All 1024 miners upgrade, and 918 mine. Earlier mining exposes a supply conflict. All 130 double deliveries lose, and 122 of 124 warriors receiving iron without wood lose. Traces 507 and 791 show simultaneous donations followed by futile requests. Successful 120 and 484 preserve one wood through replacement. Traces 329 and 483 expose repeated blocked moves toward the tree and ore. Keep the successful upgrade, replacement and forge routines. Separate supplier credit, teach obstacle avoidance and exploit pre-upgrade movement before slowM cooldowns.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "a==7 and not reqI",
+        "a>=1 and a<=4 and not near",
+        "a==0 and near"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "C_defer",
+      "purpose": "Warrior keeps wood when both suppliers are ready. Let the forager supply the miner and use the spare tick for iron coordination or travel.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)-2*((a==1)*where(role==0,wleft,mleft)+(a==2)*where(role==0,wright,mright)+(a==3)*where(role==0,wup,mup)+(a==4)*where(role==0,wdown,mdown))",
+        "(a==1 or a==2) and where(role==0,wup or wdown,mup or mdown)",
+        "(a==3 or a==4) and where(role==0,wleft or wright,mleft or mright)",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "(role==0 and not win and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))) or (role==2 and pick and not mi and not iron and mMove and not faceM)",
+      "name": "C_clear_move",
+      "purpose": "Warrior and miner distinguish open moves from wall collisions. Reward escaping an aligned obstruction and charge for returning to it, so a necessary sideways step can beat repeatedly pushing forward.",
+      "reward": "where(a<1 or a>4,0,where(role==0,where(cut or reserve,0,2*((ly==0 and lx*(wright-wleft)>0 or lx==0 and ly*(wdown-wup)>0)-(n_ly==0 and n_lx*(n_wright-n_wleft)>0 or n_lx==0 and n_ly*(n_wdown-n_wup)>0))-(dl==n_dl and not n_faceL)),2*((my==0 and mx*(mright-mleft)>0 or mx==0 and my*(mdown-mup)>0)-(n_my==0 and n_mx*(n_mright-n_mleft)>0 or n_mx==0 and n_my*(n_mdown-n_mup)>0))))",
+      "success": "where(role==0,where(cut or reserve,n_dt<dt,n_dl<dl or n_faceL),n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,where(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)),((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1),0)",
+        "a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))!=1",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "C_preposition",
+      "purpose": "Use supply waiting ticks to approach ore while retaining immediate upgrade access. This is especially valuable with slowM or delayed forager supply.",
+      "reward": "0",
+      "success": "n_bench and n_dm<dm"
+    }
+  ],
+  "prediction": "After round 3, greedy double deliveries will fall below 80 per 1024 fresh plays, from 130, and sword completions will exceed 690.",
+  "revise": [
+    {
+      "gate": "role!=2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "A_first_supplier",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mw),where(a==10 and n_mw,1,-1))"
+    }
+  ]
+}

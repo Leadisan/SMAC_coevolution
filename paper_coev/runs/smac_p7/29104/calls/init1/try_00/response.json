@@ -1,0 +1,85 @@
+{
+  "diagnosis": "Only near Stalker leads won (3/4). Far teams went 0/8, with four leads dead by tick 12. Rear units often moved west while isolated leads fought or advanced. Near Zealots achieved joint attacks in all four losses. Preserve supported fire, but bring more fighters into the first exchange and concentrate damage sooner. Excessive retreat risks surrendering useful shots.",
+  "invent": [
+    {
+      "features": [
+        "0-dx",
+        "0-dx*ex-dy*ey",
+        "dx*ax+dy*ay",
+        "atk*(prev>=6)",
+        "atk*zealot"
+      ],
+      "gate": "lead and t<7 and x>0.30 and (friends==0 or (friends<3 and ax< -0.32))",
+      "name": "VanguardWithdrawal",
+      "purpose": "Draw the opening pair west toward reinforcements while allowing a ranged opening shot and vertical correction once allies appear.",
+      "reward": "0-0.5*(a!=5)-0.45*(a==4 or (atk and (zealot or prev>=6)))"
+    },
+    {
+      "features": [
+        "dx",
+        "(a==4)*(prev==4)",
+        "dy*sign(ay)",
+        "dy*sign(0.5-y)*(abs(y-0.5)>0.1)"
+      ],
+      "gate": "lead==0 and t<9 and foes==0 and x<0.48",
+      "name": "RearAdvance",
+      "purpose": "Reduce opening delays and westward drift while the rear has no enemy contact. Learn lateral corrections separately from eastward progress.",
+      "reward": "0.48*(dx-1)"
+    },
+    {
+      "features": [
+        "dx*ex+dy*ey",
+        "dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex))",
+        "dx*ax+dy*ay",
+        "(a==prev)*(dx*ex+dy*ey>0)"
+      ],
+      "gate": "foes>0 and shoot==0 and friends>0 and (lead==0 or t>=7 or friends>=3)",
+      "name": "SupportedApproach",
+      "purpose": "Help out-of-range fighters enter combat promptly, with a learned balance between closing on the nearest enemy and staying with allies.",
+      "reward": "0-0.35*(t<15)*(hp>0.8)*(friends>=2)*(dx*ex+dy*ey<=0)"
+    },
+    {
+      "features": [
+        "atk",
+        "atk*(prev<6)",
+        "atk*(weak<0.65)",
+        "atk*(friends>=3)",
+        "atk*(close<0.3)"
+      ],
+      "gate": "shoot>0 and friends>0 and (lead==0 or t>=7 or friends>=3 or ax>= -0.32)",
+      "name": "SupportedFire",
+      "purpose": "Preserve attacks during supported exchanges and learn when to resume firing after movement. Give particular weight to immediate finishing opportunities.",
+      "reward": "0-0.45*(weak<0.55)*(atk==0)"
+    },
+    {
+      "features": [
+        "atk*(th+ts<=weak+0.05)",
+        "atk*(th+ts-weak)",
+        "atk*(a==prev)",
+        "0-tx",
+        "atk*(td-close)",
+        "ranged"
+      ],
+      "gate": "shoot>=2 and friends>0",
+      "name": "SharedTarget",
+      "purpose": "Give nearby fighters a common wounded-target preference. Learn whether to maintain an existing target or favor exposed western enemies when several targets are available.",
+      "reward": "0-0.55*atk*(th+ts>weak+0.25)"
+    },
+    {
+      "features": [
+        "dx*ax+dy*ay",
+        "0-dx*ex-dy*ey",
+        "(prev>=6)*(dx*sign(ax)+dy*sign(ay))",
+        "atk",
+        "atk*(a==prev)"
+      ],
+      "gate": "friends>=2 and foes>0 and shield<0.25 and ax*ex+ay*ey< -0.04 and weak>0.55 and (lead==0 or t>=7)",
+      "name": "FrontlineRelief",
+      "purpose": "Let an exposed shield-depleted fighter yield ground toward supporting allies after contact. Suppress this option when a quick finish is available and leave the retreat decision to battle returns.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 1 on a similarly balanced 16-game sample, I predict 4\u20135 wins, including at least one far win, and fewer than four far leads dead by tick 12. Confidence is low because the new coefficients start at zero.",
+  "priority": [],
+  "route": []
+}

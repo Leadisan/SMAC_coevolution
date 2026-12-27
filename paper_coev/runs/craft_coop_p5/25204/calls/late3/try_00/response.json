@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Greedy wins rose from 264 to 562 to 744. All 1024 miners upgraded and 977 delivered iron, opening more opportunities to finish. Wood allocation now dominates losses. All 126 double donations failed, and only 15 of 200 episodes receiving iron without wood recovered. Trace 1019 wastes both logs, while 130 and 660 demonstrate successful replacement trades. Warriors 23 and 831 repeatedly walk into stations instead of reaching their trees. Miner bench_setup recorded zero closer upgrades, and 483 wandered away from its initial ore approach. Preserve reliable forging and exploit smarter supply priority and positioning.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1-2*(a==10),2*(a==10)-1)",
+        "a==10 and fw",
+        "a==10 and not fw and (slowF or slowM or reserve)"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "single_supplier",
+      "purpose": "Teach the warrior one consistent donation rule across both common solo donations and contested requests. Yield to a loaded forager, otherwise supply immediately, including from reserve or during forager delay.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 or a==2) and lx==0 and ((tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)) or (ly<0 and wup) or (ly>0 and wdown))",
+        "(a==3 or a==4) and ly==0 and ((ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)) or (lx<0 and wleft) or (lx>0 and wright))",
+        "(abs(lx)==1 and abs(ly)>1 and (a==2)-(a==1)==lx) or (abs(ly)==1 and abs(lx)>1 and (a==4)-(a==3)==ly)"
+      ],
+      "gate": "role==0 and not cut and not faceL and (not reserve or not wood and fc and not fw)",
+      "name": "tree_bypass",
+      "purpose": "Route the warrior around stations and walls blocking the tree. Prefer an open approach or a perpendicular detour when aligned behind an obstacle.",
+      "reward": "-(a>=1 and a<=4 and n_dl==dl and not n_faceL)",
+      "success": "not faceL and n_faceL"
+    },
+    {
+      "features": [
+        "where(dm==max(0,abs(mx-bx)-1)+max(0,abs(my-by)-1),2*(a==0)-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a==0 and slowM and dm==max(0,abs(mx-bx)-1)+max(0,abs(my-by)-1)",
+        "a>=1 and a<=4 and (abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Keep the miner at the closest available bench position while awaiting wood. Recover lost distance before upgrading, especially when later moves are scarce.",
+      "reward": "where(not n_bench or n_dm>i_dm,-1,n_mw)",
+      "success": "n_mw and n_bench and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)),-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(a==1 or a==2) and mx==0 and ((bx==0 and by==sign(my)) or (my<0 and mup) or (my>0 and mdown))",
+        "(a==3 or a==4) and my==0 and ((by==0 and bx==sign(mx)) or (mx<0 and mleft) or (mx>0 and mright))"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win",
+      "name": "ore_obstacle",
+      "purpose": "Avoid repeatedly pushing into the bench or a wall after upgrading. Use an available perpendicular move when the direct ore route is blocked.",
+      "reward": "0",
+      "success": "n_faceM and not faceM"
+    }
+  ],
+  "prediction": "After three more batches, greedy double donations will fall below 50 per 1024 fresh original-capability layouts and sword completions will exceed 810.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==1 and fw) or (role==0 and wood))",
+      "name": "keep_warrior_wood",
+      "reward": "where(role==1,2*(a==10 and n_mw)-1,where(fw,where(a==10,-1,n_mw and n_wood),2*(a==10 and n_mw)-1))"
+    }
+  ]
+}

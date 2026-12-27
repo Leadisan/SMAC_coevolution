@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Greedy wins rose from 769 to 823. All 1024 miners mined and all 823 forge-ready warriors converted. The largest remaining loss is simultaneous wood donation, with 152 overlaps and zero wins. Traces 52 and 543 exhaust both trees this way. Reliable forager delivery now lets the warrior retain wood and depart immediately when both can supply. Trace 394 demonstrates concurrent wood receipt and iron requesting. Traces 754 and 374 expose blocked tree and forge approaches. The main risk is delaying the pick if the warrior yields without a forager transfer.",
+  "invent": [
+    {
+      "features": [
+        "2*where(fw,where(near,a==0 or a==7,a>=1 and a<=4),a==10)-1",
+        "(2*fw-1)*((a>=1 and a<=4)-(a==10))",
+        "(2*fw-1)*((a==7)-(a==10))",
+        "fw*((a==0)-(a==10))"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "retain_or_supply",
+      "purpose": "Make warrior donation conditional on forager availability. Transfer immediately when alone, otherwise retain wood and approach the forge.",
+      "reward": "where(fw,where(a==10,-1,n_mw),2*(a==10)-1)",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "2*where(faceL,a==5,a>=1 and a<=4)-1",
+        "(a==5)-(a==6 or a==7)",
+        "slowM*((a>=1 and a<=5)-(a==0 or a==6 or a==7))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and not mw and not pick and not fw and (not fReady or dl<=df)",
+      "name": "early_warrior_cut",
+      "purpose": "Accelerate the first wood supply when the warrior has the shorter route or the forager is delayed. Preserve mining time for slow miners.",
+      "reward": "n_cut-(a==6 or a==7)",
+      "success": "n_cut and not n_fc"
+    },
+    {
+      "features": [
+        "2*where((tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)) or (lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown),((a==1 and not wleft) or (a==2 and not wright)) and lx==0 or ((a==3 and not wup) or (a==4 and not wdown)) and ly==0,(a==2)-(a==1)==sign(lx) and (a==4)-(a==3)==sign(ly))-1",
+        "(a>=1 and a<=4 and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)))-(a==prev and a>=1 and a<=4)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL and (lx==0 or ly==0)",
+      "name": "tree_bypass",
+      "purpose": "Learn to leave a straight tree approach when a station or wall blocks it, then resume ordinary harvest alignment.",
+      "reward": "-1*(a>=1 and a<=4 and n_dl==dl and not n_faceL)",
+      "success": "n_faceL or (n_dl>dl and (n_lx!=0 and n_ly!=0))"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and max(abs(tx+ux+2*((a==1)-(a==2))),abs(ty+uy+2*((a==3)-(a==4))))==2",
+        "((wup and ty+uy<-2) or (wdown and ty+uy>2))*((a==2 and not wright)-(a==1 and not wleft))*sign(tx+ux)",
+        "((wleft and tx+ux<-2) or (wright and tx+ux>2))*((a==4 and not wdown)-(a==3 and not wup))*sign(ty+uy)",
+        "not cut and reserve and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve)",
+      "name": "forge_entry",
+      "purpose": "Recognize open moves directly into joint station range and favor the alternate approach lane when a wall blocks progress.",
+      "reward": "n_near-(a>=1 and a<=4 and tx==n_tx and ty==n_ty)",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "After round 3, greedy play on 1024 fresh layouts with the round-2 capability mix will produce fewer than 100 simultaneous wood donations, down from 152.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==1,2*(a==10)-1,where(fw,where(a==10,-1,n_mw),2*(a==10)-1))"
+    },
+    {
+      "gate": "not win and (mw or pick) and fw and reqW and not wood and (role==1 or (role==0 and not iron and (mi or t>=7)))",
+      "name": "wood_iron_handoff",
+      "reward": "where(role==1,n_wood-1,(a==7)*(2*n_wood-1))"
+    }
+  ]
+}

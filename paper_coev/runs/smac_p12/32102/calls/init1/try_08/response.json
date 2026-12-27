@@ -1,0 +1,30 @@
+{
+  "diagnosis": "Baseline wins 1/32 (w2_reach_4p 4/32, 0/16 in far) because isolated lead units stand-and-fight Wave 1 alone until dying while rear units hesitate/drift west with foes==0; post-linkup squads also split fire and stall out of range.",
+  "invent": [
+    {
+      "features": [
+        "where(lead == 1, -dx, dx)",
+        "where(lead == 1 and foes > 0, -approach, 0)",
+        "where(lead == 1, -atk, 0)",
+        "where(lead == 0 and friends >= 3 and abs(fy) > 0.10, dy * sign(fy), 0)"
+      ],
+      "gate": "(lead == 1 and t < 15 and ecol == 0 and x > 0.12 and (friends <= 1 or ax < -0.30)) or (lead == 0 and foes == 0 and t < 24 and ecol == 0)",
+      "name": "opening_linkup",
+      "purpose": "Retreat isolated forward units west and push rear units east for fast Wave-1 linkup.",
+      "reward": "where(lead == 1, -0.55 * dx - 0.35 * where(foes > 0, approach, 0) - 0.4 * atk - where(a == 1, 0.2, 0), 0.8 * dx + 0.2 * where(friends >= 3 and abs(fy) > 0.10, dy * sign(fy), 0) - where(a == 1, 0.2, 0))"
+    },
+    {
+      "features": [
+        "where(atk == 1, 1 - min(1, 1.5 * max(0, (th + ts) - weak)), 0)",
+        "where(atk == 1, 0.25 * focus, 0)",
+        "where(atk == 1, 1 - min(1, 2 * max(0, td - close)), 0)",
+        "where(shoot == 0 and ((stalker == 1 and dist > 0.62) or (zealot == 1 and dist > 0.24) or (colossus == 1 and dist > 0.75)), approach, 0)"
+      ],
+      "gate": "foes > 0 and not (lead == 1 and t < 15 and ecol == 0 and x > 0.12 and (friends <= 1 or ax < -0.30))",
+      "name": "focus_fire",
+      "purpose": "Concentrate team fire on weakest shared enemy target and close into weapon range.",
+      "reward": "where(atk == 1, 0.55 * (1 - min(2, 2 * max(0, (th + ts) - weak))) + 0.1 * focus, where(shoot == 0 and ((stalker == 1 and dist > 0.62) or (zealot == 1 and dist > 0.24) or (colossus == 1 and dist > 0.75)), 0.6 * approach - where(a == 1, 0.2, 0), where(hp + shield >= 0.45, -0.2, 0)))"
+    }
+  ],
+  "prediction": "Retreating isolated lead units west while driving rear units east will double closing speed, boosting fwd_link_alive and w2_reach_4p across far and near; focus_fire will cut first-kill tick and expose Wave-2 Colossus/survivability bottlenecks for Round 2."
+}

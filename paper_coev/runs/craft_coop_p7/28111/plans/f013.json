@@ -1,0 +1,104 @@
+{
+  "diagnosis": "Greedy wins rose 158\u2192574\u2192754. All 1024 miners upgraded and 1009 delivered iron, making wood allocation the main remaining bottleneck. All 150 simultaneous donations lost. Warrior_yield succeeded 0/150 times, so intervene before both harvest. Traces 442 and 21 show either sole donor works. Trace 647 repeatedly walks into a station despite having both materials. Preserve successful transfers and mining while improving approach geometry.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*(df==1 and faceL==faceF))*(1-2*(a==0 or a==7))",
+        "(2*(a==5)-1)*faceL*(1-2*faceF)",
+        "(df==1 and faceL==faceF)*((a==7)-(a==5))",
+        "(df==1 and faceL==faceF)*(a==0)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and not reserve and not wood and not cut and not fc and fReady and dl==1",
+      "name": "harvest_spacing",
+      "purpose": "Teach the warrior to stagger coincident harvests, letting the forager donate while the warrior cuts one tick later.",
+      "reward": "where(n_cut and n_fc,-2,where(faceL and n_fc and n_faceL,1,0))",
+      "success": "faceL and faceF and n_fc and not n_cut and n_faceL"
+    },
+    {
+      "features": [
+        "2*((lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown))))-1",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==2)-(a==1))*sign(tx+ux)* (lx==0)+((a==4)-(a==3))*sign(ty+uy)*(ly==0)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not (wood and (mw or pick)) and dl>1 and ((lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))",
+      "name": "timber_detour",
+      "purpose": "Learn an open lateral step when the direct tree approach is blocked by a wall or station.",
+      "reward": "0",
+      "success": "n_lx!=0 and n_ly!=0 and n_dl==dl+1"
+    },
+    {
+      "features": [
+        "where(ty==uy,abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1),abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1))",
+        "where(ty==uy,((a==2)-(a==1))*sign(tx+ux)*(tx*ux>0),((a==4)-(a==3))*sign(ty+uy)*(ty*uy>0))",
+        "(ty==uy and abs(ty)==1 and (a==1 or a==2)) or (tx==ux and abs(tx)==1 and (a==3 or a==4))",
+        "(ty==uy and ty==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==ux and tx==0 and ((a==1 and not wleft) or (a==2 and not wright)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick))) and (ty==uy or tx==ux)",
+      "name": "forge_lane",
+      "purpose": "Learn the perpendicular offset of a usable forge tile, including approaches from directly behind either station.",
+      "reward": "(ty==0 and uy==0)+(tx==0 and ux==0)-(n_ty==0 and n_uy==0)-(n_tx==0 and n_ux==0)",
+      "success": "((ty==0 and uy==0) or (tx==0 and ux==0)) and ((n_ty==n_uy and abs(n_ty)==1) or (n_tx==n_ux and abs(n_tx)==1))"
+    }
+  ],
+  "prediction": "With both interventions I predict at least 820/1024 greedy swords on fresh comparable layouts and fewer than 70 double donations. Delaying harvest when the forager cannot promptly supply the miner could instead cost the final forge tick.",
+  "priority": [
+    {
+      "score": "where(a==0 or a==7,1.25,-1.25)",
+      "when": "role==0 and reqM and not mw and not pick and not reserve and not wood and not cut and not fc and fReady and dl==1 and df==1 and faceL==faceF"
+    },
+    {
+      "score": "where(a==10,-1.25,1.25)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw and fReady"
+    },
+    {
+      "score": "where(a==10,1.25,-1.25)",
+      "when": "role==1 and fw and reqM and not mw and not pick and wood"
+    },
+    {
+      "score": "1.25*((ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))))",
+      "when": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick)))"
+    },
+    {
+      "score": "-1.25*(a>=1 and a<=4 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy) or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)))",
+      "when": "role==0 and not win and (not near or (not cut and not reserve))"
+    },
+    {
+      "score": "1.1*(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or (fReady and faceF and not fc))"
+    },
+    {
+      "score": "1.1*(a==7)",
+      "when": "role==0 and not iron and not reqI and (wood or (reqW and fw)) and (mi or (pick and dm<=2))"
+    },
+    {
+      "score": "-1.2*(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)",
+      "when": "role==2 and slowM and bench and reqM and not mw and not pick and (wood or fw)"
+    },
+    {
+      "score": "1.2*((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+      "when": "role==2 and slowM and bench and reqM and not mw and not pick and dm==1 and not faceM"
+    }
+  ],
+  "route": [
+    {
+      "name": "warrior_timber",
+      "scale": "where(reqM and not mw and not pick and not wood and not fc and fReady and dl==1 and df==1 and faceL==faceF,0,1)"
+    },
+    {
+      "name": "single_donor",
+      "scale": "where(role==0 and fw and fReady,0,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(not near and ((ty==0 and uy==0) or (tx==0 and ux==0)),0.25,1)"
+    },
+    {
+      "name": "forge_sides",
+      "scale": "where((ty==0 and uy==0) or (tx==0 and ux==0),1.7,1)"
+    },
+    {
+      "name": "warrior_clearance",
+      "scale": "where(abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1,1.8,1)"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy delivered 918 irons but forged 340 swords. Trace 278 parks successfully, 364 oscillates with materials, 752 repeatedly hits obstacles and exploring 834 loses the upgrade after leaving the bench. Earlier routing and supplier coordination may now expose opportunities to collect iron during forager delays. The risk is replacing a wood request just as supply becomes available. Retain supplier priority and protect productive detours from reversal incentives.",
+  "invent": [
+    {
+      "features": [
+        "2*where(where(role==0,lx,where(role==1,fx,mx))==0,a==1 or a==2,a==3 or a==4)-1",
+        "role==0 and (((a==2)-(a==1))*(tx+ux)+((a==4)-(a==3))*(ty+uy)>0)"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl>1 and (lx==0 or ly==0) and (where(lx==0,where(ly<0,wup,wdown),where(lx<0,wleft,wright)) or (ty==sign(ly) and tx==sign(lx)) or (uy==sign(ly) and ux==sign(lx)))) or (role==1 and fReady and not fc and df>1 and (fx==0 or fy==0) and where(fx==0,where(fy<0,fup,fdown),where(fx<0,fleft,fright))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and (mx==0 or my==0) and (where(mx==0,where(my<0,mup,mdown),where(mx<0,mleft,mright)) or (by==sign(my) and bx==sign(mx))))",
+      "name": "resource_bypass",
+      "purpose": "Step sideways around an obstacle directly between a player and its harvest target. Prefer the forge side for the warrior.",
+      "reward": "2*where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))-1",
+      "success": "where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "not near and a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)) and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "near and a==0 and ((wood and reqI and not iron) or (not wood and reqW and not fw and not mi))",
+        "near and wood and iron and a==9"
+      ],
+      "gate": "role==0 and not win and (cut or reserve) and (mw or pick) and dt<=1",
+      "name": "forge_finish",
+      "purpose": "Recognize a legal final approach to both stations and hold position through pending deliveries.",
+      "reward": "n_win-(near and not n_near)-(wood and reqI and not n_iron and n_reqW)",
+      "success": "(not near and n_near) or n_win"
+    },
+    {
+      "features": [
+        "2*(a==where(reqI,6,7))-1",
+        "reqI and a==6"
+      ],
+      "gate": "role==0 and not win and mi and not wood and not iron and (cut or reserve) and ((reqW and not fc and not faceF and (near or t>=12)) or (reqI and (fw or not fc)))",
+      "name": "iron_first",
+      "purpose": "Collect available iron while the forager still needs multiple actions. Restore the wood request concurrently with iron delivery.",
+      "reward": "where(reqI,where(a==6,2*n_iron-1,0),n_reqI-1)",
+      "success": "n_iron and n_reqW"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "not mw and not reqM and a==6",
+        "a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1"
+      ],
+      "gate": "role==2 and not pick and not bench",
+      "name": "bench_recovery",
+      "purpose": "Recover upgrade access when pre-positioning takes the miner outside bench range.",
+      "reward": "where(not mw and not reqM,n_reqM-1,min(0,db-n_db-1))",
+      "success": "n_bench"
+    }
+  ],
+  "prediction": "After round 3, greedy play on 1024 fresh layouts with the warm-start capability mix will convert at least 60% of iron deliveries into swords by tick 17, versus 340/918 at warm start.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not cut and not reserve and not (wood and reqM and not fw)) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM)))",
+      "name": "harvest_alignment",
+      "reward": "where(role==0,dl-n_dl+n_faceL-faceL+2*n_cut,where(role==1,df-n_df+n_faceF-faceF+2*n_fc,dm-n_dm+n_faceM-faceM+2*n_mi))-(((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and where(role==0,n_dl>1,where(role==1,n_df>1,n_dm>1)))"
+    }
+  ]
+}

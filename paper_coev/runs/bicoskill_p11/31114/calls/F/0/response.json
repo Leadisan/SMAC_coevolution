@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "3*(dy*ex-dx*ey)*sign(ax*ey-ay*ex)",
+        "-3*(dx*ax+dy*ay)*(backup >= 2)",
+        "dx*(prev == 4)-dx*(prev == 5)+dy*(prev == 2)-dy*(prev == 3)",
+        "3*(dx*ex+dy*ey)*(dist < 0.40)"
+      ],
+      "gate": "zealot and shoot == 0 and foes > 0 and backup >= 1 and dist <= 0.70 and t < 25 and (lead == 0 or t >= 9)",
+      "name": "OpenShoulder",
+      "purpose": "As Stalkers open fire, crowded Zealots approach along the less occupied shoulder. Expect more Zealots in attack range within two ticks.",
+      "reward": "where(dx*ex+dy*ey <= 0,-0.10,where(dx*ex+dy*ey >= 0.5*dist and (dy*ex-dx*ey)*sign(ax*ey-ay*ex) >= 0.2*dist and (backup >= 2 or ax*ex+ay*ey > 0),0.08,0))",
+      "success": "dx*ex+dy*ey >= 0.5*dist and (dy*ex-dx*ey)*sign(ax*ey-ay*ex) >= 0.2*dist"
+    },
+    {
+      "features": [
+        "atk*(beside == 1)",
+        "atk*(beside >= 2)",
+        "repeat*(allygap > 0.32)",
+        "atk*(beside == 1 and ts <= 0.05)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot >= 2 and friends >= 2 and foes >= 3 and t < 26 and (lead == 0 or t >= 9)",
+      "name": "DuelRelay",
+      "purpose": "After opening fire, Stalkers redirect follow-up shots toward a wounded opponent beside one ally. Expect shorter intervals from rear arrival to first kill.",
+      "reward": "where(atk and beside == 1 and th+ts <= 0.65,0.08,where(weak <= 0.65 and (not atk or (support == 0 and th+ts > 0.65)),-0.08,0))",
+      "success": "atk and repeat == 0 and beside == 1 and th+ts <= 0.65"
+    },
+    {
+      "features": [
+        "2*(dx*ex+dy*ey)*(ax*ex+ay*ey > 0)",
+        "3*(dx*ax+dy*ay)*(foes >= 3)",
+        "repeat*(ax*ex+ay*ey <= 0)",
+        "atk*(ts == 0)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot == 1 and foes >= 2 and backup >= 1 and dist >= 0.46 and weak > 0.65 and t < 24 and (lead == 0 or t >= 9)",
+      "name": "RangeGain",
+      "purpose": "After firing at their sole reachable opponent, supported Stalkers advance behind allies toward additional enemies. Expect more legal targets next tick.",
+      "reward": "where(dx*ex+dy*ey >= 0.7*dist,where(dx*ax+dy*ay > 0,0.07,-0.07),where(atk,0,-0.04))",
+      "success": "dx*ex+dy*ey >= 0.7*dist and dx*ax+dy*ay > 0"
+    }
+  ],
+  "counterexample": "Intact first-kill starts were 2/16 far versus 14/16 near. Detours could waste clear approaches, divided fire could delay kills, and advancing could expose Stalkers. Compare paired fresh-layout wins across strata against redeployment-only PPO.",
+  "dependency": "Removing FirstVolley (1 flip/361 ticks) left wins 19/32, intact rear 32/32 and intact first-kill starts 16/32 unchanged. Sharing rose 29\u219230. Expect similar opportunities without it. Shared PPO confounds round comparisons.",
+  "deploy": {
+    "gate": "stalker and friends > 0 and shoot > 0 and dist >= 0.36 and t < 19 and (lead == 0 or t >= 9) and (shoot < 3 or pressure == 0)",
+    "name": "FirstVolley",
+    "reason": "Preserve uncontested openings. Suppress crowded interference where the lone flip displaced firing in layout 3. Some useful immediate attacks could be lost.",
+    "scale": "where(shoot == 2 and pressure > 0,0.65,1)"
+  },
+  "diagnosis": "All 32 reached rear intact both rounds, with zero earlier kills. Sharing rose 27\u219229 and intact first-kill starts 14\u219216, yet wins fell 22\u219219 (SN 8\u21927, SF 5\u21923, ZN 6\u21926, ZF 3\u21923). Suspect melee congestion."
+}

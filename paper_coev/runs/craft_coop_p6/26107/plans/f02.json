@@ -1,0 +1,78 @@
+{
+  "diagnosis": "Warm-start greedy upgrades reached 1006/1024, mining 479 and swords 139. All 139 timely material-ready forge arrivals succeeded. Trace 951 stalls returning, 872 stalls approaching the tree, and 509 duplicates wood delivery. Round 1 may have improved allocation and pursuit, opening opportunities to position before upgrade, detour around obstructions and request iron during replenishment. No intervening outcomes are available. The main risk is replacing a wood request before the forager sends.",
+  "invent": [
+    {
+      "features": [
+        "2*(((a==1 and bx<=0 and mx<0 and not mleft) or (a==2 and bx>=0 and mx>0 and not mright) or (a==3 and by<=0 and my<0 and not mup) or (a==4 and by>=0 and my>0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "a==0",
+        "faceM and a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Approach iron inside bench range while awaiting wood, saving scarce upgraded movement ticks on slow miners.",
+      "reward": "where(n_bench,where(slowM,7e-1,4e-1)*(dm-n_dm)+2e-1*(n_faceM-faceM),-1)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "((a==1 or a==2) and mx==0) or ((a==3 or a==4) and my==0)",
+        "a>=1 and a<=4 and a==prev",
+        "a==1 or a==3"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1 and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown) or (abs(bx)+abs(by)==1 and bx*mx+by*my>0))",
+      "name": "iron_detour",
+      "purpose": "Escape blocked pursuit by taking an open perpendicular step and continuing along the obstruction.",
+      "reward": "-6e-1*(n_my==my and n_mx==mx)",
+      "success": "n_my!=my or n_mx!=mx"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)) and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3)))-1",
+        "(a==1 or a==2) and ((min(ty,uy)< -1 and wup) or (max(ty,uy)>1 and wdown))",
+        "(a==3 or a==4) and ((min(tx,ux)< -1 and wleft) or (max(tx,ux)>1 and wright))",
+        "a>=1 and a<=4 and a==prev"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick))) and not (wood and reqM and not mw and not pick)",
+      "name": "forge_detour",
+      "purpose": "Choose traversable routes to both stations, including around an uncut tree when reserve permits skipping harvest.",
+      "reward": "-4e-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_dt<dt"
+    },
+    {
+      "features": [
+        "where(role==0,a==7,a==8)"
+      ],
+      "gate": "(role==0 or role==1) and reqW and fw and not wood and not iron and (mw or pick) and (mi or (pick and dm<=3) or t>=7)",
+      "name": "handoff_request",
+      "purpose": "Use the transfer-before-request ordering to ask for iron on the same tick that replacement wood arrives.",
+      "reward": "where(n_wood and not n_fw,4e-1+5e-1*n_reqI,where(not n_reqW,-8e-1,0))",
+      "success": "n_wood and not n_fw and n_reqI"
+    },
+    {
+      "features": [
+        "2*where(faceF,a==5,(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown))-1",
+        "df==1 and not faceF and ((a==1 and fx==-1) or (a==2 and fx==1) or (a==3 and fy==-1) or (a==4 and fy==1))",
+        "faceF and a==5"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_route",
+      "purpose": "Make the first available forager moves count after a delayed start and turn toward the tree before harvesting.",
+      "reward": "where(n_fc,6e-1,2e-1*(df-n_df)+2e-1*(n_faceF-faceF))",
+      "success": "n_fc and not fc"
+    }
+  ],
+  "prediction": "After round 2, at least 300 of 1024 fresh greedy plays under the warm-start capability mix will forge by t=17.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick and (not bench or not reqM or mw)",
+      "name": "bench_start",
+      "reward": "where(n_pick,1,4e-1*(db-n_db)-3e-1*(mw and bench))"
+    },
+    {
+      "gate": "role==0 and not win and ((not wood and (cut or reserve) and (fw or not fc)) or (wood and not iron and (pick or mi))) and not (reqW and fw and not wood and not iron and (mw or pick) and (mi or (pick and dm<=3) or t>=7))",
+      "name": "request_timing",
+      "reward": "-4e-1*where(wood,(mi or dm<=3 or t>=7) and not n_reqI and not n_iron,not n_reqW and not n_wood)"
+    }
+  ]
+}

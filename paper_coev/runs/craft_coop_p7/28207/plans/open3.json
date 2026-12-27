@@ -1,0 +1,96 @@
+{
+  "diagnosis": "Warm greedy delivered iron 894 times but forged only 258. All 258 timely arrivals with materials succeeded. Traces 257 and 493 stall outside the forge, while 151 and 158 convert coordinated donations and returns. Double supply lost all 110 overlaps. No later measurements exist. I expect earlier arbitration and tree learning to expose more forge travel and miner staging opportunities. SlowM makes a productive move immediately before a cooldown more valuable than an immediate upgrade.",
+  "invent": [
+    {
+      "features": [
+        "(tx==ux and abs(tx)==1 and ((a==4)-(a==3))*(ty+uy)>0) or (ty==uy and abs(ty)==1 and ((a==2)-(a==1))*(tx+ux)>0)",
+        "(tx==ux and abs(tx)==2 and ((a==2)-(a==1))*tx>0) or (ty==uy and abs(ty)==2 and ((a==4)-(a==3))*ty>0)",
+        "a==prev and ((tx==ux and tx==0 and (a==1 or a==2)) or (ty==uy and ty==0 and (a==3 or a==4)))",
+        "a==0 and wood and iron",
+        "not cut and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_lane",
+      "purpose": "Enter and follow a usable side of the station pair, avoiding stalls after delivery and collisions with an uncut reserve tree.",
+      "reward": "0-(a==0 and wood and iron)",
+      "success": "n_dt<dt and ((n_tx==n_ux and abs(n_tx)==1) or (n_ty==n_uy and abs(n_ty)==1))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0",
+        "dm==1 and a>=1 and a<=4 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "a==11"
+      ],
+      "gate": "role==2 and slowM and bench and mw and not pick and not faceM and (t==1 or t==4 or t==7 or t==10 or t==13)",
+      "name": "cooldown_upgrade",
+      "purpose": "Spend the last unrestricted move approaching or facing ore within bench range, then upgrade during the impending movement cooldown.",
+      "reward": "where(n_pick,0,where(n_bench and (n_dm<dm or n_faceM),1,-1))",
+      "success": "not n_pick and n_bench and (n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 400 greedy swords per 1024 comparable fresh layouts after practice. Regression is plausible if stronger forge positioning obstructs wall detours or deferred upgrades fail to preserve bench access.",
+  "priority": [
+    {
+      "score": "(a==10)*where(fw,-2,where(fReady and faceF and not fc and not slowM and not reserve,-1,1))",
+      "when": "role==0 and reqM and wood and not mw and not pick"
+    },
+    {
+      "score": "2*((a==10)-(a==8))",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and not win and (wood or (fc and not fw) or (not cut and not reserve))"
+    },
+    {
+      "score": "where(reqW and fw and not iron,2*(a==7),where(reqI and mi,2*(a==6),(a==6)-(a==7)))",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (wood or (not cut and not reserve)) and (mi or (pick and (dm<=4 or near)))"
+    },
+    {
+      "score": "((a==1 or a==2) and tx==0 and ux==0)+((a==3 or a==4) and ty==0 and uy==0)-2*(a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3))))",
+      "when": "role==0 and not near and (cut or reserve or (wood and (mw or pick)))"
+    },
+    {
+      "score": "-2*(a==0)",
+      "when": "role==0 and wood and iron and not near and not win"
+    },
+    {
+      "score": "where(slowM and not faceM and (t==1 or t==4 or t==7 or t==10 or t==13),a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0,2*(a==11))",
+      "when": "role==2 and bench and not pick and mw"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and (abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1))",
+      "when": "role==2 and bench and not pick"
+    },
+    {
+      "score": "-2*((a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown))))",
+      "when": "not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "forge_approach",
+      "scale": "where(a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3))),0,where(wood and iron,2,1))"
+    },
+    {
+      "name": "forge_hold",
+      "scale": "where(a==0 and ((mi and not iron and not reqI) or (fw and not wood and not reqW)),0,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,0,1)"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where(slowM and bench and reqM and not mw and a>=1 and a<=4,2,1)"
+    },
+    {
+      "name": "resource_detour",
+      "scale": "where(a>=1 and a<=4,2,1)"
+    }
+  ]
+}

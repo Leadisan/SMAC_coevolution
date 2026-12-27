@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Greedy mining rose from 862 to 978, and all 767 timely forge opportunities converted. Of 257 losses, 156 involved duplicate wood supply, including 112 and 811. The previous tie convention has not resolved this. Trace 737 succeeds with staggered harvests, and 622 of 670 forager-to-warrior routes win. Reverse the tie priority and preserve that replacement route. Traces 86, 696 and 133 also expose persistent straight-line wall collisions. Earlier miner detours could save cooldown ticks. Capability shifts remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1 and wood,1-2*(a==10),2*(a==10)-1)",
+        "role==1 and wood and a==0",
+        "role==0 and fw and a==10"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==1 and fw) or (role==0 and wood and fw))",
+      "name": "warrior_priority",
+      "purpose": "Give the warrior priority when both hold wood. Let the forager retain replacement wood while preserving immediate solo supply.",
+      "reward": "where(role==1 and wood,where(a==10,0-1,n_mwQty==1),where(a==10,n_mwQty==1,0-1))",
+      "success": "wood and fw and n_mwQty==1 and (n_fw or n_wood)"
+    },
+    {
+      "features": [
+        "2*(a==0)-1",
+        "a==5",
+        "(a==2 and fx>0) or (a==1 and fx<0) or (a==4 and fy>0) or (a==3 and fy<0)"
+      ],
+      "gate": "role==1 and fReady and not fc and not cut and not wood and not mw and not pick and df==1 and dl==1 and faceF==faceL",
+      "name": "stagger_harvest",
+      "purpose": "When both trees are equally close to harvest, let the warrior finish first so the forager can harvest during the warrior's transfer.",
+      "reward": "where(n_cut or (not faceL and n_faceL),2*(a==0)-1,0)",
+      "success": "a==0 and not n_fc and (n_cut or (not faceL and n_faceL))"
+    },
+    {
+      "features": [
+        "where(where(role==0,lx,mx)==0,((a==1 and not where(role==0,wleft,mleft)) or (a==2 and not where(role==0,wright,mright)))-(a==3 or a==4),((a==3 and not where(role==0,wup,mup)) or (a==4 and not where(role==0,wdown,mdown)))-(a==1 or a==2))",
+        "a==prev and a>=1 and a<=4",
+        "where(where(role==0,lx,mx)==0,(a==1)-(a==2),(a==3)-(a==4))",
+        "role==2 and not pick and a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1"
+      ],
+      "gate": "(role==0 and not cut and not reserve and dl>1 and ((lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright))))) or (role==2 and not mi and not iron and ((pick and mMove) or (not pick and bench and reqM and not mw)) and dm>1 and ((mx==0 and ((my<0 and mup) or (my>0 and mdown))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright)))))",
+      "name": "aligned_wall_detour",
+      "purpose": "Break repeated collisions when a wall lies directly along the harvest axis. Start miner detours within bench range before cooldowns begin.",
+      "reward": "0",
+      "success": "where(role==0,n_ly!=ly or n_lx!=lx,(pick or n_bench) and (n_my!=my or n_mx!=mx))"
+    }
+  ],
+  "prediction": "Round 3 greedy play will exceed 820 swords per 1024 comparable fresh layouts. Staggering should preserve forge wood, with the risk that the forager waits while the warrior delays harvesting.",
+  "revise": [
+    {
+      "gate": "0",
+      "name": "yield_to_forager",
+      "reward": "0"
+    },
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "n_mwQty==1"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc and not (not cut and not wood and not mw and not pick and df==1 and dl==1 and faceF==faceL))",
+      "name": "tree_approach",
+      "reward": "where(role==0,n_cut,n_fc)"
+    },
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "reward": "where(n_bench,dm-n_dm+2*(((mx==0 and ((my<0 and mup) or (my>0 and mdown))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright))))-((n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown))) or (n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright))))),0-1)"
+    }
+  ]
+}

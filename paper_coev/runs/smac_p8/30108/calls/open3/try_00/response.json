@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Evidence packet is at latest_measured_round=0 (no skill_profiles or skill_loo near-vs-far LOO deltas are reported yet), so diagnosis combines Round 0 greedy dev results (8/32 wins: 8/16 near, 0/16 far) with a structural audit of the 6 existing library skills and standing_tactics ahead of final Round 3. Round 0 fails on far strata (stalker_far 0/8, 7/8 lead_dead_by_12, mean_first_kill_tick 28.5, rear Zealots walking west at t=0; zealot_far 0/8, mean_lead_hp_at_link 0.309 as lead charges east 1v2, plus ranged-vs-melee split fire at t=16-20) and drops half of near strata (4/8 each) due to Stalkers walking east into enemy melee while in shoot range (act=4 at t=6-28) and split fire delaying first kills. Structural audit exposes four critical flaws in standing_tactics/library: (1) DEAD stalker_kite gate and DEAD priority[0]: Round 0 traces confirm SMACv2 keeps shoot>0 whenever an enemy is within Stalker shoot range (dist<=0.667) regardless of weapon cooldown, so `stalker==1 and shoot==0 and dist<=0.67` (and `dist<0.5` in priority[0]) virtually never activates\u2014revising stalker_kite to fire on cooldown steps (`prev>=6`) or low-shield close threats (`shield<0.2 and dist<0.38`) inside `dist<=0.48` (where a 0.083-sight kite step still stays inside 0.667 shoot range) revives Stalker stutter-kiting with zero range-drop DPS loss. (2) Diagonal vertical-offset gap in vanguard_pullback: gating only on `ax<-0.58` turns pullback off prematurely when `friends>=2` and `ax` is -0.35..-0.58 but `abs(ay)>0.48` (Euclidean gap still >5.5-7 tiles in high-offset far layouts). (3) Gate misalignments: assist_focus still uses the stale Round 1 vanguard clause (`friends<3 and ax<-0.4`); rear_rally leaves linked lead stalled if `foes==0` before t=12, has an unnecessary `dist>0.1` Zealot dead zone, and uses `0.08/0.4` instead of wounded_peel's `0.1/0.5`. (4) Routing conflict: full-strength focus_fire (1.15) and assist_focus (1.0) suppress stalker_kite on cooldown steps and wounded_peel on low-HP retreats; scaling them down (0.45/0.55) when `weak>=0.25` lets Stalkers kite and wounded units peel while preserving full 1.25 execute focus whenever `weak<0.25`. No new skills are invented (invent=[]) because the 6 existing skills already cover all observable tactical degrees of freedom and rescuing stalker_kite + aligning T maximizes Round 3 PPO efficiency without uninitialized skill noise.",
+  "invent": [],
+  "prediction": "In Round 3 dev evaluation (32 greedy games), total win rate increases from 8/32 (25%) to >=20/32 (>=62.5%): far strata jump from 0/16 to >=8/16 (stalker_far >=4/8, zealot_far >=4/8) and near strata improve from 8/16 to >=11/16 (stalker_near >=5/8, zealot_near >=6/8). Specifically: stalker_far lead_dead_by_12 drops from 7/8 to <=2/8 with mean_lead_hp_at_link >=0.70 (vs 0.493); zealot_far mean_lead_hp_at_link rises from 0.309 to >=0.65; mean_first_kill_tick drops to <=16 in stalker_far (vs 28.5) and <=15 in zealot_far (vs 20.88) with mean_alive_at_first_kill >=4.2 across all strata; and revived stalker_kite records >150 active steps with non-negative LOO delta_total while eliminating mid-fight Stalker east-walking (act=4) when dist<=0.46.",
+  "priority": [
+    {
+      "score": "0.32 * (-(dx * ex + dy * ey))",
+      "when": "stalker == 1 and foes > 0 and dist <= 0.46 and weak >= 0.25 and (prev >= 6 or (shield < 0.2 and dist < 0.38)) and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.58 or (friends == 1 and ax < -0.45) or (ax < -0.35 and abs(ay) > 0.48)))"
+    },
+    {
+      "score": "0.25 * atk * (th + ts <= weak + 0.03) + 0.15 * atk * max(0, 1 - abs(tx - ax) - abs(ty - ay))",
+      "when": "shoot > 1 and friends > 0 and not (stalker == 1 and prev >= 6 and dist <= 0.46 and weak >= 0.25) and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.58 or (friends == 1 and ax < -0.45) or (ax < -0.35 and abs(ay) > 0.48)))"
+    },
+    {
+      "score": "0.25 * dx + 0.15 * where(friends > 0 and ax > 0.12, dy * sign(ay) * (abs(ay) > 0.15), 0)",
+      "when": "lead == 0 and foes == 0 and shoot == 0 and t < 8"
+    },
+    {
+      "score": "0.25 * (-dx) + 0.1 * dy * sign(0.5 - y) * (abs(0.5 - y) > 0.15)",
+      "when": "lead == 1 and t < 8 and x > 0.28 and friends == 0"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.58 or (friends == 1 and ax < -0.45) or (ax < -0.35 and abs(ay) > 0.48))",
+      "name": "vanguard_pullback"
+    },
+    {
+      "gate": "shoot == 0 and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.58 or (friends == 1 and ax < -0.45) or (ax < -0.35 and abs(ay) > 0.48))) and (foes == 0 or (stalker == 1 and dist > 0.67) or (zealot == 1 and not (shield < 0.1 and hp < 0.5 and friends >= 2 and dist < 0.28)))",
+      "name": "rear_rally"
+    },
+    {
+      "gate": "shoot > 0 and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.58 or (friends == 1 and ax < -0.45) or (ax < -0.35 and abs(ay) > 0.48)))",
+      "name": "focus_fire"
+    },
+    {
+      "gate": "stalker == 1 and foes > 0 and dist <= 0.48 and (shoot == 0 or prev >= 6 or (shield < 0.2 and dist < 0.38)) and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.58 or (friends == 1 and ax < -0.45) or (ax < -0.35 and abs(ay) > 0.48)))",
+      "name": "stalker_kite"
+    },
+    {
+      "gate": "shoot > 1 and friends > 0 and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.58 or (friends == 1 and ax < -0.45) or (ax < -0.35 and abs(ay) > 0.48)))",
+      "name": "assist_focus"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_pullback",
+      "scale": "where(friends == 0 or ax < -0.65, 1.3, 0.8)"
+    },
+    {
+      "name": "rear_rally",
+      "scale": "where(foes == 0, 1.3, 1.0)"
+    },
+    {
+      "name": "focus_fire",
+      "scale": "where(weak < 0.25, 1.25, where(stalker == 1 and prev >= 6 and dist <= 0.46, 0.45, where(shield < 0.1 and hp < 0.5 and friends >= 2 and ((stalker == 1 and dist < 0.48) or (zealot == 1 and dist < 0.28)), 0.55, where(friends >= 2, 1.15, 1.0))))"
+    },
+    {
+      "name": "stalker_kite",
+      "scale": "where(shield < 0.25 or dist < 0.36, 1.25, 0.9)"
+    },
+    {
+      "name": "assist_focus",
+      "scale": "where(weak < 0.25, 1.15, where(stalker == 1 and prev >= 6 and dist <= 0.46, 0.45, where(shield < 0.1 and hp < 0.5 and friends >= 2 and ((stalker == 1 and dist < 0.48) or (zealot == 1 and dist < 0.28)), 0.55, 1.0)))"
+    },
+    {
+      "name": "wounded_peel",
+      "scale": "where(weak < 0.25, 0.5, 1.1)"
+    }
+  ]
+}

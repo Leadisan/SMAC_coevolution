@@ -1,0 +1,68 @@
+{
+  "diagnosis": "Round 1 is the latest measurement. Mining reached 931/1024, exposing 271 failures after delivery. All 156 double donations lost. Trace 477 shows successful replacement, 265 oscillates with both materials and 505 stalls against a wall. Round 2 may have reduced duplicate supply and blocked moves. Preserve its routing convention. Exploit spare bench time before slow mining, approach the forge from a usable flank and accept early iron during forager delays. Premature request switching could delay replacement wood.",
+  "invent": [
+    {
+      "features": [
+        "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "faceM and a==0",
+        "slowM and a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_alignment",
+      "purpose": "Use waiting ticks to approach and face the deposit without losing upgrade access, saving scarce post-upgrade moves.",
+      "reward": "where(n_bench,n_faceM-faceM,0)",
+      "success": "n_bench and n_faceM and not faceM"
+    },
+    {
+      "features": [
+        "(bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)) and ((a==1 and -mx>abs(my) and not mleft) or (a==2 and mx>abs(my) and not mright) or (a==3 and -my>abs(mx) and not mup) or (a==4 and my>abs(mx) and not mdown))",
+        "my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (bx==sign(mx) and by==0)) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "mx==0 and ((my<0 and mup) or (my>0 and mdown) or (by==sign(my) and bx==0)) and ((a==1 and not mleft) or (a==2 and not mright))"
+      ],
+      "gate": "role==2 and pick and mMove and dm>1 and not mi and not iron and not win",
+      "name": "ore_detour",
+      "purpose": "Prefer the longer open axis and sidestep a direct obstruction before returning toward iron.",
+      "reward": "0",
+      "success": "mx*my==0 and n_mx*n_my!=0 and n_dm>dm"
+    },
+    {
+      "features": [
+        "(ty==uy)*(abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1))+(tx==ux)*(abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1))",
+        "(a==1 and not wleft and -tx-ux>max(2,abs(ty+uy))) or (a==2 and not wright and tx+ux>max(2,abs(ty+uy))) or (a==3 and not wup and -ty-uy>max(2,abs(tx+ux))) or (a==4 and not wdown and ty+uy>max(2,abs(tx+ux)))",
+        "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve) and not (wood and reqM and not mw and not pick)",
+      "name": "station_flank",
+      "purpose": "Approach the free tiles beside both stations and avoid repeatedly crossing their occupied line.",
+      "reward": "((ty==0 and uy==0) or (tx==0 and ux==0))-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "where(reqI,2*(a==6)-1,2*(a==7)-1)",
+        "mi and a==7",
+        "reqI and a==6",
+        "slowF and a==7"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (cut or reserve) and (fw or not fc) and ((reqI and mi) or (not reqI and not fw and (mi or (pick and faceM and (not fReady or df>=2)))))",
+      "name": "iron_first",
+      "purpose": "Collect available iron while replacement wood is delayed, then request wood on the iron transfer tick.",
+      "reward": "where(reqI,where(a==6,2*(n_iron and n_reqW)-1,0),2*n_reqI-1)",
+      "success": "not iron and n_iron and n_reqW"
+    }
+  ],
+  "prediction": "After round 3, greedy play will forge at least 780 swords in 1024 fresh layouts from the round 1 evaluation distribution.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_approach",
+      "reward": "where(n_mi or (n_faceM and not faceM),1,where(n_dm==dm,-1,dm-n_dm+2*(mx*my==0 and n_mx*n_my!=0 and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown) or (bx==sign(mx) and by==sign(my))))-2*(n_mx*n_my==0 and mx*my!=0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright) or (n_my<0 and n_mup) or (n_my>0 and n_mdown) or (n_bx==sign(n_mx) and n_by==sign(n_my))))))"
+    },
+    {
+      "gate": "role==0 and not win and (mw or pick) and (cut or reserve) and ((not wood and (fw or not fc) and not reqW and not (not iron and ((mi and (reqI or not fw)) or (pick and faceM and not fw and (not fReady or df>=2))))) or (wood and not iron and not reqI and (mi or (pick and dm<=5))))",
+      "name": "request_sequence",
+      "reward": "2*where(wood,n_reqI,n_reqW)-1"
+    }
+  ]
+}

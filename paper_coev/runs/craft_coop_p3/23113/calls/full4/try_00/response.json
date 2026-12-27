@@ -1,0 +1,30 @@
+{
+  "diagnosis": "Greedy won 1003/1024. All 21 failures obtained both materials, but nine did so too late and 12 never reached the table. In 617 the warrior repeatedly pushed right into its standing tree despite holding wood. Take an open step around it immediately. In 297 and 621 request the supplier harvesting on tick seven, then switch during delivery as in successful trace 857. Reuse learned request weights for that timing and train obstacle avoidance across ordinary walks. New coefficients start at zero.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (not cut and dl==1 and a==where(lx<0,1,where(lx>0,2,where(ly<0,3,4)))),-1,(a==1 and tx<0) or (a==2 and tx>0) or (a==3 and ty<0) or (a==4 and ty>0))",
+        "not cut and dl==1 and a==where(lx<0,1,where(lx>0,2,where(ly<0,3,4)))",
+        "faceL and not cut and a==prev"
+      ],
+      "gate": "role==0 and not win and not near and (wood or cut or dl!=1 or (reqW and fw))",
+      "name": "Walk around the standing tree",
+      "purpose": "Share a preference for open moves toward the table across ordinary approaches and tree detours. Preserve useful local harvesting. Penalize wasted movement without rewarding repeated sidesteps.",
+      "reward": "-0.6*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "not cut and dl==1 and lx*tx+ly*ty>1 and n_dl>1 and n_dt<=dt"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play will reach the table on at least 1018/1024 fresh layouts and craft at least 1010 swords.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (wood and not cut and dl==1 and lx*tx+ly*ty>1) and not (t==6 and not wood and not stone and ((reqW and not fw and not faceF and (ms or faceM)) or (reqS and not ms and not faceM and (fw or faceF) and not faceL)))",
+      "name": "Table positioning",
+      "reward": "-0.5*(near and not n_near)-0.3*((a==6 and reqS and not stone and not ms) or (a==7 and reqW and not wood and not fw))"
+    },
+    {
+      "gate": "role==0 and t<=7 and not win and ((not stone and not reqS and (not reqW or wood or fw or (t==6 and not faceF and (ms or faceM)))) or (not wood and not reqW and not faceL and (not reqS or stone or ms or (t==6 and not faceM and (fw or faceF)))))",
+      "name": "Overlapping requests",
+      "reward": "where((a==6 and n_reqW) or (a==7 and n_reqS),0.35*((reqS and not stone and n_stone) or (reqW and not wood and n_wood))+0.45*(t==6 and not wood and not stone and ((reqW and not fw and not faceF and n_reqS and n_ms) or (reqS and not ms and not faceM and n_reqW and n_fw))),-0.55)"
+    }
+  ]
+}

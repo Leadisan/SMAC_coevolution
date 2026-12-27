@@ -1,0 +1,54 @@
+{
+  "diagnosis": "Greedy wins rose from 395 to 682. All 1024 miners upgraded, opening more opportunities for parallel forge preparation as in 312 and 899. Yet 129 simultaneous donations produced zero wins, including 686. Another 131 episodes stalled after upgrade. Miner 237 repeatedly pushed into a wall, while warriors 23 and 392 pushed into stations. Preserve fast supply and replacement trades. Teach the warrior to yield on ties and both navigators to take clear sideways steps when direct progress is blocked.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,-1,1)",
+        "(a==7)-(a==10)",
+        "(a>=1 and a<=4)-(a==10)",
+        "a==7 and (not slowM or dm<=4)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "retain_forge_wood",
+      "purpose": "Let the ready forager supply the miner on ties. Keep warrior wood and use the saved action for positioning or an iron request. Preserve immediate warrior supply during forager delay.",
+      "reward": "a!=10 and n_mwQty==1 and n_wood",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)),-1,a>=1 and a<=4)",
+        "(mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my))))*(2*((a==1 and not mleft) or (a==2 and not mright))-1)",
+        "(my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx))))*(2*((a==3 and not mup) or (a==4 and not mdown))-1)",
+        "where(abs(mx)>abs(my),sign(mx)*((a==2)-(a==1)),sign(my)*((a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1",
+      "name": "miner_detour",
+      "purpose": "Spend scarce movement ticks bypassing walls and the bench. Continue past an obstruction before returning to the ore line.",
+      "reward": "-1*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "n_dm>dm and ((mx==0 and n_mx!=0) or (my==0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-1,a>=1 and a<=4)",
+        "where(cut or reserve,tx==0 and ux==0,lx==0 and (where(ly>0,wdown,wup) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))))*(2*((a==1 and not wleft) or (a==2 and not wright))-1)",
+        "where(cut or reserve,ty==0 and uy==0,ly==0 and (where(lx>0,wright,wleft) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))))*(2*((a==3 and not wup) or (a==4 and not wdown))-1)",
+        "(cut or reserve) and ((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and max(abs(tx-(a==2)+(a==1)),abs(ty-(a==4)+(a==3)))==1 and max(abs(ux-(a==2)+(a==1)),abs(uy-(a==4)+(a==3)))==1",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))",
+      "name": "warrior_detour",
+      "purpose": "Bypass obstructions on the way to the tree, then step off the station line and recognize an unobstructed final forge approach. Skip the tree route with a reserve.",
+      "reward": "-1*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "where(cut or reserve,n_near,n_faceL)"
+    }
+  ],
+  "prediction": "After three more batches, greedy sword completion will reach at least 760 per 1024 fresh layouts.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM) and not win",
+      "name": "iron_route",
+      "reward": "where(n_mi,1,where(n_dm==dm and not (n_faceM and not faceM),-1,sign(max(abs(mx),abs(my))-max(abs(n_mx),abs(n_my))+n_faceM-faceM)))"
+    }
+  ]
+}

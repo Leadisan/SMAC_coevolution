@@ -1,0 +1,39 @@
+{
+  "diagnosis": "I expect earlier upgrades to expose two remaining opportunities. The miner can shorten the ore route before cooldowns begin while retaining bench access. Earlier delivery also makes warrior positioning more valuable. Warm-start 486 oscillated after receipt, 477 arrived one tick too late, and all 235 timely fully equipped arrivals won. Keep the learned handoffs and mining policy.",
+  "invent": [
+    {
+      "features": [
+        "(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and not pick and not mw and reqM and bench",
+      "name": "C Advance before upgrade",
+      "purpose": "Spend waiting ticks approaching iron inside bench range, especially when later moves will be scarce.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and not near",
+        "(a==1 and max(tx,ux)>=1) or (a==2 and min(tx,ux)<=-1) or (a==3 and max(ty,uy)>=1) or (a==4 and min(ty,uy)<=-1)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==0 and near and wood and reqI and not iron"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "C Forge positioning",
+      "purpose": "Recognize moves entering both station ranges, avoid overshooting an aligned axis and prevent oscillation while awaiting delivery.",
+      "reward": "0",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "On 1024 paired fresh greedy layouts with slowM=1 and balanced slowF and reserve, round 3 will make at least 30 more swords than round 2.",
+  "revise": [
+    {
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "A Forge approach",
+      "reward": "where(n_win,1,where(near,n_near-1,where(n_near,1,dt-n_dt-(a>=1 and a<=4 and tx==n_tx and ty==n_ty))))"
+    }
+  ]
+}

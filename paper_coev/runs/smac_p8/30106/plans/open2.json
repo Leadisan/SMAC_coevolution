@@ -1,0 +1,68 @@
+{
+ "diagnosis": "Only Round 0 baseline metrics are measured (no Round 1 skill_profiles/skill_loo yet), showing 16/32 total wins with massive unit-type and near-vs-far offsets: stalker_near wins 8/8 (mean_lead_hp_at_link 0.971, first kill t=12.5 with 5.0 alive) because the lead Stalker immediately retreats west at t=0..2; stalker_far dips to 7/8 (mean_lead_hp_at_link 0.833, first kill t=18.25 with 4.62 alive) because in the loss trace the far lead Stalker stands and shoots at t=0..6 (x=47->37), linking at 0.575 HP and dying at t=19 before first kill (t=20). By contrast, zealot_near wins only 1/8 (link HP 0.684, lead_dead_by_12=1, 4.25 alive at first kill) and zealot_far wins 0/8 (link HP 0.318, lead_dead_by_12=3, 4.0 alive at first kill, first kill t=20.0): in both Zealot strata, the isolated lead Zealot moves EAST at t=0 (x=46->51..53) into a 1v2 melee trap and bleeds out before rear Zealots—still walking/aligning with shoot==0 through t=9..16—even reach melee, with the >11-tile far gap making survival impossible. Auditing the 3 existing library skills reveals two structural issues: (1) vanguard_regroup's ax < -0.25 and t < 12 threshold stays active even after a frontline lead Zealot links up with rear Zealots because Stalkers sit 4-6 tiles west (mean ax ~ -0.30), delaying handoff to focus_fire_execute and damaged_pullback; (2) no skill covers shoot==0 rear-ally approach/vertical alignment and post-link Zealot melee closing, nor healthy/mid-shield Stalker kiting before shield-break.",
+ "invent": [
+  {
+   "features": [
+    "where(foes > 0, min(1, max(-1, 2 * (dx * ex + dy * ey))), dx)",
+    "where(friends > 0, min(1, max(-1, 3 * (dx * ax + dy * ay))), 0)",
+    "where(foes > 0, dy * sign(ey), where(friends > 0 and abs(ay) > 0.08, dy * sign(ay), 0))",
+    "dx"
+   ],
+   "gate": "shoot == 0 and (lead == 0 or t >= 10 or (friends >= 3 and ax >= -0.45 and abs(ay) <= 0.40))",
+   "name": "squad_close_and_link",
+   "purpose": "Guide non-shooting rear allies and post-link Zealots to rapidly close horizontal and vertical gaps onto the vanguard and into melee/firing range while staying cohesive with the squad.",
+   "reward": "0"
+  },
+  {
+   "features": [
+    "-(dx * ex + dy * ey)",
+    "atk",
+    "where(friends > 0, dx * ax + dy * ay, 0)",
+    "where(atk, where(th + ts <= 0.65, 1, 0), 0)"
+   ],
+   "gate": "stalker == 1 and foes > 0 and shoot >= 1 and dist < 0.55 and (lead == 0 or t >= 10 or (friends >= 3 and ax >= -0.45 and abs(ay) <= 0.40))",
+   "name": "stalker_kite_control",
+   "purpose": "Allow healthy and mid-shield Stalkers to kite away from encroaching melee enemies toward allied cover between shots while still executing critically low-vitality targets.",
+   "reward": "0"
+  }
+ ],
+ "prediction": "In the upcoming round's 32 greedy dev games, immediate isolated-Zealot/far-Stalker regroup arbitration plus tightened vanguard handoff and squad_close_and_link will raise total wins from 16/32 to >= 24/32: stalker_near stays at 8/8 (mean_lead_hp_at_link >= 0.92), stalker_far reaches 8/8 (or >= 7/8 with mean_lead_hp_at_link >= 0.88), zealot_near jumps from 1/8 to >= 5/8 (mean_lead_hp_at_link >= 0.85, lead_dead_by_12 == 0, mean_alive_at_first_kill >= 4.6), and zealot_far rises from 0/8 to >= 4/8 (mean_lead_hp_at_link >= 0.70, lead_dead_by_12 <= 1, mean_first_kill_tick <= 17.5). vanguard_regroup will show positive skill_loo (especially delta_far > 0) without hurting stalker_near, and squad_close_and_link will reduce rear-Zealot time-to-melee.",
+ "priority": [
+  {
+   "score": "where(friends > 0 and abs(ay) > 0.30 and abs(ay) > abs(ax), 0.70 * dy * sign(ay) - 0.45 * max(0, dx), 0.75 * (-dx)) - 0.50 * atk",
+   "when": "lead == 1 and zealot == 1 and t < 8 and x > 0.18 and (friends < 3 or ax < -0.45 or abs(ay) > 0.40)"
+  },
+  {
+   "score": "0.50 * (-dx) - 0.30 * atk",
+   "when": "lead == 1 and stalker == 1 and t < 6 and x > 0.22 and (friends < 2 or ax < -0.60)"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "lead == 1 and t < 10 and x > 0.15 and (friends < 3 or ax < -0.45 or abs(ay) > 0.40)",
+   "name": "vanguard_regroup"
+  },
+  {
+   "gate": "shoot >= 2 and (lead == 0 or t >= 10 or (friends >= 3 and ax >= -0.45 and abs(ay) <= 0.40))",
+   "name": "focus_fire_execute"
+  },
+  {
+   "gate": "((stalker == 1 and friends >= 1) or friends >= 2) and foes > 0 and shield < 0.15 and hp < 0.70 and (lead == 0 or t >= 10 or (friends >= 3 and ax >= -0.45 and abs(ay) <= 0.40))",
+   "name": "damaged_pullback"
+  }
+ ],
+ "route": [
+  {
+   "name": "vanguard_regroup",
+   "scale": "where(zealot == 1, 1.2, where(friends < 2 or ax < -0.55, 1.0, 0.5))"
+  },
+  {
+   "name": "focus_fire_execute",
+   "scale": "1"
+  },
+  {
+   "name": "damaged_pullback",
+   "scale": "where(zealot == 1 and hp > 0.40, 0.5, 1.0)"
+  }
+ ]
+}

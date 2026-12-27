@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Greedy wins rose from 461 to 723. All 1024 upgraded and 929 received iron, opening more opportunities to forge. Yet all 131 simultaneous donations lost. B Yield failed on every activation, while A Immediate supply excludes the warrior precisely when its learned give feature would reverse sign. Traces 318, 691 and sampled 927 show the resulting wood shortage. Preserve the successful replenishment sequence in 274 and 971. Warrior 974 and miner 655 repeatedly push into walls. Rewarding temporary detours should recover some of the 64 missed warrior harvests and 89 missed mines. Reserve and delay combinations remain unverified in the supplied traces.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "(2*fw-1)*((a>=1 and a<=4)-(a==10))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "C Exclusive donor",
+      "purpose": "Learn the warrior's opposite decisions on solo and simultaneous supply from the same abundant training signal. Preserve immediate reserve donation when the forager is delayed.",
+      "reward": "0",
+      "success": "fw and a!=10 and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(lx==0 and where(ly>0,wdown,wup),2*((a==1 and not wleft) or (a==2 and not wright))-1,((a==4)-(a==3))*sign(ly)*(abs(ly)>=abs(lx)))",
+        "where(ly==0 and where(lx>0,wright,wleft),2*((a==3 and not wup) or (a==4 and not wdown))-1,((a==2)-(a==1))*sign(lx)*(abs(lx)>=abs(ly)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL",
+      "name": "C Warrior tree detour",
+      "purpose": "Learn direct pursuit on clear layouts and sidestep an aligned wall. Offset the existing distance penalty for leaving a blocked line and charge it back on reentry.",
+      "reward": "2*(((lx==0 and where(ly>0,wdown,wup)) or (ly==0 and where(lx>0,wright,wleft)))-((n_lx==0 and where(n_ly>0,n_wdown,n_wup)) or (n_ly==0 and where(n_lx>0,n_wright,n_wleft))))-(dl==n_dl and not n_faceL)",
+      "success": "((lx==0 and where(ly>0,wdown,wup)) or (ly==0 and where(lx>0,wright,wleft))) and n_lx!=0 and n_ly!=0"
+    },
+    {
+      "features": [
+        "where(mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my))),2*((a==1 and not mleft) or (a==2 and not mright))-1,((a==4)-(a==3))*sign(my)*(abs(my)>=abs(mx)))",
+        "where(my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx))),2*((a==3 and not mup) or (a==4 and not mdown))-1,((a==2)-(a==1))*sign(mx)*(abs(mx)>=abs(my)))",
+        "not pick and a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))"
+      ],
+      "gate": "role==2 and not mi and not iron and not win and not faceM and ((pick and mMove) or (bench and reqM and not mw and not pick))",
+      "name": "C Iron detour",
+      "purpose": "Use spare bench-range movement before upgrade and scarce available moves afterward to bypass walls or the bench. Keep the existing upgrade, cooldown mining and delivery behavior.",
+      "reward": "2*(pick or n_bench)*(((mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx)))))-((n_mx==0 and (where(n_my>0,n_mdown,n_mup) or (n_bx==0 and n_by==sign(n_my)))) or (n_my==0 and (where(n_mx>0,n_mright,n_mleft) or (n_by==0 and n_bx==sign(n_mx))))))",
+      "success": "(pick or n_bench) and ((mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx))))) and n_mx!=0 and n_my!=0"
+    }
+  ],
+  "prediction": "After three more batches, greedy simultaneous donations will fall below 65 per 1024 fresh layouts drawn from the current evaluation distribution.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "A Immediate supply",
+      "reward": "where(role==0 and fw,0,where(a==10,1,-1))"
+    }
+  ]
+}

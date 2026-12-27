@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Prioritize warrior return to both stations with wood. A upgrades 1020, mines 946 and delivers 873, yet wins only 264. Trace 413 oscillates after receipt, while 155 completes the return. Reliable mining makes parallel forge positioning valuable. All 123 double donations lose. Let the forager supply the miner when ready or one harvest away, saving the warrior a replacement trade. Avoid waiting for a delayed forager.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+        "a==5 and faceL",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)"
+      ],
+      "gate": "(role!=2) and (role==0 and not cut and (not reserve or not wood and fc and not fw))",
+      "name": "warrior_harvest",
+      "purpose": "Secure the indispensable local wood even when the miner receives wood first. Skip unnecessary harvesting with a reserve.",
+      "reward": "where(n_cut,1,dl-n_dl+n_faceL-faceL)",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "dt-max(0,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))-1)-max(0,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))-1)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "((a==3 or a==4) and ty==0 and uy==0 and abs(tx+ux)==3) or ((a==1 or a==2) and tx==0 and ux==0 and abs(ty+uy)==3)",
+        "a==0 and near",
+        "a==9"
+      ],
+      "gate": "(role!=2) and (role==0 and not win and (cut or reserve and (wood or fw or not fc)))",
+      "name": "forge_return",
+      "purpose": "Move toward the intersection of both station neighborhoods, sidestep blocking stations and stay in range while awaiting iron.",
+      "reward": "dt-n_dt-(dt>0 and a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "not near and n_near and n_wood"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==1,1,-1)",
+        "a==8 and role==1 and reqW",
+        "a==10 and role==0 and not fw"
+      ],
+      "gate": "(role!=2) and (reqM and not mw and not pick and ((role==1 and fw) or (role==0 and wood and (fw or fReady and faceF and not fc and not slowM and t<6))))",
+      "name": "keep_warrior_wood",
+      "purpose": "Give the forager priority on competing donations. Allow one harvest tick of patience when the miner has normal mobility.",
+      "reward": "where(n_mwQty>1,-1,where(fw,n_mw,n_fw*n_wood))",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (fw or not fc)",
+        "a==7 and reqW and not wood and not fw and not fc and (cut or reserve)",
+        "a==7 and pick and (wood or not cut and not reserve or reqW and fw) and (mi or faceM or t>=6 and dm<=3)",
+        "a==7 and mi"
+      ],
+      "gate": "(role!=2) and (role==0 and (mw or pick) and not win and (not wood or not iron))",
+      "name": "sequence_requests",
+      "purpose": "Recover donated wood before switching requests. Preorder iron during the miner's approach, including the tick of an incoming wood transfer.",
+      "reward": "n_wood-wood+n_iron-iron",
+      "success": "not iron and n_iron and n_wood and t<=16"
+    }
+  ],
+  "prediction": "After three batches with the miner frozen, I predict A's package beats B's transferred package by about 3 percentage points on fresh greedy sword success, chiefly through more warriors retaining wood and reaching both stations before delivery.",
+  "revise": []
+}

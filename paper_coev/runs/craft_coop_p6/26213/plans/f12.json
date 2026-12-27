@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Greedy wins rose from 442 to 738, with 1004 iron deliveries and perfect conversion of 738 timely arrivals. Both supply routes work (532, 812), but simultaneous donations rose to 143 with zero wins (319, 554). Reliable mining now makes preserving the second wood especially valuable. Repeated blocked moves still strand harvesters (704, 535) and prevent forge access (907). Trace 1001 demonstrates that requesting iron during wood receipt saves a tick.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*(1-2*fw)",
+        "fw and a==7 and (dm<=4 or t>=5)",
+        "fw and a>=1 and a<=4 and not near"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "wood_priority",
+      "purpose": "Learn opposite warrior donation decisions depending on whether the forager already holds wood.",
+      "reward": "where(fw,where(a==10,-1,n_mw),where(a==10 and n_mw,1,-1))",
+      "success": "n_mwQty==1 and (a==10)!=fw"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(1-2*((a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown)))))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "role==2 and a>=1 and a<=4 and by+(a==3)==(a==4) and bx+(a==1)==(a==2)"
+      ],
+      "gate": "(role==0 and not win) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)",
+      "name": "open_step",
+      "purpose": "Distinguish traversable moves from collisions and discourage immediately undoing detours.",
+      "reward": "where(a>=1 and a<=4,where(role==0,(wleft or wright or wup or wdown)-(n_wleft or n_wright or n_wup or n_wdown),where(role==1,(fleft or fright or fup or fdown)-(n_fleft or n_fright or n_fup or n_fdown),(mleft or mright or mup or mdown)-(n_mleft or n_mright or n_mup or n_mdown))),0)",
+      "success": "a>=1 and a<=4 and where(role==0,ty!=n_ty or tx!=n_tx,where(role==1,fy!=n_fy or fx!=n_fx,my!=n_my or mx!=n_mx))"
+    },
+    {
+      "features": [
+        "((a==1 or a==2)-(a==3 or a==4))*where(role==0,2*(lx==0)-1,where(role==1,2*(fx==0)-1,2*(mx==0)-1))"
+      ],
+      "gate": "(role==0 and not cut and not wood and (not reserve or (fc and not fw)) and dl>1 and ((lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))) or (role==1 and fReady and not fc and df>1 and ((fx==0 and ((fy<0 and fup) or (fy>0 and fdown))) or (fy==0 and ((fx<0 and fleft) or (fx>0 and fright))))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx))))))",
+      "name": "harvest_detour",
+      "purpose": "Step sideways when the remaining harvest axis is blocked, including by crafting stations.",
+      "reward": "0",
+      "success": "where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "((a==3 or a==4)-(a==1 or a==2))*(((ty==0 and uy==0) or (wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1))-((tx==0 and ux==0) or (wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1)))",
+        "(a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or wood or (reserve and (fw or not fc)))",
+      "name": "forge_detour",
+      "purpose": "Enter the shared station neighborhood from an open side when direct progress is blocked.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw and (mi or dm<=4 or t>=7)",
+        "a==6 and reqI and mi"
+      ],
+      "gate": "role==0 and not wood and not iron and (cut or reserve) and (mw or pick) and (fw or not fc) and ((reqW and fw) or (reqI and mi))",
+      "name": "request_handoff",
+      "purpose": "Use simultaneous receipt and request replacement to save time when supply order changes.",
+      "reward": "(n_wood and n_reqI)+(n_iron and n_reqW)",
+      "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "On the next comparable 1024 greedy plays, simultaneous donations will fall below 80 and swords will exceed 800. The main risk is delaying upgrades if the warrior yields and the ready forager fails to donate.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mw),where(a==10 and n_mw,1,-1))"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "iron_route",
+      "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM)"
+    }
+  ]
+}

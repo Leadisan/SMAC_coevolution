@@ -1,0 +1,94 @@
+{
+  "second": {
+    "diagnosis": "Warm-start greedy forged 426/1024 despite 861 iron deliveries. All 426 ready-at-forge episodes won. Traces 613 and 773 waste movement after delivery, while 133 and 220 finish. Round 1 targets those losses. The newly trainable miner can use the wood wait to shorten mining, avoid the bench departures seen in 183 and recover the 47 upgraded-but-unmined failures. Keep all four existing skills active.",
+    "invent": [
+      {
+        "features": [
+          "a==6",
+          "a==11",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "(a>=1 and a<=4)*where(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1)",
+          "a==0 and bench and reqM and not mw"
+        ],
+        "gate": "role==2 and not pick",
+        "name": "B_bench",
+        "purpose": "Request promptly, approach iron within bench range while awaiting wood, then upgrade immediately.",
+        "reward": "where(mw and bench,2*n_pick-1,where(not mw and not reqM,n_reqM-1,db-n_db+bench*n_bench*(dm-n_dm+n_faceM-faceM)))",
+        "success": "n_pick and (n_dm<i_dm or n_faceM)"
+      },
+      {
+        "features": [
+          "a==5",
+          "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "(a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+          "dm==1 and (a==2)-(a==1)==mx and (a==4)-(a==3)==my",
+          "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+        ],
+        "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+        "name": "B_ore",
+        "purpose": "Conserve available miner moves, avoid table collisions and mine even on movement cooldown.",
+        "reward": "dm-n_dm+n_faceM-faceM+2*n_mi-(a>=1 and a<=4 and dm==n_dm and not n_faceM)",
+        "success": "not mi and n_mi"
+      },
+      {
+        "features": [
+          "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+          "(tx==ux and abs(tx)==1 and (a==2)-(a==1)==tx) or (ty==uy and abs(ty)==1 and (a==4)-(a==3)==ty)",
+          "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1"
+        ],
+        "gate": "role==0 and (cut or reserve) and not near and not win",
+        "name": "B_station_approach",
+        "purpose": "Learn lateral approaches when the station pair obstructs direct forge progress. Reuse A_forge_position shaping.",
+        "reward": "0",
+        "success": "not near and n_near"
+      }
+    ],
+    "prediction": "On matched fresh standard layouts, round 2 will increase the fraction mined by t=10 over round 1. Warm-start greedy reached 601/1024.",
+    "revise": []
+  },
+  "third": {
+    "diagnosis": "Prospectively, earlier mining makes request timing and wood retention more valuable. Warm-start overlap lost 126/126 greedy plays and iron without wood lost 122/122. Trace 156 shows both donating and requests alternating. Trace 133 requests iron before mining, while 220 recovers a late request. Adapt supplier choice to remaining travel and miner speed. Exploit simultaneous request replacement when slowF reverses delivery order. Preserve miner and forge learning.",
+    "invent": [
+      {
+        "features": [
+          "a==7 and (mi or (pick and faceM)) and (wood or not fw or reqW)",
+          "a==6 and not wood and (fw or (fReady and faceF and not fc)) and (not mi or reqI)",
+          "(a==7 and reqW and fw) or (a==6 and reqI and mi and not wood and (fw or not fc))",
+          "a==7 and near and wood and t>=6"
+        ],
+        "gate": "role==0 and (mw or pick) and not win and (not wood or not iron)",
+        "name": "C_handoff",
+        "purpose": "Time requests to imminent production and replace the outstanding request during its transfer, in either order.",
+        "reward": "0",
+        "success": "(a==7 and not wood and n_wood and n_reqI) or (a==6 and not iron and n_iron and n_reqW)"
+      },
+      {
+        "features": [
+          "a==5",
+          "((a==2)-(a==1))*where(role==0,lx,fx)+((a==4)-(a==3))*where(role==0,ly,fy)==1",
+          "where(role==0,dl,df)==1 and (a==2)-(a==1)==where(role==0,lx,fx) and (a==4)-(a==3)==where(role==0,ly,fy)",
+          "role==0 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy))"
+        ],
+        "gate": "(role==0 and not cut and not reserve and not win) or (role==1 and fReady and not fc)",
+        "name": "C_tree_finish",
+        "purpose": "Recover scarce harvest ticks after forager delay or direct forager donation. Learn straight final approaches, facing and warrior station avoidance.",
+        "reward": "0",
+        "success": "(role==0 and n_cut) or (role==1 and n_fc)"
+      }
+    ],
+    "prediction": "On matched fresh greedy layouts with slowF=1, pooling both miner speeds and reserve settings equally, round 3 will achieve higher native sword completion than round 2.",
+    "revise": [
+      {
+        "gate": "role<2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+        "name": "A_single_supplier",
+        "reward": "where(role==1,where(n_mwQty>1,0,2*(a==10 and n_mw)-1),where(n_mwQty>1,-1,where(not fw and n_fw and not slowM and t+dm<=11 and dt>=dm,dt-n_dt,2*n_mw-1)))"
+      },
+      {
+        "gate": "(mw or pick) and not win and ((role==0 and (not wood or not iron)) or (role==1 and fw and reqW and not wood))",
+        "name": "A_trade_sequence",
+        "reward": "n_wood-wood+n_iron-iron+(not mi and n_mi and n_reqI)+(not fw and n_fw and not n_wood and n_reqW)-where(n_fw and not n_wood,not n_reqW and not (n_mi and n_reqI),n_mi and not n_reqI)"
+      }
+    ]
+  }
+}

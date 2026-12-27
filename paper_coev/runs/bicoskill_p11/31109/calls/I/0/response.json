@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "sign(ey*ax-ex*ay)*(dy*sign(ex)-dx*sign(ey))",
+        "where(a>=2 and dist*dist-0.4*(dx*ex+dy*ey)<=0.009,1,0)",
+        "max(-1,min(1,-5*(dx*ax+dy*ay)))",
+        "where(a==prev and a>=2,1,0)"
+      ],
+      "gate": "zealot and not lead and t<22 and foes>0 and shoot==0 and backup>=1 and dist<=0.7 and min(abs(ex),abs(ey))>=0.6*max(abs(ex),abs(ey)) and abs(ex*ay-ey*ax)>0.005",
+      "name": "OpenArc",
+      "purpose": "When two approach directions offer similar progress, supporting Zealots take the less occupied side to create additional melee access.",
+      "reward": "where(dx*ex+dy*ey<=0,-0.7,where(dist*dist-0.4*(dx*ex+dy*ey)<=0.009,0.8,where(dist*dist-0.4*max(abs(ex),abs(ey))<=0.009,-0.5,where((ey*ax-ex*ay)*(dy*ex-dx*ey)>0,0.4,-0.15))))",
+      "success": "dx*ex+dy*ey>0 and (ey*ax-ex*ay)*(dy*ex-dx*ey)>0 and (dist*dist-0.4*max(abs(ex),abs(ey))>0.009 or dist*dist-0.4*(dx*ex+dy*ey)<=0.009)"
+    },
+    {
+      "features": [
+        "atk*min(1,0.5*support)",
+        "atk*(beside>=1)",
+        "atk*max(-1,min(1,4*(td-allygap)))",
+        "atk*ranged"
+      ],
+      "gate": "stalker and t<18 and friends>=2 and shoot>=2 and weak>=1.4 and prev<6",
+      "name": "Primer",
+      "purpose": "When several relatively fresh enemies enter range, Stalkers open on one immediately accessible to teammates, giving FinishTogether a reachable damaged target.",
+      "reward": "where(atk,where(beside>=1 or support>=2,0.7,where(support==0,-0.4,-0.1)),-0.6)",
+      "success": "atk and (beside>=1 or support>=2)"
+    },
+    {
+      "features": [
+        "where(dx*ex+dy*ey>=0.3,1,0)",
+        "repeat*(1-shield)",
+        "atk*min(1,0.5*support)",
+        "max(-1,min(1,4*(dx*ax+dy*ay)))*shield"
+      ],
+      "gate": "stalker and t<24 and prev>=6 and shoot==1 and foes>=2 and close>=0.45 and weak>=1 and shield>=0.35 and friends>=1 and ax*ex+ay*ey>0",
+      "name": "StepIn",
+      "purpose": "After attacking at outer range with allies ahead, shielded Stalkers advance toward contact to bring a second opponent into firing range.",
+      "reward": "where(dx*ex+dy*ey>=0.3,0.45,where(atk,-0.1,-0.4))",
+      "success": "a>=2 and a<=5 and dx*ex+dy*ey>=0.3"
+    }
+  ],
+  "counterexample": "An outside approach can prolong a chase, an accessible opening target can distract from a dangerous Stalker, and advancing after an attack can sacrifice a ready shot. Neither ally proximity nor previous attacks guarantee weapon availability.",
+  "dependency": "ZealotRally can bring pursuers toward allies. Keep deployment fixed. Seek earlier simultaneous legal attacks and kills before losses. Compare additions on/off across matched fresh layouts, weighting all four strata equally. The small sample leaves rankings uncertain.",
+  "diagnosis": "Zealot_far won 2/8 despite everyone surviving to rear contact and 6/8 sharing targets. Five survived to the first kill tick in 1/8 versus 23/24 elsewhere. Delayed access to effective attacks may explain this gap."
+}

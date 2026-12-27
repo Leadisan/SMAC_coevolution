@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Greedy swords rose from 419 to 596 and iron deliveries reached 996. All 596 teams reaching both stations with materials forged. Conservation and navigation now dominate. Overlapping donations still won 0/129, and only 2/193 teams receiving iron without wood recovered. Trace 851 loses both logs, 923 repeatedly pushes into a wall, and 99 stalls returning to forge. Traces 673 and 25 show that warrior donation followed by replacement works. Reliable upgrades also open time for the miner to approach iron while awaiting wood. Preserve both supply routes and existing order skills. The main risk is losing bench readiness during early movement.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "a==0 and near",
+        "a>=1 and a<=4 and not near"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "yield_on_tie",
+      "purpose": "Give the warrior an independent donation coefficient on ties while retaining the learned solo supply response during forager delays.",
+      "reward": "-1*(a==10)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-1,1)",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "(cut or reserve) and (((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0))",
+        "(a==1 or a==2) and ((wup and where(cut or reserve,min(ty,uy)<-1,ly<0)) or (wdown and where(cut or reserve,max(ty,uy)>1,ly>0)))",
+        "(a==3 or a==4) and ((wleft and where(cut or reserve,min(tx,ux)<-1,lx<0)) or (wright and where(cut or reserve,max(tx,ux)>1,lx>0)))"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve,not near,not faceL) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "clear_path",
+      "purpose": "Teach the warrior to take an open step around walls and station ends instead of repeating blocked approaches.",
+      "reward": "-1*(a==0)",
+      "success": "n_dl!=dl or (not faceL and n_faceL)"
+    },
+    {
+      "features": [
+        "a==6",
+        "a==7 and not pick",
+        "a==0",
+        "a==5 and faceL"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood",
+      "name": "local_log_first",
+      "purpose": "Save opening ticks for the indispensable warrior harvest when there is no reserve. Leave replacement requests and timely iron orders available.",
+      "reward": "-1*(a==6 or a==0 or (a==7 and not pick))",
+      "success": "n_cut"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and bx<=0 and not mleft) or (a==2 and mx>0 and bx>=0 and not mright) or (a==3 and my<0 and by<=0 and not mup) or (a==4 and my>0 and by>=0 and not mdown)",
+        "(a==1 and bx==1) or (a==2 and bx==-1) or (a==3 and by==1) or (a==4 and by==-1)",
+        "a==0 and faceM",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and mMove",
+      "name": "bench_approach",
+      "purpose": "Use wood delivery latency to shorten the miner's remaining route while staying in upgrade range, especially before movement cooldowns begin.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    }
+  ],
+  "prediction": "After round 2, on 1024 fresh greedy layouts with the round-1 capability mix, overlapping donations will fall below 85 and native swords will exceed 640.",
+  "revise": []
+}

@@ -1,0 +1,50 @@
+{
+ "diagnosis": "Far strata lose forward units pre-linkup (0/16 w2_reach_4p) and existing rendezvous halts retreat too early (ax >= -0.48); near strata reach Wave 2 (4/16) yet lose 3/4 to Colossus splash and shield attrition.",
+ "prediction": "Tightening rendezvous handoff to ax < -0.25 raises far-strata linkup and w2_reach_4p; shield_peel_kite boosts mean_hp_at_w2 via kiting and tank-swapping; colossus_counter_spread de-clumps and focuses Wave-2 Colossi to convert w2_reach_4p into wins.",
+ "invent": [
+  {
+   "features": [
+    "where(atk == 1, where(tcol == 1, 1.0, where(th + ts <= 0.35, 0.35, -0.5)), 0.0)",
+    "where(clump >= 1 and friends >= 1, max(-1.0, min(1.0, -3.5 * (dx * ax + dy * ay))), 0.0)",
+    "where(zealot == 1 and dist > 0.22, approach, where((stalker == 1 or colossus == 1) and hp < 0.50 and shield < 0.10 and dist < 0.55, -approach, 0.0))",
+    "where(atk == 1 and tcol == 1, 0.25 * focus, 0.0)"
+   ],
+   "gate": "ecol > 0 and foes > 0",
+   "name": "colossus_counter_spread",
+   "purpose": "Spread radially against Wave-2 Colossus splash, prioritize Colossus fire, and drive Zealot dives.",
+   "reward": "where(clump >= 2, where(dx * ax + dy * ay < -0.05, 0.5, where(atk == 1 and tcol == 1, 0.4, where(dx * ax + dy * ay > 0.05, -0.6, -0.2))), where(clump == 1, where(atk == 1 and tcol == 1, 0.7, where(atk == 0 and dx * ax + dy * ay < -0.05, 0.35, where(dx * ax + dy * ay > 0.05, -0.5, -0.2))), where(atk == 1 and tcol == 1, 0.8, where(atk == 1 and th + ts <= 0.35, 0.4, where(atk == 1, -0.3, where(zealot == 1 and dist > 0.22 and approach > 0.3, 0.3, -0.2))))))"
+  },
+  {
+   "features": [
+    "where(shield < 0.18 and hp < 0.80 and dist < where(zealot == 1, 0.36, 0.56), -approach, 0.0)",
+    "where(stalker == 1 and dist < 0.42 and (shield >= 0.18 or hp >= 0.80), -approach, 0.0)",
+    "where(hp + shield >= 1.15 and whp < 0.85 and (ecol == 0 or clump == 0) and dist > where(zealot == 1, 0.22, 0.42), approach, 0.0)",
+    "where(atk == 1, where(whp < 0.85 and abs(tx - wx) + abs(ty - wy) <= 0.45, 1.0, where(stalker == 1 and melee == 1 and td <= 0.48, 0.6, -0.2)), 0.0)"
+   ],
+   "gate": "foes > 0 and friends >= 1 and (lead == 0 or t >= 18 or ecol > 0 or x <= 0.25 or (friends >= 2 and ax >= -0.25)) and ((shield < 0.18 and hp < 0.80) or (stalker == 1 and dist < 0.42) or (hp + shield >= 1.15 and whp < 0.85))",
+   "name": "shield_peel_kite",
+   "purpose": "Retreat shield-broken units, kite close melee threats as Stalkers, and tank-peel for wounded allies.",
+   "reward": "where(shield < 0.18 and hp < 0.80 and dist < where(zealot == 1, 0.36, 0.56), where(atk == 1 and th + ts <= 0.35, 0.6, where(approach < -0.3, 0.45, where(approach > 0.3, -0.5, -0.1))), where(hp + shield >= 1.15 and whp < 0.85, where(atk == 1 and abs(tx - wx) + abs(ty - wy) <= 0.45, 0.6, where((ecol == 0 or clump == 0) and dist > where(zealot == 1, 0.22, 0.42) and approach > 0.3, 0.35, where(approach < -0.3, -0.5, where(atk == 1, 0.15, -0.2)))), where(atk == 1 and melee == 1 and td <= 0.48, 0.6, where(approach < -0.3, 0.35, where(approach > 0.3, -0.5, where(atk == 1, 0.25, -0.2))))))"
+  }
+ ],
+ "route": [
+  {
+   "name": "split_rendezvous",
+   "scale": "where(lead == 1, 1.3, 1.15)"
+  },
+  {
+   "name": "focus_fire_engage",
+   "scale": "where(ecol > 0, where(clump >= 1, 0.55, 0.8), 1.0)"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "(lead == 1 and t < 18 and ecol == 0 and x > 0.25 and (friends <= 1 or ax < -0.25)) or (lead == 0 and foes == 0 and t < 26 and x < 0.78)",
+   "name": "split_rendezvous"
+  },
+  {
+   "gate": "foes > 0 and (lead == 0 or t >= 18 or ecol > 0 or x <= 0.25 or (friends >= 2 and ax >= -0.25))",
+   "name": "focus_fire_engage"
+  }
+ ]
+}

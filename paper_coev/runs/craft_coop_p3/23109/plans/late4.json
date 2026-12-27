@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Greedy won 847/1024. All four shown greedy failures repeatedly pushed a supplier into a wall. In 653, try miner up, left, left, down, do, wait, give if clear, preserving the warrior's requests and crafting on tick 8. Success 992 confirms the request overlap works. Train suppliers to accept a temporary increase in distance and avoid immediately reversing it. The existing alignment reward can favor that reversal.",
+  "invent": [
+    {
+      "features": [
+        "where((where(role==1,fx,mx)==0 and ((a==left and not where(role==1,fleft,mleft)) or (a==right and not where(role==1,fright,mright)))) or (where(role==1,fy,my)==0 and ((a==up and not where(role==1,fup,mup)) or (a==down and not where(role==1,fdown,mdown)))),1,-1)",
+        "(a==left and where(role==1,fleft,mleft)) or (a==right and where(role==1,fright,mright)) or (a==up and where(role==1,fup,mup)) or (a==down and where(role==1,fdown,mdown))",
+        "a==prev and a!=wait",
+        "a==wait"
+      ],
+      "gate": "not win and t<=7 and ((role==1 and not fw and not wood and df>=2 and fx*fy==0 and ((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown))) or (role==2 and not ms and not stone and dm>=2 and mx*my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown))))",
+      "name": "supplier_wall_bypass",
+      "purpose": "When the only direct approach is blocked, step sideways into an open square.",
+      "reward": "where(where(role==1,n_fx*n_fy!=0,n_mx*n_my!=0),0.35,-0.9)",
+      "success": "where(role==1,n_fx*n_fy!=0 and n_df==df+1,n_mx*n_my!=0 and n_dm==dm+1)"
+    },
+    {
+      "features": [
+        "where((a==left and where(role==1,fx,mx)< -1 and not where(role==1,fleft,mleft)) or (a==right and where(role==1,fx,mx)>1 and not where(role==1,fright,mright)) or (a==up and where(role==1,fy,my)< -1 and not where(role==1,fup,mup)) or (a==down and where(role==1,fy,my)>1 and not where(role==1,fdown,mdown)),1,-1)",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "not win and t<=7 and ((role==1 and not fw and not wood and df>=3) or (role==2 and not ms and not stone and dm>=3)) and ((prev==left and where(role==1,fx,mx)==1) or (prev==right and where(role==1,fx,mx)==-1) or (prev==up and where(role==1,fy,my)==1) or (prev==down and where(role==1,fy,my)==-1))",
+      "name": "pass_the_wall",
+      "purpose": "After stepping off the resource axis, advance parallel to the blocked route before realigning.",
+      "reward": "where(where(role==1,n_df<df and n_fx*n_fy!=0,n_dm<dm and n_mx*n_my!=0),0.4,where(where(role==1,n_fx*n_fy==0,n_mx*n_my==0),-0.8,0))",
+      "success": "where(role==1,n_df<df and n_fx*n_fy!=0,n_dm<dm and n_mx*n_my!=0)"
+    }
+  ],
+  "prediction": "After round 4, greedy sword wins will exceed 880/1024 on fresh layouts.",
+  "revise": [
+    {
+      "gate": "not win and t<=7 and ((role==1 and not fw and not wood and ((fx<0 and not fleft) or (fx>0 and not fright) or (fy<0 and not fup) or (fy>0 and not fdown))) or (role==2 and not ms and not stone and ((mx<0 and not mleft) or (mx>0 and not mright) or (my<0 and not mup) or (my>0 and not mdown))))",
+      "name": "supplier_approach",
+      "reward": "where((role==1 and n_fw) or (role==2 and n_ms),0.8,where(where(role==1,n_df<df or (n_faceF and not faceF),n_dm<dm or (n_faceM and not faceM)),0,-0.35))"
+    },
+    {
+      "gate": "not win and t<=5 and ((role==1 and not fw and not wood and df==3 and abs(fy)*abs(fx)==2) or (role==2 and not ms and not stone and dm==3 and abs(my)*abs(mx)==2)) and not ((prev==left and where(role==1,fx,mx)==1) or (prev==right and where(role==1,fx,mx)==-1) or (prev==up and where(role==1,fy,my)==1) or (prev==down and where(role==1,fy,my)==-1))",
+      "name": "align_before_harvest",
+      "reward": "0.35*where(role==1,n_df==2 and (n_fy==0 or n_fx==0),n_dm==2 and (n_my==0 or n_mx==0))"
+    }
+  ]
+}

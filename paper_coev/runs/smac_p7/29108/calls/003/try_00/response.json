@@ -1,0 +1,112 @@
+{
+  "diagnosis": "Round 2 won 5/16. Near starts retained useful cooperation with 5/8 wins. Far starts lost all eight despite eight links and seven joint attacks. Five far leads died by tick 12. The traces show isolated Zealots charging east and Stalkers advancing with depleted shields. Earlier withdrawal, faster rear arrival and sustained damage after the first target falls are the best opportunities. Excessive retreat risks losing the near-start advantage.",
+  "invent": [
+    {
+      "features": [
+        "-dx*(prev==5 or prev==1)",
+        "-dx*(shoot>0 and prev<6 and t>0)",
+        "(a==4)*(shield<0.65 or friends==0)",
+        "dy*sign(ay)*(abs(ay)>0.3)",
+        "atk*(friends>0 and ax>= -0.55)",
+        "atk*(weak<0.5)"
+      ],
+      "gate": "lead and t<10 and (friends==0 or ax< -0.35) and (foes==0 or ex>0)",
+      "name": "ReturnToCover",
+      "purpose": "Learn to continue an opening withdrawal after a movement or idle decision, including when a Stalker still has a legal shot. Resume damage as support arrives.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "2*(dx*ax+dy*ay)*(ax*ex+ay*ey< -0.06)",
+        "-2*(dx*ex+dy*ey)*(shield<0.5 and prev>=6)",
+        "2*(dx*ex+dy*ey)*(zealot and shield>0.5 and shoot==0)",
+        "atk*(ax*ex+ay*ey>=0)",
+        "atk*(shield<0.5 and prev<6)"
+      ],
+      "gate": "friends>0 and foes>0 and dist<0.85 and weak>0.45",
+      "name": "ScreenExchange",
+      "purpose": "Let any exposed fighter yield to its support while a healthy rear Zealot closes. Learn the exchange from local formation geometry as positions change.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "dx*sign(ex)*(abs(ex)>=abs(ey))",
+        "dy*sign(ey)*(abs(ey)>abs(ex))",
+        "3*(dx*ex+dy*ey)*(prev>=6)",
+        "(a==prev)*(prev>=2 and prev<=5)",
+        "(dx*ey-dy*ex)*sign(ay*ex-ax*ey)",
+        "(a==1)"
+      ],
+      "gate": "zealot and shoot==0 and foes>0 and (not lead or t>=8 or (friends>0 and ax>= -0.4))",
+      "name": "MeleeReentry",
+      "purpose": "Restore melee contact after a kill or displacement. Learn when to correct vertical separation and when to abandon a previous movement direction.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(1-min(1,2*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay))))",
+        "atk*(th+ts<=weak+0.12)*(1-abs(ty-ay))",
+        "atk*(a==prev)*(th+ts>weak+0.2)",
+        "atk*(a!=prev)*(th+ts<=weak+0.04)",
+        "atk*(ts==0 and th<0.5)"
+      ],
+      "gate": "friends>0 and shoot>=2",
+      "name": "OverlapTarget",
+      "purpose": "Prefer damaged enemies that nearby allies can plausibly reach. Learn when a newly vulnerable target warrants breaking attack continuity.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 I forecast 6/16 wins on a similarly balanced fresh sample, including one far win, and at most four far lead deaths by tick 12. Confidence is low. Fewer early deaths without additional wins would weaken the case for withdrawal alone.",
+  "priority": [
+    {
+      "score": "-1.25*dx-0.85*atk-0.8*(a==1)+0.65*dy*sign(ay)*(abs(ay)>0.35)",
+      "when": "lead and t<8 and (friends==0 or ax< -0.55) and (foes==0 or ex>0) and weak>0.45 and (t>0 or shoot==0)"
+    },
+    {
+      "score": "1.25*dx-0.75*(a==1)",
+      "when": "not lead and t<8 and foes==0 and shoot==0"
+    },
+    {
+      "score": "0.8*(dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex)))+0.65*(dx*ex+dy*ey)-0.55*(a==1)",
+      "when": "shoot==0 and foes>0 and (not lead or t>=8 or (friends>0 and ax>= -0.55)) and (zealot or (t<12 and shield>0.3))"
+    },
+    {
+      "score": "-1.15*(a==4)-0.6*(a==1)+where(prev>=6,0.85*(a==5)+0.45*dy*sign(ay)*(abs(ay)>0.25),0.35*atk)",
+      "when": "stalker and shoot>0 and ex>0 and friends>0 and ax< -0.1 and shield<0.55 and weak>0.45"
+    },
+    {
+      "score": "0.45*atk-0.35*(a==1)",
+      "when": "shoot>0 and friends>0 and (not lead or t>=8 or ax>= -0.55) and (zealot or shield>=0.55 or ax>= -0.1 or weak<=0.45)"
+    },
+    {
+      "score": "atk*(0.35*(th+ts<=weak+0.06)+0.4*(th+ts<0.5)-min(0.85,1.6*(th+ts-weak))-0.35*tx-0.2*abs(ty-ay)+0.12*(a==prev)*(th+ts<=weak+0.1))",
+      "when": "shoot>=2"
+    }
+  ],
+  "route": [
+    {
+      "name": "DrawWest",
+      "scale": "where(friends==0 or ax< -0.55,1.15,0.7)"
+    },
+    {
+      "name": "RapidApproach",
+      "scale": "where(foes==0 and t<6,0.65,1)"
+    },
+    {
+      "name": "ContactCommit",
+      "scale": "where(lead and t<9 and ax< -0.45 and weak>0.45,0.35,1)"
+    },
+    {
+      "name": "SharedFinish",
+      "scale": "1"
+    },
+    {
+      "name": "FrontRotation",
+      "scale": "1"
+    },
+    {
+      "name": "StalkerSpacing",
+      "scale": "1"
+    }
+  ]
+}

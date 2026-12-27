@@ -1,0 +1,29 @@
+{
+  "diagnosis": "Greedy won 911/1024. Suppliers repeatedly walk into axial walls in 989, 104 and 238. In 773 the forager successfully went up, right three times, then down to face the tree. The existing detour penalty still fired 897 times. Immediately replay 238 as 631 014 014 041 051 785 008 900 if the upper passage is open. For learning, share straight-route credit with sidesteps and discourage immediately undoing them. Preserve delivery and crafting skills.",
+  "invent": [
+    {
+      "features": [
+        "where(role == 1,where(fx == 0,where(where(fy < 0,fup,fdown),(a == left and not fleft) or (a == right and not fright),a == where(fy < 0,up,down)),where(where(fx < 0,fleft,fright),(a == up and not fup) or (a == down and not fdown),a == where(fx < 0,left,right))),where(mx == 0,where(where(my < 0,mup,mdown),(a == left and not mleft) or (a == right and not mright),a == where(my < 0,up,down)),where(where(mx < 0,mleft,mright),(a == up and not mup) or (a == down and not mdown),a == where(mx < 0,left,right))))",
+        "a == prev and where(role == 1,(a == left and fleft) or (a == right and fright) or (a == up and fup) or (a == down and fdown),(a == left and mleft) or (a == right and mright) or (a == up and mup) or (a == down and mdown))"
+      ],
+      "gate": "(role == 1 and not wood and not fw and df > 1 and (fx == 0 or fy == 0)) or (role == 2 and not stone and not ms and dm > 1 and (mx == 0 or my == 0))",
+      "name": "straight_or_bypass",
+      "purpose": "Learn one productive movement feature across common clear approaches and blocked axial approaches. Reward a verified opening sidestep only on the first tick.",
+      "reward": "where(where(role == 1,n_df == df,n_dm == dm),-0.55,where(t == 0 and where(role == 1,n_fx != 0 and n_fy != 0 and where(fx == 0,where(fy < 0,fup,fdown),where(fx < 0,fleft,fright)),n_mx != 0 and n_my != 0 and where(mx == 0,where(my < 0,mup,mdown),where(mx < 0,mleft,mright))),0.65,0))",
+      "success": "where(role == 1,n_fx != 0 and n_fy != 0 and where(fx == 0,where(fy < 0,fup,fdown),where(fx < 0,fleft,fright)),n_mx != 0 and n_my != 0 and where(mx == 0,where(my < 0,mup,mdown),where(mx < 0,mleft,mright)))"
+    },
+    {
+      "features": [
+        "where(role == 1,where(abs(fx) == 1,a == where(fy < 0,up,down),a == where(fx < 0,left,right)),where(abs(mx) == 1,a == where(my < 0,up,down),a == where(mx < 0,left,right)))",
+        "(prev == left and a == right) or (prev == right and a == left) or (prev == up and a == down) or (prev == down and a == up)"
+      ],
+      "gate": "(role == 1 and not wood and not fw and ((abs(fx) == 1 and abs(fy) >= 2 and prev == where(fx > 0,left,right) and not where(fy < 0,fup,fdown)) or (abs(fy) == 1 and abs(fx) >= 2 and prev == where(fy > 0,up,down) and not where(fx < 0,fleft,fright)))) or (role == 2 and not stone and not ms and ((abs(mx) == 1 and abs(my) >= 2 and prev == where(mx > 0,left,right) and not where(my < 0,mup,mdown)) or (abs(my) == 1 and abs(mx) >= 2 and prev == where(my > 0,up,down) and not where(mx < 0,mleft,mright))))",
+      "name": "continue_around_wall",
+      "purpose": "After stepping off the target axis, advance along the open longer axis before realigning. This counters the immediate up-down reversal in 104.",
+      "reward": "where(where(role == 1,n_fx == 0 or n_fy == 0,n_mx == 0 or n_my == 0),-0.7,0)",
+      "success": "where(role == 1,n_df < df and n_fx != 0 and n_fy != 0,n_dm < dm and n_mx != 0 and n_my != 0)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play will craft at least 930 swords in 1024 fresh layouts.",
+  "revise": []
+}

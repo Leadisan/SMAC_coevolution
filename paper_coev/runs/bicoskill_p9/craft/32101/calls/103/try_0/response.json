@@ -1,0 +1,91 @@
+{
+  "diagnosis": "Iron reached 946 teams, exposing wood allocation failures. All 101 overlapping donations failed. Win 634 replenished warrior wood. Equipped warrior 131 stalled against its table, and upgraded miner 433 repeatedly moved left. Forge guidance saved 229 wins against five losses in probes.",
+  "invent": [
+    {
+      "features": [
+        "fw*(1-2*(a==giveM))",
+        "(1-fw)*(2*(a==giveM)-1)",
+        "fw*(a==askI)"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick and not win",
+      "name": "single_donor",
+      "purpose": "Let ready foragers supply miners while warriors preserve forge wood, otherwise send promptly.",
+      "reward": "where(n_mwQty>1,-1,where(n_mwQty==1,0.6+0.4*n_wood,-0.08))",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "2*where(faceL,a==do,(a==left and lx<0) or (a==right and lx>0) or (a==up and ly<0) or (a==down and ly>0))-1",
+        "(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left))",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)",
+        "a==do"
+      ],
+      "gate": "role==0 and not cut and not wood and not win",
+      "name": "warrior_timber",
+      "purpose": "Secure warrior wood when the forager supplies the miner or the reserve was donated.",
+      "reward": "where(n_cut,1,0.22*(dl-n_dl)+0.32*(n_faceL-faceL)-0.04)",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "1-2*(a==prev)",
+        "(a>=left and a<=down and ((a<=right)!=(prev<=right)))",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "not win and prev>=left and prev<=down and ((role==0 and ((not wood and not cut and not faceL) or ((wood or cut) and not near)) and (faceT or (uy==(prev==down)-(prev==up) and ux==(prev==right)-(prev==left)) or (prev==left and wleft) or (prev==right and wright) or (prev==up and wup) or (prev==down and wdown))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((by==(prev==down)-(prev==up) and bx==(prev==right)-(prev==left)) or (prev==left and mleft) or (prev==right and mright) or (prev==up and mup) or (prev==down and mdown))))",
+      "name": "sidestep",
+      "purpose": "Escape blocked approaches to warrior resources, forge stations and miner iron.",
+      "reward": "-0.65*where(role==0,n_ty==ty and n_tx==tx and a>=left and a<=down,n_my==my and n_mx==mx and not n_faceM)",
+      "success": "where(role==0,n_ty!=ty or n_tx!=tx,n_my!=my or n_mx!=mx or n_faceM)"
+    }
+  ],
+  "prediction": "On comparable fresh layouts, expect fewer than 101 overlaps and more than 742 wins per 1024 episodes. Sidesteps should reduce prolonged stalls but occasionally lengthen unobstructed approaches. Warriors should donate first more frequently with delayed foragers.",
+  "priority": [
+    {
+      "score": "0.85*(1-2*(a==giveM))",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "0.85*(2*(a==giveM)-1)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "0.65*(a==giveM)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "-0.85*((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left)))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "0.85*(a==do)",
+      "when": "role==0 and not wood and not cut and faceL"
+    },
+    {
+      "score": "-0.85*((a==left and fleft) or (a==right and fright) or (a==up and fup) or (a==down and fdown))",
+      "when": "role==1 and fReady and not fc"
+    },
+    {
+      "score": "0.75*(a==upgrade)",
+      "when": "role==2 and mw and bench and not pick"
+    },
+    {
+      "score": "where((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or (by==(a==down)-(a==up) and bx==(a==right)-(a==left)),-0.85,0.55*(a>=left and a<=down))",
+      "when": "role==2 and pick and mMove and not mi and not iron and not faceM"
+    },
+    {
+      "score": "0.85*(a==do)",
+      "when": "role==2 and pick and faceM and not mi and not iron"
+    },
+    {
+      "score": "0.8*((a==askW)-(a==askI))",
+      "when": "role==0 and cut and not wood and (mw or pick or mi or iron) and (not fc or (fw and not reqW))"
+    },
+    {
+      "score": "0.8*(a==askI)",
+      "when": "role==0 and mi and not iron and not reqI and (wood or not cut or (fw and reqW))"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

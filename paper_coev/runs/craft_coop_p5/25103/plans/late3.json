@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Greedy upgrades reached 1024/1024 and mining rose from 755 to 942. Reliable bench readiness now permits positioning before upgrade. The largest avoidable loss is simultaneous wood delivery, with 0/138 wins greedy and 104 overlaps exploring. Trace 273 strands both logs, while 884 and 208 demonstrate the two viable supply routes. Repeated moves in 421 and 622 and oscillation in 776 suggest obstacle handling remains weak. All 681 timely forge-ready states converted. Preserve replenishment, iron timing and forging.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a==7 or (a>=1 and a<=4))-(a==10)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "C Keep warrior wood",
+      "purpose": "Give the forager priority whenever both suppliers are ready. Let the warrior travel or request iron while retaining forge wood.",
+      "reward": "where(a==10,-1,n_wood and n_mwQty==1)",
+      "success": "n_wood and n_mwQty==1 and not n_fw"
+    },
+    {
+      "features": [
+        "(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "C Position before upgrade",
+      "purpose": "Spend spare waiting ticks approaching iron within bench range. This saves scarce upgraded moves during miner cooldown and exploits forager delays.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)-2*where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))",
+        "((a==1 or a==2)-(a==3 or a==4))*where(role==0,wup+wdown-wleft-wright,where(role==1,fup+fdown-fleft-fright,mup+mdown-mleft-mright))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==0 and (wleft or wright or wup or wdown) and where(cut or reserve,not near,not faceL)) or (role==1 and fReady and not fc and not faceF and (fleft or fright or fup or fdown)) or (role==2 and pick and mMove and not mi and not iron and not faceM and (mleft or mright or mup or mdown))",
+      "name": "C Wall detour",
+      "purpose": "Learn open sidesteps near walls and discourage repeated collisions during harvest, forge travel and mining.",
+      "reward": "0-(a>=1 and a<=4 and where(role==0,tx==n_tx and ty==n_ty and (cut or not n_faceL),where(role==1,df==n_df and not n_faceF,dm==n_dm and not n_faceM)))",
+      "success": "a>=1 and a<=4 and where(role==0,tx!=n_tx or ty!=n_ty,where(role==1,df!=n_df,dm!=n_dm))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)) and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and dt<=2",
+      "name": "C Forge entry",
+      "purpose": "Recognize an accessible tile adjacent to both stations and break short approach oscillations.",
+      "reward": "0",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After three more batches, at least 760 of 1024 fresh greedy episodes under the measured capability mix will produce a sword, up from 681.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "A Immediate supply",
+      "reward": "2*(a==10)-1"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "diagnosis": "Greedy wins rose from 174 to 690 to 813. All 1024 miners upgraded and 1005 delivered iron, exposing wood allocation as the main bottleneck. All 133 double donations failed, accounting for 63% of losses. Forager-to-warrior transfers won 642/669. Preserve that exchange and give the forager sole responsibility on ties. Traces 856 and 495 also show repeated blocked approaches. Sampled wins remain 601, with occasional premature bench departures. Reliable early requests now permit useful positioning before upgrade.",
+  "invent": [
+    {
+      "features": [
+        "where(near,a==0,a>=1 and a<=4)-(a==10)",
+        "(a==7 and not reqI)-(a==6)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "retain_forge_wood",
+      "purpose": "Practice productive warrior alternatives to surrendering the last forge wood when both suppliers are ready.",
+      "reward": "(n_wood and n_mwQty==1 and not n_fw)-(a==10)",
+      "success": "n_wood and n_mwQty==1 and not n_fw"
+    },
+    {
+      "features": [
+        "(abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1)*(sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3)))",
+        "abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1",
+        "(a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+      ],
+      "gate": "role==2 and bench and reqM and prev==6 and not mw and not pick and dm>1",
+      "name": "bench_head_start",
+      "purpose": "Use the first waiting tick after requesting wood to shorten the iron route while retaining upgrade access, especially for slow miners.",
+      "reward": "where(n_bench,sign(dm-n_dm),-1)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "where(role==0,lx==0,mx==0)*((a==1 and not where(role==0,wleft,mleft)) or (a==2 and not where(role==0,wright,mright)))",
+        "where(role==0,ly==0,my==0)*((a==3 and not where(role==0,wup,mup)) or (a==4 and not where(role==0,wdown,mdown)))",
+        "where(role==0,lx==0,mx==0)*((a==2)-(a==1))+where(role==0,ly==0,my==0)*((a==4)-(a==3))"
+      ],
+      "gate": "(role==0 and not cut and not reserve and ((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright)))) or (role==2 and pick and mMove and not mi and not iron and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright))))",
+      "name": "wall_detour",
+      "purpose": "Learn a clear perpendicular step when a wall blocks the only distance-reducing direction toward wood or iron.",
+      "reward": "0",
+      "success": "where(role==0,n_lx!=0 and n_ly!=0,n_mx!=0 and n_my!=0)"
+    }
+  ],
+  "prediction": "With both interventions, I predict at least 880 greedy wins and fewer than 60 double donations per 1024 comparable fresh layouts after round three. Regression is possible if early miner movement delays upgrades or the warrior yields while the forager waits.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "4*(a==10)-2",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reserve and wood and not fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and fc and not fw"
+    },
+    {
+      "score": "2*(a==6)-(a==7)",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and (fw or not fc) and not reqW and not mi"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and mi and not iron and not reqI and (wood or (fw and reqW) or (fc and not fw))"
+    },
+    {
+      "score": "-2*(abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1)",
+      "when": "role==2 and bench and not pick"
+    },
+    {
+      "score": "where((lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown))),2,-2)",
+      "when": "role==0 and not cut and not reserve and ((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright)))"
+    },
+    {
+      "score": "where((mx==0 and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and ((a==3 and not mup) or (a==4 and not mdown))),2,-2)",
+      "when": "role==2 and pick and mMove and not mi and not iron and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)))"
+    }
+  ],
+  "route": [
+    {
+      "name": "wood_allocation",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "warrior_tree",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),0,where(fc and not fw and not wood,2,1))"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(reserve and not wood and fc and not fw and not cut,0,1)"
+    }
+  ]
+}

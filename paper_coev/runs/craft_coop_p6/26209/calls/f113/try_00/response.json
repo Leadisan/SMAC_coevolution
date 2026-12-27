@@ -1,0 +1,64 @@
+{
+  "diagnosis": "Greedy swords rose from 634 to 819, with 1023 iron deliveries. Overlap accounts for 162 of 205 losses and still wins zero. Traces 286 and 720 strand both logs on the miner, while 765 and 628 complete the replacement trade. SingleSupplier excludes the warrior precisely when its learned donation feature would reverse sign. Reliable mining and forge positioning now make exclusive supply especially valuable. Trace 754 also exposes a station blocking the tree, and 415 wastes pre-upgrade positioning opportunities. Preserve successful finishing behavior.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1,-1)*((a>=1 and a<=4)-(a==10))",
+        "where(fw,1,-1)*((a==7)-(a==10))",
+        "where(fw,1,-1)*((a==0)-(a==10))",
+        "fw*((a!=10)-(a==10))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "DonorChoice",
+      "purpose": "Train opposing warrior preferences for immediate solo donation and retaining wood when the forager can supply. Share learning across both situations.",
+      "reward": "0",
+      "success": "n_mwQty==1 and ((fw and n_wood and a!=10) or (not fw and a==10))"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and bx<=0 and by!=0 and not mleft) or (a==2 and mx>0 and bx>=0 and by!=0 and not mright) or (a==3 and my<0 and by<=0 and bx!=0 and not mup) or (a==4 and my>0 and by>=0 and bx!=0 and not mdown)",
+        "(a==1 and mx>=0) or (a==2 and mx<=0) or (a==3 and my>=0) or (a==4 and my<=0)",
+        "a==0",
+        "(a==1 and bx>0) or (a==2 and bx<0) or (a==3 and by>0) or (a==4 and by<0)",
+        "dm==1 and not faceM and ((a==2)-(a==1)==mx and (a==4)-(a==3)==my)"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick and mMove",
+      "name": "BenchPosition",
+      "purpose": "Use spare request ticks to approach iron without leaving upgrade range. Save movement ticks before slow miner cooldowns begin.",
+      "reward": "where(not n_bench,-0.65,0.35*(dm-n_dm)+0.2*(n_faceM-faceM))",
+      "success": "n_bench and (n_dm<dm or (not faceM and n_faceM))"
+    },
+    {
+      "features": [
+        "(a==6)*(reqI and mi)",
+        "(a==7)*(reqW and fw and (mi or (pick and dm<=4)))",
+        "(a==6)*(fw and not reqW and not mi)",
+        "(a==7)*(mi and not reqI)",
+        "(a==7)*(reqW and not fw and not mi)"
+      ],
+      "gate": "role==0 and not wood and not iron and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "ExchangeRequests",
+      "purpose": "Exploit transfer-before-request ordering when replacement wood and iron arrive in different orders, including delayed foragers and reserve donations.",
+      "reward": "0.45*((a==6 and reqI and mi and n_iron and n_reqW) or (a==7 and reqW and fw and n_wood and n_reqI and (mi or (pick and dm<=4))))",
+      "success": "(n_iron and n_reqW) or (n_wood and n_reqI)"
+    }
+  ],
+  "prediction": "Round 3 fresh greedy evaluation will exceed 875 swords per 1024 plays. Exclusive donations should convert stranded iron deliveries into swords. The main risk is delayed upgrades if both suppliers defer, especially with miner cooldowns.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "SingleSupplier",
+      "reward": "where(role==0 and fw,where(a==10,-1,where(n_mwQty==1 and n_wood,0.75,-0.15)),where(a==10,0.65,-0.25))"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve and not (wood and (mw or pick)) and dl>1 and ((lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))))))",
+      "name": "HarvestBypass",
+      "reward": "-0.55*(a>=1 and a<=4 and where(role==0,ly==n_ly and lx==n_lx,my==n_my and mx==n_mx))"
+    },
+    {
+      "gate": "role==0 and not win and not (wood and iron)",
+      "name": "MaterialRequests",
+      "reward": "0.35*(not iron and n_iron)+0.35*(fw and reqW and not n_fw and not wood and n_wood and cut==n_cut)+0.25*(a==7 and reqW and fw and n_wood and n_reqI and (mi or (pick and dm<=4)))-0.3*(a==6 and reqI and mi and not n_iron)-0.25*(a==7 and reqW and not wood and (cut or reserve) and not fw and not fc and not mi)-0.15*(mi and not reqI and a!=7 and not (fw and reqW))"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "(ex * dy - ey * dx) * sign(ey * ax - ex * ay)",
+        "where(dx * ex + dy * ey > 0,-dx * ax - dy * ay,0)",
+        "where(dist * dist - 0.20 * (dx * ex + dy * ey) <= 0.039284,1,0)",
+        "where(a == prev and backup >= 2,dx * ex + dy * ey,0)"
+      ],
+      "gate": "zealot and shoot == 0 and pressure >= 1 and backup >= 1 and friends >= 2",
+      "name": "Elbow",
+      "purpose": "After allies crowd contact, an approaching Zealot takes the less occupied shoulder toward melee. Expect more five-attacker opportunities before the first casualty.",
+      "reward": "where(dx * ex + dy * ey <= 0,-0.55,where(dist * dist - 0.20 * (dx * ex + dy * ey) <= 0.039284,where((ex * dy - ey * dx) * (ey * ax - ex * ay) > 0 and a != prev,0.22,0),where(dx * ex + dy * ey >= 0.5 * dist and (ex * dy - ey * dx) * (ey * ax - ex * ay) > 0,-0.04,-0.18)))",
+      "success": "dx * ex + dy * ey > 0 and (ex * dy - ey * dx) * (ey * ax - ex * ay) > 0 and dist * dist - 0.20 * (dx * ex + dy * ey) <= 0.039284"
+    },
+    {
+      "features": [
+        "ranged * (beside == 0)",
+        "melee * (beside >= 1)",
+        "ranged * (support >= 1) * (ts == 0)",
+        "repeat * (beside >= 2)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and pressure >= 1 and weak > 0.45",
+      "name": "Partition",
+      "purpose": "Once melee contact develops, Stalkers exploit their armored damage bonus against unattended enemy Stalkers. Expect earlier enemy ranged casualties despite less concentrated fire.",
+      "reward": "where(not atk,-0.45,where(melee and beside >= 2,-0.14,where(prev < 6 and ranged and beside == 0,0.20,0)))",
+      "success": "atk and ranged and beside == 0 and th + ts > weak"
+    },
+    {
+      "features": [
+        "dx * (ax > 0) * (weak <= 0.65)",
+        "dx * (pressure == 0)",
+        "repeat * (beside >= 1)",
+        "atk * (allygap > 0.222)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot == 1 and foes >= 2 and friends >= 2 and backup >= 1 and shield > 0 and ex > 0",
+      "name": "Stride",
+      "purpose": "After attacking a nearly finished opponent, a shielded Stalker advances behind arriving allies. Expect fewer gaps in legal attacks when the next opponents approach.",
+      "reward": "where(atk,where(repeat and beside >= 1 and weak <= 0.65 and ax > 0,-0.08,0),where(dx == 1 and weak <= 0.65 and ax > 0 and pressure == 0,0.12,-0.35))",
+      "success": "dx == 1 and weak <= 0.65 and ax > 0 and pressure == 0"
+    }
+  ],
+  "counterexample": "Win 0 concentrated five attacks before reinforcement. An incorrect lane estimate, premature damage splitting or advancing during a ready shot could spoil that finish. Ally geometry and previous attacks cannot establish occupancy or cooldown.",
+  "dependency": "Initial 29/32 (all disabled 21). Only Zealot-far improved 5\u21927/8. Shared PPO may explain 29\u219230. Removing Crosscut (12/253 flips) may delay flank arrivals like win 15. Compare balanced fresh paired wins against matched PPO and head ablations.",
+  "deploy": {
+    "gate": "zealot and t < 13 and ((lead and t < 7 and x > 0.30 and (friends == 0 or ax < -0.18)) or (not lead and foes > 0 and shoot == 0 and ex > abs(ey) and (backup == 0 or dist > 0.322 or abs(ey) <= 0.06)))",
+    "name": "zealot_convergence",
+    "reason": "Preserve isolated lead and open-field convergence. Ease competing eastward bias during Crosscut and crowded melee entry, risking slower direct approaches.",
+    "scale": "where(not lead and backup >= 1 and dist <= 0.72 and ex > 0.16 and abs(ey) > 0.06 and abs(ey) >= ex - 0.16,0.5,1)"
+  },
+  "diagnosis": "Crosscut on/off both reached rear intact and shared targets in 32/32, killed early in 19, retained five at first-kill onset in 27. Conversion was 31/32 versus 30/32 (+1/\u22120). Loss 27 stranded one mover."
+}

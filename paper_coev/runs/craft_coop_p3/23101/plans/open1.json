@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Greedy won 146/1024. In 516 failures the warrior received neither material. In #376 both suppliers stocked up but the warrior never requested anything. In #15 the forager repeatedly faced the tree without harvesting. Successful #44 and #536 switched requests during delivery, saving a tick. Execute that handoff immediately when possible. For learning, reinforce approach, facing, and timely interactions separately so the sparse sword reward need not teach the entire sequence.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,where((faceF and a==5) or (faceF==0 and ((a==1 and fx<0 and fleft==0) or (a==2 and fx>0 and fright==0) or (a==3 and fy<0 and fup==0) or (a==4 and fy>0 and fdown==0))),1,-1),0)",
+        "where(role==2,where((faceM and a==5) or (faceM==0 and ((a==1 and mx<0 and mleft==0) or (a==2 and mx>0 and mright==0) or (a==3 and my<0 and mup==0) or (a==4 and my>0 and mdown==0))),1,-1),0)",
+        "where(a==5,1,-1)"
+      ],
+      "gate": "win==0 and ((role==1 and fw==0 and wood==0) or (role==2 and ms==0 and stone==0))",
+      "name": "supplier_approach",
+      "purpose": "Approach an unblocked target, turn into it from adjacency, then harvest instead of repeating movement.",
+      "reward": "where(a==5,1,0.5*where(role==1,df-n_df+n_faceF-faceF,dm-n_dm+n_faceM-faceM))",
+      "success": "(role==1 and n_fw) or (role==2 and n_ms)"
+    },
+    {
+      "features": [
+        "where(a==8,1,-1)"
+      ],
+      "gate": "win==0 and ((role==1 and fw and reqW and wood==0) or (role==2 and ms and reqS and stone==0))",
+      "name": "deliver_on_request",
+      "purpose": "Give on the first eligible tick, including when the warrior simultaneously changes requests.",
+      "reward": "where(a==8 and ((role==1 and n_wood) or (role==2 and n_stone)),1,0)",
+      "success": "a==8 and ((role==1 and n_wood) or (role==2 and n_stone))"
+    },
+    {
+      "features": [
+        "where(a==9 or a==5 or (a==7 and t<8 and (reqW==0 or wood or fw)) or (a==6 and t<8 and (reqS==0 or stone or ms)),1,-1)",
+        "where(a==9 or a==5,1,-1)",
+        "where(reqW==0 and reqS==0 and wood==0 and stone==0,where(ms or (fw==0 and (dl==1 or dm-faceM<=df-faceF)),(a==7)-(a==6),(a==6)-(a==7)),0)",
+        "(a==6 and reqS and ms and stone==0) or (a==7 and reqW and fw and wood==0)",
+        "(a==6 and reqS and stone==0 and ms==0 and fw==0) or (a==7 and reqW and wood==0 and fw==0 and ms==0)"
+      ],
+      "gate": "role==0 and win==0",
+      "name": "request_and_finish",
+      "purpose": "Open a request early, favor the sooner supplier or stone when local wood is adjacent, switch during delivery, and prioritize available harvests and crafting. Share an interaction feature so frequent requests also train the preference for acting over pacing.",
+      "reward": "where(a==9 and n_win,1,where(a==5 and n_cut,0.8,where(t<8 and ((a==6 and n_reqW and (reqS==0 or n_stone)) or (a==7 and n_reqS and (reqW==0 or n_wood))),where(reqW or reqS,0.9,0.55),0)))",
+      "success": "(a==6 and reqS and stone==0 and n_stone and n_reqW) or (a==7 and reqW and wood==0 and n_wood and n_reqS) or n_win"
+    },
+    {
+      "features": [
+        "(a==1 and tx< -1 and wleft==0 and (cut or lx!=-1 or ly!=0)) or (a==2 and tx>1 and wright==0 and (cut or lx!=1 or ly!=0)) or (a==3 and ty< -1 and wup==0 and (cut or ly!=-1 or lx!=0)) or (a==4 and ty>1 and wdown==0 and (cut or ly!=1 or lx!=0))",
+        "wood==0 and cut==0 and fw==0 and dl==1 and faceL==0 and ((a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1))",
+        "near and ((a==1 and tx==1) or (a==2 and tx==-1) or (a==3 and ty==1) or (a==4 and ty==-1))"
+      ],
+      "gate": "role==0 and win==0",
+      "name": "table_and_local_wood",
+      "purpose": "Use travel ticks to reach the table and recognize a nearby local tree as a shortcut when remote wood is unavailable.",
+      "reward": "0.3*(dt-n_dt)+0.35*where(wood==0 and cut==0 and fw==0 and a!=5,n_faceL-faceL,0)",
+      "success": "(near==0 and n_near) or (wood==0 and n_wood and n_cut)"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 210/1024 greedy teams will hold both materials by tick nine, up from 159.",
+  "revise": []
+}

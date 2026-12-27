@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk*(prev < 6)",
+        "atk*(prev < 6 and backup >= 2)",
+        "atk*(prev < 6 and foes >= 3)",
+        "dx*(prev == 4 and ax < 0)"
+      ],
+      "gate": "stalker and friends > 0 and shoot > 0 and dist >= 0.36 and t < 19 and (lead == 0 or t >= 9)",
+      "name": "FirstVolley",
+      "purpose": "When supported Stalkers enter firing range, they attack immediately alongside approaching Zealots instead of spending another step advancing.",
+      "reward": "where(atk,where(prev < 6,0.12,0),-0.14)",
+      "success": "atk and prev < 6"
+    },
+    {
+      "features": [
+        "sign(ex*ay-ey*ax)*(dx*ey-dy*ex)",
+        "-dx*ax-dy*ay",
+        "where(backup >= 2,sign(ex*ay-ey*ax)*(dx*ey-dy*ex),0)",
+        "where(a == prev,dx*ex+dy*ey,0)"
+      ],
+      "gate": "zealot and lead == 0 and backup > 0 and foes > 0 and shoot == 0 and dist < 0.9 and min(abs(ex),abs(ey)) > 0.08 and t < 20",
+      "name": "Fork",
+      "purpose": "When clustered Zealots approach diagonally, each takes a closing step on its existing side of the formation to open separate melee approaches.",
+      "reward": "where(dx*ex+dy*ey <= 0,-0.2,where(dx*ex+dy*ey >= 0.65*max(abs(ex),abs(ey)) and (dx*ey-dy*ex)*(ex*ay-ey*ax) > 0,0.1,0))",
+      "success": "dx*ex+dy*ey >= 0.65*max(abs(ex),abs(ey)) and (dx*ey-dy*ex)*(ex*ay-ey*ax) > 0"
+    },
+    {
+      "features": [
+        "ranged*(beside == 0)",
+        "melee*(beside > 0)",
+        "atk*min(1,2*allygap)",
+        "ranged*(support > 0 and beside == 0)"
+      ],
+      "gate": "stalker and friends > 0 and shoot >= 2 and weak >= 1.1 and t < 23 and (lead == 0 or t >= 9)",
+      "name": "Reach",
+      "purpose": "When several healthy targets become available, Stalkers damage enemy Stalkers beyond adjacent allies\u2019 reach, leaving crowded opponents to nearby teammates.",
+      "reward": "where(atk,where(prev < 6,where(ranged and beside == 0,0.1,where(melee and beside > 0,-0.06,0)),0),-0.12)",
+      "success": "atk and ranged and beside == 0"
+    }
+  ],
+  "counterexample": "Loss 22 used both available shooters. Immediate volleys could sacrifice positioning, wider approaches could delay melee contact, and uncovered targets could divert lethal damage. Observed associations cannot establish which mechanism matters.",
+  "dependency": "DrawBack and Reinforce enable reunion. Test whether overlapping attacks preserve five through first-kill onset (far 1/16, near 13/16). Compare paired fresh-layout wins with each addition toggled, weighting strata equally and preserving existing deployment.",
+  "diagnosis": "All 32 reunions occurred intact without a prior kill. Far teams won 8/16 versus 14/16 near. At reunion, four could attack in both win 1 and loss 9, but four versus two attacked."
+}

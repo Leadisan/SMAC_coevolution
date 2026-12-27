@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Greedy improved from 229 to 495 swords. All 1024 upgrade, yet 345 never mine. Trace 758 oscillates after upgrading. Of 664 deliveries, 169 fail to convert. All 139 double supplies lose, including 368. Trace 657 shows the viable warrior-first refill route. Earlier delivery makes parallel forge positioning valuable, but 317 repeatedly walks into a station. Preserve both supply routes and reliable forging. Correct overlapping transfers, blocked approaches and penalties on necessary harvest turns.",
+  "invent": [
+    {
+      "features": [
+        "a==6 and not reqM and not mw",
+        "a==11 and bench and mw",
+        "a==0 and bench and reqM and not mw",
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_setup",
+      "purpose": "Keep the miner ready to upgrade on receipt, especially while waiting for delayed wood.",
+      "reward": "where(n_pick,1,db-n_db)",
+      "success": "not pick and n_pick"
+    },
+    {
+      "features": [
+        "where(faceM,a==5,((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (by!=(a==4)-(a==3) or bx!=(a==2)-(a==1)))",
+        "a>=1 and a<=4 and ((a<=2 and my==0 and mx*((a==2)-(a==1))>0) or (a>=3 and mx==0 and my*((a==4)-(a==3))>0))",
+        "a>=1 and a<=4 and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and dm>1"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "ore_commit",
+      "purpose": "Use available movement ticks for unobstructed ore progress and mine immediately when facing the deposit.",
+      "reward": "where(faceM,-(a!=5),-(mMove and n_dm>=dm and not n_faceM and ((mx<0 and not mleft) or (mx>0 and not mright) or (my<0 and not mup) or (my>0 and not mdown))))",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "a==10",
+        "a==8 and role==1",
+        "a==7 and role==0"
+      ],
+      "gate": "(role==0 or role==1) and reqM and wood and fw and not mw and not pick and not win",
+      "name": "wood_priority",
+      "purpose": "When both suppliers are ready, let the forager supply the pick and preserve the warrior's stock. Leave earlier solo transfers available.",
+      "reward": "where(role==0,-(a==10),2*(a==10)-1)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "(tx==ux and abs(tx)==1 and tx==(a==2)-(a==1)) or (ty==uy and abs(ty)==1 and ty==(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and (tx==ux or ty==uy)",
+      "name": "forge_flank",
+      "purpose": "Step sideways out of the station line so the warrior can reach both stations without walking through either.",
+      "reward": "(tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0)",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "On the next 1024 comparable fresh greedy plays, at least 570 swords will finish within 18 ticks. Exclusive supply should preserve forge wood while faster mining buys time under movement cooldowns. The main risk is that stronger direct movement preferences suppress necessary detours.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron))",
+      "name": "clear_obstacles",
+      "reward": "-(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and (cut or not n_faceL),where(role==1,n_fx==fx and n_fy==fy and not n_faceF,n_mx==mx and n_my==my and not n_faceM)))"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_approach",
+      "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM)"
+    },
+    {
+      "gate": "not win and not mw and not pick and (role==0 or role==1)",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1 and (not wood or not fw or n_wood))"
+    }
+  ]
+}

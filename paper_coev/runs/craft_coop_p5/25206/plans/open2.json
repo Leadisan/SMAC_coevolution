@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Warm-start greedy reaches 1010 upgrades, 922 mines, 859 deliveries and 386 swords. Exploring reaches only 836 mines. Trace 510 loses the miner to repeated moves, while 961 and 100 demonstrate both viable wood routes. All 121 greedy double donations fail. Round one's harvest and allocation skills could make earlier miner positioning valuable. Train that now while protecting both supply routes.",
+  "invent": [
+    {
+      "features": [
+        "a==6 and not reqM and not mw",
+        "a==11 and bench and mw",
+        "a==0 and bench and reqM and not mw",
+        "(a==1)*(bx<-1)+(a==2)*(bx>1)+(a==3)*(by<-1)+(a==4)*(by>1)",
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_position",
+      "purpose": "Request early and approach the deposit while remaining able to upgrade immediately upon receipt.",
+      "reward": "0.55*(db-n_db)+0.22*(dm-n_dm)+0.2*(n_faceM-faceM)+0.45*n_pick-0.08*(mw and not n_pick)",
+      "success": "not mw and n_mw and n_bench"
+    },
+    {
+      "features": [
+        "(a==1)*(mx<0)+(a==2)*(mx>0)+(a==3)*(my<0)+(a==4)*(my>0)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "dm==1 and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))",
+        "a==5 and faceM"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_route",
+      "purpose": "Convert upgrades into prompt mining, including productive turns toward iron and harvesting during movement cooldowns.",
+      "reward": "where(n_mi,0.75,0.25*(dm-n_dm)+0.35*(n_faceM-faceM)-0.04*mMove)",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "role==0 and a==6",
+        "role==1 and a==8",
+        "role==1 and a==10 and reqM",
+        "role==0 and a==10 and not fw and (reserve or slowM)"
+      ],
+      "gate": "role<2 and not mw and not pick and (role==0 or fw)",
+      "name": "first_log",
+      "purpose": "Keep the first available log headed to the miner. Exploit an immediate spare or an urgent slow miner without diverting the forager's log prematurely.",
+      "reward": "-0.3*(role==0 and a==6)-0.45*(role==1 and a==8 and not n_mw)+0.25*(a==10 and n_mwQty==1 and (reserve or slowM))",
+      "success": "not mw and n_mwQty==1"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy layouts drawn like the warm-start evaluation, more than 631 miners will have mined by the end of tick 11.",
+  "revise": [
+    {
+      "gate": "role<2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "where(n_mwQty>1,-1,where(role==0 and (fw or (faceF and fReady and t<6 and not slowM and not reserve)),-0.45*(a==10),0.55*(a==10 and n_mw)))"
+    }
+  ]
+}

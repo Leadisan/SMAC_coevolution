@@ -1,0 +1,70 @@
+{
+  "diagnosis": "Greedy wins rose from 305 to 583. All 1024 miners upgraded, 963 delivered iron, and all 583 warriors ready at both stations forged. Preparation is now the bottleneck. All 139 double donations lost, and only 2 of 180 woodless iron receipts won. Traces 665 and 536 show both supply routes work. Trace 368 wastes both trees, 404 stalls before harvest, and 633 stalls after delivery. Reliable upgrades now make safe miner prepositioning valuable, especially under movement cooldown.",
+  "invent": [
+    {
+      "features": [
+        "a==10"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "C_yield_to_forager",
+      "purpose": "Give the warrior a dedicated decision when both suppliers hold wood. Preserve the warrior's fuel while the forager supplies the miner.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(faceL,(a==5)-(a==wdir),(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and not cut and (not reserve or (fc and not fw and not wood))",
+      "name": "C_tree_access",
+      "purpose": "Help the warrior distinguish an available approach, a necessary turn and immediate harvest. Recover local wood if reserve supply fails.",
+      "reward": "where(a>=1 and a<=4 and dl==n_dl and n_faceL<=faceL,-1,0)",
+      "success": "not cut and n_cut"
+    },
+    {
+      "features": [
+        "(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)",
+        "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+        "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "C_forge_access",
+      "purpose": "Choose unobstructed approaches and step around aligned stations before getting trapped against them.",
+      "reward": "((ty==0 and uy==0) or (tx==0 and ux==0))-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "where(abs(bx-(a==2)+(a==1))>1 or abs(by-(a==4)+(a==3))>1,-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a==0",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "C_bench_position",
+      "purpose": "Spend the wood transit interval approaching iron within upgrade range. Preserve immediate upgrade availability and save scarce post-upgrade moves.",
+      "reward": "where(not n_bench,-1,dm-n_dm)",
+      "success": "n_mw and n_bench and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "where(faceM,(a==5)-(a==mdir),(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a==5"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "C_ore_access",
+      "purpose": "Use available miner moves toward unobstructed iron approaches, avoid the bench and mine immediately when facing the deposit, including cooldown ticks.",
+      "reward": "where(n_mi,1,where(dm!=n_dm,dm-n_dm,where(n_faceM and not faceM,1,-1)))",
+      "success": "not mi and n_mi"
+    }
+  ],
+  "prediction": "After this round, greedy sword completion will reach at least 640 of 1024 fresh layouts under the measured capability distribution.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "B_preserve_fuel",
+      "reward": "where(role==1,where(a==10 and n_mw,1,-1),where(fw or (fReady and not fc and df<=2 and not slowM and t<7 and wQty==1),where(a==10,-1,n_mwQty==1),where(a==10 and n_mw,1,-1)))"
+    }
+  ]
+}

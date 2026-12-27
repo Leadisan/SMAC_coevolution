@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Greedy wins rose from 663 to 939. Supplier arbitration eliminated all 121 greedy overlaps, and both supply orders remain productive. Of 85 losses, 79 followed iron delivery. Hold_forge recorded 1370 departures in 2634 active ticks. Trace 675 leaves during delivery and misses the deadline, while 724 returns just in time. Reliable supply now makes miner positioning before upgrade valuable. Trace 209 retreats from iron while waiting and mines at t=17. Trace 250 repeatedly walks into a station instead of reaching its tree. Preserve supply arbitration, request pipelining and extraction. The supplied traces do not establish performance under changed ability flags.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==wait)-1",
+        "2*(abs(bx+(a==left)-(a==right))>1 or abs(by+(a==up)-(a==down))>1)-1",
+        "2*(a>=left and a<=down and abs(mx+(a==left)-(a==right))+abs(my+(a==up)-(a==down))>dm)-1",
+        "2*(a==wait and dm<=max(1,max(0,abs(mx-bx)-1)+max(0,abs(my-by)-1)) and (dm>1 or faceM))-1",
+        "2*(abs(bx+(a==left)-(a==right))<=1 and abs(by+(a==up)-(a==down))<=1 and ((a==left and mx<0 and not mleft) or (a==right and mx>0 and not mright) or (a==up and my<0 and not mup) or (a==down and my>0 and not mdown)) and (bx!=(a==right)-(a==left) or by!=(a==down)-(a==up)))-1"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_position",
+      "purpose": "Use supplier waiting time to approach iron within bench range, or hold an already favorable position. Preserve movement time for slow miners.",
+      "reward": "where(not n_bench or n_dm>dm or n_faceM<faceM,-1,where(a!=wait and n_dm==dm and n_faceM<=faceM,-1,n_mw and n_dm<=i_dm))",
+      "success": "n_mw and n_bench and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "2*(a==wait)-1",
+        "2*(abs(tx+(a==left)-(a==right))>1 or abs(ux+(a==left)-(a==right))>1 or abs(ty+(a==up)-(a==down))>1 or abs(uy+(a==up)-(a==down))>1)-1",
+        "2*(a==wait and ((reqI and mi) or (reqW and fw)))-1"
+      ],
+      "gate": "role==0 and near and not win and (mw or pick) and ((wood and reqI and not iron) or (iron and reqW and not wood and (cut or reserve)))",
+      "name": "guard_delivery",
+      "purpose": "Keep the warrior inside both station neighborhoods while the final requested material is in transit, including delayed deliveries.",
+      "reward": "where(n_near,n_wood and n_iron,-1)",
+      "success": "n_near and n_wood and n_iron"
+    },
+    {
+      "features": [
+        "2*(((a==left and lx<0 and not wleft) or (a==right and lx>0 and not wright) or (a==up and ly<0 and not wup) or (a==down and ly>0 and not wdown)) and (tx!=(a==right)-(a==left) or ty!=(a==down)-(a==up)) and (ux!=(a==right)-(a==left) or uy!=(a==down)-(a==up)))-1",
+        "2*(a==prev and a>=left and a<=down and ((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up))))-1",
+        "ly==0 and ((ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))) and ((a==up and not wup) or (a==down and not wdown))",
+        "lx==0 and ((tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))) and ((a==left and not wleft) or (a==right and not wright))",
+        "(ly==0)*((a==up)-(a==down))*sign(ty+uy)+(lx==0)*((a==left)-(a==right))*sign(tx+ux)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and not faceL and not win",
+      "name": "tree_bypass",
+      "purpose": "Distinguish usable routes to the warrior tree from apparent shortcuts through stations. Learn lateral escapes when a station blocks the direct line.",
+      "reward": "0-(a>=left and a<=down and prev>=left and prev<=down and (a+prev==3 or a+prev==7) and not n_faceL and n_dl>=dl)",
+      "success": "n_faceL>faceL"
+    }
+  ],
+  "prediction": "After four more batches, greedy sword completions will reach at least 965 of 1024 fresh layouts, up from 939.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (wood or cut or reserve)",
+      "name": "finish_sword",
+      "reward": "where(n_win,1,where(near,0-(wood and iron),where(a>=left and a<=down,where(n_tx==tx and n_ty==ty,-1,where(n_near,0,sign(dt-n_dt))),0)))"
+    }
+  ]
+}

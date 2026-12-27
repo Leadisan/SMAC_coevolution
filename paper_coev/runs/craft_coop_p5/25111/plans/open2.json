@@ -1,0 +1,43 @@
+{
+  "diagnosis": "Only warm-start evidence is available. Greedy upgrades reach 988/1024 but mining reaches 424. Trace 858 loses the bench before upgrading, and 634 mines too late to forge. Earlier wood delivery opens time for the miner to approach iron while retaining bench access. Preserve both successful supply routes from 289 and 54. Duplicate sends lost all 111 greedy cases.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "where(bench,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),((a==2)-(a==1))*sign(bx)+((a==4)-(a==3))*sign(by))",
+        "bench*((a==1)*(bx==1)+(a==2)*(bx==-1)+(a==3)*(by==1)+(a==4)*(by==-1))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "faceM*(a>=1 and a<=4)"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "B_bench",
+      "purpose": "Request immediately, approach iron within bench reach while awaiting wood, recover lost bench access and upgrade promptly.",
+      "reward": "where(n_pick,1,where(bench and mw,-1,where(not mw and not reqM,2*n_reqM-1,where(bench and n_bench,dm-n_dm,0-(n_db>=db)))))",
+      "success": "n_pick and not pick"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==5)-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "dm==1 and ((a==2)-(a==1)==mx and (a==4)-(a==3)==my)",
+        "(a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "B_mine",
+      "purpose": "Use available movement ticks efficiently, avoid walls and the bench, turn into adjacent ore and mine even during movement cooldown.",
+      "reward": "where(n_mi,1,where(faceM,-1,where(n_faceM or n_dm<dm,1,-1)))",
+      "success": "n_mi and not mi"
+    }
+  ],
+  "prediction": "After round 2, at least 550 of 1024 fresh greedy plays will mine by tick 15, versus 416 initially.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and fReady))",
+      "name": "A_first_supplier",
+      "reward": "where(role==0 and fw,0-(a==10),where(a==10 and n_mwQty==1,1,0-(a!=10)))"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Greedy upgrades 747/1024 miners but mines zero. Exploration mines twice, with no deliveries. Trace 101 stalls after upgrade, 865 and 685 repeat blocked forager moves, and 915 mines while the warrior still requests wood. Trace 990 demonstrates successful two-log routing. Earlier funding opens time to bypass the miner's bench before upgrade. Direct forager funding also lets the warrior request iron while logging. Rounds 1\u20132 remain unmeasured, so retain their exchange and execution skills.",
+  "invent": [
+    {
+      "features": [
+        "role==1 and ((a==left and fx<0 and not fleft) or (a==right and fx>0 and not fright) or (a==up and fy<0 and not fup) or (a==down and fy>0 and not fdown))",
+        "role==0 and ((a==left and lx<0 and not wleft) or (a==right and lx>0 and not wright) or (a==up and ly<0 and not wup) or (a==down and ly>0 and not wdown)) and (ty!=(a==down)-(a==up) or tx!=(a==right)-(a==left)) and (uy!=(a==down)-(a==up) or ux!=(a==right)-(a==left))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not wood and dl>1) or (role==1 and fReady and not fc and df>1)",
+      "name": "clear_logging",
+      "purpose": "Learn unobstructed tree approaches despite walls and warrior stations.",
+      "reward": "0",
+      "success": "where(role==0,n_dl<dl,n_df<df)"
+    },
+    {
+      "features": [
+        "(a==left and where(role==0,lx,where(role==1,fx,mx))==-1) or (a==right and where(role==0,lx,where(role==1,fx,mx))==1) or (a==up and where(role==0,ly,where(role==1,fy,my))==-1) or (a==down and where(role==0,ly,where(role==1,fy,my))==1)"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not wood and dl>=3 and min(abs(lx),abs(ly))==1) or (role==1 and fReady and not fc and df>=3 and min(abs(fx),abs(fy))==1) or (role==2 and pick and mMove and not mi and not iron and dm>=3 and min(abs(mx),abs(my))==1)",
+      "name": "straight_finish",
+      "purpose": "Resolve the one-tile offset first to approach resources facing them and save a turn, especially under miner cooldown.",
+      "reward": "-0.32*where(role==0,abs(n_lx)==1 and abs(n_ly)==1,where(role==1,abs(n_fx)==1 and abs(n_fy)==1,abs(n_mx)==1 and abs(n_my)==1))",
+      "success": "where(role==0,n_dl<dl and (n_lx==0 or n_ly==0),where(role==1,n_df<df and (n_fx==0 or n_fy==0),n_dm<dm and (n_mx==0 or n_my==0)))"
+    },
+    {
+      "features": [
+        "(mx==0 and ((a==left and not mleft) or (a==right and not mright))) or (my==0 and ((a==up and not mup) or (a==down and not mdown)))",
+        "(a==left and bx==-1) or (a==right and bx==1) or (a==up and by==-1) or (a==down and by==1)"
+      ],
+      "gate": "role==2 and not mi and not iron and dm>1 and ((not pick and bench and reqM and not mw) or (pick and mMove)) and ((mx==0 and bx==0 and by==sign(my)) or (my==0 and by==0 and bx==sign(mx)))",
+      "name": "bench_bypass",
+      "purpose": "Use wood transit time to sidestep a bench directly blocking iron while retaining upgrade access. Reuse that maneuver after upgrade.",
+      "reward": "-0.85*(n_dm==dm)",
+      "success": "n_dm>dm and (pick or n_bench)"
+    },
+    {
+      "features": [
+        "not reqI and a==askI",
+        "reqI and a==askW"
+      ],
+      "gate": "role==0 and not iron and (mi or (pick and dm<=2)) and (wood or (not reserve and not cut))",
+      "name": "iron_during_logging",
+      "purpose": "Preorder iron as mining approaches when the forager funded the miner and the warrior still needs its own tree.",
+      "reward": "-0.65*(not n_reqI and not n_iron and not (n_cut>cut))",
+      "success": "not reqI and n_reqI and not wood"
+    }
+  ],
+  "prediction": "After this round, at least 16 of 1024 fresh greedy episodes will forge by t=17, versus zero at baseline.",
+  "revise": [
+    {
+      "gate": "(role==0 and not win and not (wood and reqM and not mw and not pick) and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)",
+      "name": "obstacle_detour",
+      "reward": "-0.65*(a>=left and a<=down)*where(role==0,n_ty==ty and n_tx==tx,where(role==1,n_fy==fy and n_fx==fx,n_my==my and n_mx==mx))"
+    }
+  ]
+}

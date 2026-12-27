@@ -1,0 +1,84 @@
+{
+  "diagnosis": "Greedy improved from 427 to 685 swords, with 1007 iron deliveries and perfect conversion of timely assemblies. Faster harvesting now exposes simultaneous donations. All 169 overlaps failed, including 496 and 654. Successful 734 and 988 preserve replacement wood. Failures 954 and 969 also show repeated blocked approaches to the warrior tree. Preserve the mining pipeline while improving supplier arbitration, obstacle avoidance and parallel requests.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,a!=10,a==10)",
+        "fw and a==7 and dm+2*slowM<=6",
+        "fw and near and a==0",
+        "fw and ((a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1))"
+      ],
+      "gate": "role==0 and not win and wood and reqM and not mw and not pick",
+      "name": "yield_wood",
+      "purpose": "Have the warrior retain wood when the forager can supply the miner, otherwise donate promptly.",
+      "reward": "where(fw,where(a==10,-1,n_mwQty==1),a==10 and n_mwQty==1)",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and where(role==0,(ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)),by==(a==4)-(a==3) and bx==(a==2)-(a==1))",
+        "a==prev and ((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown)))"
+      ],
+      "gate": "not win and (role==0 or (role==2 and not mi and not iron and (not pick or mMove)))",
+      "name": "station_clearance",
+      "purpose": "Recognize impassable stations during tree collection, forge travel and miner positioning.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,ty!=n_ty or tx!=n_tx,my!=n_my or mx!=n_mx)"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))",
+        "(a==3 or a==4) and ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))",
+        "(a==1 and lx<0 and not wleft and (ty!=0 or tx!=-1) and (uy!=0 or ux!=-1)) or (a==2 and lx>0 and not wright and (ty!=0 or tx!=1) and (uy!=0 or ux!=1)) or (a==3 and ly<0 and not wup and (tx!=0 or ty!=-1) and (ux!=0 or uy!=-1)) or (a==4 and ly>0 and not wdown and (tx!=0 or ty!=1) and (ux!=0 or uy!=1))"
+      ],
+      "gate": "role==0 and not win and not cut and (not reserve or (not wood and fc and not fw)) and dl>1",
+      "name": "tree_bypass",
+      "purpose": "Learn a perpendicular escape when the direct tree approach is obstructed, including recovery after reserve depletion.",
+      "reward": "0-(a>=1 and a<=4 and n_dl>1 and ((n_lx==0 and (where(n_ly<0,n_wup,n_wdown) or (n_tx==0 and n_ty==sign(n_ly)) or (n_ux==0 and n_uy==sign(n_ly)))) or (n_ly==0 and (where(n_lx<0,n_wleft,n_wright) or (n_ty==0 and n_tx==sign(n_lx)) or (n_uy==0 and n_ux==sign(n_lx))))))",
+      "success": "n_faceL and not faceL"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))==1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))==1",
+        "(tx==ux and ((tx==1 and a==2) or (tx==-1 and a==1))) or (ty==uy and ((ty==1 and a==4) or (ty==-1 and a==3)))",
+        "near and a==0 and (reqI or iron)"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or not fc or fw)))",
+      "name": "forge_entry",
+      "purpose": "Recognize a move into a valid forging position and retain access while remote transfers finish.",
+      "reward": "0-(near and not n_near and not n_win)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "a==6 and not reqW and (iron or (mi and reqI) or (not mi and not reqI) or fw)",
+        "a==7 and not iron and reqW and fw",
+        "a==7 and not iron and not fw and (mi or faceM) and df+max(0,4*slowF-t)>1",
+        "a==6 and mi and reqI"
+      ],
+      "gate": "role==0 and not win and not wood and (mw or pick) and (cut or reserve) and (fw or not fc)",
+      "name": "transfer_switch",
+      "purpose": "Use transfer ticks to switch requests, including receiving early iron while a delayed forager is still gathering replacement wood.",
+      "reward": "where(not iron and n_iron and n_reqW,1,where(n_wood and n_reqI,1,0))",
+      "success": "(not iron and n_iron and n_reqW) or (n_wood and n_reqI)"
+    }
+  ],
+  "prediction": "On 1024 comparable fresh greedy layouts, fewer than 85 episodes will double-donate, freeing more wood for swords. The main risk is delayed replacement wood when an early iron request displaces a slow forager's pending transfer.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and wood and reqM and not mw and not pick) or (role==1 and fw))",
+      "name": "single_log",
+      "reward": "where(role==0,where(fw,where(a==10,-1,n_mwQty==1),a==10 and n_mwQty==1),where(mw or pick,a==8 and not wood and n_wood,where(reqM,where(a==10 and n_mw,1,-1),0)))"
+    },
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_position",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)"
+    },
+    {
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and (not pick or mMove)))",
+      "name": "clear_path",
+      "reward": "0-((a>=1 and a<=4) and where(role==0,ty==n_ty and tx==n_tx and (cut or faceL or not n_faceL),where(role==1,fy==n_fy and fx==n_fx and (faceF or not n_faceF),my==n_my and mx==n_mx and (faceM or not n_faceM))))"
+    }
+  ]
+}

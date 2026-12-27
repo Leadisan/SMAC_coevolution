@@ -1,0 +1,76 @@
+{
+  "diagnosis": "Mining rose from 7 to 822 and wins from 0 to 608. All 608 timely forge arrivals converted. The largest remaining loss is 201 upgraded miners without iron, also 646 in exploration. Trace 702 loses bench access, 352 reverses repeatedly, and 229 and 594 repeat blocked moves. Faster mining now makes overlapping requests valuable. Wins 619 and 951 request iron during wood delivery, while 457 demonstrates the reverse exchange. Preserve both supply routes and the learned finish. Train obstacle avoidance, bench retention and coordinated requests, with extra support for mandatory warrior harvesting when reserve disappears.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and mx<0 and not mleft and (bx!=-1 or by!=0)) or (a==2 and mx>0 and not mright and (bx!=1 or by!=0)) or (a==3 and my<0 and not mup and (by!=-1 or bx!=0)) or (a==4 and my>0 and not mdown and (by!=1 or bx!=0))",
+        "((a==1 and not mleft and prev!=2) or (a==2 and not mright and prev!=1) or (a==3 and not mup and prev!=4) or (a==4 and not mdown and prev!=3)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==1 or a==2) and mx==0 and (my*mup<0 or my*mdown>0 or (bx==0 and by==sign(my)))) or ((a==3 or a==4) and my==0 and (mx*mleft<0 or mx*mright>0 or (by==0 and bx==sign(mx))))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1",
+      "name": "ore_route",
+      "purpose": "Use open approaches and continue around obstructions without wasting scarce miner moves.",
+      "reward": "-0.45*(n_dm==dm)-0.32*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))",
+      "success": "n_dm<dm"
+    },
+    {
+      "features": [
+        "(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown)",
+        "(a==1 and not fleft and prev!=2) or (a==2 and not fright and prev!=1) or (a==3 and not fup and prev!=4) or (a==4 and not fdown and prev!=3)",
+        "((a==1 or a==2) and fx==0 and (fy*fup<0 or fy*fdown>0)) or ((a==3 or a==4) and fy==0 and (fx*fleft<0 or fx*fright>0))"
+      ],
+      "gate": "role==1 and fReady and not fc and df>1",
+      "name": "forager_route",
+      "purpose": "Recover delayed wood deliveries when the direct approach hits a wall.",
+      "reward": "-0.45*(df==n_df)-0.3*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))",
+      "success": "n_df<df"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)) and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3))",
+        "(a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1)",
+        "a>=1 and a<=4 and abs(tx-(a==2)+(a==1))<=1 and abs(ux-(a==2)+(a==1))<=1 and abs(ty-(a==4)+(a==3))<=1 and abs(uy-(a==4)+(a==3))<=1 and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (wood and (mw or pick)) or (reserve and (not slowF or fw or dl>3 or t>=8)))",
+      "name": "forge_route",
+      "purpose": "Escape blocked approaches and recognize a move into shared station range.",
+      "reward": "-0.45*(a>=1 and a<=4 and tx==n_tx and ty==n_ty and not (n_faceL and not faceL and not cut and not wood))-0.28*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a==7 and reqW and fw and not iron) or (a==6 and reqI and mi and not wood and (fw or not fc))",
+        "a==7 and not reqI and not iron and (mi or (pick and dm<=3 and (not reqW or fw)))",
+        "a==6 and not reqW and not wood and (fw or (fReady and not fc and df<=3)) and (not reqI or mi) and (not mi or reqI)",
+        "(a==7 and reqW and not fw and not mi) or (a==6 and reqI and not mi and not fw)"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (not wood or not iron)",
+      "name": "paired_orders",
+      "purpose": "Request the complementary material on a transfer tick and promptly call for ready supplies.",
+      "reward": "0.4*((a==7 and n_reqI and n_wood>wood) or (a==6 and n_reqW and n_iron>iron))-0.2*((mi and not reqI and not n_reqI) or (fw and not wood and not reqW and not n_reqW and not mi and not reqI))",
+      "success": "(a==7 and n_reqI and n_wood>wood) or (a==6 and n_reqW and n_iron>iron)"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)",
+        "a==5 or (not faceL and lx==(a==2)-(a==1) and ly==(a==4)-(a==3))",
+        "(a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)",
+        "a==6 and not mw and not pick"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and not win",
+      "name": "required_tree",
+      "purpose": "Secure the warrior's indispensable wood without a reserve while allowing either teammate to supply the pick first.",
+      "reward": "0.3*n_cut-0.4*(a>=1 and a<=4 and n_dl==dl and n_faceL<=faceL)",
+      "success": "n_cut"
+    }
+  ],
+  "prediction": "After four more batches on the same capability mix, at least 880 of 1024 greedy episodes will mine iron, up from 822.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench",
+      "reward": "0.3*(t==0 and n_reqM)+0.3*(db-n_db)+0.5*n_pick+0.4*(not mw and n_mw and n_bench)-0.35*(bench and not n_bench and not mw)"
+    }
+  ]
+}

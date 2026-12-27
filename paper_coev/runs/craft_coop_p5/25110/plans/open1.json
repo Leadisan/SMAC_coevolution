@@ -1,0 +1,77 @@
+{
+  "diagnosis": "First wood arrives equally often by tick 4 (863 plays), but this miner moves more, sometimes leaves the bench before upgrading, and converts 1014 greedy upgrades into only 803 mines. Exploring yields just 582 mines versus A's 927. In 228 wood arrives at tick 3 but upgrade waits until 11. In 52 iron arrives on the last tick. Early exclusive supply and advance iron requests buy time. Warrior navigation still matters because 423 deliveries go unfinished, including oscillation in 450. All 112 double sends failed.",
+  "invent": [
+    {
+      "features": [
+        "(a==left and where(role==0,lx,fx)<0) or (a==right and where(role==0,lx,fx)>0) or (a==up and where(role==0,ly,fy)<0) or (a==down and where(role==0,ly,fy)>0)",
+        "(a==left and where(role==0,wleft,fleft)) or (a==right and where(role==0,wright,fright)) or (a==up and where(role==0,wup,fup)) or (a==down and where(role==0,wdown,fdown))",
+        "a==do",
+        "a==askW"
+      ],
+      "gate": "(role!=2) and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc))",
+      "name": "ReachTree",
+      "purpose": "Finish both indispensable harvests despite walls and competing forge movement. Skip the warrior detour with a reserve.",
+      "reward": "where(role==0,where(n_cut,1,sign(dl-n_dl)),where(n_fc,1,sign(df-n_df)))",
+      "success": "(role==0 and not cut and n_cut) or (role==1 and not fc and n_fc)"
+    },
+    {
+      "features": [
+        "a==giveM",
+        "a==giveM and role==0 and fw",
+        "a==giveM and role==1 and wood",
+        "a==giveM and bench",
+        "a==giveM and role==0 and not fw and (reserve or slowF or slowM or dm>=5)",
+        "a==giveW"
+      ],
+      "gate": "(role!=2) and (reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw)))",
+      "name": "SupplyMinerEarly",
+      "purpose": "Use the first available log before the miner wanders from the bench. Give the forager priority on simultaneous availability. Exploit reserve wood and avoid waiting for a delayed forager.",
+      "reward": "where(n_mwQty>1,-1,where(role==0 and fw,where(a==giveM,-1,n_mw),where(a==giveM,n_mw,0-bench)))",
+      "success": "mwQty==0 and n_mwQty==1 and t<=4"
+    },
+    {
+      "features": [
+        "(a==left and min(tx,ux)<-1 and not wleft) or (a==right and max(tx,ux)>1 and not wright) or (a==up and min(ty,uy)<-1 and not wup) or (a==down and max(ty,uy)>1 and not wdown)",
+        "a>=left and a<=down and ((ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left)))",
+        "not near and ((ty==0 and uy==0 and (a==up or a==down)) or (tx==0 and ux==0 and (a==left or a==right)))",
+        "(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown)",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)",
+        "near and a==wait and (reqI or iron) and (wood or reqW)",
+        "near and a==forge"
+      ],
+      "gate": "(role!=2) and (role==0 and (cut or reserve) and not win)",
+      "name": "ReturnToForge",
+      "purpose": "Approach the intersection of both station neighborhoods, sidestep aligned stations, break reversals and hold position for remote delivery.",
+      "reward": "n_near-near-(not near and a>=left and a<=down and n_tx==tx and n_ty==ty)",
+      "success": "not near and n_near and t<=16"
+    },
+    {
+      "features": [
+        "a==askW or a==giveW",
+        "a==askW and (fw or faceF)",
+        "a==askI and reqW and not fw"
+      ],
+      "gate": "(role!=2) and ((mw or pick) and not wood and (cut or reserve) and (fw or not fc) and (role==0 or (role==1 and fw and reqW)))",
+      "name": "ReplaceWarriorLog",
+      "purpose": "Recover the warrior's early donation through the forager while walking. Preserve the wood request until the forager can transfer.",
+      "reward": "n_wood-(n_fw and not n_reqW and not n_wood)",
+      "success": "not wood and n_wood and t<=16"
+    },
+    {
+      "features": [
+        "a==askI and (t>=6 or mi or (pick and dm<=2))",
+        "a==askI and reqW and fw",
+        "a==askW and reqI",
+        "a==askI and near",
+        "a==askI and pick and (faceM or t>=12 or slowM)"
+      ],
+      "gate": "(role!=2) and (role==0 and not iron and (mw or pick) and (wood or (reqW and fw) or (not cut and not reserve)))",
+      "name": "BookIronEarly",
+      "purpose": "Cover late mining with an iron request from tick 6 onward, or earlier for imminent mining. Switch on the actual wood transfer tick when possible so the miner can send immediately after mining.",
+      "reward": "0-(not n_reqI and not n_iron and (n_mi or (n_pick and n_faceM)))",
+      "success": "not iron and n_iron and t<=16"
+    }
+  ],
+  "prediction": "After three batches with the miner frozen, I predict B's package beats A's on fresh greedy sword success by about 2 percentage points, with more upgrades by tick 5 and the largest gains on long or movement-delayed mining routes. Persistent miner navigation failures limit the gain.",
+  "revise": []
+}

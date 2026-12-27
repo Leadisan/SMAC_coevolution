@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Stalker far improved to 4/6 and near swept 6/6. Zealot far lost all seven despite universal linking and shared attacks. DrawBack barely changes Zealot choices. The exposed lead often dies before rear melee arrive, leaving ranged allies splitting damage.",
+  "invent": [
+    {
+      "features": [
+        "a == 4",
+        "where(friends == 0,a == 5,dx*ax+dy*ay)",
+        "dx*ex+dy*ey",
+        "a == prev"
+      ],
+      "gate": "lead and zealot and t < 10 and (friends == 0 or ax < -0.55) and weak > 0.6",
+      "name": "DelayCharge",
+      "purpose": "Let an isolated Zealot postpone commitment until support approaches.",
+      "reward": "0",
+      "success": "dx < 0 or (friends > 0 and dx*ax+dy*ay > 0)"
+    },
+    {
+      "features": [
+        "atk*(th+ts <= weak+0.05)",
+        "atk*(1-abs(tx-ax)-abs(ty-ay))",
+        "atk*(td <= close+0.05)",
+        "atk*(a == prev)"
+      ],
+      "gate": "stalker and friends > 0 and shoot >= 2",
+      "name": "CoverFire",
+      "purpose": "Concentrate ranged damage on wounded enemies accessible to nearby allies.",
+      "reward": "where(weak < 1.5,0.25*(atk*(th+ts <= weak+0.05)-1),0)",
+      "success": "atk and th+ts <= weak+0.05"
+    }
+  ],
+  "prediction": "Expect more zealot_far battles with three attackers by tick 10 and an enemy death by tick 16, converting some losses. Faster reinforcement may expose rear units sooner, increasing early damage and risking a small decline from perfect stalker_near results.",
+  "priority": [
+    {
+      "score": "where(friends == 0 or -ax >= abs(ay),where(a == 5,0.85,-0.85),where(dy*ay > 0,0.85,-0.85))",
+      "when": "lead and t < 8 and (friends == 0 or ax < -0.45 or abs(ay) > 0.45)"
+    },
+    {
+      "score": "where(foes == 0,0.8*dx,where(dx*ex+dy*ey >= max(abs(ex),abs(ey)),0.85,where(dx*ex+dy*ey > 0,0.2,-0.65)))",
+      "when": "lead == 0 and shoot == 0 and (t < 13 or (zealot and foes > 0 and t < 23))"
+    },
+    {
+      "score": "0.6*atk*(th+ts <= weak+0.05)",
+      "when": "zealot and friends > 0 and shoot >= 2 and weak < 1.9 and (lead == 0 or t >= 9 or ax >= -0.35)"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 0 and shoot == 0 and (t < 13 or (zealot and foes > 0 and t < 23))",
+      "name": "Reinforce"
+    }
+  ],
+  "route": [
+    {
+      "name": "DrawBack",
+      "scale": "where(friends == 0 or -ax >= abs(ay),2,0.6)"
+    },
+    {
+      "name": "Reinforce",
+      "scale": "where(foes == 0 and t < 6,1.5,where(foes == 0,0.35,1))"
+    }
+  ]
+}

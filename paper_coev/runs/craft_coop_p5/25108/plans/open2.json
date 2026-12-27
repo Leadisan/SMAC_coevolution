@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Warm-start greedy upgraded 1004 miners, but 230 never mined. Exploring lost 432 at that stage. Trace 757 leaves the bench prematurely, 369 oscillates after upgrading, and 124 wins with immediate upgrade. Earlier single-log supply should open time for safe positioning before upgrade. Miner learning can now exploit it.",
+  "invent": [
+    {
+      "features": [
+        "a==6 and not mw and not reqM",
+        "a==11 and bench and mw",
+        "a==0 and bench and reqM and not mw",
+        "reqM and not mw and bench and a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))==1 and (a==1 and mx<0 and not mleft or a==2 and mx>0 and not mright or a==3 and my<0 and not mup or a==4 and my>0 and not mdown)",
+        "not bench and (a==1 and bx< -1 or a==2 and bx>1 or a==3 and by< -1 or a==4 and by>1)",
+        "bench and a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))>1"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "M_prepare",
+      "purpose": "Request immediately, approach iron within bench range while awaiting supply, then upgrade immediately. Prepositioning saves scarce slowM moves.",
+      "reward": "6e-1*n_pick+4e-1*(db-n_db)+2e-1*(dm-n_dm)+1e-1*(n_faceM-faceM)-2e-1*(not mw and not reqM and a!=6)-2e-1*(mw and not n_pick)",
+      "success": "mw and bench and n_pick"
+    },
+    {
+      "features": [
+        "where(faceM,a==5,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "dm==1 and not faceM and (a==1 and mx<0 or a==2 and mx>0 or a==3 and my<0 or a==4 and my>0)",
+        "a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3",
+        "mMove and not faceM and a==0",
+        "not mMove and faceM and a==5"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win",
+      "name": "M_extract",
+      "purpose": "Navigate directly to ore, distinguish productive facing turns from collisions, break reversals and mine even during movement cooldown.",
+      "reward": "4e-1*(dm-n_dm)+3e-1*(n_faceM-faceM)+7e-1*n_mi-1e-1*(mMove or faceM)-2e-1*(a>=1 and a<=4 and n_mx==mx and n_my==my and not n_faceM)",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "a==8"
+      ],
+      "gate": "not win and (role==2 and mi and reqI or role==1 and fReady and fw and reqW and not wood and (mw or pick))",
+      "name": "Ready_delivery",
+      "purpose": "Complete live requests immediately once the miner has secured its log. Preserve first-supply priority and support delayed foragers.",
+      "reward": "where(role==2,6e-1*n_iron,6e-1*(n_wood and not n_fw))-2e-1*(a!=8)",
+      "success": "a==8 and (role==2 and n_iron or role==1 and n_wood and not n_fw)"
+    }
+  ],
+  "prediction": "After round 2, more than 650 of 1024 fresh greedy plays will mine by tick 11, versus 508 initially.",
+  "revise": []
+}

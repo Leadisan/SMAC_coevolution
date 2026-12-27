@@ -1,0 +1,43 @@
+{
+  "diagnosis": "Greedy wins rose to 1017/1024. All seven losses followed iron delivery, as did 59 of 62 exploratory losses. Wins 537 and 548 demonstrate both replacement routes. Warrior 538 oscillates near the forge, while 75 clears a blocking tree too late. Reliable donations expose another opportunity. bench_position scored zero successes and -659.75 over 1015 greedy ticks, costing movement before cooldown. Preserve both wood routes and reuse learned interactions for direct forager supply when reserves disappear. That transfer remains untested.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==0)-1",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1 and bx>0) or (a==2 and bx<0) or (a==3 and by>0) or (a==4 and by<0)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "hold_upgrade_position",
+      "purpose": "Wait when advancing toward iron would sacrifice bench access. Save movement for delayed upgrades and cooldown layouts.",
+      "reward": "where(not n_bench or n_dm>dm or n_faceM<faceM,-1,0.5*n_mw+0.35*(dm-n_dm+n_faceM-faceM))",
+      "success": "n_bench and n_dm<=dm and n_faceM>=faceM"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3)) and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "(a==1 and tx==-1 and ux==-1) or (a==2 and tx==1 and ux==1) or (a==3 and ty==-1 and uy==-1) or (a==4 and ty==1 and uy==1)",
+        "(a==1 or a==2)*(tx==ux and abs(tx)==1)+(a==3 or a==4)*(ty==uy and abs(ty)==1)",
+        "(a==0)-(a>=1 and a<=4)"
+      ],
+      "gate": "role==0 and not win and not near and wood and (mw or pick)",
+      "name": "forge_entry",
+      "purpose": "Recognize a clear move directly into forging range and avoid drifting onto the station line during the final approach.",
+      "reward": "-0.16*(a==0)-0.2*((n_tx==0 and n_ux==0 and tx!=0) or (n_ty==0 and n_uy==0 and ty!=0))",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "After four batches, at least half of greedy miner turns awaiting wood at the bench will retain adjacency without increasing iron distance, compared with zero successes on the previous 1015 bench_position activations.",
+  "revise": [
+    {
+      "gate": "role==2 and not win and not pick and not bench",
+      "name": "bench_position",
+      "reward": "0.5*(db-n_db)+0.4*n_bench-0.06"
+    },
+    {
+      "gate": "not win and ((role==0 and ((wood and reqM and not mw and not pick) or (wood and iron and near) or (faceL and not cut and (not wood or (wQty==1 and not mw and not pick) or (not near and lx*(tx+ux)+ly*(ty+uy)>2))))) or (role==1 and fReady and ((faceF and not fc) or (fw and reqW!=reqM and (reqW or not wood)))) or (role==2 and ((bench and mw and not pick) or (faceM and pick and not mi and not iron) or (mi and reqI))))",
+      "name": "finish_interaction",
+      "reward": "where(role==1 and fw,0,where(a==5 or a>=8,0.9,-0.2))"
+    }
+  ]
+}

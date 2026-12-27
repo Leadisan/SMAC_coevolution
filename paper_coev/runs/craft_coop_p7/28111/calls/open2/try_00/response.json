@@ -1,0 +1,127 @@
+{
+  "diagnosis": "Warm-start greedy reached 1009 upgrades but only 519 mines, 481 deliveries and 158 swords. Exploration lost 501 episodes after upgrading and 307 after delivery. Repeated blocked moves in 482 and oscillation in 632 expose navigation failures. All 158 timely forge setups converted. Successful 102 and 1001 show both supply directions work, but 129 simultaneous donations produced zero wins. Round-one effects remain unmeasured. Faster staging should make final approach geometry and overlapping requests more valuable.",
+  "invent": [
+    {
+      "features": [
+        "abs(ty+uy-2*((a==4)-(a==3)))==1+(ty==uy) and abs(tx+ux-2*((a==2)-(a==1)))==1+(tx==ux)",
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "(tx==ux and abs(tx)==1 and (a==2)-(a==1)==tx) or (ty==uy and abs(ty)==1 and (a==4)-(a==3)==ty)",
+        "not cut and a>=1 and a<=4 and (a==2)-(a==1)==lx and (a==4)-(a==3)==ly"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick))) and abs(tx-ux)+abs(ty-uy)==1",
+      "name": "forge_slots",
+      "purpose": "Approach the usable side of adjacent stations, including when directly behind one station.",
+      "reward": "where(n_near,1,(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(abs(my)>=2 and abs(mx)==1 and (a==2)-(a==1)==mx) or (abs(mx)>=2 and abs(my)==1 and (a==4)-(a==3)==my)",
+        "(my==0 and abs(mx)==2 and (a==2)-(a==1)==sign(mx)) or (mx==0 and abs(my)==2 and (a==4)-(a==3)==sign(my))",
+        "a>=1 and a<=4 and (a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "a==0 and faceM",
+        "not pick and a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))<=1"
+      ],
+      "gate": "role==2 and not mi and not iron and ((not pick and bench and reqM and not mw) or (pick and mMove and not faceM))",
+      "name": "ore_alignment",
+      "purpose": "Use bench waiting and scarce miner moves to line up a direct final approach and preserve an established facing.",
+      "reward": "where(not pick and not n_bench,-1,n_faceM-faceM-(dm==3 and abs(n_mx)==1 and abs(n_my)==1))",
+      "success": "not faceM and n_faceM and (pick or n_bench)"
+    },
+    {
+      "features": [
+        "(mx==0 and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and ((a==3 and not mup) or (a==4 and not mdown)))",
+        "a==prev and a>=1 and a<=4",
+        "(a==1 and bx==-1 and by==0) or (a==2 and bx==1 and by==0) or (a==3 and by==-1 and bx==0) or (a==4 and by==1 and bx==0)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1 and ((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))))",
+      "name": "ore_bypass",
+      "purpose": "Learn a lateral escape when the direct iron route meets a wall or the miner table.",
+      "reward": "0",
+      "success": "(mx==0 and n_mx!=0) or (my==0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "(a==7)*(not fw and (mi or df+slowF*max(0,4-t)>dm+slowM*(1-mMove)))",
+        "(a==6)*(not mi and (fw or df+slowF*max(0,4-t)<=dm+slowM*(1-mMove)))",
+        "a==6 and reqI and mi",
+        "a==7 and reqW and fw",
+        "(a==6 and reqI and not mi) or (a==7 and reqW and not fw)"
+      ],
+      "gate": "role==0 and not win and pick and not wood and not iron and (cut or reserve) and (fw or not fc)",
+      "name": "delivery_order",
+      "purpose": "Choose the first delivery from observable teammate readiness and request the other material during the transfer.",
+      "reward": "(n_iron and n_reqW)+(n_wood and n_reqI)",
+      "success": "(n_iron and n_reqW) or (n_wood and n_reqI)"
+    }
+  ],
+  "prediction": "With both interventions through round two, I predict at least 230 greedy swords per 1024 fresh layouts. Regression is plausible if stronger movement preferences suppress necessary detours or early iron requests interrupt replacement wood delivery.",
+  "priority": [
+    {
+      "score": "where(role==0 and fw,-2*(a==10),2*(a==10)-1)",
+      "when": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))"
+    },
+    {
+      "score": "2*(a==8)-1",
+      "when": "role==1 and fw and reqW and (mw or pick)"
+    },
+    {
+      "score": "-(a==6 and (wood or not (mw or pick) or (fc and not fw)))-(a==7 and not pick)",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "2*(a==6)-1",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or not fc) and (fw or iron or (reqI and mi) or (not reqI and not mi and (near or df<=2)))"
+    },
+    {
+      "score": "2*(a==7)-1",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and (dm<=3 or (near and t>=7)))) and (wood or (fw and reqW) or (fc and not fw) or (mi and not fw))"
+    },
+    {
+      "score": "2*(a==0)-1",
+      "when": "role==2 and bench and reqM and not mw and not pick and faceM"
+    },
+    {
+      "score": "where(faceM,2*(a==5)-1,-(a==0)-(a==1 and mleft)-(a==2 and mright)-(a==3 and mup)-(a==4 and mdown))",
+      "when": "role==2 and pick and not mi and not iron and (mMove or faceM)"
+    },
+    {
+      "score": "2*((tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))))-1",
+      "when": "role==0 and not near and (cut or reserve or (wood and (mw or pick))) and dt==1 and ((tx==0 and ux==0) or (ty==0 and uy==0))"
+    },
+    {
+      "score": "(a==9)-(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (cut or reserve or (wood and (mw or pick)))"
+    }
+  ],
+  "route": [
+    {
+      "name": "iron_approach",
+      "scale": "where(faceM or dm<=2,2,1)"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where(faceM,0,1+slowM)"
+    },
+    {
+      "name": "warrior_timber",
+      "scale": "1+(faceL or dl<=2)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near,2,where(dt==1 and ((tx==0 and ux==0) or (ty==0 and uy==0)),0,1))"
+    },
+    {
+      "name": "warrior_clearance",
+      "scale": "1+(abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1 or wleft or wright or wup or wdown)"
+    },
+    {
+      "name": "single_donor",
+      "scale": "1"
+    },
+    {
+      "name": "material_requests",
+      "scale": "where(not wood and not iron and pick and (cut or reserve) and not fw and mi,0,1)"
+    }
+  ]
+}

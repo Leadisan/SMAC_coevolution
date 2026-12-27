@@ -1,0 +1,39 @@
+{
+  "diagnosis": "Greedy won 1010/1024. All 14 losses eventually received both materials. In 617 and 367 the warrior repeatedly walks into its uncut tree after securing wood. In 540 and 158 both suppliers harvest on tick eight, leaving too few ticks for two transfers and crafting. Keep immediate delivery and crafting, including the successful request handoff in 922. Train the warrior to bypass unnecessary trees and harvest locally when simultaneous late deliveries are infeasible, building on 134.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and tx<=0 and not wleft and (cut or lx!=-1 or ly!=0)) or (a==2 and tx>=0 and not wright and (cut or lx!=1 or ly!=0)) or (a==3 and ty<=0 and not wup and (cut or ly!=-1 or lx!=0)) or (a==4 and ty>=0 and not wdown and (cut or ly!=1 or lx!=0)))-1",
+        "2*where(not cut and dl==1 and (lx*tx>1 or ly*ty>1),(a==1 and ly!=0 and tx<=0 and not wleft) or (a==2 and ly!=0 and tx>=0 and not wright) or (a==3 and lx!=0 and ty<=0 and not wup) or (a==4 and lx!=0 and ty>=0 and not wdown),(a==1 and tx< -1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty< -1 and not wup) or (a==4 and ty>1 and not wdown))-1",
+        "not cut and dl==1 and ((a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0))"
+      ],
+      "gate": "role==0 and not win and not near and t<=8 and (wood or (reqW and fw))",
+      "name": "warrior_clear_route",
+      "purpose": "Transfer ordinary table navigation to routes obstructed by an unnecessary tree. Learn open sideways movement when direct progress is blocked.",
+      "reward": "-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "not cut and dl==1 and (lx*tx>1 or ly*ty>1) and n_dl>1 and n_dt<=dt"
+    },
+    {
+      "features": [
+        "2*where(faceL,a==5,(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))-1",
+        "a==5 and faceL",
+        "a==7 and not stone and not reqS",
+        "a==6",
+        "a==7 and t==7 and not reqS and not stone"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not fw and t<=8 and ((dl==1 and df>=4 and t+dt<=6) or (not stone and not ms and t+min(df-faceF,dm-faceM)>=7))",
+      "name": "local_wood_deadline",
+      "purpose": "Use nearby local harvests as training examples for the emergency route when neither supplier can harvest before tick eight. Preserve a stone request during the approach.",
+      "reward": "where(n_cut,1,where(n_dl<dl or (n_faceL and not faceL),0.2,where(a==7 and not reqS,0,-0.3)))",
+      "success": "not cut and n_cut and n_wood"
+    }
+  ],
+  "prediction": "Round 4 greedy play will craft at least 1015 swords per 1024 fresh layouts, with fewer than eight failures despite holding both materials by tick nine.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and t<=8 and not (near and wood and stone) and not ((wood or (reqW and fw)) and not cut and dl==1 and (lx*tx>1 or ly*ty>1))",
+      "name": "table_and_local_wood",
+      "reward": "0.35*(not cut and n_cut and not wood)-0.4*(near and not n_near)-0.25*(not near and a>=1 and a<=4 and n_dt>=dt and not n_faceL)"
+    }
+  ]
+}

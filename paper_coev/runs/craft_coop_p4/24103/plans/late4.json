@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Greedy wins rose from 922 to 1009. All 1024 teams now deliver iron, exposing 14 failures to reach forge range. In 276 and 538, obstacle_bypass enters the station axis and forge_flank immediately reverses. Win 14 shows the value of positioning during mining. Trace 873 wastes both wood supplies, while exploring trace 340 leaves upgrade range during delivery. Preserve extraction, both wood routes and request timing. The supplied traces do not establish performance without reserves or with delayed foraging.",
+  "invent": [
+    {
+      "features": [
+        "2*where(tx==ux,where(tx==0,(a==1 or a==2) and (a+wdir!=3 or wleft or wright),a==where(where(ty+uy<0,wup,wdown),where(tx<0,1,2),where(ty+uy<0,3,4))),where(ty==0,(a==3 or a==4) and (a+wdir!=7 or wup or wdown),a==where(where(tx+ux<0,wleft,wright),where(ty<0,3,4),where(tx+ux<0,1,2))))-1",
+        "(tx==ux and tx==0 and a+wdir==3 and not wleft and not wright) or (ty==uy and ty==0 and a+wdir==7 and not wup and not wdown)"
+      ],
+      "gate": "role==0 and not win and not near and (reserve or cut) and (mw or pick) and ((tx==ux and abs(tx)<=1 and max(abs(ty),abs(uy))>1) or (ty==uy and abs(ty)<=1 and max(abs(tx),abs(ux))>1))",
+      "name": "forge_lane_crossing",
+      "purpose": "Cross the station axis when a wall blocks the current approach lane, then advance along the opposite lane.",
+      "reward": "0",
+      "success": "(tx==ux and tx==0 and abs(n_tx)==1 and a==wdir) or (ty==uy and ty==0 and abs(n_ty)==1 and a==wdir)"
+    },
+    {
+      "features": [
+        "2*(a==where(reqM and not mw and not pick and not fw,10,0))-1",
+        "a==10 and fw and reqM"
+      ],
+      "gate": "role==0 and wood and not win and ((reqM and not mw and not pick) or (near and reqI and not iron and (mw or pick)))",
+      "name": "reserve_wood",
+      "purpose": "Use familiar waiting and donation decisions to teach the warrior to retain wood when the forager can supply the miner immediately.",
+      "reward": "where(reqM and not mw and not pick and fw,where(n_mwQty==1 and n_wood,1,-1),0)",
+      "success": "reqM and fw and not mw and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "2*(a==where(mw,11,where(reqM,0,6)))-1",
+        "a==0 and reqM and not mw"
+      ],
+      "gate": "role==2 and bench and not pick and not win and (mw or not reqM or faceM or (dm>1 and (mx==0 or bx*mx<0 or (by==0 and bx==sign(mx)) or where(mx<0,mleft,mright)) and (my==0 or by*my<0 or (bx==0 and by==sign(my)) or where(my<0,mup,mdown))))",
+      "name": "bench_patience",
+      "purpose": "Keep upgrade range while awaiting wood when no distance-reducing bench move exists. Retain productive staging during longer supply delays.",
+      "reward": "-(reqM and not mw and (not n_bench or n_dm-n_faceM>dm-faceM))",
+      "success": "reqM and not mw and n_mw and n_bench"
+    }
+  ],
+  "prediction": "After round four, at least 1014 of 1024 fresh greedy plays with the measured capability mix will forge by t=17.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not near and (reserve or cut) and not (wood and reqM and not mw and not pick and not fw) and ((tx==0 and ux==0 and (not wleft or not wright)) or (ty==0 and uy==0 and (not wup or not wdown)))",
+      "name": "forge_flank",
+      "reward": "where(a>=5,0,where(tx==0 and ux==0,where(n_tx!=0 and (a+wdir!=3 or wleft or wright),1,-1),where(n_ty!=0 and (a+wdir!=7 or wup or wdown),1,-1)))"
+    }
+  ]
+}

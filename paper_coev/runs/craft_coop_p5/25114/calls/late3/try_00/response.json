@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Mining rose from 823 to 957, exposing wood allocation as the largest remaining loss. All 142 greedy and 143 sampled double donations failed. Greedy 997 wastes both logs, while 534 and 158 demonstrate successful opposite supply routes. Separate simultaneous readiness from sole supply. Repeated blocked moves also strand the warrior before harvest in 80 and 851, before forging in 639, and the upgraded miner in 184. Retain bench timing, replacement requests and iron coverage.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a==0 and near)-(a==10)",
+        "(a>=1 and a<=4 and not near)-(a==10)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick and not win",
+      "name": "yield_to_loaded_forager",
+      "purpose": "Keep the warrior's forge log when both suppliers are ready. Let the forager supply the miner regardless of delay or reserve history.",
+      "reward": "where(a==10,-1,n_mw and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where((a<=2)!=(wdir<=2),1,-1)",
+        "a==wdir",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not win and ((not reserve and not cut and not faceL) or ((reserve or cut) and not near)) and (faceT or (reserve and not cut and faceL) or (ux==(wdir==2)-(wdir==1) and uy==(wdir==4)-(wdir==3)) or (wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))",
+      "name": "warrior_detour",
+      "purpose": "Turn around a faced wall or station while approaching the tree or forge. Offset the first unavoidable sideways distance cost during tree pursuit.",
+      "reward": "where(a>=1 and a<=4 and n_tx==tx and n_ty==ty,-1,not cut and not reserve and n_dl>dl and ((a<=2 and lx==0) or (a>=3 and ly==0)))",
+      "success": "a>=1 and a<=4 and (a<=2)!=(wdir<=2) and (n_tx!=tx or n_ty!=ty)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where((a<=2)!=(mdir<=2),1,-1)",
+        "a==mdir",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "bx==(a==2)-(a==1) and by==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win and ((bx==(mdir==2)-(mdir==1) and by==(mdir==4)-(mdir==3)) or (mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown))",
+      "name": "miner_detour",
+      "purpose": "Spend a usable movement tick sidestepping a faced wall or bench. Preserve immediate mining on cooldown and avoid repeated blocked attempts.",
+      "reward": "where(a>=1 and a<=4 and n_mx==mx and n_my==my,-1,n_dm>dm and ((a<=2 and mx==0) or (a>=3 and my==0)))",
+      "success": "a>=1 and a<=4 and (a<=2)!=(mdir<=2) and (n_mx!=mx or n_my!=my)"
+    }
+  ],
+  "prediction": "After round 3, greedy completion will reach at least 800 swords within 18 ticks on 1024 fresh standard layouts, versus 709 currently.",
+  "revise": [
+    {
+      "gate": "not mw and not pick and ((role==0 and wood and reqM and not fw) or (role==1 and fw))",
+      "name": "immediate_miner_supply",
+      "reward": "where(reqM,2*(a==10)-1,-(a==8))"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Near wins held at 8/8 Stalker and 3/8 Zealot. Rally flipped no Zealot decisions. Far Zealots linked 3/8 and never won. Far Stalkers won 2/8 despite six joint engagements. One win concentrated four attacks while a loss split 2\u20132.",
+  "invent": [
+    {
+      "features": [
+        "atk * (th + ts <= weak + 0.05)",
+        "atk * min(1, th + ts - weak)",
+        "atk * (td <= close + 0.04)",
+        "atk * (a == prev)"
+      ],
+      "gate": "friends > 0 and shoot >= 2 and (prev >= 6 or t >= 18)",
+      "name": "sustained_focus",
+      "purpose": "Concentrate follow-up attacks on vulnerable shared targets.",
+      "reward": "where(atk, -0.6 * (th + ts > weak + 0.05), -0.15)",
+      "success": "atk and th + ts <= weak + 0.05"
+    },
+    {
+      "features": [
+        "dx * sign(ex)",
+        "dy * sign(ey)",
+        "dx * ex + dy * ey",
+        "where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))"
+      ],
+      "gate": "zealot and shoot == 0 and foes > 0 and (lead == 0 or (t >= 9 and friends >= 2))",
+      "name": "melee_intercept",
+      "purpose": "Bring trailing Zealots into range during sustained combat.",
+      "reward": "-0.6 * (max(abs(ex), abs(ey)) - dx * ex - dy * ey)",
+      "success": "dx * ex + dy * ey >= max(abs(ex), abs(ey)) - 0.01"
+    }
+  ],
+  "prediction": "Stronger retreat should increase far Zealot links at the cost of early attacks. Sustained focus and faster melee engagement should improve far wins, although delayed opening damage could sacrifice some near wins.",
+  "priority": [
+    {
+      "score": "where(where(friends == 0 or -ax >= abs(ay), -dx, dy * sign(ay)) > 0, 0.85, -0.85)",
+      "when": "lead and zealot and t < 9 and (friends == 0 or ax < -0.35 or (ax <= 0 and abs(ay) > 0.45))"
+    },
+    {
+      "score": "where(a == 5, 0.85, -0.55)",
+      "when": "lead and stalker and t < 9 and friends == 0 and prev >= 6"
+    },
+    {
+      "score": "0.8 * dx",
+      "when": "lead == 0 and t < 11 and foes == 0 and shoot == 0"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "rally_west",
+      "scale": "where(zealot, 2 * (atk == 0), 1)"
+    },
+    {
+      "name": "rapid_relief",
+      "scale": "where(foes == 0, 1.6, 1)"
+    }
+  ]
+}

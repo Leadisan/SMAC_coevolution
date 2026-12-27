@@ -1,0 +1,137 @@
+{
+  "diagnosis": "Only round 0 was measured. Greedy reached 989 upgrades, 650 extractions, 545 deliveries and 223 swords. All 223 timely arrivals with materials forged. Trace 196 lost the deadline oscillating across forge range, 354 wasted both woods, and 722 stranded the miner away from its bench. All 92 overlapping donations failed. Successful 203 and 224 demonstrate both supply orders. I expect prior practice to improve direct approaches and trading, opening opportunities for obstacle detours, better positioning before upgrade and parallel resupply during mining. Learned coefficients remain unobserved.",
+  "invent": [
+    {
+      "features": [
+        "a==0",
+        "dm==1 and not faceM and mx*((a==2)-(a==1))+my*((a==4)-(a==3))>0",
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and mx*((a==2)-(a==1))+my*((a==4)-(a==3))>0",
+        "faceM and a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_staging",
+      "purpose": "Use supply latency to prepare extraction while preserving immediate upgrade access.",
+      "reward": "-(faceM and not n_faceM)",
+      "success": "n_mw and n_bench and (n_faceM or n_dm<i_dm)"
+    },
+    {
+      "features": [
+        "mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my))) and (a==1 or a==2)",
+        "my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx))) and (a==3 or a==4)",
+        "abs(mx)==1 and bx==mx and by*my>0 and abs(by)<abs(my) and mx*((a==2)-(a==1))>0",
+        "abs(my)==1 and by==my and bx*mx>0 and abs(bx)<abs(mx) and my*((a==4)-(a==3))>0",
+        "(abs(mx)>abs(my) and mx*((a==2)-(a==1))>0) or (abs(my)>abs(mx) and my*((a==4)-(a==3))>0)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1",
+      "name": "ore_detour",
+      "purpose": "Turn around a blocked straight approach and avoid returning behind the bench.",
+      "reward": "0",
+      "success": "n_dm==1"
+    },
+    {
+      "features": [
+        "lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))) and (a==1 or a==2)",
+        "ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))) and (a==3 or a==4)",
+        "abs(lx)==1 and lx*((a==2)-(a==1))>0 and ((tx==lx and ty*ly>0 and abs(ty)<abs(ly)) or (ux==lx and uy*ly>0 and abs(uy)<abs(ly)))",
+        "abs(ly)==1 and ly*((a==4)-(a==3))>0 and ((ty==ly and tx*lx>0 and abs(tx)<abs(lx)) or (uy==ly and ux*lx>0 and abs(ux)<abs(lx)))"
+      ],
+      "gate": "role==0 and not cut and dl>1 and (not reserve or (not wood and not fw and i_dl<=2+slowF))",
+      "name": "timber_detour",
+      "purpose": "Escape blocked tree approaches even when the warrior starts at the forge.",
+      "reward": "0",
+      "success": "n_dl==1"
+    },
+    {
+      "features": [
+        "ty==uy and abs(ty)==1 and ((tx<0 and a==1 and not wleft) or (tx>0 and a==2 and not wright))",
+        "tx==ux and abs(tx)==1 and ((ty<0 and a==3 and not wup) or (ty>0 and a==4 and not wdown))",
+        "ty==uy and abs(ty)==1 and ((tx<0 and wleft) or (tx>0 and wright)) and ty*((a==4)-(a==3))<0",
+        "tx==ux and abs(tx)==1 and ((ty<0 and wup) or (ty>0 and wdown)) and tx*((a==2)-(a==1))<0",
+        "not cut and dl==1 and lx*((a==2)-(a==1))+ly*((a==4)-(a==3))>0"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or i_dl>2+slowF)))",
+      "name": "forge_lane",
+      "purpose": "Follow an accessible row or column beside the stations and detour outward when blocked.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(not fReady or df>2) and not reqI and a==7",
+        "reqI and mi and a==6",
+        "reqI and not mi and a==6",
+        "fReady and df<=2 and not mi and a==6"
+      ],
+      "gate": "role==0 and pick and not wood and not iron and not fc and (cut or reserve) and (mi or dm<=2)",
+      "name": "iron_before_refill",
+      "purpose": "Collect early iron during a distant or delayed forager approach, then request replacement wood on the transfer tick.",
+      "reward": "n_iron and n_reqW",
+      "success": "n_iron and n_reqW"
+    }
+  ],
+  "prediction": "With both interventions, I predict more than 223 greedy wins and fewer than 92 overlapping donations per 1024 fresh plays. Regression could arise if amplified approach skills overpower necessary lateral detours or premature iron requests delay replacement wood.",
+  "priority": [
+    {
+      "score": "where(reqM and wood,where(fw,-2,2)*(a==10),0)-(a==6)-(a==7)",
+      "when": "role==0 and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or (not fc and fReady and df<=2)) and not reqW and (not reqI or mi or iron)"
+    },
+    {
+      "score": "2*(a==7)-(a==6)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and dm<=3)) and (wood or (reqW and fw) or (fc and not fw and not cut))"
+    },
+    {
+      "score": "(reqI and a==0)-(a>=1 and a<=4)",
+      "when": "role==0 and near and wood and not iron and (mw or pick)"
+    },
+    {
+      "score": "(a==0)-(a>=1 and a<=4)",
+      "when": "role==2 and bench and reqM and not mw and not pick and faceM"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (abs(by+(a==3)-(a==4))+abs(bx+(a==1)-(a==2))==0))",
+      "when": "role==2 and pick and not mi and not iron and mMove and dm>1"
+    }
+  ],
+  "route": [
+    {
+      "name": "pick_position",
+      "scale": "where(a==6 or a==11,2,1)"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "where(dm==1,2,1)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where(reserve and fReady and df<dl and not fc,0,where(dl==1,2,1))"
+    },
+    {
+      "name": "forager_access",
+      "scale": "1"
+    },
+    {
+      "name": "single_donor",
+      "scale": "1"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(reqW and fw and a==7,2,1)"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "where(near and wood and (mw or pick),0,1)"
+    },
+    {
+      "name": "forge_arrival",
+      "scale": "where(near,2,1)"
+    }
+  ]
+}

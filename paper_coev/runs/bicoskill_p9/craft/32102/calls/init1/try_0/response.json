@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Of 922 iron deliveries, only 300 became swords. All timely assemblies converted. Double donations won 0/141, stranding wood in 889. In 142 the warrior secured replacement wood before iron. In 678 the stocked warrior oscillated away from the forge.",
+  "invent": [
+    {
+      "features": [
+        "(a==10)*where(mw or pick or (role==0 and fw),-1,1)",
+        "(a==8)*where(mw or pick,1,-1)",
+        "(a==6)*where(not wood and (cut or reserve) and (mw or pick) and (fw or not fc),1,-1)",
+        "(a==7)*where((pick and wood) or (mi and not fw),1,-1)"
+      ],
+      "gate": "not win and (role==0 or (role==1 and fw))",
+      "name": "wood_allocation",
+      "purpose": "Let the first available supplier serve the miner, favor the forager on ties, then secure sword materials.",
+      "reward": "(a==10)*where(mw or pick or (role==0 and n_mwQty>1),-1,0.4)+0.6*(fw and not n_fw and not wood and n_wood and (mw or pick))",
+      "success": "(not mw and not pick and n_mwQty==1) or (not wood and n_wood and (mw or pick))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(where(role==0,lx,where(role==1,fx,mx)))+((a==4)-(a==3))*sign(where(role==0,ly,where(role==1,fy,my)))",
+        "a==5",
+        "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))",
+        "(role==0 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))) or (role==2 and by==(a==4)-(a==3) and bx==(a==2)-(a==1))"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and mMove))",
+      "name": "resource_approach",
+      "purpose": "Reach and face needed resources quickly while learning to detour around obstructions.",
+      "reward": "0.25*(role==0)*(dl-n_dl)+0.4*(a==5)",
+      "success": "(role==0 and n_cut) or (role==1 and n_fc) or (role==2 and n_mi)"
+    },
+    {
+      "features": [
+        "(a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1)",
+        "(a==1)*(max(tx,ux)>=1)+(a==2)*(min(tx,ux)<=-1)+(a==3)*(max(ty,uy)>=1)+(a==4)*(min(ty,uy)<=-1)",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "a==9"
+      ],
+      "gate": "role==0 and not win and (cut or reserve)",
+      "name": "forge_position",
+      "purpose": "Travel toward the intersection of both station neighborhoods while trades complete and retain a forging position.",
+      "reward": "0.35*(dt-n_dt)",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "On comparable fresh layouts, expect fewer than 141 double donations and more than 300 wins per 1024 episodes. With slowF and no reserve, warrior-first donations should enable earlier upgrades but leave warriors waiting longer for sword wood.",
+  "priority": [],
+  "revise_gate": [],
+  "route": []
+}

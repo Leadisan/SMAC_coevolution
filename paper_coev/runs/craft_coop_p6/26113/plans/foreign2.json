@@ -1,0 +1,68 @@
+{
+  "diagnosis": "Greedy wins rose from 344 to 665. All 1024 miners upgraded and 930 delivered iron, opening time for parallel forge positioning. The previous overlap prediction failed. Simultaneous donations rose from 132 to 167, with zero wins. Traces 444 and 169 lose both logs, while 836 and 860 demonstrate successful complementary allocations. Let the forager supply ties so the warrior can retain wood and travel immediately. This risks delaying upgrades if the forager still waits. Preserve solo donations, especially during forager delay. Trace 162 also shows wasted movement before late iron delivery, and 444 shows repeated blocked mining moves.",
+  "invent": [
+    {
+      "features": [
+        "(a==10)-(a!=10)",
+        "role==0 and a>=1 and a<=4",
+        "role==0 and near and a==0",
+        "role==1 and a==0"
+      ],
+      "gate": "not win and role!=2 and reqM and not mw and not pick and wood and fw",
+      "name": "Forager supplies ties",
+      "purpose": "When both logs are ready, let the forager fund the pick and the warrior retain the forge log. Learn each decision independently even if the partner errs.",
+      "reward": "where(role==1,where(a==10,1,-1),where(a==10,-1,n_mw and n_wood))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a==7)-(a!=7)",
+        "a==7 and mi",
+        "a==7 and reqW and fw",
+        "a==7 and slowM and not mMove"
+      ],
+      "gate": "role==0 and not win and not iron and not reqI and (mi or (pick and (dm<=2 or t>=8))) and (wood or (not cut and not reserve) or (reqW and fw))",
+      "name": "Timely iron call",
+      "purpose": "Request iron during the final mining approach or alongside an assured replacement wood transfer. Use observed progress when mining is slow.",
+      "reward": "-1*(not n_reqI and not n_iron)",
+      "success": "a==7 and n_reqI and (not reqW or n_wood)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and not ((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown)) or (where(role==0,tx,bx)==(a==2)-(a==1) and where(role==0,ty,by)==(a==4)-(a==3)) or (role==0 and ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "a>=1 and a<=4 and where(role==2,where(a<=2,mx==0,my==0),where(cut or reserve,where(a<=2,abs(tx+ux)<=2,abs(ty+uy)<=2),where(a<=2,lx==0,ly==0)))",
+        "a>=1 and a<=4 and a==prev",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "not win and ((role==2 and pick and mMove and not mi and not iron and dm>1 and (mx==0 or where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and (my==0 or where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (role==0 and not cut and not reserve and dl>1 and (lx==0 or where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))) and (ly==0 or where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (role==0 and (cut or reserve) and not near and (abs(tx+ux)<=2 or where(tx+ux<0,wleft,wright) or (ty==0 and tx==sign(tx+ux)) or (uy==0 and ux==sign(tx+ux))) and (abs(ty+uy)<=2 or where(ty+uy<0,wup,wdown) or (tx==0 and ty==sign(ty+uy)) or (ux==0 and uy==sign(ty+uy)))))",
+      "name": "Obstacle detour",
+      "purpose": "Choose an open step when every distance-reducing direction is obstructed. Distinguish sideways exits from repeated collisions and reversals.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and (a==2)-(a==1)==where(role==0,lx,mx) and (a==4)-(a==3)==where(role==0,ly,my)",
+        "role==2 and a==0"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and dl==1 and not faceL) or (role==2 and pick and mMove and not mi and not iron and dm==1 and not faceM))",
+      "name": "Face the resource",
+      "purpose": "Spend the last approach move turning directly into an adjacent resource, especially before a miner cooldown.",
+      "reward": "where(role==0,n_faceL,n_faceM)",
+      "success": "where(role==0,n_faceL,n_faceM)"
+    }
+  ],
+  "prediction": "After round 2, at least 750 of 1024 fresh greedy episodes with the same capability mix will forge within 18 ticks, versus 665 currently.",
+  "revise": [
+    {
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "Single wood supplier",
+      "reward": "where(a==10 and n_mwQty==1,1,-1)"
+    },
+    {
+      "gate": "role==0 and not win and (mw or pick) and (not iron or (not wood and (fw or not fc)))",
+      "name": "Request sequencing",
+      "reward": "where(not wood and (cut or reserve) and (fw or not fc),-1*(not n_wood and not n_reqW and (fw or (fReady and df<=2)) and not (mi and n_reqI)),-1*(not iron and (mi or (pick and dm<=2)) and not n_reqI and not n_iron))"
+    }
+  ]
+}

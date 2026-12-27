@@ -1,0 +1,41 @@
+{
+  "diagnosis": "Greedy wins rose from 899 to 1002. All 1024 received iron and every timely arrival with materials won. Reliable delivery now exposes warrior navigation as the main bottleneck. Wins 14 and 32 combine local harvest with remote iron, while failures 695, 210 and 785 repeatedly walk into walls. Sampled 712 also shows the cost of leaving the bench early. Preserve the established supply chain. Extend obstacle avoidance and transfer successful forager delivery behavior to layouts without reserve, where both trees become essential.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),-1,((a==2)-(a==1))*sign(tx+ux)*where(abs(tx+ux)>2,1,where((wup and ty+uy<-2) or (wdown and ty+uy>2),3-2*abs(tx+ux),0))+((a==4)-(a==3))*sign(ty+uy)*where(abs(ty+uy)>2,1,where((wleft and tx+ux<-2) or (wright and tx+ux>2),3-2*abs(ty+uy),0)))",
+        "where((a==1 and (wleft or prev==2)) or (a==2 and (wright or prev==1)) or (a==3 and (wup or prev==4)) or (a==4 and (wdown or prev==3)),-1,((a==1 or a==2) and (tx+ux==0 or (wup and ty+uy<-2) or (wdown and ty+uy>2))) or ((a==3 or a==4) and (ty+uy==0 or (wleft and tx+ux<-2) or (wright and tx+ux>2))))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (wood and (mw or pick)) or (reserve and (not slowF or fw or dl>3 or t>=8)))",
+      "name": "bypass",
+      "purpose": "Choose an open approach to both stations and turn sideways when a wall blocks the direct route.",
+      "reward": "-0.55*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "((wleft and tx+ux<-2) or (wright and tx+ux>2) or (wup and ty+uy<-2) or (wdown and ty+uy>2)) and (n_tx!=tx or n_ty!=ty)"
+    },
+    {
+      "features": [
+        "where(role==0,where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),-1,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)),where((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),-1,((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)))",
+        "where(role==0,((a==1 or a==2) and lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or ((a==3 or a==4) and ly==0 and ((lx<0 and wleft) or (lx>0 and wright))),((a==1 or a==2) and fx==0 and ((fy<0 and fup) or (fy>0 and fdown))) or ((a==3 or a==4) and fy==0 and ((fx<0 and fleft) or (fx>0 and fright))))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==1 and fReady and not fc and not faceF) or (role==0 and not win and not cut and not faceL and not (wood and reqM and not mw and not pick) and (not wood or (not mw and not pick)) and (not reserve or (slowF and not fw and dl<=3 and t<8)))",
+      "name": "treepath",
+      "purpose": "Use open tree approaches and lateral detours for both harvesters, especially when neither tree is dispensable.",
+      "reward": "-0.35*where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))",
+      "success": "where(role==0,n_faceL,n_faceF)"
+    },
+    {
+      "features": [
+        "2*where(reqM and not mw and not pick,where(wood,a==0,a==10),a==8)-1",
+        "a==10 and wood"
+      ],
+      "gate": "role==1 and fw and not win and ((reqM and not mw and not pick) or (reqW and not wood))",
+      "name": "woodallocation",
+      "purpose": "Reuse the learned forager handoff for either recipient. Give the warrior shipment priority when both suppliers hold wood.",
+      "reward": "0.35*((a==8 and n_wood>wood) or (a==10 and not mw and not pick and n_mwQty==1))-0.9*(a==10 and n_mwQty>1)",
+      "success": "(a==8 and n_wood>wood) or (a==10 and not mw and not pick and n_mwQty==1)"
+    }
+  ],
+  "prediction": "After round 4, at least 1012 of 1024 fresh greedy plays will forge within 18 ticks, with at most 12 failures after iron delivery.",
+  "revise": []
+}

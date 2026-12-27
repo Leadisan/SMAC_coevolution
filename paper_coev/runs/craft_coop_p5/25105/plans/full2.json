@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Greedy wins rose from 144 to 449. Earlier upgrades opened two opportunities. First, 189 upgraded miners still fail to mine, with bench departures in 657 and reversals in 873. Second, 313 deliveries fail to convert, including the station approach oscillation in 503. In contrast, 909 stages the warrior during mining and wins immediately after delivery. All 131 duplicate supplies lose. Preserve harvesting, replacement and iron timing. Teach the miner to position during supply, strengthen obstacle avoidance and give the forager unambiguous priority on ties. These choices also conserve scarce moves under slowM and adapt to slowF and reserve through observed inventory.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "a==0 and bench",
+        "(a>=1 and a<=4) and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))<=1",
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "bench*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "B_bench_position",
+      "purpose": "Request immediately, approach iron while retaining bench access, and upgrade on receipt.",
+      "reward": "where(n_pick,1,where(not reqM and not mw,where(n_reqM,1,-1),where(bench and mw,-1,where(db!=n_db,db-n_db,where(dm!=n_dm,dm-n_dm,n_faceM-faceM)))))",
+      "success": "n_pick and not pick"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "a==5",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "B_extract",
+      "purpose": "Use available movement ticks to reach and face iron, then mine immediately even during movement cooldown.",
+      "reward": "where(n_mi,1,where(faceM,-1,where(dm!=n_dm,dm-n_dm,where(n_faceM,1,-1))))",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "(a==1)*where(role==2,mleft,wleft)+(a==2)*where(role==2,mright,wright)+(a==3)*where(role==2,mup,wup)+(a==4)*where(role==2,mdown,wdown)",
+        "a>=1 and a<=4 and where(role==2,bx==(a==2)-(a==1) and by==(a==4)-(a==3),(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve))) or (role==2 and mMove and not mi and not iron)",
+      "name": "B_obstacles",
+      "purpose": "Learn to avoid walls, occupied stations and immediate reversals across harvesting, bench positioning and final routes.",
+      "reward": "-1*(a>=1 and a<=4 and where(role==2,mx==n_mx and my==n_my and not n_faceM,tx==n_tx and ty==n_ty and not n_faceL))",
+      "success": "a>=1 and a<=4 and where(role==2,mx!=n_mx or my!=n_my,tx!=n_tx or ty!=n_ty)"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*(tx==ux)*((tx==0)-(tx==(a==2)-(a==1)))+(a==3 or a==4)*(ty==uy)*((ty==0)-(ty==(a==4)-(a==3)))",
+        "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1",
+        "reserve and not cut and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "B_forge_entry",
+      "purpose": "Approach adjacent stations from their accessible side and recognize moves entering both neighborhoods.",
+      "reward": "((tx==ux and tx==0) or (ty==uy and ty==0))-((n_tx==n_ux and n_tx==0) or (n_ty==n_uy and n_ty==0))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "a==10"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "B_keep_wood",
+      "purpose": "Give the warrior a dedicated suppression feature when both suppliers are ready, preserving its forge stock while the forager supplies the miner.",
+      "reward": "where(a==10,-1,n_mw and n_wood)",
+      "success": "n_mwQty==1 and n_wood and a!=10"
+    }
+  ],
+  "prediction": "Next round greedy completion will reach at least 560 of 1024 fresh layouts under the same evaluation mix.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "A_first_supplier",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mw),where(a==10 and n_mw,1,-1))"
+    }
+  ]
+}

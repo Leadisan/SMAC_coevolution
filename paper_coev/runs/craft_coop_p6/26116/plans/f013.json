@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Greedy mining rose from 931 to 1016, opening time for parallel forge preparation. All 825 teams reaching both stations with materials forged. The largest remaining loss is simultaneous supply, with 155 overlaps and zero wins. Trace 576 wastes both logs, while 401 and 662 demonstrate successful complementary assignments. Trace 318 exposes a blocked tree approach. Give the forager priority on ties so the warrior can retain wood and travel. Preserve solo supply, bench staging and cooldown-aware mining. The main risk is both suppliers hesitating during the priority change.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0 and fw,1-2*(a==10),2*(a==10)-1)",
+        "wood and fw and (2*(a==10)-1)",
+        "role==0 and fw and a>=1 and a<=4"
+      ],
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "forager_priority",
+      "purpose": "Assign simultaneous supply to the forager and free the warrior to retain forge wood.",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mw and n_wood),2*(a==10 and n_mw)-1)",
+      "success": "n_mwQty==1 and (not (wood and fw) or n_wood)"
+    },
+    {
+      "features": [
+        "where(lx==0,(a==1 and not wleft) or (a==2 and not wright),where(ly==0,(a==3 and not wup) or (a==4 and not wdown),0))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1 and not win",
+      "name": "tree_detour",
+      "purpose": "Escape a wall directly between the warrior and the indispensable local tree.",
+      "reward": "where(lx==0,where(ly<0,wup,wdown),ly==0 and where(lx<0,wleft,wright))-(n_dl>1 and where(n_lx==0,where(n_ly<0,n_wup,n_wdown),n_ly==0 and where(n_lx<0,n_wleft,n_wright)))",
+      "success": "n_dl>dl and ((lx==0 and n_lx!=0) or (ly==0 and n_ly!=0))"
+    },
+    {
+      "features": [
+        "where(reqW,1-2*(a==7),2*(a==6)-1)",
+        "reqI and a==6"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (cut or reserve) and (mw or pick) and ((reqW and not fc and not mi) or (reqI and mi and (fw or not fc)))",
+      "name": "delivery_timing",
+      "purpose": "Keep wood requests during delayed harvesting and queue replacement wood on the iron transfer tick.",
+      "reward": "where(reqW,0-(a==7),where(a==6,2*n_iron-1,0))",
+      "success": "(reqW and n_fc and n_reqW) or (reqI and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 3, greedy play will complete at least 900 native swords in 1024 fresh layouts from the round-2 evaluation distribution.",
+  "revise": [
+    {
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "2*(a==10 and n_mwQty==1)-1"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve) and not (wood and reqM and not mw and not pick and not fw)",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(near and wood and iron,-1,dt-n_dt))"
+    }
+  ]
+}

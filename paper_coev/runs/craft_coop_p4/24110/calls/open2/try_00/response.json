@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Greedy upgraded 721 of 722 supplied miners but mined zero. Trace 535 repeats a blocked move after upgrading. Traces 791 and 471 show similar navigation stalls. Exploring 71 demonstrates that early warrior donation can overlap replacement wood collection with mining. The existing skills could open earlier upgrades and coordinated trades, but round-one outcomes are unavailable. Use the wood wait to shorten the ore route and teach obstacle recovery while retaining the trade sequence.",
+  "invent": [
+    {
+      "features": [
+        "where(a==0,0,where(((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (dm==1 or (abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1)),1,-1))",
+        "(a==1 and bx==-1 and by==0) or (a==2 and bx==1 and by==0) or (a==3 and by==-1 and bx==0) or (a==4 and by==1 and bx==0)",
+        "a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_head_start",
+      "purpose": "Move toward iron while awaiting wood without sacrificing immediate upgrade readiness, especially with slowM.",
+      "reward": "where(n_bench,where(n_dm<dm or n_faceM>faceM,1,-(a!=0)),-1)",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "where(where(role==0,ly,where(role==1,fy,my))==0,a==3 or a==4,a==1 or a==2)",
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))"
+      ],
+      "gate": "(role==0 and not wood and not cut and not reserve and ((ly==0 and where(lx<0,wleft,wright)) or (lx==0 and where(ly<0,wup,wdown)))) or (role==1 and fReady and not fc and ((fy==0 and where(fx<0,fleft,fright)) or (fx==0 and where(fy<0,fup,fdown)))) or (role==2 and pick and not mi and not iron and mMove and ((my==0 and where(mx<0,mleft,mright)) or (mx==0 and where(my<0,mup,mdown))))",
+      "name": "resource_detour",
+      "purpose": "Step sideways when the only direct resource approach is walled off. Offset the existing distance penalty on that necessary step.",
+      "reward": "where(where(role==0,(ly==0 and n_ly!=0) or (lx==0 and n_lx!=0),where(role==1,(fy==0 and n_fy!=0) or (fx==0 and n_fx!=0),(my==0 and n_my!=0) or (mx==0 and n_mx!=0))),1,-1)",
+      "success": "where(role==0,(ly==0 and n_ly!=0) or (lx==0 and n_lx!=0),where(role==1,(fy==0 and n_fy!=0) or (fx==0 and n_fx!=0),(my==0 and n_my!=0) or (mx==0 and n_mx!=0)))"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==1)+(a==2)-(a==3)-(a==4))*sign(where(role==0,abs(lx)-abs(ly),where(role==1,abs(fx)-abs(fy),abs(mx)-abs(my))))"
+      ],
+      "gate": "prev>=1 and prev<=4 and ((role==0 and not wood and not cut and not reserve and dl>1) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and not mi and not iron and mMove and dm>1))",
+      "name": "continue_around_wall",
+      "purpose": "Suppress immediate reversals after a detour and favor progress along the longer remaining axis.",
+      "reward": "-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm)) and not ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+    },
+    {
+      "features": [
+        "where(abs(ty+uy)<=2,a==3 or a==4,a==1 or a==2)",
+        "((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not near and (wood or (reqW and (cut or reserve))) and not (wood and reqM and not mw and not pick) and not (not iron and not reqI and (mw or pick) and (wood or (reqW and fw))) and ((abs(ty+uy)<=2 and where(tx+ux<0,wleft,wright)) or (abs(tx+ux)<=2 and where(ty+uy<0,wup,wdown)))",
+      "name": "forge_detour",
+      "purpose": "Use the second station's offset to choose a sideways route around a wall while awaiting iron.",
+      "reward": "-((n_tx==tx and n_ty==ty) or n_dt>dt)",
+      "success": "(n_tx!=tx or n_ty!=ty) and n_dt<=dt"
+    }
+  ],
+  "prediction": "After round two, at least 100 of 1024 fresh greedy episodes will mine iron by t=14, compared with zero at baseline.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick and not bench and (reqM or mw)",
+      "name": "bench_position",
+      "reward": "sign(db-n_db)"
+    }
+  ]
+}

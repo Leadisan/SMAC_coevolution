@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Wins rose from 705 to 901 as overlapping deliveries fell from 144 to 4. Forge positioning saved 296 wins versus 3 lost, yet 111 failures followed iron delivery. Warrior 644 repeatedly hit a wall, 647 oscillated beside stations, and 780 successfully traded and forged.",
+  "invent": [
+    {
+      "features": [
+        "where((lx==0 and ((a==left and not wleft) or (a==right and not wright))) or (ly==0 and ((a==up and not wup) or (a==down and not wdown))),1,-1)",
+        "((a==right)-(a==left))*sign(tx+ux)+((a==down)-(a==up))*sign(ty+uy)"
+      ],
+      "gate": "role==0 and not wood and not cut and not reserve and dl>1 and ((lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright))))",
+      "name": "tree_detour",
+      "purpose": "Sidestep walls blocking the warrior's direct tree approach, favoring the forge side.",
+      "reward": "-0.5*(n_lx==0 or n_ly==0)",
+      "success": "n_lx!=0 and n_ly!=0"
+    },
+    {
+      "features": [
+        "a>=left and a<=down and max(abs(tx-(a==right)+(a==left)),abs(ux-(a==right)+(a==left)))==1 and max(abs(ty-(a==down)+(a==up)),abs(uy-(a==down)+(a==up)))==1",
+        "(tx==ux and (a==left or a==right))*((tx==0)-(tx==(a==right)-(a==left)))+(ty==uy and (a==up or a==down))*((ty==0)-(ty==(a==down)-(a==up)))",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "role==0 and (wood or cut or reserve) and not near and not win",
+      "name": "forge_entry",
+      "purpose": "Recognize accessible finishing cells, move off station lines and break approach oscillations.",
+      "reward": "-0.08*(not n_near)",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "Expect more than 901 wins and fewer than 88 episodes never reaching the forge on comparable layouts. Detours should increase distance-increasing warrior moves before harvest. With reserves, expect earlier miner upgrades but greater dependence on forager delivery.",
+  "priority": [
+    {
+      "score": "where(a==giveM,-0.85,0.85)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "where(a==giveM,0.85,-0.85)",
+      "when": "role==1 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "where(a==giveM,0.85,-0.85)",
+      "when": "role==0 and reserve and wood and reqM and not fw and not mw and not pick"
+    },
+    {
+      "score": "where(a==askW,0.85,-0.45)",
+      "when": "role==0 and reserve and not wood and not reqW and (mw or pick) and (fw or not fc)"
+    },
+    {
+      "score": "where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown),-0.85,-0.45*((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)))",
+      "when": "role==0 and not near and (wood or cut or dl>1)"
+    },
+    {
+      "score": "0.85*(((a==left and not wleft and min(tx,ux)==-2) or (a==right and not wright and max(tx,ux)==2)) and max(abs(ty),abs(uy))==1 or ((a==up and not wup and min(ty,uy)==-2) or (a==down and not wdown and max(ty,uy)==2)) and max(abs(tx),abs(ux))==1)",
+      "when": "role==0 and not near and (wood or cut or reserve) and (mw or pick)"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "role==0 and (wood or cut or (reserve and (fw or not fc))) and not win",
+      "name": "forge_position"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "clear_path",
+      "scale": "where(role==0 and reserve and not wood and not cut and (fw or not fc),0,1)"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Greedy wins rose from 716 to 808. All 1024 miners upgraded, and all 808 warriors reaching both stations with materials forged. Navigation now limits completion. Traces 526 and 56 repeatedly push into walls before logging, while 461 and 403 stall after obtaining both materials. Of 927 iron deliveries, 119 never become swords. Successful traces 402 and 569 establish that the exchange sequence works. Preserve it. Direct approach and straight_finish can now reinforce blocked moves or undo necessary sidesteps. The unused bench_bypass can address analogous miner wall encounters.",
+  "invent": [
+    {
+      "features": [
+        "((a==left and not wleft) or (a==right and not wright)) and ((wup and where(cut or reserve,min(ty,uy)< -1,ly<0)) or (wdown and where(cut or reserve,max(ty,uy)>1,ly>0)))",
+        "((a==up and not wup) or (a==down and not wdown)) and ((wleft and where(cut or reserve,min(tx,ux)< -1,lx<0)) or (wright and where(cut or reserve,max(tx,ux)>1,lx>0)))",
+        "(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown)",
+        "a==prev and a>=left and a<=down"
+      ],
+      "gate": "role==0 and not win and not (wood and reqM and not mw and not pick) and where(cut or reserve,not near,dl>1) and (wleft or wright or wup or wdown)",
+      "name": "warrior_wall_turn",
+      "purpose": "Learn perpendicular escapes when walls obstruct logging or forge travel, favoring open neighboring tiles.",
+      "reward": "-0.4*(a>=left and a<=down and n_ty==ty and n_tx==tx)",
+      "success": "a>=left and a<=down and (n_ty!=ty or n_tx!=tx) and where(cut or reserve,n_dt>=dt,n_dl>=dl)"
+    },
+    {
+      "features": [
+        "a>=left and a<=down and abs(ty-(a==down)+(a==up))<=1 and abs(uy-(a==down)+(a==up))<=1 and abs(tx-(a==right)+(a==left))<=1 and abs(ux-(a==right)+(a==left))<=1",
+        "(a==left and tx+ux<0 and not wleft) or (a==right and tx+ux>0 and not wright) or (a==up and ty+uy<0 and not wup) or (a==down and ty+uy>0 and not wdown)",
+        "a>=left and a<=down and ((ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left)) or (not cut and ly==(a==down)-(a==up) and lx==(a==right)-(a==left)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve) and not (wood and reqM and not mw and not pick)",
+      "name": "forge_landing",
+      "purpose": "Select a reachable tile shared by both stations, using lateral alignment when the direct entrance is blocked. Generalize to reserve layouts with an intact tree.",
+      "reward": "0",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "where(mx==0 and where(my<0,mup,mdown),(a==left and not mleft) or (a==right and not mright),where(my==0 and where(mx<0,mleft,mright),(a==up and not mup) or (a==down and not mdown),(a==left and mx<0 and not mleft) or (a==right and mx>0 and not mright) or (a==up and my<0 and not mup) or (a==down and my>0 and not mdown)))",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1",
+      "name": "iron_wall_turn",
+      "purpose": "Transfer clear iron approach behavior to perpendicular moves when the direct axis is obstructed, conserving available miner moves under cooldown.",
+      "reward": "-0.4*(n_my==my and n_mx==mx)",
+      "success": "n_dm>dm and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)))"
+    }
+  ],
+  "prediction": "After four more batches, at least 840 of 1024 fresh greedy episodes will forge by t=17, compared with 808 currently.",
+  "revise": [
+    {
+      "gate": "role==0 and not cut and (not reserve or (not wood and fc and not fw)) and not (wood and reqM and not mw and not pick) and not (dl>1 and ((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright))))",
+      "name": "warrior_logging",
+      "reward": "where(n_cut,1,0.47*(dl-n_dl+n_faceL-faceL)-0.05)"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve) and not (reserve and not cut and not wood and fc and not fw) and not ((max(abs(tx),abs(ux))<=1 and ((min(ty,uy)< -1 and wup) or (max(ty,uy)>1 and wdown))) or (max(abs(ty),abs(uy))<=1 and ((min(tx,ux)< -1 and wleft) or (max(tx,ux)>1 and wright))))",
+      "name": "forge_return",
+      "reward": "0.5*(dt-n_dt)+0.35*(n_near-near)"
+    },
+    {
+      "gate": "(role==0 and not reserve and not cut and not wood and dl>=3 and min(abs(lx),abs(ly))==1 and lx!=(prev==left)-(prev==right) and ly!=(prev==up)-(prev==down)) or (role==1 and fReady and not fc and df>=3 and min(abs(fx),abs(fy))==1) or (role==2 and pick and mMove and not mi and not iron and dm>=3 and min(abs(mx),abs(my))==1 and mx!=(prev==left)-(prev==right) and my!=(prev==up)-(prev==down))",
+      "name": "straight_finish",
+      "reward": "-0.32*where(role==0,abs(n_lx)==1 and abs(n_ly)==1,where(role==1,abs(n_fx)==1 and abs(n_fy)==1,abs(n_mx)==1 and abs(n_my)==1))"
+    },
+    {
+      "gate": "role==2 and not mi and not iron and dm>1 and ((not pick and bench and reqM and not mw and (wood or fw)) or (pick and mMove)) and ((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))))",
+      "name": "bench_bypass",
+      "reward": "where(not pick and not n_bench,-1,-0.85*(n_dm==dm))"
+    },
+    {
+      "gate": "(role==0 and not win and not (wood and reqM and not mw and not pick) and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)",
+      "name": "obstacle_detour",
+      "reward": "-0.65*(a>=left and a<=down)*where(role==0,n_ty==ty and n_tx==tx,where(role==1,n_fy==fy and n_fx==fx,n_my==my and n_mx==mx))-0.55*((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up))"
+    }
+  ]
+}

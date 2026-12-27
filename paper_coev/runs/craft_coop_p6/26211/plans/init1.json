@@ -1,0 +1,113 @@
+{
+  "diagnosis": "Greedy delivered iron 880 times but forged only 347. All 347 completed when positioned with materials in time. Double supply wasted wood in 120 episodes with zero wins. Successful traces 904 and 41 demonstrate both supply routes. Reliable upgrades now make coordinated supply, early miner positioning and warrior return especially valuable. Reserve permits skipping the warrior tree. Delayed foraging risks leaving that shortcut without replacement wood.",
+  "invent": [
+    {
+      "features": [
+        "(a==10)*(1-2*(role==0 and fw))"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "purpose": "Let the forager supply when both hold wood. Otherwise release warrior wood immediately, including reserve.",
+      "reward": "where(role==0 and fw,n_wood*n_mw-(a==10),a==10)",
+      "success": "n_mwQty==1 and (not fw or not wood or n_wood)"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+        "a==5",
+        "dl==1 and not faceL and ((a==2)-(a==1)==lx and (a==4)-(a==3)==ly)"
+      ],
+      "gate": "role==0 and not win and not cut and (not reserve or (fc and not fw and not wood))",
+      "name": "secure_tree",
+      "purpose": "Collect the mandatory second wood early and recover from wasted reserve.",
+      "reward": "where(n_cut,1,where(dl==1 and n_dl==1,n_faceL-faceL,dl-n_dl))",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "dt+2-max(1,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4))))-max(1,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2))))",
+        "(ty==0 and uy==0)*(a==3 or a==4)+(tx==0 and ux==0)*(a==1 or a==2)",
+        "near and a==0",
+        "a==9"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (not fc or fw or wood)))",
+      "name": "forge_return",
+      "purpose": "Approach the intersection of both station neighborhoods while trades proceed. Hold position on arrival.",
+      "reward": "dt-n_dt+(ty==0 and uy==0)-(n_ty==0 and n_uy==0)+(tx==0 and ux==0)-(n_tx==0 and n_ux==0)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+      "name": "clear_path",
+      "purpose": "Avoid repeated warrior collisions and reversals while preserving deliberate turns toward the tree.",
+      "reward": "0-(a>=1 and a<=4 and n_ty==ty and n_tx==tx and not (n_faceL and not faceL and not cut))",
+      "success": "a>=1 and a<=4 and (n_ty!=ty or n_tx!=tx)"
+    },
+    {
+      "features": [
+        "(a==6)-(a==7)",
+        "a==7 and fw and reqW"
+      ],
+      "gate": "role==0 and not win and not wood and (mw or pick) and (fw or not fc) and (iron or fw or not mi)",
+      "name": "replace_wood",
+      "purpose": "Keep the wood request available after warrior supply, including delayed forager arrivals.",
+      "reward": "(n_reqW or n_wood)-reqW",
+      "success": "n_wood and not wood"
+    },
+    {
+      "features": [
+        "(a==7)-(a==6)",
+        "a==7 and (mi or faceM)"
+      ],
+      "gate": "role==0 and not win and not iron and pick and (wood or (fc and not fw) or (mi and not fw)) and (mi or t>=7 or dm<=4)",
+      "name": "queue_iron",
+      "purpose": "Prepare iron delivery before mining finishes and avoid overwriting the request with unnecessary wood calls.",
+      "reward": "(n_reqI or n_iron)-reqI",
+      "success": "n_iron and not iron"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "a==0 and bench"
+      ],
+      "gate": "role==2 and not pick and not mw and reqM",
+      "name": "bench_position",
+      "purpose": "Use the wood wait to shorten the mining route without losing upgrade adjacency, especially before movement cooldowns.",
+      "reward": "where(db!=n_db,db-n_db,dm-n_dm)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "a==5"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "mine_direct",
+      "purpose": "Spend available movement ticks approaching ore and harvest immediately when facing it.",
+      "reward": "where(n_mi,1,where(dm==1 and n_dm==1,n_faceM-faceM,dm-n_dm))",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+        "(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown",
+        "a==5"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forage_direct",
+      "purpose": "Reduce late harvests and wall stalls after any initial delay.",
+      "reward": "where(n_fc,1,where(df==1 and n_df==1,n_faceF-faceF,df-n_df))",
+      "success": "n_fc and not fc"
+    }
+  ],
+  "prediction": "After round 1, greedy completion will exceed 430 of 1024 fresh layouts with the warm-start capability mix.",
+  "revise": []
+}

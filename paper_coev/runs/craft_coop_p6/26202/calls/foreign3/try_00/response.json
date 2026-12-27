@@ -1,0 +1,47 @@
+{
+  "diagnosis": "Greedy wins rose from 628 to 771, with 1024 upgrades and 1000 iron deliveries. Double sends nevertheless rose from 151 to 169, all losses. Trace 347 wastes both logs, while 508 and 622 demonstrate successful alternative suppliers. Reliable harvest timing now permits coordinating before transfers. Favor warrior supply on ties, preserving the forager's log. Repeated blocked moves in 404, 664 and 760 remain a secondary opportunity. Keep bench preparation and forge positioning. The main risk is delaying the forager when the warrior unexpectedly fails to harvest.",
+  "invent": [
+    {
+      "features": [
+        "((a==5 or a==8 or a==10)-(a==0))*where(reqM and not mw and not pick and ((fw and wood) or (not fc and faceL and not cut and not wood)),-1,1)",
+        "((a==10)-(a==8))*where(reqM and not mw and not pick and not wood,1,-1)",
+        "a>=1 and a<=4"
+      ],
+      "gate": "role==1 and fReady and ((not fc and faceF) or (fw and (reqW or (reqM and not mw and not pick))))",
+      "name": "stagger_harvest",
+      "purpose": "Let the forager defer one tick when both trees are ready together, then replenish the warrior. Preserve immediate forager supply when the warrior is slower.",
+      "reward": "where(not fc and reqM and not mw and not pick and faceL and not cut and not wood and n_cut,2*(a==0)-1,0)",
+      "success": "not mw and n_mwQty==1 and (n_wood or n_fw or not n_fc)"
+    },
+    {
+      "features": [
+        "a==where(role==0,wdir,mdir)",
+        "where(role==0,wdir,mdir)<=2 and ((a==3 and not where(role==0,wup,mup)) or (a==4 and not where(role==0,wdown,mdown)))",
+        "where(role==0,wdir,mdir)>=3 and ((a==1 and not where(role==0,wleft,mleft)) or (a==2 and not where(role==0,wright,mright)))"
+      ],
+      "gate": "(role==0 and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near)) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown)))",
+      "name": "wall_exit",
+      "purpose": "Learn open perpendicular exits from wall-facing positions, including after requests and miner cooldown ticks that erase the preceding movement action.",
+      "reward": "0-(a==where(role==0,wdir,mdir))",
+      "success": "where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    }
+  ],
+  "prediction": "After round 3, greedy double sends will fall below 130 per 1024 comparable fresh layouts, while at least 1000 miners still upgrade.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_wood_supplier",
+      "reward": "where(role==0,where(a==10,n_mwQty==1,-1),where(wood,where(a==10,-1,n_mwQty==1),2*(a==10)-1))"
+    },
+    {
+      "gate": "0",
+      "name": "forager_priority",
+      "reward": "0"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc and not (faceF and faceL and not cut and not wood and reqM and not mw and not pick)) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "harvest_approach",
+      "reward": "where(a==5,where(role==0,n_cut,where(role==1,n_fc,n_mi)),where(role==0,dl-n_dl+n_faceL-faceL,where(role==1,df-n_df+n_faceF-faceF,dm-n_dm+n_faceM-faceM)))"
+    }
+  ]
+}

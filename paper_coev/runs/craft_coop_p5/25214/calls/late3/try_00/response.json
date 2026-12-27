@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Round two reached 721 wins and 1022 iron deliveries. All 131 overlapping donations lost, accounting for 43% of delivered-iron failures. Traces 553 and 534 waste both logs, while 523 and 645 demonstrate viable supply orders. Warriors also repeat blocked moves in 837 and 179. Reliable mining makes wood conservation and detours decisive. Bench staging never improved initial ore distance, so preserve the starting position during supply delays.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "a>=1 and a<=4",
+        "a==6"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "yield_to_forager",
+      "purpose": "When both suppliers are loaded, let the forager supply the miner while the warrior retains wood and travels.",
+      "reward": "where(a==10,-1,n_mw and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))",
+        "(a==1 or a==2)*where(cut or reserve,abs(tx+ux)<=2,lx==0)+(a==3 or a==4)*where(cut or reserve,abs(ty+uy)<=2,ly==0)",
+        "((a==2)-(a==1))*where(cut or reserve,sign(tx+ux)*(abs(tx+ux)>abs(ty+uy)),sign(lx)*(abs(lx)>abs(ly)))+((a==4)-(a==3))*where(cut or reserve,sign(ty+uy)*(abs(ty+uy)>abs(tx+ux)),sign(ly)*(abs(ly)>abs(lx)))"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve,not near,not faceL) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "warrior_detour",
+      "purpose": "Recognize blocked approaches, sidestep walls and stations, then continue along the longer remaining axis.",
+      "reward": "0",
+      "success": "(n_tx!=tx or n_ty!=ty) and where(cut or reserve,n_dt<=dt,n_dl<=dl)"
+    },
+    {
+      "features": [
+        "a==0 and dm<=i_dm",
+        "a>=1 and a<=4 and abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))>dm",
+        "a>=1 and a<=4 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_readiness",
+      "purpose": "Avoid drifting away from iron while awaiting wood. Preserve scarce movement ticks when the miner is slow or the forager is delayed.",
+      "reward": "where(n_mw,where(n_bench and n_dm<=i_dm,1,-1),0)",
+      "success": "n_mw and n_bench and n_dm<=i_dm"
+    }
+  ],
+  "prediction": "On 1024 fresh ordinary greedy episodes, simultaneous wood donations will fall below 40, from 131.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "retain_forge_wood",
+      "reward": "where(role==1,where(a==10 and n_mw,1,-1),where(n_mw,1,where(n_fw and not reqW and not slowM and dt>=3 and t+dm<=11,0,-1)))"
+    },
+    {
+      "gate": "role==0 and not reserve and not cut and not win",
+      "name": "warrior_harvest",
+      "reward": "where(n_cut,1,dl-n_dl+(lx*ly==0)-(n_lx*n_ly==0)-(a==6))"
+    }
+  ]
+}

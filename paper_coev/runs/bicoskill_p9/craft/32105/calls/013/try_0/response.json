@@ -1,0 +1,56 @@
+{
+  "diagnosis": "All 722 ready teams forged. Episode 68 succeeded through sequential wood transfers, while simultaneous deliveries lost all 143 overlaps, including 149. Every miner upgraded, but 69 failed to mine. Repeated blocked moves stalled the miner in 502 and warrior in 58.",
+  "invent": [
+    {
+      "features": [
+        "fw*((a!=giveM)-(a==giveM))",
+        "(not fw)*(a==giveM)",
+        "fw*(a==askI)"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "single_supplier",
+      "purpose": "Teach the warrior to yield when the forager can supply immediately, otherwise dispatch promptly.",
+      "reward": "where(n_mwQty>1,-1,where(n_mwQty==1,1,-0.25))",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "(a==up or a==down)*where(role==0,lx*wleft<0 or lx*wright>0,mx*mleft<0 or mx*mright>0)",
+        "(a==left or a==right)*where(role==0,ly*wup<0 or ly*wdown>0,my*mup<0 or my*mdown>0)",
+        "a==prev",
+        "where(role==0,(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown),(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not faceL and (lx*wleft<0 or lx*wright>0 or ly*wup<0 or ly*wdown>0)) or (role==2 and pick and mMove and not mi and not iron and not faceM and (mx*mleft<0 or mx*mright>0 or my*mup<0 or my*mdown>0))",
+      "name": "wall_detour",
+      "purpose": "Learn perpendicular escape moves when walls obstruct tree or iron approaches.",
+      "reward": "-(a>=left and a<=down and where(role==0,dl==n_dl and not n_faceL,dm==n_dm and not n_faceM))",
+      "success": "where(role==0,n_dl!=dl or n_faceL,n_dm!=dm or n_faceM)"
+    }
+  ],
+  "prediction": "On comparable fresh layouts, expect fewer than 80 overlaps per 1,024 and higher sword completion. Forager-to-miner deliveries should increase, leaving more failures dependent on warrior harvesting. Delayed foragers should reverse that supplier shift.",
+  "priority": [
+    {
+      "score": "where(fw,where(a==giveM,-0.85,0.85),0.65*(a==giveM))",
+      "when": "role==0 and reqM and wood and not mw and not pick"
+    },
+    {
+      "score": "0.85*(a==giveM)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "0.85*(a==askW)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or faceF)"
+    },
+    {
+      "score": "0.7*(a==askI)",
+      "when": "role==0 and not iron and not reqI and (wood or (reqW and fw)) and (mi or (pick and dm<=3))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "role==0 and not win and (cut or (wood and (mw or pick)) or (reserve and (wood or fw or not fc)))",
+      "name": "forge_approach"
+    }
+  ],
+  "route": []
+}

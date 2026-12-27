@@ -1,0 +1,83 @@
+{
+  "diagnosis": "Greedy mining rose from 677 to 962, exposing wood coordination as the main bottleneck. All 167 overlaps failed. In 129 and 977 both suppliers send together, while 975 and 769 succeed when the forager supplies and the warrior retains wood. Give the forager priority in simultaneous offers and preserve the successful solo routes. Traces 438 and 728 also show repeated blocked approaches. Earlier positioning can protect scarce miner movement ticks. The main risk is delayed supply if both suppliers yield.",
+  "invent": [
+    {
+      "features": [
+        "2*where(role==1,a==10,a!=10)-1",
+        "role==0 and ((a==1 and min(tx,ux)< -1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)< -1) or (a==4 and max(ty,uy)>1))",
+        "role==0 and near and a==0"
+      ],
+      "gate": "(role==0 or role==1) and fw and wood and reqM and not mw and not pick",
+      "name": "joint_offer",
+      "purpose": "When both suppliers are ready, send forager wood and retain warrior wood for forging, including reserve wood.",
+      "reward": "where(n_mwQty==1 and n_wood,1,where(role==0,-1*(a==10),-1*(a!=10)))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "2*((a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown))*(by!=(a==4)-(a==3) or bx!=(a==2)-(a==1))-1",
+        "(mx==0 and (a==1 or a==2)) or (my==0 and (a==3 or a==4))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1 and (mx==0 or where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and (my==0 or where(my<0,mup,mdown) or (bx==0 and by==sign(my)))",
+      "name": "ore_bypass",
+      "purpose": "Step around a wall or bench when every distance-reducing iron move is blocked.",
+      "reward": "-1*(n_mx==mx and n_my==my)",
+      "success": "n_mx!=mx or n_my!=my"
+    },
+    {
+      "features": [
+        "2*((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown))*(ty!=(a==4)-(a==3) or tx!=(a==2)-(a==1))*(uy!=(a==4)-(a==3) or ux!=(a==2)-(a==1))-1",
+        "((a==1 or a==2) and max(abs(tx),abs(ux))<=1) or ((a==3 or a==4) and max(abs(ty),abs(uy))<=1)"
+      ],
+      "gate": "role==0 and not near and not win and (mw or pick) and (wood or cut or reserve) and (max(abs(tx),abs(ux))<=1 or where(tx+ux<0,wleft,wright) or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1)) and (max(abs(ty),abs(uy))<=1 or where(ty+uy<0,wup,wdown) or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))",
+      "name": "station_bypass",
+      "purpose": "Approach the forge from the side when a station or wall blocks the remaining route.",
+      "reward": "-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_tx!=tx or n_ty!=ty"
+    },
+    {
+      "features": [
+        "2*where(faceM,a==0,(a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))-1"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm==1",
+      "name": "bench_facing",
+      "purpose": "Use waiting time to face adjacent iron before upgrade, saving a movement tick under miner cooldown.",
+      "reward": "6e-1*(n_faceM-faceM)",
+      "success": "n_faceM and not faceM and n_bench"
+    },
+    {
+      "features": [
+        "2*(a==7)-1"
+      ],
+      "gate": "role==0 and not wood and not iron and reqW and fw and (mw or pick) and (mi or t>=7)",
+      "name": "request_handoff",
+      "purpose": "Request iron on the replacement wood delivery tick, especially after a delayed forager harvest.",
+      "reward": "where(n_wood,6e-1*n_reqI,-4e-1*(a==7))",
+      "success": "n_wood and n_reqI"
+    }
+  ],
+  "prediction": "After round 3, at least 840 of 1024 fresh greedy episodes with the round-2 capability mix will forge by t=17, versus 765 previously.",
+  "revise": [
+    {
+      "gate": "((role==1 and fw) or (role==0 and wood and reqM and not mw and not pick)) and not (fw and wood and reqM and not mw and not pick)",
+      "name": "wood_allocation",
+      "reward": "6e-1*((a==10 and n_mwQty==1 and not mw) or (a==8 and n_wood and not n_fw))"
+    },
+    {
+      "gate": "role==1 and fw and reqM and not mw and not pick and not wood",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty==1,1,-1e-1)"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (faceM or (mMove and (dm==1 or (mx!=0 and not where(mx<0,mleft,mright) and (by!=0 or bx!=sign(mx))) or (my!=0 and not where(my<0,mup,mdown) and (bx!=0 or by!=sign(my))))))",
+      "name": "iron_approach",
+      "reward": "where(n_mi,1,4e-1*(dm-n_dm)+3e-1*(n_faceM-faceM)-5e-2)"
+    },
+    {
+      "gate": "role==0 and not win and ((not wood and (cut or reserve) and (fw or not fc)) or (wood and not iron and (pick or mi))) and not (not wood and not iron and reqW and fw and (mw or pick) and (mi or t>=7))",
+      "name": "request_timing",
+      "reward": "-4e-1*where(wood,(mi or dm<=3 or t>=7) and not n_reqI and not n_iron,not n_reqW and not n_wood)"
+    }
+  ]
+}

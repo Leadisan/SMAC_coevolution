@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Both supply routes won, but all 141 overlapping donations failed. Episode 142 completed a clean relay, while 678 stalled in reversals after harvest. With 622 failures after iron delivery and all 300 forge-ready teams winning, wood retention and positioning offer substantial gains.",
+  "invent": [
+    {
+      "features": [
+        "(tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4))",
+        "(tx==ux and ((tx==1 and a==2) or (tx==-1 and a==1))) or (ty==uy and ((ty==1 and a==4) or (ty==-1 and a==3)))",
+        "near and a>=1 and a<=4",
+        "(a>=1 and a<=4) and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and not win and (cut or reserve)",
+      "name": "forge_lanes",
+      "purpose": "Approach a usable side of the station pair and retain a forging position.",
+      "reward": "0.45*(n_near-near)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==prev and a>=1 and a<=4",
+        "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))",
+        "(role==0 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))) or (role==2 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))"
+      ],
+      "gate": "not win and ((role==0 and where(cut or reserve,not near,dl>1)) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1))",
+      "name": "clear_path",
+      "purpose": "Learn to bypass blocked approaches and break movement reversals across roles.",
+      "reward": "-0.35*(a>=1 and a<=4)*where(role==0,ty==n_ty and tx==n_tx,where(role==1,df==n_df,dm==n_dm))",
+      "success": "where(role==0,where(cut or reserve,n_near,n_dl==1),where(role==1,n_df==1,n_dm==1))"
+    }
+  ],
+  "prediction": "I expect fewer overlapping donations and more than 300 swords per 1024 episodes. Early reserve donations should accelerate upgrades but increase iron arrivals before replacement wood when the forager is delayed.",
+  "priority": [
+    {
+      "score": "0.85*(a==9)+0.85*(a==10)*where(reqM and not fw and not mw and not pick,1,-1)",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "0.85*((a==10)-(a==8))*where(mw or pick,-1,1)",
+      "when": "role==1 and fw"
+    },
+    {
+      "score": "(a==6)*where(not wood and (cut or reserve) and (mw or pick) and (fw or not fc),0.8,-0.7)+(a==7)*where((wood or (fc and not fw)) and (mi or (pick and dm<=4)),0.8,-0.5)",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "0.8*((a==6)*(not mw and not pick)+(a==11)+(a==5)+(a==8))",
+      "when": "role==2 and not win"
+    },
+    {
+      "score": "-0.65*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "0.85*(a==5)",
+      "when": "(role==0 and not cut and not reserve and faceL) or (role==1 and fReady and not fc and faceF)"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

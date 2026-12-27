@@ -1,0 +1,64 @@
+{
+  "diagnosis": "Greedy wins rose from 382 to 694. Reliable iron delivery now exposes warrior navigation and wood allocation as the main losses. All 694 forge-ready teams won, but 298 deliveries failed and all 128 double sends lost. Trace 545 shows successful replenishment, 254 simultaneous wood loss, and 775 repeated station collisions despite early delivery. Trace 682 exposes a smaller miner navigation failure. Earlier miner positioning could buy additional time under cooldown.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a==0 and near) or (a>=1 and a<=4 and not near)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "B Yield duplicate supply",
+      "purpose": "Let the forager supply the miner when both suppliers already hold wood. Free the warrior to approach the forge.",
+      "reward": "where(a==10,-1,n_mw)",
+      "success": "a!=10 and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))),-1,where(cut or reserve,(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1),((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)))",
+        "(cut or reserve)*(((a==1 and not wleft) or (a==2 and not wright))*(tx==0 and ux==0)+((a==3 and not wup) or (a==4 and not wdown))*(ty==0 and uy==0))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==prev and a>=1 and a<=4)*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+      "name": "B Warrior detours",
+      "purpose": "Break repeated collisions and reversals during harvesting and forge approach. Learn perpendicular escapes from aligned stations while retaining existing destination skills.",
+      "reward": "0-(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (not cut and n_faceL and not faceL))",
+      "success": "(not near and n_near) or (not faceL and n_faceL and not cut and not reserve)"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))>1 and not (mx==(a==2)-(a==1) and my==(a==4)-(a==3))",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "a==0 and faceM",
+        "a>=1 and a<=4 and dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3) and not faceM"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "B Miner staging",
+      "purpose": "Use wood-request latency to approach or face iron without leaving upgrade range. Preserve immediate upgrading and exploit the longer preparation window when the forager is delayed.",
+      "reward": "where(not n_bench,-1,where(dm!=n_dm,dm-n_dm,n_faceM-faceM))",
+      "success": "n_mw and n_bench and (n_faceM or n_dm<i_dm)"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==5)-(faceM and a>=1 and a<=4)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "B Miner approach",
+      "purpose": "Reduce the late mining tail by avoiding blocked moves and reversals. Keep harvesting available on cooldown ticks.",
+      "reward": "where(n_mi,1,0-(a>=1 and a<=4 and dm==n_dm and not (n_faceM and not faceM)))",
+      "success": "not mi and n_mi"
+    }
+  ],
+  "prediction": "After three batches, greedy native sword completion will reach at least 750 of 1024 fresh layouts under the round-1 capability distribution.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "B Select supplier",
+      "reward": "where(role==1,2*(a==10)-1,where(fw,0-(a==10),where(bench and faceF and fReady and not fc and not slowM and not reserve and dt>=dm,0-(a==10),where(a==10 and n_mwQty==1,1,-1))))"
+    }
+  ]
+}

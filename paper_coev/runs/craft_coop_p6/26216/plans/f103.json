@@ -1,0 +1,54 @@
+{
+  "diagnosis": "Round 1 reached 699/1024 greedy wins. Every miner upgraded and 1012 delivered iron, but all 150 duplicate wood deliveries lost. Traces 918 and 862 demonstrate both successful supply routes. In 954 and 696 repeated wall collisions prevent harvesting, while 908 stalls with both materials. Round 2 is unmeasured. Its donor priority and obstacle bypass may already reduce these losses. Reliable early supply opens opportunities to position before miner cooldowns and overlap replacement requests with deliveries. The main risk is delaying upgrades for marginal positioning gains.",
+  "invent": [
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright)) and ((wup and where(cut or reserve,ty+uy< -2,ly<0)) or (wdown and where(cut or reserve,ty+uy>2,ly>0)))",
+        "((a==3 and not wup) or (a==4 and not wdown)) and ((wleft and where(cut or reserve,tx+ux< -2,lx<0)) or (wright and where(cut or reserve,tx+ux>2,lx>0)))",
+        "(cut or reserve) and ((tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))))"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve,not near,not faceL)",
+      "name": "open_detour",
+      "purpose": "Choose an open transverse step before repeatedly pushing into a wall along the required tree or forge route.",
+      "reward": "((wleft and where(cut or reserve,tx+ux< -2,lx<0)) or (wright and where(cut or reserve,tx+ux>2,lx>0)) or (wup and where(cut or reserve,ty+uy< -2,ly<0)) or (wdown and where(cut or reserve,ty+uy>2,ly>0)))-((n_wleft and where(cut or reserve,n_tx+n_ux< -2,n_lx<0)) or (n_wright and where(cut or reserve,n_tx+n_ux>2,n_lx>0)) or (n_wup and where(cut or reserve,n_ty+n_uy< -2,n_ly<0)) or (n_wdown and where(cut or reserve,n_ty+n_uy>2,n_ly>0)))",
+      "success": "(a>=1 and a<=4) and (n_ty!=ty or n_tx!=tx) and (((a==1 or a==2) and ((wup and where(cut or reserve,ty+uy< -2,ly<0)) or (wdown and where(cut or reserve,ty+uy>2,ly>0)))) or ((a==3 or a==4) and ((wleft and where(cut or reserve,tx+ux< -2,lx<0)) or (wright and where(cut or reserve,tx+ux>2,lx>0)))))"
+    },
+    {
+      "features": [
+        "(abs(bx-(a==2)+(a==1))<=1 and abs(by-(a==4)+(a==3))<=1 and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "(dm>2)*(((a==2)-(a==1))*mx*(abs(mx)==1)+((a==4)-(a==3))*my*(abs(my)==1))",
+        "(a==11)*slowM*mw"
+      ],
+      "gate": "role==2 and bench and not pick and not faceM and (reqM or mw) and (not mw or (slowM and (t==1 or t==4 or t==7 or t==10 or t==13)))",
+      "name": "before_cooldown",
+      "purpose": "Use wood transit and the tick immediately preceding a miner cooldown to advance toward iron while preserving upgrade access.",
+      "reward": "where(n_pick,0,where(n_bench and (n_dm<dm or n_faceM),1,0-(a>=1 and a<=4)))",
+      "success": "n_bench and not n_pick and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "(a==7)*where(reqW and fw and (mi or t>=7 or (pick and dm<=3)),1,-1)",
+        "(a==6)*where(reqI and mi,1,where(not reqI or fw,1,-1))",
+        "(a==7)*slowF*mi*where(fw,-1,1)"
+      ],
+      "gate": "role==0 and not wood and not iron and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "request_handoff",
+      "purpose": "Replace the outstanding request on the transfer tick. Accept iron first when replenishment is delayed after spending reserve wood.",
+      "reward": "where(n_wood,n_reqI,where(n_iron,n_reqW,0-(a==7 and reqW and fw and not n_wood)-(a==6 and reqI and not mi and not fw)))",
+      "success": "(n_wood and n_reqI and not reqI) or (n_iron and n_reqW and not reqW)"
+    }
+  ],
+  "prediction": "After round 3, greedy sword completion will reach at least 800/1024 fresh layouts with the round-1 ability mix.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and fw and (role==1 or (role==0 and wood))",
+      "name": "forager_priority",
+      "reward": "where(role==1,where(a==10 and n_mw,1,-1),0-(a==10))"
+    },
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_position",
+      "reward": "where(not bench,db-n_db,where(not n_bench,-1,where(mw,where(n_pick,0,where(slowM and (t==1 or t==4 or t==7 or t==10 or t==13) and (n_dm<dm or n_faceM>faceM),1,-1)),where(reqM,dm-n_dm+n_faceM-faceM,n_reqM))))"
+    }
+  ]
+}

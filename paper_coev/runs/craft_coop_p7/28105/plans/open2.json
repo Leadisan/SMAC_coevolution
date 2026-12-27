@@ -1,0 +1,123 @@
+{
+  "diagnosis": "Warm greedy reached 1012 upgrades, 691 mines, 604 deliveries and 235 swords. All 235 timely forge-ready states converted. Trace 42 repeatedly walks into the forge approach after delivery, 520 double-supplies, and 796 wins through warrior supply followed by forager replacement. First-round navigation and arbitration may open earlier ore staging and forge arrival, but their effects remain unmeasured. The remaining opportunities are obstacle detours, positioning before cooldowns and overlapping requests with transfers.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "bx==0 and mx==0 and by*my>0 and (a==1 or a==2)",
+        "by==0 and my==0 and bx*mx>0 and (a==3 or a==4)",
+        "dm==1 and not faceM and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0",
+        "a==0 and (faceM or dm==max(1,max(0,abs(my-by)-1)+max(0,abs(mx-bx)-1)))",
+        "slowM and a>=1 and a<=4 and abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_angle",
+      "purpose": "Use supply latency to shorten the post-upgrade route, especially when miner movement will slow.",
+      "reward": "n_mw and n_bench and (n_dm<i_dm or n_faceM)",
+      "success": "n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+    },
+    {
+      "features": [
+        "mx==0 and (where(my<0,mup,mdown) or (bx==0 and by*my>0)) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and (where(mx<0,mleft,mright) or (by==0 and bx*mx>0)) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "abs(mx)==1 and abs(my)>1 and ((a==2)-(a==1))*mx>0",
+        "abs(my)==1 and abs(mx)>1 and ((a==4)-(a==3))*my>0"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron",
+      "name": "ore_detour",
+      "purpose": "Learn the temporary sideways step required when a wall or the bench obstructs a straight ore approach.",
+      "reward": "((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)))-((n_mx==0 and where(n_my<0,n_mup,n_mdown)) or (n_my==0 and where(n_mx<0,n_mleft,n_mright)))",
+      "success": "n_dm>dm and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and abs(ty+(a==3)-(a==4))+abs(tx+(a==1)-(a==2))>0 and abs(uy+(a==3)-(a==4))+abs(ux+(a==1)-(a==2))>0",
+        "tx==ux and abs(tx)==1 and ((a==2)-(a==1))*tx>0",
+        "ty==uy and abs(ty)==1 and ((a==4)-(a==3))*ty>0",
+        "((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1)) and ((a==1 and not wleft) or (a==2 and not wright))",
+        "((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1)) and ((a==3 and not wup) or (a==4 and not wdown))"
+      ],
+      "gate": "role==0 and not near and not win and (cut or reserve)",
+      "name": "forge_entry",
+      "purpose": "Recognize actual entrance tiles, retain a usable approach lane and slide around walls while iron is in transit.",
+      "reward": "0",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "role==1 and ((a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown))",
+        "role==1 and df==1 and not faceF and ((a==2)-(a==1))*fx+((a==4)-(a==3))*fy>0",
+        "role==1 and a==5 and faceF",
+        "(a==1 or a==2) and where(role==0,lx==0 and where(ly<0,wup,wdown),fx==0 and where(fy<0,fup,fdown))",
+        "(a==3 or a==4) and where(role==0,ly==0 and where(lx<0,wleft,wright),fy==0 and where(fx<0,fleft,fright))"
+      ],
+      "gate": "(role==1 and fReady and not fc) or (role==0 and not cut and not reserve)",
+      "name": "tree_access",
+      "purpose": "Recover blocked timber approaches and help the delayed forager reach and face its tree promptly.",
+      "reward": "0",
+      "success": "where(role==0,n_cut and not cut,n_fc and not fc)"
+    },
+    {
+      "features": [
+        "a==6 and reqI and mi",
+        "a==7 and reqW and fw",
+        "a==7 and reqW and not fw and (mi or (pick and faceM)) and (not fReady or df>1)",
+        "a==6 and reqI and not mi and fw and dm>1"
+      ],
+      "gate": "role==0 and not wood and not iron and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "transfer_crossover",
+      "purpose": "Learn to request the second missing material on the same tick the first arrives, exploiting transfer ordering without abandoning an imminent delivery.",
+      "reward": "(n_wood and n_reqI) or (n_iron and n_reqW)",
+      "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "With both interventions I predict over 300 swords per 1024 fresh greedy plays after round 2. Premature miner repositioning could instead delay upgrades and hurt slowM teams.",
+  "priority": [
+    {
+      "score": "-(a==6)",
+      "when": "role==0 and not reserve and not cut and not mw and not pick"
+    },
+    {
+      "score": "(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==10)*where(fw,-2,1)",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not wood and not iron and (cut or reserve) and (mw or pick) and reqW and fw and (mi or (pick and dm<=4-slowM))"
+    },
+    {
+      "score": "a==6",
+      "when": "role==0 and not wood and not iron and (cut or reserve) and reqI and mi and (fw or not fc)"
+    },
+    {
+      "score": "(a==9)-(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (wood or (cut and (fw or not fc)))"
+    }
+  ],
+  "route": [
+    {
+      "name": "obstacle_escape",
+      "scale": "where(a==prev and a>=1 and a<=4,2,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near and (wood or cut),2,where(a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))),0,1))"
+    },
+    {
+      "name": "exclusive_supply",
+      "scale": "where(role==0 and fw and reserve,0,1)"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "where(dm==1,2,1)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(mi and wood and a==7,2,1)"
+    }
+  ]
+}

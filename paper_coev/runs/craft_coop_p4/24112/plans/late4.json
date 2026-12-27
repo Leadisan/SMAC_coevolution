@@ -1,0 +1,47 @@
+{
+  "diagnosis": "Greedy improved from 938 to 1018 swords. All 1024 miners delivered iron, and every warrior reaching both stations with materials forged. The six remaining failures are positioning failures. In 962, 329 and 369 the warrior reverses beside the stations instead of crossing to the opposite approach. Successful 424 holds position through delivery. Exploring 165 and 113 expose miner detours that become costlier under cooldown. All greedy openings used warrior donations, leaving direct forager supply untested without reserve.",
+  "invent": [
+    {
+      "features": [
+        "((a==4 and not wdown)-(a==3 and not wup))*where(ty==0 and uy==0,(wdir==4)-(wdir==3),sign(ty+uy)*(abs(ty+uy)>2 or (wleft and max(tx,ux)==-1) or (wright and min(tx,ux)==1)))",
+        "((a==2 and not wright)-(a==1 and not wleft))*where(tx==0 and ux==0,(wdir==2)-(wdir==1),sign(tx+ux)*(abs(tx+ux)>2 or (wup and max(ty,uy)==-1) or (wdown and min(ty,uy)==1)))",
+        "(a==1 and (wleft or (tx==0 and ux==0 and wdir==2 and not wright))) or (a==2 and (wright or (tx==0 and ux==0 and wdir==1 and not wleft))) or (a==3 and (wup or (ty==0 and uy==0 and wdir==4 and not wdown))) or (a==4 and (wdown or (ty==0 and uy==0 and wdir==3 and not wup)))"
+      ],
+      "gate": "role==0 and not win and not near and (mw or pick) and (wood or cut or fw)",
+      "name": "forge_bypass",
+      "purpose": "Continue across the station line when a wall obstructs the nearer entrance. Transfer ordinary approach learning to these rare detours.",
+      "reward": "-0.8*((ty==0 and uy==0 and ((prev==3 and a==4 and not wup) or (prev==4 and a==3 and not wdown))) or (tx==0 and ux==0 and ((prev==1 and a==2 and not wleft) or (prev==2 and a==1 and not wright))))",
+      "success": "a==prev and ((ty==0 and uy==0 and n_ty!=0) or (tx==0 and ux==0 and n_tx!=0))"
+    },
+    {
+      "features": [
+        "((a==2 and not mright)-(a==1 and not mleft))*sign(mx)*(abs(mx)>abs(my))+((a==4 and not mdown)-(a==3 and not mup))*sign(my)*(abs(my)>abs(mx))",
+        "where(mx==0 and ((my>0 and mdown) or (my<0 and mup) or (bx==0 and by==sign(my))),(a==1 and not mleft) or (a==2 and not mright),where(my==0 and ((mx>0 and mright) or (mx<0 and mleft) or (by==0 and bx==sign(mx))),(a==3 and not mup) or (a==4 and not mdown),(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))"
+      ],
+      "gate": "role==2 and pick and mMove and dm>1 and not mi and not iron and not win",
+      "name": "ore_detour",
+      "purpose": "Sidestep blocked direct routes and advance along the longer remaining axis before undoing the sidestep, conserving movement opportunities under slowM.",
+      "reward": "0",
+      "success": "n_dm<dm and max(abs(n_mx),abs(n_my))<max(abs(mx),abs(my))"
+    },
+    {
+      "features": [
+        "2*where(reqM and not mw and not pick,a==10,a==8)-1",
+        "(a==8 or a==10)-(a==0)"
+      ],
+      "gate": "role==1 and fw and not win and not wood and (reqW or (reqM and not mw and not pick))",
+      "name": "wood_recipient",
+      "purpose": "Reuse successful forager deliveries to learn direct miner supply when the warrior lacks reserve. Ignore lingering miner requests after supply or upgrade.",
+      "reward": "where(a==10 and n_mwQty>1,-1,where(not n_fw and ((a==10 and n_mwQty==1) or (a==8 and n_wood)),0.6,0))",
+      "success": "not n_fw and ((a==10 and not mw and not pick and n_mwQty==1) or (a==8 and n_wood))"
+    }
+  ],
+  "prediction": "At least 1020 of 1024 fresh greedy plays under the measured capability settings will forge within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role==1 and fw and not win and ((reqM and not mw and not pick) or (reqW and not reqM))",
+      "name": "wood_dispatch",
+      "reward": "where(a==10 and (wood or n_mwQty>1),-1,where((a==10 and n_mw) or (a==8 and n_wood),0.8,0))"
+    }
+  ]
+}

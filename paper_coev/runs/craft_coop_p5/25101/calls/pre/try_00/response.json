@@ -1,0 +1,123 @@
+{
+  "second": {
+    "diagnosis": "Warm-start greedy upgrades reach 1010/1024 but only 515 mine. Miner oscillation in 1019 and bench abandonment in 745 expose missing navigation. Earlier wood should open more mining time. Preserve the successful 254 supply sequence and resolve simultaneous donations, which won 0/123.",
+    "invent": [
+      {
+        "features": [
+          "a==6 and not reqM and not mw",
+          "a==11 and bench and mw",
+          "a==0 and bench and reqM and not mw",
+          "(abs(bx)>1)*sign(bx)*((a==2)-(a==1))+(abs(by)>1)*sign(by)*((a==4)-(a==3))",
+          "a>=1 and a<=4 and bench and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))>1"
+        ],
+        "gate": "role==2 and not pick",
+        "name": "bench_control",
+        "purpose": "Miner requests promptly, retains bench access and upgrades immediately.",
+        "reward": "where(bench and mw,2*n_pick-1,db-n_db-(not reqM and not mw and a!=6))",
+        "success": "n_pick and not pick"
+      },
+      {
+        "features": [
+          "sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))",
+          "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+          "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+          "a>=1 and a<=4 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+          "a==5 and faceM",
+          "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+        ],
+        "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+        "name": "iron_route",
+        "purpose": "Miner closes distance on available moves, turns into adjacent ore and mines even during movement cooldown.",
+        "reward": "where(faceM,2*n_mi-1,dm-n_dm+n_faceM-(a>=1 and a<=4 and n_dm==dm and not n_faceM))",
+        "success": "n_mi and not mi"
+      },
+      {
+        "features": [
+          "a==prev and where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))",
+          "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+          "((a==1 or a==2) and (prev==3 or prev==4)) or ((a==3 or a==4) and (prev==1 or prev==2))"
+        ],
+        "gate": "not win and ((role==0 and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc))",
+        "name": "clear_steps",
+        "purpose": "Break repeated wall collisions and immediate reversals such as 421 and 176 while allowing sideways detours.",
+        "reward": "-1*(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not (not cut and n_faceL and not faceL),n_fx==fx and n_fy==fy and not (n_faceF and not faceF)))",
+        "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,n_fx!=fx or n_fy!=fy)"
+      }
+    ],
+    "prediction": "After round 2, greedy mining exceeds 650/1024 and duplicate donations fall below 80/1024 on fresh layouts.",
+    "revise": [
+      {
+        "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+        "name": "single_fast_supplier",
+        "reward": "where(role==0 and fw,(a!=10 and n_mwQty==1)-(a==10),2*(a==10)-1)"
+      },
+      {
+        "gate": "not win and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc))",
+        "name": "first_wood",
+        "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL),where(n_fc,1,df-n_df+n_faceF-faceF))-(role==0 and (a==6 or a==7) and not mw and not pick)"
+      }
+    ]
+  },
+  "third": {
+    "diagnosis": "If mining accelerates, replacement wood, live iron requests and station positioning become more valuable. Warm-start 365 and 723 waste delivered iron, while all 208 timely arrivals with materials forge. Spare wood and delayed foraging change the best supply route. Slow miners can use waiting ticks before upgrade.",
+    "invent": [
+      {
+        "features": [
+          "max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+          "a>=1 and a<=4 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+          "a==0 and (faceM or not mMove)"
+        ],
+        "gate": "role==2 and bench and reqM and not mw and not pick",
+        "name": "bench_stride",
+        "purpose": "Use wood transit time to approach iron without losing upgrade access, especially before slowM cooldowns begin.",
+        "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+        "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+      },
+      {
+        "features": [
+          "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1",
+          "near and a>=1 and a<=4",
+          "near and a==0 and ((reqI and not iron) or (reqW and not wood))",
+          "near and a==7 and wood and not iron and (pick or mi)"
+        ],
+        "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+        "name": "forge_position",
+        "purpose": "Recognize moves directly into the joint station neighborhood and hold position through remote trades.",
+        "reward": "-1*(near and not n_near and not n_win)",
+        "success": "n_near and not near"
+      },
+      {
+        "features": [
+          "a==6 and not wood and (cut or reserve) and (fw or not fc) and (iron or not reqI)",
+          "a==7 and reqW and fw and not wood and not iron",
+          "a==7 and not iron and wood and (mi or (pick and dm<=4))",
+          "a==6 and reqI and not iron and (wood or mi)",
+          "a==7 and not wood and reqW and not fw"
+        ],
+        "gate": "role==0 and not win and (mw or pick) and (not wood or not iron)",
+        "name": "trade_timing",
+        "purpose": "Schedule replacement and iron requests around actual availability. Allow iron-first recovery and simultaneous wood receipt with an iron request.",
+        "reward": "where(a==7,where(not iron and (wood or n_wood) and (mi or (pick and dm<=4)),n_reqI,-1),where(a==6,where(not wood and (cut or reserve) and (fw or not fc) and (not reqI or n_iron),n_reqW,-1),0))",
+        "success": "(n_iron and not iron) or (n_wood and not wood)"
+      }
+    ],
+    "prediction": "After round 3, at least 65% of greedy iron deliveries convert to swords on fresh layouts, compared with 208/453 at warm start.",
+    "revise": [
+      {
+        "gate": "not win and (mw or pick) and ((role==0 and (not iron or not wood)) or (role==1 and fw and reqW and not wood))",
+        "name": "replacement_and_iron",
+        "reward": "where(role==1,2*(n_wood and not wood)-1,0)"
+      },
+      {
+        "gate": "not win and ((role==0 and not cut and (not reserve or (slowF and not wood and not fw and dl<=2 and not reqW))) or (role==1 and fReady and not fc and (not wood or (not mw and not pick))))",
+        "name": "first_wood",
+        "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL),where(n_fc,1,df-n_df+n_faceF-faceF))-(role==0 and (a==6 or a==7) and not mw and not pick)"
+      },
+      {
+        "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick))) and not (reserve and slowF and not cut and not wood and not fw and dl<=2 and not reqW)",
+        "name": "forge_approach",
+        "reward": "sign(dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))"
+      }
+    ]
+  }
+}

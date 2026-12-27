@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Greedy swords rose from 685 to 860. Iron arrived in 1020 plays, and all 860 teams positioned with materials forged. Wood arbitration improved, but all 79 double sends still failed, including 937. Successful 389 and 543 show both supply routes work. In 13 and 523 the equipped warrior repeatedly walks into an obstruction. Reliable production now makes preserving the second wood and approaching the stations from an accessible side especially valuable. Earlier wood requests can cover delayed foragers, but premature replacement can interrupt iron delivery.",
+  "invent": [
+    {
+      "features": [
+        "a==10 and wood",
+        "a==0 and wood and reqM and not reqW",
+        "a==8 and (wood or mw or pick)",
+        "a==10 and not wood and reqM"
+      ],
+      "gate": "role==1 and fw and (reqW or (reqM and not mw and not pick))",
+      "name": "forager_dispatch",
+      "purpose": "Teach the forager to retain forging wood when the warrior can supply the miner, while preserving direct supply when the warrior lacks wood.",
+      "reward": "where(a==10,where(wood,-1,n_mwQty==1),(a==8 and n_wood and (mw or pick or n_mw)) or (wood and n_fw and not mw and n_mw))",
+      "success": "n_mwQty==1 and (n_fw or n_wood)"
+    },
+    {
+      "features": [
+        "(tx==ux and (a==1 or a==2))*(abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1))",
+        "(ty==uy and (a==3 or a==4))*(abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1))",
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_lane",
+      "purpose": "Approach parallel stations from an offset lane and recognize an accessible finishing square.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a==prev and a>=1 and a<=4 and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "((a==1 and not wleft) or (a==2 and not wright)) and where(cut or reserve,abs(tx)<=1 and abs(ux)<=1,lx==0)",
+        "((a==3 and not wup) or (a==4 and not wdown)) and where(cut or reserve,abs(ty)<=1 and abs(uy)<=1,ly==0)"
+      ],
+      "gate": "role==0 and not win and not (wood and reqM and not mw and not pick) and where(cut or reserve,not near and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1) or (wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1) or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1),dl>1 and ((ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))) or (lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))))))",
+      "name": "escape_blockage",
+      "purpose": "Break repeated blocked approaches to the warrior tree or forge by choosing an open perpendicular step.",
+      "reward": "0",
+      "success": "(n_tx!=tx or n_ty!=ty) and a>=1 and a<=4"
+    },
+    {
+      "features": [
+        "a==6 and not reqW and (fw or faceF or (fReady and df<=2))",
+        "a==7 and reqW and fw and (mi or (pick and dm<=3))",
+        "a==7 and reqW and not fw and not mi",
+        "a==6 and reqI and mi"
+      ],
+      "gate": "role==0 and (mw or pick) and not wood and (fw or not fc) and not win",
+      "name": "wood_request_timing",
+      "purpose": "Coordinate replenishment with observable forager readiness after the miner receives wood, including reserve starts and delayed harvests. Switch requests during an available handoff.",
+      "reward": "(not wood and n_wood) or (not iron and n_iron)",
+      "success": "n_wood and (n_reqI or n_iron)"
+    }
+  ],
+  "prediction": "After round 3, at least 900 of 1024 comparable fresh greedy plays will forge within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_position",
+      "reward": "where(n_win,1,dt-n_dt+(ty==uy and ty==0 or tx==ux and tx==0)-(n_ty==n_uy and n_ty==0 or n_tx==n_ux and n_tx==0)-(near and a>=1 and a<=4))"
+    }
+  ]
+}

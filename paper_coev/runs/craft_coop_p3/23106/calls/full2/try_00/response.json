@@ -1,0 +1,35 @@
+{
+  "diagnosis": "Greedy wins rose to 686/1024. All 686 finish opportunities converted, but 145 episodes had both materials by tick nine without winning. In 132 the warrior kept moving up despite needing horizontal correction. In 187 the miner repeatedly pushed right against a wall, and in 266 the warrior repeatedly pushed up against one. Successful 939 used four approach moves before requesting and switched requests during delivery. Execute that overlap immediately. For learning, extend table guidance before the first request, teach wall detours and save supplier turning ticks by aligning the shorter axis first.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown))),-1,where(a>=1 and a<=4,1,0))",
+        "where(a==1 or a==2,where(role==0,(ty< -1 and wup) or (ty>1 and wdown),where(role==1,(fy<0 and fup) or (fy>0 and fdown),(my<0 and mup) or (my>0 and mdown))),where(a==3 or a==4,where(role==0,(tx< -1 and wleft) or (tx>1 and wright),where(role==1,(fx<0 and fleft) or (fx>0 and fright),(mx<0 and mleft) or (mx>0 and mright))),0))"
+      ],
+      "gate": "not win and ((role==0 and not near and ((tx< -1 and wleft) or (tx>1 and wright) or (ty< -1 and wup) or (ty>1 and wdown))) or (role==1 and not wood and not fw and not faceF and ((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown))) or (role==2 and not stone and not ms and not faceM and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown))))",
+      "name": "wall_detour",
+      "purpose": "Recognize a blocked approach and select an open perpendicular step to get around it.",
+      "reward": "0",
+      "success": "(role==0 and (ty!=n_ty or tx!=n_tx)) or (role==1 and (fy!=n_fy or fx!=n_fx)) or (role==2 and (my!=n_my or mx!=n_mx))"
+    },
+    {
+      "features": [
+        "where(where(role==1,faceF,faceM),where(a==5,1,-1),0)",
+        "where(where(role==1,faceF,faceM),0,where((a==1 and where(role==1,fx,mx)==-1 and not where(role==1,fleft,mleft)) or (a==2 and where(role==1,fx,mx)==1 and not where(role==1,fright,mright)) or (a==3 and where(role==1,fy,my)==-1 and not where(role==1,fup,mup)) or (a==4 and where(role==1,fy,my)==1 and not where(role==1,fdown,mdown)),1,-1))"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and (abs(fx)==1 or abs(fy)==1)) or (role==2 and not stone and not ms and (abs(mx)==1 or abs(my)==1)))",
+      "name": "supplier_final_approach",
+      "purpose": "Clear a one-square lateral offset while the other axis still has room for a facing approach. Turn toward an adjacent resource and harvest immediately when facing it.",
+      "reward": "where(role==1,where(df==3 and n_df==2 and (n_fx==0 or n_fy==0),0.3,0),where(dm==3 and n_dm==2 and (n_mx==0 or n_my==0),0.3,0))",
+      "success": "(role==1 and ((not faceF and n_faceF) or n_fw)) or (role==2 and ((not faceM and n_faceM) or n_ms))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play on 1024 fresh layouts will exceed 760 wins and have fewer than 115 episodes with both materials by tick nine but no sword.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and ((not near and not reqW and not reqS) or (wood and stone and not near) or (reqW and not wood and (stone or (not fw and not ms))) or (reqS and not stone and (wood or (not fw and not ms))))",
+      "name": "table_while_waiting",
+      "reward": "where(a==6 or a==7,0,where(a==5 and not cut and n_cut and n_wood,1,where(near,where(n_near,0,-0.7),where(ty==n_ty and tx==n_tx,where(not faceL and n_faceL and not wood,0,-0.75),0.4*(dt-n_dt)))))"
+    }
+  ]
+}

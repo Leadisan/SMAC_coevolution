@@ -1,0 +1,32 @@
+{
+  "diagnosis": "Greedy wins rose to 628/1024, but 194 teams held both materials by tick nine without crafting. In 185 and 116 the warrior repeatedly walked right into a wall. In 579 the forager repeated blocked left moves. Immediately sidestep these obstructions and preserve the simultaneous request switch and delivery seen in 974. Train PPO to recognize open alternatives and avoid undoing detours.",
+  "invent": [
+    {
+      "features": [
+        "role==0 and ((a==left and tx<=0 and not wleft) or (a==right and tx>=0 and not wright) or (a==up and ty<=0 and not wup) or (a==down and ty>=0 and not wdown)) and (cut or dl!=1 or ((a==right)-(a==left))*lx+((a==down)-(a==up))*ly!=1)",
+        "role==1 and ((a==left and fx<=0 and not fleft) or (a==right and fx>=0 and not fright) or (a==up and fy<=0 and not fup) or (a==down and fy>=0 and not fdown))",
+        "role==2 and ((a==left and mx<=0 and not mleft) or (a==right and mx>=0 and not mright) or (a==up and my<=0 and not mup) or (a==down and my>=0 and not mdown))"
+      ],
+      "gate": "not win and ((role==0 and not near and ((tx>1 and wright) or (tx< -1 and wleft) or (ty>1 and wdown) or (ty< -1 and wup) or (wood and not cut and dl==1 and (lx*tx>1 or ly*ty>1)))) or (role==1 and not wood and not fw and not faceF and ((fx>0 and fright) or (fx<0 and fleft) or (fy>0 and fdown) or (fy<0 and fup))) or (role==2 and not stone and not ms and not faceM and ((mx>0 and mright) or (mx<0 and mleft) or (my>0 and mdown) or (my<0 and mup))))",
+      "name": "bypass_obstruction",
+      "purpose": "When a desired direction is blocked, take an open step toward the other coordinate or sideways if aligned.",
+      "reward": "where(role==0,0,where(role==1,0.5*((fx==0 and n_fx!=0) or (fy==0 and n_fy!=0)),0.5*((mx==0 and n_mx!=0) or (my==0 and n_my!=0))))",
+      "success": "where(role==0,(n_tx!=tx or n_ty!=ty) and n_dt<=dt,where(role==1,n_df<df or (fx==0 and n_fx!=0) or (fy==0 and n_fy!=0),n_dm<dm or (mx==0 and n_mx!=0) or (my==0 and n_my!=0)))"
+    },
+    {
+      "features": [
+        "where(role==0,(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown,where(role==1,(a==left)*fleft+(a==right)*fright+(a==up)*fup+(a==down)*fdown,(a==left)*mleft+(a==right)*mright+(a==up)*mup+(a==down)*mdown))",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)",
+        "((a==right)-(a==left))*sign(where(role==0,tx,where(role==1,fx,mx)))*(abs(where(role==0,tx,where(role==1,fx,mx)))>abs(where(role==0,ty,where(role==1,fy,my))))",
+        "((a==down)-(a==up))*sign(where(role==0,ty,where(role==1,fy,my)))*(abs(where(role==0,ty,where(role==1,fy,my)))>abs(where(role==0,tx,where(role==1,fx,mx))))"
+      ],
+      "gate": "not win and ((role==0 and not near) or (role==1 and not wood and not fw and not faceF) or (role==2 and not stone and not ms and not faceM))",
+      "name": "sustain_navigation",
+      "purpose": "Discourage collisions and immediate reversals throughout travel, including before the first request. Prefer advancing along the longer remaining axis after a sidestep.",
+      "reward": "-0.9*(a>=left and a<=down)*where(role==0,n_tx==tx and n_ty==ty and not (n_faceL and not faceL and not wood and not cut),where(role==1,n_df==df and not n_faceF,n_dm==dm and not n_faceM))-0.55*((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up))",
+      "success": "where(role==0,n_dt<dt,where(role==1,n_df<df or n_faceF,n_dm<dm or n_faceM))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy teams holding both materials by tick nine but failing to craft will fall below 140/1024 on fresh layouts.",
+  "revise": []
+}

@@ -1,0 +1,94 @@
+{
+  "diagnosis": "Greedy wins rose 348\u2192679\u2192778. All 1024 miners now upgrade and mine, but 144 simultaneous wood deliveries produced zero wins. The successful warrior-first relay won 602/645. Traces 543 and 1015 show both suppliers spending the last wood together. Trace 391 exposes a separate tree approach blocked by a station. Reliable early requests also open time for miners to approach ore before upgrade, especially valuable under slowM.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "a==0 and near",
+        "(a>=1 and a<=4) and not near"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick and not win",
+      "name": "keep_last_wood",
+      "purpose": "Teach the warrior to retain forge wood when the forager can supply the miner immediately.",
+      "reward": "n_wood and n_mwQty==1",
+      "success": "n_wood and n_mwQty==1 and not n_fw"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))!=1",
+        "a==0",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a>=1 and a<=4) and faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_preposition",
+      "purpose": "Use waiting ticks to shorten the ore trip while remaining ready to upgrade.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "min(abs(ty+(a==3)-(a==4))+abs(tx+(a==1)-(a==2)),abs(uy+(a==3)-(a==4))+abs(ux+(a==1)-(a==2)))==0",
+        "(a==1 or a==2) and lx==0 and ((tx==0 and ty*(ly-ty)>0) or (ux==0 and uy*(ly-uy)>0))",
+        "(a==3 or a==4) and ly==0 and ((ty==0 and tx*(lx-tx)>0) or (uy==0 and ux*(lx-ux)>0))",
+        "(a==1 or a==2) and lx==(a==2)-(a==1) and ((tx==lx and ty*(ly-ty)>0) or (ux==lx and uy*(ly-uy)>0))",
+        "(a==3 or a==4) and ly==(a==4)-(a==3) and ((ty==ly and tx*(lx-tx)>0) or (uy==ly and ux*(lx-ux)>0))"
+      ],
+      "gate": "role==0 and not cut and not faceL and not win and (not reserve or (not wood and fc and not fw)) and min(abs(tx)+abs(ty),abs(ux)+abs(uy))<=2",
+      "name": "timber_detour",
+      "purpose": "Recognize station collisions and learn which sideways moves clear a blocked route to indispensable wood.",
+      "reward": "0",
+      "success": "n_faceL or (n_dl<dl and n_dl>0)"
+    }
+  ],
+  "prediction": "With both interventions, greedy wins should reach at least 850/1024 and overlapping deliveries fall below 70. Regression is plausible if suppressing warrior transfers delays the pick when the forager is unavailable, or prepositioning takes miners outside bench range.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and reqM and fw and wood and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (slowF or slowM or reserve)"
+    },
+    {
+      "score": "-2*(min(abs(ty+(a==3)-(a==4))+abs(tx+(a==1)-(a==2)),abs(uy+(a==3)-(a==4))+abs(ux+(a==1)-(a==2)))==0)",
+      "when": "role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw))"
+    },
+    {
+      "score": "-1*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win and not (wood and iron)"
+    },
+    {
+      "score": "-1*(a==7)",
+      "when": "role==0 and reqW and not fw and not fc and not wood and (cut or reserve) and not mi"
+    },
+    {
+      "score": "where(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1)",
+      "when": "role==2 and slowM and bench and reqM and not mw and not pick and not faceM"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and not mw and not pick,2,1)"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "where(slowF or reserve,2,1)"
+    },
+    {
+      "name": "hold_forge",
+      "scale": "where(wood and reqI,2,1)"
+    },
+    {
+      "name": "iron_handoff",
+      "scale": "where(role==0 and reqW and not fw and not fc and not wood and not mi,0,1)"
+    }
+  ]
+}

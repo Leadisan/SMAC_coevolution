@@ -1,0 +1,31 @@
+{
+  "diagnosis": "Greedy won 100/1024. In 952 the warrior repeatedly walked into an upper wall despite an open leftward route. In 205 the warrior entered table range during the final stone delivery and crafted next tick. In 709 the warrior used ticks 7 and 8 for consecutive requests, leaving exactly enough time for delivery and crafting. Immediately execute those overlaps and craft whenever ready, as 883 failed to do. Train obstacle-aware table movement and request timing. Effects of earlier additions remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(a==left and tx< -1 and not wleft and (cut or lx!= -1 or ly!=0)) or (a==right and tx>1 and not wright and (cut or lx!=1 or ly!=0)) or (a==up and ty< -1 and not wup and (cut or ly!= -1 or lx!=0)) or (a==down and ty>1 and not wdown and (cut or ly!=1 or lx!=0))",
+        "((a==left or a==right) and abs(tx)<=1) or ((a==up or a==down) and abs(ty)<=1)",
+        "(a>=left and a<=down) and ((wood and reqS and ms) or (stone and reqW and fw))"
+      ],
+      "gate": "role==0 and not win and not near and t<9 and (wood or cut or not faceL or (reqW and fw))",
+      "name": "clear_table_step",
+      "purpose": "Choose an open direction that reduces distance to crafting range, including during the final delivery.",
+      "reward": "0.4*(n_dt<dt)*((not wood and n_wood) or (not stone and n_stone))",
+      "success": "n_near and n_wood and n_stone"
+    },
+    {
+      "features": [
+        "(a==askW and not wood and not reqW) or (a==askS and not stone and not reqS)",
+        "(a==askW and (fw or faceF)) or (a==askS and (ms or faceM))",
+        "(a==askW and reqS and ms) or (a==askS and reqW and fw)"
+      ],
+      "gate": "role==0 and not win and dt<=1 and (wood or cut or not faceL or (reqW and fw)) and ((t==6 and not wood and not stone and not reqW and not reqS) or (t==7 and ((not wood and not reqW and (stone or (reqS and ms))) or (not stone and not reqS and (wood or (reqW and fw))))))",
+      "name": "reserve_request_window",
+      "purpose": "Recognize the last opportunity to initiate two deliveries or request the remaining material. Prefer a supplier able to give next tick and switch during an available transfer.",
+      "reward": "0.4*((a==askW and n_reqW and n_fw) or (a==askS and n_reqS and n_ms))",
+      "success": "(a==askW and n_reqW and n_fw and (t==6 or n_stone)) or (a==askS and n_reqS and n_ms and (t==6 or n_wood))"
+    }
+  ],
+  "prediction": "After round 4, greedy play will craft at least 220 swords in 1024 fresh layouts.",
+  "revise": []
+}

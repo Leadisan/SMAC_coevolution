@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Greedy wins rose from 769 to 847, but double donations barely changed from 149 to 148 and still won zero times. Iron arrived in 1023 plays. The 681/684 wins after forager-to-warrior transfers support reversing contested supply priority. Trace 795 demonstrates this replacement route, 415 shows that staggered harvests also work, and 874 loses both wood stocks simultaneously. Trace 409 exposes a separate station obstruction. Preserve mining and forge readiness. The main risk is delaying upgrade if both suppliers hesitate.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1 and wood,1,-1)*(1-2*(a==10))",
+        "role==1 and wood and a==0",
+        "role==1 and wood and a==8"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "wood_priority",
+      "purpose": "Send warrior wood whenever available, including reserve during forager delay. Have the forager retain replacement wood during simultaneous availability and supply the miner when alone.",
+      "reward": "where(role==1 and wood,where(a==10,-1,n_mwQty==1),where(a==10,n_mwQty==1,-1))",
+      "success": "wood and fw and n_mwQty==1 and (n_fw or n_wood)"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "(a==7)-(a==5)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and faceL and fReady and faceF and not fc and not mw and not pick and not reqI",
+      "name": "stagger_harvest",
+      "purpose": "When both trees are immediately harvestable, use the warrior's iron request to let the forager harvest first and supply the miner during the warrior's cut.",
+      "reward": "where(a==7,n_fw,-1)",
+      "success": "n_reqI and n_fw and not n_cut"
+    },
+    {
+      "features": [
+        "where(ly==0,2*(a==3 or a==4)-1,2*(a==1 or a==2)-1)",
+        "where(ly==0,((a==3)-(a==4))*sign(ty+uy),((a==1)-(a==2))*sign(tx+ux))",
+        "(a==1 and not wleft and lx==0) or (a==2 and not wright and lx==0) or (a==3 and not wup and ly==0) or (a==4 and not wdown and ly==0)"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1 and (ly==0 or lx==0) and ((abs(ty)+abs(tx)==1 and ty*ly+tx*lx>0) or (abs(uy)+abs(ux)==1 and uy*ly+ux*lx>0))",
+      "name": "station_detour",
+      "purpose": "Escape a station directly blocking the warrior tree approach, favoring the side away from the second station.",
+      "reward": "-1*(n_ly==0 or n_lx==0)",
+      "success": "n_ly!=0 and n_lx!=0"
+    }
+  ],
+  "prediction": "After round 3, greedy sword completions will reach at least 890 per 1024 fresh layouts with the measured capability mix.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "where(a==10,n_mwQty==1,-1)"
+    },
+    {
+      "gate": "role==0 and wood and not iron and (mw or pick) and not reqI and (mi or t>=7)",
+      "name": "protect_forge_wood",
+      "reward": "n_reqI-1"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc))) and not (wood and reqM and not mw and not pick)",
+      "name": "forge_route",
+      "reward": "dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)+n_win"
+    },
+    {
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw)) and not (wood and reqM and not mw and not pick) and not (not wood and faceL and fReady and faceF and not fc and not mw and not pick and not reqI) and not (dl>1 and (ly==0 or lx==0) and ((abs(ty)+abs(tx)==1 and ty*ly+tx*lx>0) or (abs(uy)+abs(ux)==1 and uy*ly+ux*lx>0)))) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "harvest_alignment",
+      "reward": "where(role==0,dl-n_dl+n_faceL-faceL+2*n_cut,where(role==1,df-n_df+n_faceF-faceF+2*n_fc,dm-n_dm+n_faceM-faceM+2*n_mi))"
+    }
+  ]
+}

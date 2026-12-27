@@ -1,0 +1,106 @@
+{
+  "diagnosis": "Round 2 reached 10/16 near wins (stalker_near 5/8, zealot_near 5/8) and 8/8 link across all strata, but dropped to 0/16 far wins (zealot_far fell 2->0, stalker_far stayed 0/8) with mean_lead_hp_at_link still ~0.38-0.50 in far vs 0.83-0.88 in near and first kill delayed to t~19.4-21.4. LOO and skill_profiles reveal two clear failure modes plus a sharp near-vs-far offset: (1) Two skills are strictly harmful: vanguard_regroup (LOO -2: delta_near -1, delta_far -1, saved 0, lost 2) learned a +0.70 to +1.09 attack logit on the isolated vanguard, driving zealot_far lead east (x=46->50) into 1v2 melee; rear_reinforce (LOO -2: delta_near -2, delta_far 0, saved 0, lost 2) stays active on Stalker weapon cooldowns (shoot==0 and foes>0) at 1.25x scale, pushing Stalkers east (+0.37 to +0.45) into melee. Meanwhile vanguard_pullback (clean west +0.46 to +1.38, atk ~0.09) was crippled to 0.25x route scale whenever shoot>0 and unlinked. (2) All three positive near combat skills show a near-vs-far offset in skill_loo: stalker_kite_peel (+3 near / -1 far; profile pushes east +0.21 in stalker_far and +0.13 in zealot_far when firing early/unlinked), focus_fire_combat (+2 near / -1 far; backwards route gave 1.0x when friends<=3 and 0.35x when friends==4, locking early unlinked far units into +1.1-1.8 blanket atk over 41-61 flips), and clean_focus_select (+1 near / -1 far; early fresh-target splits). Plan: turn off vanguard_regroup and rear_reinforce; restore vanguard_pullback to 2.0x when unlinked; fix near-vs-far gates/routes on focus_fire_combat, stalker_kite_peel, and clean_focus_select; and invent contrastive_vanguard_retreat (coupled west-vs-atk so PPO cannot learn positive atk), stalker_cooldown_kite (Stalker-only shoot==0 kiting), and zealot_engage_close (Zealot-only shoot==0 closing).",
+  "invent": [
+    {
+      "features": [
+        "where(dx == -1, 1, where(dx == 1 or a == 1 or (atk == 1 and (friends < 2 or ax < -0.52 or zealot == 1)), -1, 0)) * (friends < 2 or (friends == 2 and ax < -0.52) or ax < -0.65)",
+        "where(dy * sign(ay) == 1, 1, where(dy * sign(ay) == -1 or dx == 1 or a == 1, -1, 0)) * (friends > 0 and ax >= -0.65 and abs(ay) > 0.25)",
+        "where(dx == -1, 1, where(atk == 1 or dx == 1 or a == 1, -1, 0)) * (shield < 0.60 and dist < 0.65)"
+      ],
+      "gate": "lead == 1 and t < 10 and x > 0.20 and (friends < 2 or (friends == 2 and ax < -0.52) or ax < -0.65 or (friends > 0 and abs(ay) > 0.32))",
+      "name": "contrastive_vanguard_retreat",
+      "purpose": "Pull the isolated vanguard cleanly west and vertically toward approaching allies using contrastive west-vs-attack/east/stop features so PPO cannot learn premature isolated attacking.",
+      "reward": "0.65 * where(friends < 2 or (friends == 2 and ax < -0.52) or ax < -0.65, where(dx == -1, 1, where(dx == 1 or a == 1 or (atk == 1 and (friends < 2 or ax < -0.52 or zealot == 1)), -1, 0)), where(dy * sign(ay) == 1, 1, where(dy * sign(ay) == -1 or dx == 1 or a == 1, -1, 0)))"
+    },
+    {
+      "features": [
+        "(-dx * sign(ex) * (abs(ex) >= abs(ey)) - dy * sign(ey) * (abs(ey) > abs(ex))) * (dist < 0.55 and x > 0.12)",
+        "(-dx * sign(ex) * (abs(ex) < abs(ey) and abs(ex) > 0.08) - dy * sign(ey) * (abs(ey) <= abs(ex) and abs(ey) > 0.08)) * (dist < 0.55 and x > 0.12)",
+        "((dx == -1) - (dx == 1)) * (shield < 0.40 and ex > -0.15 and x > 0.14)",
+        "(dx * sign(ex) * (abs(ex) >= abs(ey)) + dy * sign(ey) * (abs(ey) > abs(ex))) * (dist >= 0.62 and shield >= 0.25) - (a == 1)"
+      ],
+      "gate": "stalker == 1 and shoot == 0 and foes > 0 and (lead == 0 or t >= 10 or (friends >= 2 and (friends >= 3 or ax >= -0.52) and ax >= -0.65))",
+      "name": "stalker_cooldown_kite",
+      "purpose": "Kite Stalkers away from close threats and peel low-shield Stalkers west during weapon cooldowns (shoot==0) without reducing DPS, while stepping back into range only when distant and healthy.",
+      "reward": "where(dist < 0.48 and x > 0.12, 0.40 * (-dx * sign(ex) * (abs(ex) >= abs(ey)) - dy * sign(ey) * (abs(ey) > abs(ex))) - 0.25 * (a == 1), where(dist >= 0.65 and shield >= 0.30, 0.25 * (dx * sign(ex) * (abs(ex) >= abs(ey)) + dy * sign(ey) * (abs(ey) > abs(ex))) - 0.25 * (a == 1), -0.15 * (a == 1)))"
+    },
+    {
+      "features": [
+        "((dx == 1) - (dx == -1)) * (foes == 0) + (dx * sign(ex) * (abs(ex) >= abs(ey)) + dy * sign(ey) * (abs(ey) > abs(ex))) * (foes > 0)",
+        "(dy * sign(ay) * (friends > 0 and abs(ay) > 0.20)) * (foes == 0) + (dx * sign(ex) * (abs(ex) < abs(ey) and abs(ex) > 0.08) + dy * sign(ey) * (abs(ey) <= abs(ex) and abs(ey) > 0.08)) * (foes > 0)",
+        "-(a == 1)"
+      ],
+      "gate": "zealot == 1 and shoot == 0 and (foes > 0 or (lead == 0 and t < 12)) and (lead == 0 or t >= 10 or (friends >= 2 and (friends >= 3 or ax >= -0.52) and ax >= -0.65))",
+      "name": "zealot_engage_close",
+      "purpose": "Drive Zealots rapidly east during blind approach and directly into melee along dominant and secondary axes once enemies are visible, without ever affecting Stalkers on weapon cooldown.",
+      "reward": "where(foes == 0, 0.35 * ((dx == 1) - (dx == -1) - (a == 1)), 0.35 * (dx * sign(ex) * (abs(ex) >= abs(ey)) + dy * sign(ey) * (abs(ey) > abs(ex))) + 0.15 * (dx * sign(ex) * (abs(ex) < abs(ey) and abs(ex) > 0.08) + dy * sign(ey) * (abs(ey) <= abs(ex) and abs(ey) > 0.08)) - 0.25 * (a == 1))"
+    }
+  ],
+  "prediction": "In Round 3, silencing vanguard_regroup and rear_reinforce, restoring vanguard_pullback to 2.0x while unlinked, adding contrastive_vanguard_retreat + stalker_cooldown_kite + zealot_engage_close, and fixing the near-vs-far routes on focus_fire_combat/stalker_kite_peel/clean_focus_select will raise mean_lead_hp_at_link above 0.62 in stalker_far and above 0.55 in zealot_far, cut far mean_first_kill_tick below 18.5 in zealot_far and below 19.5 in stalker_far, achieve >=3/16 far wins (at least 2/8 zealot_far and >=1/8 stalker_far) while lifting near wins to >=12/16 (>=15/32 total wins), with contrastive_vanguard_retreat showing negative atk and positive west logits across both far strata.",
+  "priority": [
+    {
+      "score": "0.85 * (dx == -1) + 0.50 * (dy * sign(ay) == 1) * (friends > 0 and ax >= -0.65 and abs(ay) > 0.28) - 0.85 * ((dx == 1) + (a == 1) + atk * (friends < 2 or ax < -0.52 or zealot == 1))",
+      "when": "lead == 1 and t < 10 and x > 0.20 and (friends < 2 or (friends == 2 and ax < -0.52) or ax < -0.65)"
+    },
+    {
+      "score": "0.80 * (dx == 1) + 0.30 * (dy * sign(ay) == 1) * (friends > 0 and abs(ay) > 0.30) - 0.80 * ((dx == -1) + (a == 1))",
+      "when": "lead == 0 and foes == 0 and t < 12"
+    },
+    {
+      "score": "0.65 * (-dx * sign(ex) * (abs(ex) >= abs(ey)) - dy * sign(ey) * (abs(ey) > abs(ex))) - 0.35 * (a == 1)",
+      "when": "stalker == 1 and foes > 0 and x > 0.14 and (lead == 0 or t >= 10 or (friends >= 2 and (friends >= 3 or ax >= -0.52) and ax >= -0.65)) and ((shoot == 0 and dist < 0.48) or (shield < 0.22 and dist < 0.52 and weak >= 0.45))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "0",
+      "name": "vanguard_regroup"
+    },
+    {
+      "gate": "0",
+      "name": "rear_reinforce"
+    },
+    {
+      "gate": "lead == 1 and t < 10 and x > 0.20 and (friends < 2 or (friends == 2 and ax < -0.52) or ax < -0.65 or (friends > 0 and abs(ay) > 0.35))",
+      "name": "vanguard_pullback"
+    },
+    {
+      "gate": "shoot > 0 and (shoot >= 2 or weak < 1.35) and not (stalker == 1 and (shield < 0.25 or dist < 0.38) and weak >= 0.45) and (lead == 0 or t >= 10 or (friends >= 2 and (friends >= 3 or ax >= -0.52) and ax >= -0.65))",
+      "name": "focus_fire_combat"
+    },
+    {
+      "gate": "stalker == 1 and foes > 0 and x > 0.12 and (shield < 0.40 or dist < 0.42) and (friends >= 1 or t >= 14) and (lead == 0 or t >= 10 or (friends >= 2 and (friends >= 3 or ax >= -0.52) and ax >= -0.65))",
+      "name": "stalker_kite_peel"
+    },
+    {
+      "gate": "shoot >= 2 and (weak < 1.50 or friends >= 2 or t >= 13) and (lead == 0 or t >= 10 or (friends >= 2 and (friends >= 3 or ax >= -0.52) and ax >= -0.65))",
+      "name": "clean_focus_select"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_regroup",
+      "scale": "0"
+    },
+    {
+      "name": "rear_reinforce",
+      "scale": "0"
+    },
+    {
+      "name": "vanguard_pullback",
+      "scale": "where(friends < 2 or ax < -0.62, 2.0, where(friends == 2 and ax < -0.52, 1.5, 0.75))"
+    },
+    {
+      "name": "focus_fire_combat",
+      "scale": "where(stalker == 1 and shield < 0.35 and dist < 0.50 and weak >= 0.50, 0.45, where(friends >= 3 or t >= 14 or weak < 1.15, 1.0, 0.35))"
+    },
+    {
+      "name": "stalker_kite_peel",
+      "scale": "where(friends >= 2 or t >= 14, 1.15, 0.35)"
+    },
+    {
+      "name": "clean_focus_select",
+      "scale": "where(weak < 1.50 or friends >= 3, 1.15, 0.45)"
+    }
+  ]
+}

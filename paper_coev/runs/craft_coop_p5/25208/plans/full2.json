@@ -1,0 +1,77 @@
+{
+  "diagnosis": "Greedy wins rose from 369 to 635 as forge visits rose from 493 to 801. All 635 timely arrivals with materials converted. Wood allocation now offers the largest recoverable loss. All 136 double sends failed, and A_split_wood earned a negative greedy reward sum. Trace 123 shows successful parallel supply, while 376 stalls against a station after delivery. Miner training can now address the bench excursion in 349 and repeated blocked moves in 622. Preserve the reliable harvest and upgrade policies.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,-1,1)",
+        "a>=1 and a<=4 and not near",
+        "a==0 and near"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "B_keep_log",
+      "purpose": "When both suppliers are ready, let the forager supply the miner while the warrior retains wood and travels.",
+      "reward": "where(a==10,-1,8e-1*n_mw)",
+      "success": "n_mwQty==1 and n_wood and a!=10"
+    },
+    {
+      "features": [
+        "(cut or reserve)*((a==1 or a==2) and tx==ux and abs(tx+(a==1)-(a==2))==1 or (a==3 or a==4) and ty==uy and abs(ty+(a==3)-(a==4))==1)",
+        "a==prev and (a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown)",
+        "a==prev and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 or a==2) and (wdir==3 and wup or wdir==4 and wdown) or (a==3 or a==4) and (wdir==1 and wleft or wdir==2 and wright)"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+      "name": "B_warrior_detour",
+      "purpose": "Approach aligned stations from a neighboring lane and break repeated collisions during either journey.",
+      "reward": "3e-1*(cut or reserve)*((tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))-6e-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (not cut and not faceL and n_faceL))",
+      "success": "not near and n_near and (n_cut or reserve)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1",
+        "a==0 and bench",
+        "not bench and ((a==1 and bx<0) or (a==2 and bx>0) or (a==3 and by<0) or (a==4 and by>0))"
+      ],
+      "gate": "role==2 and not pick and (reqM or mw) and not (mw and bench)",
+      "name": "B_bench_position",
+      "purpose": "Use supply waiting time to shorten the mining journey while remaining able to upgrade immediately, especially before slow miner movement begins.",
+      "reward": "2e-1*(dm-n_dm)+5e-1*(db-n_db)-3e-1*(not n_bench)",
+      "success": "not mw and n_mw and n_bench"
+    },
+    {
+      "features": [
+        "where(faceM,a==5,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a==prev and (a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown)",
+        "a==0 and mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "B_mine_route",
+      "purpose": "Reach and face iron efficiently, avoid walls and the bench, and mine during movement cooldown when possible.",
+      "reward": "4e-1*(dm-n_dm)+3e-1*(n_faceM-faceM)+7e-1*n_mi-5e-1*(a>=1 and a<=4 and n_mx==mx and n_my==my and not n_faceM)",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw and not iron",
+        "a==6 and reqI and mi and not wood and (cut or reserve) and (fw or not fc)",
+        "a==7 and not reqI and not iron and (mi or (pick and dm<=2)) and (wood or reqW or not fw)"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+      "name": "B_request_handoff",
+      "purpose": "Replace a request on its fulfillment tick and cover imminent mining, including iron-first collection during a delayed forager run.",
+      "reward": "5e-1*(not wood and n_wood and n_reqI)+5e-1*(not iron and n_iron and n_reqW)-2e-1*(n_mi and not n_reqI and not n_iron)",
+      "success": "(not wood and n_wood and n_reqI) or (not iron and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "The next fresh 1024-play greedy evaluation will produce at least 700 swords, with fewer than 70 double sends.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "A_split_wood",
+      "reward": "where(role==1,where(a==10,7e-1,-3e-1),where(fw,0,5e-1*(a==10 and (reserve or slowM or not fReady or not faceF))))"
+    }
+  ]
+}

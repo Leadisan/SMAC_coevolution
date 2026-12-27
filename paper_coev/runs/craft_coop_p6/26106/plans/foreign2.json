@@ -1,0 +1,75 @@
+{
+  "diagnosis": "Greedy improved from 276 to 483 swords. All 1024 miners upgraded, but 299 failed to mine and 224 more teams stopped after delivery. Trace 603 shows miner oscillation, 804 shows warrior oscillation after delivery, and 694 succeeds through parallel travel. Reliable supply now makes positioning and final approach especially valuable. The dominant warrior relay costs an extra action when the forager is ready first. Direct supply could save that tick, but competing suppliers still risk wasting wood, as in 79 exploring overlaps.",
+  "invent": [
+    {
+      "features": [
+        "where(a==0,0,where(a==1 and bx<=0 and by!=0 and mx<0 and not mleft or a==2 and bx>=0 and by!=0 and mx>0 and not mright or a==3 and by<=0 and bx!=0 and my<0 and not mup or a==4 and by>=0 and bx!=0 and my>0 and not mdown,1,-1))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "Bench discipline",
+      "purpose": "Keep the miner within upgrade range while using spare ticks to approach iron, especially during forager delay.",
+      "reward": "0.35*(dm-n_dm)-0.4*(not n_bench)",
+      "success": "n_mw and n_bench"
+    },
+    {
+      "features": [
+        "role==0 and a==6",
+        "role==0 and a==10 and not fw",
+        "role==1 and a==10",
+        "role==0 and a==10 and fw"
+      ],
+      "gate": "not pick and not mw and (role==0 or role==1 and fw and reqM)",
+      "name": "Direct wood",
+      "purpose": "Let ready forager wood bypass the warrior while preserving early warrior supply when the forager is delayed.",
+      "reward": "where(n_mwQty>1,-1,where(role==1,0.6*(a==10 and n_mw),0.3*(a==10 and not fw and n_mw)-0.25*(a==6)))",
+      "success": "n_mwQty==1 and a==10"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==5)-1,where(dm==1,2*(((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0)-1,0))",
+        "a==1 and mx<0 and my==0 and not mleft or a==2 and mx>0 and my==0 and not mright or a==3 and my<0 and mx==0 and not mup or a==4 and my>0 and mx==0 and not mdown",
+        "mx!=0 and my!=0 and ((a==1 or a==2) and abs(mx)<=abs(my) and ((a==2)-(a==1))*mx>0 or (a==3 or a==4) and abs(my)<=abs(mx) and ((a==4)-(a==3))*my>0)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "Iron alignment",
+      "purpose": "Finish a clear straight approach, turn toward adjacent iron and mine even on movement cooldown.",
+      "reward": "0.35*(n_faceM-faceM)+n_mi",
+      "success": "n_mi"
+    },
+    {
+      "features": [
+        "prev==1 and a==2 or prev==2 and a==1 or prev==3 and a==4 or prev==4 and a==3"
+      ],
+      "gate": "prev>=1 and prev<=4 and (role==2 and pick and mMove and not mi and not iron and dm>1 or role==0 and (cut or reserve) and not near and not win)",
+      "name": "Break reversals",
+      "purpose": "Reduce repeated two-tile oscillation during both final journeys while allowing productive backtracking.",
+      "reward": "-0.3*(prev==1 and a==2 or prev==2 and a==1 or prev==3 and a==4 or prev==4 and a==3)*where(role==2,n_dm>=dm and not n_faceM,n_dt>=dt and not n_near)",
+      "success": "where(role==2,n_dm<dm or n_faceM,n_dt<dt or n_near)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and (ty!=(a==4)-(a==3) or tx!=(a==2)-(a==1)) and (uy!=(a==4)-(a==3) or ux!=(a==2)-(a==1)) and not (a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown)",
+        "tx==ux and (abs(tx)==1 and ((a==4)-(a==3))*(ty+uy)>0 or abs(tx)!=1 and (a==1 or a==2) and ((a==2)-(a==1))*tx>=0)",
+        "ty==uy and (abs(ty)==1 and ((a==2)-(a==1))*(tx+ux)>0 or abs(ty)!=1 and (a==3 or a==4) and ((a==4)-(a==3))*ty>=0)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "Forge entrance",
+      "purpose": "Approach along a usable side of the stations and recognize the exact move into shared forge range.",
+      "reward": "0.5*n_near-0.12*(a>=1 and a<=4 and n_dt>=dt and not n_near)",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "After round 2, greedy completion will reach at least 560 of 1024 fresh plays within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "Iron approach",
+      "reward": "where(n_mi,1,0.4*(dm-n_dm+n_faceM-faceM)-0.06)"
+    },
+    {
+      "gate": "role==0 and wood and reqM and not mw and not pick or role==1 and fw and (reqM and not mw and not pick or reqW) or role==2 and mi and reqI",
+      "name": "Single supplier",
+      "reward": "where(role==2,a==8,where(n_mwQty>1,-1,where(role==0,where(fw,0-(a==10),a==10 and n_mw),where(reqM and not mw and not pick,a==10 and n_mw,a==8 and n_wood))))"
+    }
+  ]
+}

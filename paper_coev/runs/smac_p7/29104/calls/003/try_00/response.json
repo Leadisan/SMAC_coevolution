@@ -1,0 +1,103 @@
+{
+  "diagnosis": "Wins went 3/16, 4/16, 3/16. Near Stalker leads retained 3/4 wins throughout. Their opening shot, withdrawal and supported focus remain valuable. Far Stalker joint attacks rose from 0/4 to 2/4 without reliable wins. Near Zealot leads achieved 4/4 joint attacks but zero wins every round. The latest Zealot examples charged east and died at tick 13, while some distant reinforcements repeatedly moved west. Prioritize reversing those opening errors, getting melee damage into the first exchange and protecting depleted fighters when no finish is imminent. Excessive retreat risks surrendering damage and splitting the team.",
+  "invent": [
+    {
+      "features": [
+        "(dx*ex+dy*ey>0)*(dx*ax+dy*ay<=0)",
+        "(dx*ex+dy*ey>0)*(dx*ax+dy*ay>0.12)",
+        "(dx*ex+dy*ey>=0.65*dist)*(abs(ax)+abs(ay)<0.35)",
+        "dx*((prev==5)-(prev==4))+dy*((prev==3)-(prev==2))"
+      ],
+      "gate": "zealot and friends>0 and foes>0 and shoot==0 and hp+shield>0.9 and (lead==0 or t>=7 or ax>= -0.15)",
+      "name": "MeleeEntry",
+      "purpose": "Learn how healthy melee reinforcements can enter attacking range around crowded allies while avoiding repeated movement reversals.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay)<0.16)",
+        "atk*(th+ts<=weak+0.2)*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay)<0.09)",
+        "atk*min(1,(tx-ax)*(tx-ax)+(ty-ay)*(ty-ay))",
+        "ranged*(th+ts<=weak+0.15)*(td<0.45)"
+      ],
+      "gate": "friends>=2 and shoot>=2",
+      "name": "ReachableFocus",
+      "purpose": "Learn which targets are accessible to nearby teammates using their relative positions, especially when several enemies have similar vitality.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "(prev>=6)*(dx*ex+dy*ey< -0.6*dist)",
+        "(prev>=6)*(dx*ex+dy*ey<0)*(dx*ax+dy*ay>0)",
+        "atk*(prev>=2 and prev<=5)",
+        "atk*(prev>=6)*(shield<0.3)",
+        "melee*(td<0.25)"
+      ],
+      "gate": "stalker and friends>=1 and shoot>0 and dist<0.36 and weak>0.6 and (lead==0 or t>=7 or ax>= -0.15)",
+      "name": "StalkerSpacing",
+      "purpose": "Learn when a threatened Stalker can step away after attacking and resume firing after movement. Previous attack is an imperfect timing cue.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 I forecast about 5/16 wins on a fresh balanced sample, including at least one win outside near Stalker starts. I expect fewer than four early lead deaths across the eight far starts and at least two near Stalker wins. The largest uncertainty is whether earlier Zealot withdrawal translates into favorable first trades. These are forecasts from small samples.",
+  "priority": [
+    {
+      "score": "where(zealot,1.25,0.85)*(0-dx-0.85*atk)-0.3*(a==1)+0.35*dy*sign(ay)*(abs(ay)>0.32)",
+      "when": "lead and t<7 and x>0.30 and (friends==0 or ax< -0.30 or (friends<3 and ax< -0.15)) and (zealot or t>0 or shoot==0)"
+    },
+    {
+      "score": "0.35*atk",
+      "when": "lead and stalker and t==0 and shoot>0"
+    },
+    {
+      "score": "1.25*dx-0.3*(dx==0)+0.4*dy*sign(0.5-y)*(abs(y-0.5)>0.1)",
+      "when": "lead==0 and t<10 and foes==0 and x<0.46"
+    },
+    {
+      "score": "where(zealot,0.8,0.4)*((dx*ex+dy*ey>=0.65*dist)-0.65*(dx*ex+dy*ey<=0))",
+      "when": "friends>0 and foes>0 and shoot==0 and hp+shield>0.9 and (lead==0 or t>=7 or ax>= -0.15)"
+    },
+    {
+      "score": "0.32*atk",
+      "when": "friends>0 and shoot>0 and (lead==0 or t>=7 or ax>= -0.15) and (shield>=0.25 or prev<6)"
+    },
+    {
+      "score": "atk*(0.4*(th+ts<=weak+0.06)-0.65*min(1,th+ts-weak)-0.35*tx)",
+      "when": "friends>0 and shoot>=2 and (lead==0 or t>=7 or ax>= -0.15)"
+    },
+    {
+      "score": "0.8*atk*(th+ts<=weak+0.05)",
+      "when": "friends>0 and weak<0.55 and (lead==0 or t>=7 or ax>= -0.15)"
+    },
+    {
+      "score": "0.8*(dx*ex+dy*ey< -0.6*dist)+0.35*(dx*ax+dy*ay>0 and dx*ex+dy*ey<0)-0.2*atk",
+      "when": "friends>=2 and foes>=2 and shoot>0 and shield<0.25 and prev>=6 and weak>0.65 and ax*ex+ay*ey<0 and (lead==0 or t>=7 or ax>= -0.15)"
+    }
+  ],
+  "route": [
+    {
+      "name": "VanguardWithdrawal",
+      "scale": "where(zealot,0.75,1)"
+    },
+    {
+      "name": "RearAdvance",
+      "scale": "1"
+    },
+    {
+      "name": "SupportedApproach",
+      "scale": "where(zealot and hp+shield>1,1.15,1)"
+    },
+    {
+      "name": "SupportedFire",
+      "scale": "where(shield<0.25 and friends>=2 and weak>0.65 and prev>=6 and ax*ex+ay*ey<0,0.7,1)"
+    },
+    {
+      "name": "SharedTarget",
+      "scale": "1"
+    },
+    {
+      "name": "FrontlineRelief",
+      "scale": "1"
+    }
+  ]
+}

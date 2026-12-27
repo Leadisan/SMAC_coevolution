@@ -1,0 +1,104 @@
+{
+  "diagnosis": "Warm greedy delivered iron 893 times but forged only 356/1024. Every timely arrival with materials succeeded. Trace 667 oscillates with both materials, 212 repeats blocked moves, and 811 wastes both woods in simultaneous transfers. All 121 overlaps lost. Traces 913 and 120 demonstrate successful warrior supply followed by replenishment. The existing skills should open more opportunities for precise forge entry, shorter harvest approaches and productive bench waiting. Round-one gains remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1",
+        "(a==1 and tx==-1 and ux==-1) or (a==2 and tx==1 and ux==1) or (a==3 and ty==-1 and uy==-1) or (a==4 and ty==1 and uy==1)"
+      ],
+      "gate": "role==0 and not win and (wood or cut or reserve)",
+      "name": "ForgeLanding",
+      "purpose": "Recognize moves landing on a usable forging tile and avoid entering the station axis prematurely.",
+      "reward": "n_near-near",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and where(role==0,where(wood or cut or reserve,ty+uy,ly)*(wdown-wup)>0,where(role==1,fy*(fdown-fup)>0,my*(mdown-mup)>0))",
+        "(a==3 or a==4) and where(role==0,where(wood or cut or reserve,tx+ux,lx)*(wright-wleft)>0,where(role==1,fx*(fright-fleft)>0,mx*(mright-mleft)>0))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "not win and ((role==0 and where(wood or cut or reserve,not near,not faceL)) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not faceM and not mi and not iron))",
+      "name": "WallDetour",
+      "purpose": "Learn perpendicular escape when blocked and suppress immediate oscillation during navigation.",
+      "reward": "0-(((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and where(role==0,not n_near and not n_faceL,where(role==1,not n_faceF,not n_faceM)))",
+      "success": "where(role==0,where(wood or cut or reserve,n_dt<dt,n_dl<dl),where(role==1,n_df<df,n_dm<dm))"
+    },
+    {
+      "features": [
+        "(a==1 and where(role==0,lx,where(role==1,fx,mx))==-1) or (a==2 and where(role==0,lx,where(role==1,fx,mx))==1)",
+        "(a==3 and where(role==0,ly,where(role==1,fy,my))==-1) or (a==4 and where(role==0,ly,where(role==1,fy,my))==1)"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not wood and dl>=3) or (role==1 and fReady and not fc and df>=3) or (role==2 and pick and mMove and not mi and not iron and dm>=3)",
+      "name": "StraightFinish",
+      "purpose": "Clear a one-tile lateral offset early so the final approach also turns toward the resource, saving a movement tick.",
+      "reward": "0",
+      "success": "where(role==0,dl==3 and n_dl==2 and (n_lx==0 or n_ly==0),where(role==1,df==3 and n_df==2 and (n_fx==0 or n_fy==0),dm==3 and n_dm==2 and (n_mx==0 or n_my==0)))"
+    },
+    {
+      "features": [
+        "a==0 and (faceM or (dm>1 and dm==max(0,abs(mx-bx)-1)+max(0,abs(my-by)-1)))",
+        "dm==1 and not faceM and ((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "a==0 and (fw or wood)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "BenchHold",
+      "purpose": "Preserve the closest attainable bench position during supply latency and face adjacent iron before upgrading, especially for slow miners.",
+      "reward": "n_mw and n_bench and (n_faceM or (n_dm>1 and n_dm==max(0,abs(n_mx-n_bx)-1)+max(0,abs(n_my-n_by)-1)))",
+      "success": "n_mw and n_bench and (n_faceM or n_dm<=dm)"
+    }
+  ],
+  "prediction": "With both interventions, I predict at least 500 greedy wins per 1024 fresh layouts after round two. Excessive reversal penalties could regress layouts requiring backtracking around walls.",
+  "priority": [
+    {
+      "score": "(a==10)*where(role==0 and fw,-1,1)-(a==8)",
+      "when": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))"
+    },
+    {
+      "score": "(a==6)*where(not wood and (cut or reserve) and (mw or pick) and (fw or (not fc and fReady)),1,-1)",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and (mi or (pick and dm<=5-slowM)) and (wood or (reqW and fw) or (not reserve and not cut and fc and not fw))"
+    },
+    {
+      "score": "0-(a==7)",
+      "when": "role==0 and reqW and not wood and (cut or reserve) and not fw and not fc"
+    },
+    {
+      "score": "0-(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (wood or cut or reserve)"
+    },
+    {
+      "score": "a==11",
+      "when": "role==2 and bench and mw and not pick"
+    }
+  ],
+  "route": [
+    {
+      "name": "ClearStep",
+      "scale": "2"
+    },
+    {
+      "name": "ForgeAccess",
+      "scale": "where(near or (cut and not wood),2,1)"
+    },
+    {
+      "name": "SingleSupplier",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "Replenish",
+      "scale": "where(not wood and (cut or reserve),2,1)"
+    },
+    {
+      "name": "BenchPosition",
+      "scale": "where(slowM and (mw or not bench),2,1)"
+    },
+    {
+      "name": "IronApproach",
+      "scale": "where(slowM and mMove,2,1)"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Warm-start greedy delivered iron 918 times but forged only 340 swords. Trace 278 parks successfully, 364 oscillates with materials, and 819 loses both wood supplies to the miner. Round 1 may improve routing and supplier arbitration, but no subsequent outcomes are measured. Earlier positioning opens simultaneous wood receipt and iron requesting. Slow miners can also gain a move by upgrading during a scheduled cooldown. The main risk is replacing the wood request before the forager actually sends.",
+  "invent": [
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright))*((wup and ty+uy<-2) or (wdown and ty+uy>2))+((a==3 and not wup) or (a==4 and not wdown))*((wleft and tx+ux<-2) or (wright and tx+ux>2))",
+        "(a==1 and not wleft and tx+ux<-2) or (a==2 and not wright and tx+ux>2) or (a==3 and not wup and ty+uy<-2) or (a==4 and not wdown and ty+uy>2)",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve) and ((wleft and tx+ux<-2) or (wright and tx+ux>2) or (wup and ty+uy<-2) or (wdown and ty+uy>2))",
+      "name": "forge_detour",
+      "purpose": "Choose an open perpendicular step when a wall blocks forge progress, using existing route guidance once clear.",
+      "reward": "0",
+      "success": "(tx!=n_tx or ty!=n_ty) and not ((n_wleft and n_tx+n_ux<-2) or (n_wright and n_tx+n_ux>2) or (n_wup and n_ty+n_uy<-2) or (n_wdown and n_ty+n_uy>2))"
+    },
+    {
+      "features": [
+        "2*(a==where(role==0,7,8))-1"
+      ],
+      "gate": "not win and (mw or pick) and fw and reqW and not wood and (role==1 or (role==0 and not iron and (mi or t>=7) and (near or t>=13)))",
+      "name": "wood_iron_handoff",
+      "purpose": "Send replacement wood immediately and exploit transfer ordering to request iron concurrently when parked or running late.",
+      "reward": "where(role==1,n_wood-1,(a==7)*(2*n_wood-1))",
+      "success": "n_wood and n_reqI"
+    },
+    {
+      "features": [
+        "2*(((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (dm==1 or (abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1 and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))))+(a==11)-1",
+        "dm==1 and ((a==2)-(a==1)==mx and (a==4)-(a==3)==my)"
+      ],
+      "gate": "role==2 and bench and not pick and not faceM and ((reqM and not mw) or (mw and slowM and (t==1 or t==4 or t==7 or t==10 or t==13)))",
+      "name": "bench_launch",
+      "purpose": "Use supply waits and the tick immediately before a slow miner cooldown to approach or face iron without leaving upgrade range.",
+      "reward": "where(n_pick,0,where(n_bench,where(n_dm<dm or n_faceM,1,-1*(mw or n_dm>dm)),-1))",
+      "success": "n_bench and not n_pick and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "where(faceL,2*(a==5)-1,((a==2)-(a==1))*lx+((a==4)-(a==3))*ly)"
+      ],
+      "gate": "role==0 and reserve and slowF and not cut and not fc and not fw and dl==1 and not win and ((not wood and (mw or pick)) or (wood and not reqM and not mw and not pick and faceL))",
+      "name": "reserve_backup",
+      "purpose": "Harvest an immediately accessible warrior tree during forager delay when spare wood is committed to the miner.",
+      "reward": "n_cut-(faceL and not n_cut)",
+      "success": "n_cut"
+    }
+  ],
+  "prediction": "After round 2, greedy play on 1024 fresh layouts with the warm-start capability mix will convert at least 55% of iron deliveries into swords by tick 17, compared with 340/918 at warm start.",
+  "revise": [
+    {
+      "gate": "role==2 and bench and not pick and not (not faceM and ((reqM and not mw) or (mw and slowM and (t==1 or t==4 or t==7 or t==10 or t==13))))",
+      "name": "bench_position",
+      "reward": "where(mw,n_pick-1,where(not reqM,n_reqM-1,where(n_bench,dm-n_dm+n_faceM-faceM,-1)))"
+    },
+    {
+      "gate": "not win and ((role==0 and not cut and not reserve and not (wood and reqM and not fw)) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM)))",
+      "name": "harvest_alignment",
+      "reward": "where(role==0,dl-n_dl+n_faceL-faceL+2*n_cut,where(role==1,df-n_df+n_faceF-faceF+2*n_fc,dm-n_dm+n_faceM-faceM+2*n_mi))"
+    }
+  ]
+}

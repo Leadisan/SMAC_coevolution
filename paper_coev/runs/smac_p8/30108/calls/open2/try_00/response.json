@@ -1,0 +1,84 @@
+{
+  "diagnosis": "Note: latest_measured_round is 0 (baseline only; no round-1 skill_profiles or skill_loo entries are present yet), so near-vs-far diagnosis comes from baseline dev metrics/traces plus a structural audit of the 3 existing library skills. Baseline shows a stark near-vs-far cliff: 4/8 wins in stalker_near and zealot_near (8/8 link, first kill ticks 15.75 and 14.25), versus 0/8 wins in stalker_far (7/8 lead_dead_by_12, 5/8 link at 0.493 HP, first kill tick 28.5, 3.12 alive at kill) and 0/8 in zealot_far (lead charges east x=46->51 into 1v2, linking at 0.309 HP, first kill tick 20.88; in stalker_far tick 0 rear zealots even step west). Auditing the existing library exposes four concrete gaps and a near-vs-far gate hazard: (1) Near-vs-far gate offset in vanguard_pullback: its (friends < 3 and ax < -0.4) clause can keep the vanguard retreating and suppress focus_fire in near strata even after 2 allies are within ~4-5 tiles, whereas far strata need strong pullback when friends==0 or ax < -0.65. (2) Uncovered Stalker cooldown gap: in both near and far traces (stalker_near ticks 6-20, zealot_near ticks 6-28), Stalkers walk east (action 4) during weapon cooldown into melee; rear_rally's dist > 0.62 threshold is inside Stalker range (~0.667) and pulls on-cooldown Stalkers forward, while dist <= 0.62 has no active skill. (3) No wounded aggro-drop: depleted-shield units face-tank until dying around ticks 12-13 instead of peeling toward teammates (and rear_rally's zealot dist > 0.15 leaves 0.10-0.15 melee stickiness uncovered). (4) Ranged-vs-melee split fire (e.g., zealot_far ticks 16-22: Stalkers shoot target 7 while Zealots fight target 8): focus_fire has no ally-centroid proximity, self-distance, or low-HP execute feature when shoot > 1.",
+  "invent": [
+    {
+      "features": [
+        "-(dx * ex + dy * ey)",
+        "where(friends > 0, dx * ax + dy * ay, 0)",
+        "where(x < 0.14, dx, 0) + where(y < 0.14, dy, 0) + where(y > 0.86, -dy, 0)",
+        "a == 1"
+      ],
+      "gate": "stalker == 1 and shoot == 0 and foes > 0 and dist <= 0.67 and (lead == 0 or t >= 12 or (friends > 0 and ax >= -0.6))",
+      "name": "stalker_kite",
+      "purpose": "Kite away from closing enemies and hold safe max-range spacing during Stalker weapon cooldown so Stalkers stop walking east into enemy melee across all strata.",
+      "reward": "where(dist < 0.52, (0.25 + 0.25 * (shield < 0.2)) * (-(dx * ex + dy * ey)), 0)"
+    },
+    {
+      "features": [
+        "-(dx * ex + dy * ey)",
+        "dx * ax + dy * ay",
+        "atk * (th + ts <= weak + 0.03)",
+        "atk"
+      ],
+      "gate": "shield < 0.1 and hp < 0.5 and foes > 0 and friends >= 1 and ((stalker == 1 and dist < 0.48) or (zealot == 1 and dist < 0.28 and friends >= 2))",
+      "name": "wounded_peel",
+      "purpose": "Enable critically low-HP, shield-depleted units with nearby allies to peel back and drop enemy aggro when enemies are dangerously close, trained purely via native PPO reward without farmable loops.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk * max(0, 1 - abs(tx - ax) - abs(ty - ay))",
+        "atk * max(0, 1 - td)",
+        "atk * (th + ts < 0.6)",
+        "atk * ranged"
+      ],
+      "gate": "shoot > 1 and friends > 0 and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.6 or (friends < 3 and ax < -0.4)))",
+      "name": "assist_focus",
+      "purpose": "Eliminate ranged-vs-melee split fire when choosing among multiple legal targets by weighting ally-centroid proximity, self-proximity, low-vitality executes, and enemy type using pure native PPO reward.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "Greedy dev wins will rise from 8/32 (25%) to at least 18/32 (>=56%), with stalker_far and zealot_far each climbing from 0/8 to >=3/8 wins and stalker_near and zealot_near each improving from 4/8 to >=5/8 wins. In both far strata, lead_dead_by_12 will fall to <=2/8 (from 7/8 in stalker_far) and mean_lead_hp_at_link will exceed 0.65, while mean_first_kill_tick drops below 19 in far strata and below 14 in near strata. In skill_loo and skill_profiles, stalker_kite will show negative east-logit / positive away-from-foe flips during Stalker cooldown and positive delta_total across both near and far strata, while tightened vanguard_pullback avoids negative delta_near.",
+  "priority": [
+    {
+      "score": "0.35 * (-(dx * ex + dy * ey))",
+      "when": "stalker == 1 and shoot == 0 and foes > 0 and dist < 0.5 and (lead == 0 or t >= 12 or (friends > 0 and ax >= -0.58))"
+    },
+    {
+      "score": "0.25 * atk * (th + ts <= weak + 0.03) + 0.15 * atk * max(0, 1 - abs(tx - ax) - abs(ty - ay))",
+      "when": "shoot > 1 and friends > 0 and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.58 or (friends == 1 and ax < -0.45)))"
+    },
+    {
+      "score": "0.25 * dx",
+      "when": "lead == 0 and foes == 0 and shoot == 0 and t < 8"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.58 or (friends == 1 and ax < -0.45))",
+      "name": "vanguard_pullback"
+    },
+    {
+      "gate": "shoot == 0 and ((foes == 0 and (lead == 0 or t >= 12)) or (foes > 0 and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.58 or (friends == 1 and ax < -0.45))) and ((stalker == 1 and dist > 0.67) or (zealot == 1 and dist > 0.1 and not (shield < 0.08 and hp < 0.4 and friends >= 2 and dist < 0.28)))))",
+      "name": "rear_rally"
+    },
+    {
+      "gate": "shoot > 0 and not (lead == 1 and t < 12 and x > 0.25 and (friends == 0 or ax < -0.58 or (friends == 1 and ax < -0.45)))",
+      "name": "focus_fire"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_pullback",
+      "scale": "where(friends == 0 or ax < -0.65, 1.25, 0.75)"
+    },
+    {
+      "name": "rear_rally",
+      "scale": "where(foes == 0, 1.25, 1.0)"
+    },
+    {
+      "name": "focus_fire",
+      "scale": "where(friends >= 2, 1.15, 1.0)"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "diagnosis": "Greedy upgrades rose from 1007 to 1023 and mines from 613 to 827. Faster mining opens more time for parallel forge preparation, but 295 deliveries still stopped short of a sword. All 453 timely arrivals forged. Overlapping donations increased from 115 to 146 with zero wins. Trace 376 loses both logs, 883 shows miner oscillation, and 897 and 263 show failed forge approaches. Wins 849 and 903 support keeping both supply routes. Explicit tie handling should preserve forge wood, with delayed forager dispatch the main risk.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0,1-2*(a==giveM),2*(a==giveM)-1)",
+        "role==0 and a==askW",
+        "role==1 and a==giveW"
+      ],
+      "gate": "reqM and not mw and not pick and wood and fw and role!=2",
+      "name": "split_supply",
+      "purpose": "When both suppliers hold wood, let the forager fund the pick and retain the warrior's log.",
+      "reward": "where(role==0,where(a==giveM,-1,n_mwQty==1),where(a==giveM,1,-1))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(mw,2*(a==upgrade)-1,where(not reqM,2*(a==askW)-1,a==wait))",
+        "a>=left and a<=down and (abs(bx-(a==right)+(a==left))>1 or abs(by-(a==down)+(a==up))>1)",
+        "reqM and not mw and abs(bx-(a==right)+(a==left))<=1 and abs(by-(a==down)+(a==up))<=1 and ((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)>0"
+      ],
+      "gate": "role==2 and bench and not pick",
+      "name": "hold_bench",
+      "purpose": "Keep upgrade access through delivery, allowing safe positioning toward iron while waiting.",
+      "reward": "where(n_pick,1,where(not n_bench,-1,0))",
+      "success": "n_bench and n_mw and not mw"
+    },
+    {
+      "features": [
+        "where(a<left or a>down,0,where(where(role==0,(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or ((a==right)-(a==left)==tx and (a==down)-(a==up)==ty) or ((a==right)-(a==left)==ux and (a==down)-(a==up)==uy),(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or ((a==right)-(a==left)==bx and (a==down)-(a==up)==by)),-1,1))",
+        "where((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up),-1,a>=left and a<=down and prev>=left and prev<=down and a!=prev)",
+        "where(role==2,dm==1 and ((a==right)-(a==left))*mx+((a==down)-(a==up))*my==1,not cut and not reserve and dl==1 and ((a==right)-(a==left))*lx+((a==down)-(a==up))*ly==1)"
+      ],
+      "gate": "(role==0 and not win and where(cut or (reserve and (wood or fw or not fc)),not near,not faceL)) or (role==2 and pick and mMove and not mi and not iron and not faceM)",
+      "name": "open_step",
+      "purpose": "Choose unobstructed moves and escape repeated reversals during harvesting, mining and forge travel.",
+      "reward": "0",
+      "success": "where(role==0,n_near>near or (not cut and n_faceL>faceL),n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "a>=left and a<=down and abs(tx-(a==right)+(a==left))<=1 and abs(ux-(a==right)+(a==left))<=1 and abs(ty-(a==down)+(a==up))<=1 and abs(uy-(a==down)+(a==up))<=1 and not ((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown))",
+        "not near and min(abs(tx)+abs(ty),abs(ux)+abs(uy))==1 and ((ty==0 and uy==0 and (a==up or a==down)) or (tx==0 and ux==0 and (a==left or a==right)))",
+        "near and a>=left and a<=down",
+        "near and wood and iron and a==forge",
+        "near and wood and reqI and not iron and a==wait"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_access",
+      "purpose": "Recognize a reachable finishing square, sidestep aligned stations and stay in range awaiting delivery.",
+      "reward": "where(n_win,1,where(near and not n_near,-1,0))",
+      "success": "not near and n_near and t<17"
+    },
+    {
+      "features": [
+        "2*(a==askI)-1",
+        "(a==askI) and (mi or faceM or (slowM and not mMove))",
+        "a==askI and reqW and fw",
+        "a==askW and fc and not fw"
+      ],
+      "gate": "role==0 and not iron and not reqI and (wood or (reqW and fw) or (fc and not fw)) and (mi or (pick and (t>=7 or dm<=2)))",
+      "name": "iron_window",
+      "purpose": "Request iron before mining finishes when the forge log is secured, inbound or only locally obtainable. Account for miner cooldowns.",
+      "reward": "where(mi and not n_reqI,-1,0)",
+      "success": "n_reqI and not reqI and (mi or n_mi or dm<=2)"
+    }
+  ],
+  "prediction": "After round 2, greedy play on 1024 fresh layouts will produce at least 530 swords and fewer than 90 overlapping donations.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "where(a==giveM and n_mwQty==1,1,-1)"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "stage_forge",
+      "reward": "where(n_win,1,sign(dt-n_dt+((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))))"
+    }
+  ]
+}

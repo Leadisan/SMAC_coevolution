@@ -1,0 +1,126 @@
+{
+  "diagnosis": "Warm-start greedy reached 1010 upgrades but only 607 mines, 515 deliveries and 263 swords. All 263 timely arrivals with materials forged. Trace 353 stalls after upgrading, 825 oscillates after delivery, and 75 loses both wood units to the miner. The 113 overlapping supplies produced zero wins. Successful 173 and 185 show that direct forager supply frees the warrior to return with wood. Existing approach and allocation skills should open more opportunities for obstacle recovery, efficient return and concurrent handovers. Their effects remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0),-1,((a==2)-(a==1))*sign(mx)*(abs(mx)>=abs(my))+((a==4)-(a==3))*sign(my)*(abs(my)>=abs(mx)))",
+        "(mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my))) and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and ((a==3 and not mup) or (a==4 and not mdown)))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1",
+      "name": "ore_clearance",
+      "purpose": "Prefer the longer unobstructed approach axis and step sideways around a blocked straight approach.",
+      "reward": "0-(n_dm==dm)",
+      "success": "n_dm<dm"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)"
+      ],
+      "gate": "role==2 and not pick and not bench and (reqM or mw)",
+      "name": "bench_recovery",
+      "purpose": "Recover upgrade access after drifting off the bench during wood delivery.",
+      "reward": "0-(n_db>=db)",
+      "success": "n_bench"
+    },
+    {
+      "features": [
+        "where(((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)>0,((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy),0)",
+        "((a==2)-(a==1))*sign(lx)*(abs(lx)>1 and abs(ly)==1)+((a==4)-(a==3))*sign(ly)*(abs(ly)>1 and abs(lx)==1)"
+      ],
+      "gate": "role==0 and not reserve and not wood and not cut and lx!=0 and ly!=0",
+      "name": "home_side_cut",
+      "purpose": "Choose a tree approach that shortens the subsequent forge trip when either axis advances the harvest.",
+      "reward": "0",
+      "success": "n_dl<dl and n_dt<=dt"
+    },
+    {
+      "features": [
+        "max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "where(tx==ux and abs(tx)==1,((a==4)-(a==3))*sign(ty+uy)*(ty*uy>0)-(a==1 or a==2),where(ty==uy and abs(ty)==1,((a==2)-(a==1))*sign(tx+ux)*(tx*ux>0)-(a==3 or a==4),0))"
+      ],
+      "gate": "role==0 and not win and (wood or cut or reserve) and not (near and wood and iron)",
+      "name": "forge_entry",
+      "purpose": "Recognize valid landing cells beside both stations and retain the correct flank during the final approach.",
+      "reward": "n_near-near",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "a==6",
+        "a==6 and reqM and (fw or df<=2)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and not mw and not pick",
+      "name": "direct_allocation",
+      "purpose": "Learn when an early warrior wood request diverts the forager into an unnecessary relay.",
+      "reward": "0-(fw and not n_fw and not n_mw)",
+      "success": "fw and not n_fw and n_mw"
+    }
+  ],
+  "prediction": "With both interventions, next measured greedy completion will exceed 263/1024 and mining will exceed 607/1024. Stronger directional preferences could instead increase stalls at blocked approaches, especially with slowM.",
+  "priority": [
+    {
+      "score": "(a==10)*(1-2*fw)-(a==6)",
+      "when": "role==0 and not mw and not pick"
+    },
+    {
+      "score": "(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not (fw and reqW) and not (mi and reqI)"
+    },
+    {
+      "score": "(a==7)-(a==6)",
+      "when": "role==0 and not iron and (mi or (pick and (t>=7 or dm<=2))) and (wood or (fc and not fw) or (fw and reqW))"
+    },
+    {
+      "score": "0-((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0))",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1"
+    },
+    {
+      "score": "where(faceM,a==5,((a==2)-(a==1))*mx+((a==4)-(a==3))*my)",
+      "when": "role==2 and pick and not mi and not iron and dm==1"
+    },
+    {
+      "score": "0-(a>=1 and a<=4)",
+      "when": "role==0 and near and (wood or cut or reserve) and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "ore_approach",
+      "scale": "1+(dm==1 or slowM)"
+    },
+    {
+      "name": "forge_return",
+      "scale": "where(wood and not cut and not reserve and not mw and not pick,0,1+(near or iron or dt<=2))"
+    },
+    {
+      "name": "tree_access",
+      "scale": "1+where(role==0,dl==1,df==1 or slowF)"
+    },
+    {
+      "name": "break_oscillation",
+      "scale": "1+((role==2 and dm>1) or (role==0 and (cut or wood) and not near))"
+    },
+    {
+      "name": "bench_position",
+      "scale": "1+slowM"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "1+(wood and fw)"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "1+(reserve or slowF)"
+    },
+    {
+      "name": "iron_handover",
+      "scale": "1+(mi or faceM)"
+    }
+  ]
+}

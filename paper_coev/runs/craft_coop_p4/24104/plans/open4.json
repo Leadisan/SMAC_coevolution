@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy upgrades 1022/1024 times but mines three times and never requests iron. Trace 226 oscillates after upgrading, 914 strands iron, and 942 completes both trades but misses the forge. Wins 941 and 537 establish the supply chain. Reliable early upgrades open opportunities to position before upgrading, avoid aligning behind the bench, and prioritize transactions over movement. Preserve coordinated wood allocation after the double donation in 488.",
+  "invent": [
+    {
+      "features": [
+        "where(mx==bx,where(mx==0,(a==1 and not mleft) or (a==2 and not mright),((a==4)-(a==3))*sign(my)),where(my==0,(a==3 and not mup) or (a==4 and not mdown),((a==2)-(a==1))*sign(mx)))",
+        "(mx==bx and abs(mx)==1 and mx==(a==2)-(a==1)) or (my==by and abs(my)==1 and my==(a==4)-(a==3))"
+      ],
+      "gate": "role==2 and not mi and not iron and ((pick and mMove) or (not pick and reqM and bench and not mw)) and ((mx==bx and abs(mx)<=1 and my*by>by*by) or (my==by and abs(my)<=1 and mx*bx>bx*bx))",
+      "name": "Clear mining route",
+      "purpose": "Move around the bench before aligning with iron. Use supply delays to begin detours, saving movement opportunities for slow miners.",
+      "reward": "0",
+      "success": "(n_bench or pick) and ((mx==bx and n_mx!=0 and abs(n_my)<=abs(my)) or (my==by and n_my!=0 and abs(n_mx)<=abs(mx)))"
+    },
+    {
+      "features": [
+        "a==where(role==2,where(faceM,5,where(mx!=0,where(mx>0,2,1),where(my>0,4,3))),where(role==1,where(faceF,5,where(fx!=0,where(fx>0,2,1),where(fy>0,4,3))),where(faceL,5,where(lx!=0,where(lx>0,2,1),where(ly>0,4,3)))))"
+      ],
+      "gate": "(role==2 and pick and not mi and not iron and dm==1 and (mMove or faceM)) or (role==1 and fReady and not fc and df==1) or (role==0 and not cut and dl==1 and (not reserve or (slowF and t==0) or (not wood and not fw and (not fReady or faceL))))",
+      "name": "Turn and harvest",
+      "purpose": "Learn a single action preference for turning into an adjacent resource and harvesting immediately once facing it, including mining during cooldown.",
+      "reward": "where(role==2,n_mi+n_faceM-faceM,where(role==1,n_fc+n_faceF-faceF,n_cut+n_faceL-faceL))",
+      "success": "where(role==2,n_mi>mi,where(role==1,n_fc>fc,n_cut>cut))"
+    },
+    {
+      "features": [
+        "a==where(wood and iron,9,where(wood and reqM and not mw and not pick,10,where(not iron and (mi or (pick and faceM)),7,6)))",
+        "a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not win and ((wood and reqM and not mw and not pick) or (near and wood and iron) or (not iron and not reqI and (mi or (pick and faceM))) or (not wood and (mw or pick) and (fw or faceF) and not reqW and (iron or (not reqI and not mi and not (pick and faceM)))))",
+      "name": "Immediate warrior transactions",
+      "purpose": "Use frequent donations to train a shared preference for the currently urgent action. Order materials as suppliers reach harvest readiness and finish immediately when equipped.",
+      "reward": "where(wood and iron,2*n_win-1,where(wood and reqM and not mw and not pick,2*(a==10 and n_mwQty==1)-1,where(not iron and (mi or (pick and faceM)),2*n_reqI-1,2*n_reqW-1)))",
+      "success": "n_win or (a==10 and n_mwQty==1) or n_reqI>reqI or n_reqW>reqW"
+    }
+  ],
+  "prediction": "After round 4, at least 128 of 1024 fresh greedy episodes will forge within 18 ticks, versus zero at round 0.",
+  "revise": [
+    {
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "Prepare mining position",
+      "reward": "where(not n_bench,-1,dm-n_dm+n_faceM-faceM+((mx==0 and bx==0 and my*by>by*by) or (my==0 and by==0 and mx*bx>bx*bx))-((n_mx==0 and n_bx==0 and n_my*n_by>n_by*n_by) or (n_my==0 and n_by==0 and n_mx*n_bx>n_bx*n_bx)))"
+    },
+    {
+      "gate": "(role==2 and pick and mMove and not mi and not iron and dm>2 and min(abs(mx),abs(my))==1 and not ((mx==bx and my*by>by*by) or (my==by and mx*bx>bx*bx))) or (role==1 and fReady and not fc and df>2 and min(abs(fx),abs(fy))==1) or (role==0 and not reserve and not cut and dl>2 and min(abs(lx),abs(ly))==1)",
+      "name": "Align before harvesting",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and not cut and (not reserve or (t==0 and slowF and dl==1) or (not wood and ((fc and not fw) or (not fc and (faceL or (dl==1 and not fReady))))))",
+      "name": "Warrior local timber",
+      "reward": "where(n_cut or n_faceL>faceL,1,where(a==6 or a==7 or a==10,0,where(n_dl<dl,1,-1)))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and not (t==0 and slowF and dl==1) and (wood or fw or (not fc and not faceL and (fReady or dl>1)))))",
+      "name": "Forge positioning and finish",
+      "reward": "where(n_win,1,where((wood and reqM and not mw and not pick) or (not iron and not reqI and (mi or (pick and faceM))) or (not wood and fw and not reqW and not reqI),min(0,dt-n_dt),dt-n_dt))"
+    }
+  ]
+}

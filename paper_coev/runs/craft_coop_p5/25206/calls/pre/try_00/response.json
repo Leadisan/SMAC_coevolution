@@ -1,0 +1,117 @@
+{
+  "second": {
+    "diagnosis": "Warm-start greedy reaches 1010 upgrades, 922 mines, 859 deliveries and 386 swords. Exploring reaches only 836 mines. Trace 510 loses the miner to repeated moves, while 961 and 100 demonstrate both viable wood routes. All 121 greedy double donations fail. Round one's harvest and allocation skills could make earlier miner positioning valuable. Train that now while protecting both supply routes.",
+    "invent": [
+      {
+        "features": [
+          "a==6 and not reqM and not mw",
+          "a==11 and bench and mw",
+          "a==0 and bench and reqM and not mw",
+          "(a==1)*(bx<-1)+(a==2)*(bx>1)+(a==3)*(by<-1)+(a==4)*(by>1)",
+          "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+        ],
+        "gate": "role==2 and not pick",
+        "name": "bench_position",
+        "purpose": "Request early and approach the deposit while remaining able to upgrade immediately upon receipt.",
+        "reward": "0.55*(db-n_db)+0.22*(dm-n_dm)+0.2*(n_faceM-faceM)+0.45*n_pick-0.08*(mw and not n_pick)",
+        "success": "not mw and n_mw and n_bench"
+      },
+      {
+        "features": [
+          "(a==1)*(mx<0)+(a==2)*(mx>0)+(a==3)*(my<0)+(a==4)*(my>0)",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)",
+          "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+          "dm==1 and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))",
+          "a==5 and faceM"
+        ],
+        "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+        "name": "ore_route",
+        "purpose": "Convert upgrades into prompt mining, including productive turns toward iron and harvesting during movement cooldowns.",
+        "reward": "where(n_mi,0.75,0.25*(dm-n_dm)+0.35*(n_faceM-faceM)-0.04*mMove)",
+        "success": "not mi and n_mi"
+      },
+      {
+        "features": [
+          "role==0 and a==6",
+          "role==1 and a==8",
+          "role==1 and a==10 and reqM",
+          "role==0 and a==10 and not fw and (reserve or slowM)"
+        ],
+        "gate": "role<2 and not mw and not pick and (role==0 or fw)",
+        "name": "first_log",
+        "purpose": "Keep the first available log headed to the miner. Exploit an immediate spare or an urgent slow miner without diverting the forager's log prematurely.",
+        "reward": "-0.3*(role==0 and a==6)-0.45*(role==1 and a==8 and not n_mw)+0.25*(a==10 and n_mwQty==1 and (reserve or slowM))",
+        "success": "not mw and n_mwQty==1"
+      }
+    ],
+    "prediction": "On 1024 fresh greedy layouts drawn like the warm-start evaluation, more than 631 miners will have mined by the end of tick 11.",
+    "revise": [
+      {
+        "gate": "role<2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+        "name": "single_donor",
+        "reward": "where(n_mwQty>1,-1,where(role==0 and (fw or (faceF and fReady and t<6 and not slowM and not reserve)),-0.45*(a==10),0.55*(a==10 and n_mw)))"
+      }
+    ]
+  },
+  "third": {
+    "diagnosis": "Prospectively, faster mining makes request timing and warrior arrival more important. At warm start 473 greedy episodes ended after delivery without a sword, yet all 386 timely arrivals with materials succeeded. Trace 780 stalls returning, 136 repeats blocked moves, and 459 succeeds after a delayed iron request. Preserve finishing and harvest weights, teach obstacle escape, and coordinate outstanding requests with actual supplier readiness.",
+    "invent": [
+      {
+        "features": [
+          "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+          "a>=1 and a<=4 and a==prev",
+          "(prev==1 and a==3) or (prev==3 and a==2) or (prev==2 and a==4) or (prev==4 and a==1)",
+          "(prev==1 and a==4) or (prev==4 and a==2) or (prev==2 and a==3) or (prev==3 and a==1)"
+        ],
+        "gate": "(role==0 and not win and (not near or (not cut and not reserve)) and (wleft or wright or wup or wdown or abs(ty)+abs(tx)==1 or abs(uy)+abs(ux)==1)) or (role==1 and fReady and not fc and (fleft or fright or fup or fdown)) or (role==2 and pick and not mi and not iron and mMove and (mleft or mright or mup or mdown or abs(by)+abs(bx)==1))",
+        "name": "obstacle_escape",
+        "purpose": "Learn lateral detours and avoid repeated blocked moves across all three routes while preserving necessary turns into harvest sites.",
+        "reward": "-0.35*(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not (not cut and n_faceL and not faceL),where(role==1,n_fx==fx and n_fy==fy and not (n_faceF and not faceF),n_mx==mx and n_my==my and not (n_faceM and not faceM))))",
+        "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+      },
+      {
+        "features": [
+          "a==7 and reqW and fw",
+          "a==6 and reqI and mi",
+          "a==7 and reqW and fw and (mi or faceM or dm<=3)"
+        ],
+        "gate": "role==0 and pick and not iron and not wood and ((reqW and fw) or (reqI and mi and (fw or not fc)))",
+        "name": "exchange_requests",
+        "purpose": "Use the transfer tick to request the other missing material, particularly when delayed wood arrives after iron.",
+        "reward": "0.45*((reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW))",
+        "success": "(reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW)"
+      },
+      {
+        "features": [
+          "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+          "a==11"
+        ],
+        "gate": "role==2 and slowM and mw and bench and not pick and not faceM and (t==1 or t==4 or t==7 or t==10 or t==13)",
+        "name": "cooldown_upgrade",
+        "purpose": "When the next tick would prohibit upgraded movement, take a safe ore approach first and upgrade on that tick.",
+        "reward": "0.55*(n_bench and (n_dm<dm or n_faceM))",
+        "success": "n_bench and not n_pick and (n_dm<dm or n_faceM)"
+      }
+    ],
+    "prediction": "On matched fresh greedy layouts, round three will convert a higher fraction of iron deliveries into swords than round two, including within the slowF=1 subset.",
+    "revise": [
+      {
+        "gate": "role==0 and pick and not iron and not reqI and ((reqW and fw) or ((wood or (fc and not fw)) and (mi or dm<=2 or near or t>=13)) or (mi and not fw and not faceF and (near or t>=13)))",
+        "name": "anticipate_delivery",
+        "reward": "-0.3*(not n_reqI and not n_iron and (mi or faceM or t>=13))"
+      },
+      {
+        "gate": "role<2 and (mw or pick) and not wood and (fw or not fc) and (role==1 or not reqI or mi or (fw and dm>2 and not faceM))",
+        "name": "replace_donated_wood",
+        "reward": "0.7*(fw and n_wood and not n_fw)-0.2*(role==0 and fw and not n_wood and not n_reqW and not (reqI and faceM))"
+      },
+      {
+        "gate": "role==0 and not cut and (not reserve or (not wood and ((fc and not fw) or faceL or (slowF and not fw and not faceF and dl<=2 and not near))))",
+        "name": "warrior_harvest",
+        "reward": "where(n_cut,1,0.25*(dl-n_dl)+0.35*(n_faceL-faceL))"
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "diagnosis": "If mining accelerates, warrior travel and request timing should become more limiting. Warm greedy had 570 deliveries without forging, yet all 273 fully prepared episodes converted. Trace 361 gets stuck beside the stations, while 670 succeeds on the final tick after replacing an iron request. Preserve single-supplier arbitration because all 121 overlaps failed. Exploit earlier mining to overlap replenishment, travel and iron delivery.",
+  "invent": [
+    {
+      "features": [
+        "ty==uy and abs(ty)==1 and ((a==right and max(tx,ux)>1 and not wright) or (a==left and min(tx,ux)<-1 and not wleft))",
+        "tx==ux and abs(tx)==1 and ((a==down and max(ty,uy)>1 and not wdown) or (a==up and min(ty,uy)<-1 and not wup))",
+        "(ty==0 and uy==0 and ((a==up and not wup) or (a==down and not wdown))) or (tx==0 and ux==0 and ((a==left and not wleft) or (a==right and not wright)))",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)",
+        "near and 1<=a<=4 and (max(abs(ty+(a==up)-(a==down)),abs(uy+(a==up)-(a==down)))>1 or max(abs(tx+(a==left)-(a==right)),abs(ux+(a==left)-(a==right)))>1)",
+        "near and a==forge"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_access",
+      "purpose": "Keep an open approach alongside the stations, sidestep when aligned and avoid reversing or abandoning a usable crafting tile.",
+      "reward": "where(not iron and n_iron and n_near and n_wood,1,0)",
+      "success": "not iron and n_iron and n_near and n_wood"
+    },
+    {
+      "features": [
+        "a==askW and not wood and (cut or reserve) and (fw or not fc) and (not reqI or mi)",
+        "a==askI and reqW and fw and not wood",
+        "a==askW and reqI and mi and not wood and (fw or not fc)",
+        "a==askI and mi and not iron and (wood or not fw)",
+        "a==askI and pick and not iron and wood and (dm<=3 or slowM)",
+        "a==giveW and fw and reqW and not wood",
+        "a==askW and reqI and not mi and wood"
+      ],
+      "gate": "(mw or pick) and not win and (role==0 or (role==1 and fw and reqW and not wood))",
+      "name": "finish_trades",
+      "purpose": "Replace donated wood promptly, switch requests during transfers and let a delayed forager replenish the warrior after early iron delivery.",
+      "reward": "where(not wood and n_wood and fw and not n_fw,1,where(role==0 and not iron and n_iron,1,where(role==0 and mi and not iron and not n_reqI and (wood or not fw),-1,0)))",
+      "success": "(not wood and n_wood and fw and not n_fw and n_reqI) or (not iron and n_iron and (n_wood or n_reqW))"
+    }
+  ],
+  "prediction": "On matched fresh layouts, round three will raise greedy sword completion by at least 4 percentage points over round two, with fewer delivered-but-unforged episodes.",
+  "revise": [
+    {
+      "gate": "role==0 and (mw or pick) and not win and not iron",
+      "name": "prepare_delivery",
+      "reward": "where(reqI and not n_reqI and not n_iron and a==askW and (wood or (fc and not fw)),-1,0)"
+    }
+  ]
+}

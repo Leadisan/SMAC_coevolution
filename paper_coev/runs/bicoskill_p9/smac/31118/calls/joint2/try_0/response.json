@@ -1,0 +1,45 @@
+{
+  "diagnosis": "Stalker leads won 14/16. Zealot leads linked and shared targets in all 16 games but won two. Withdrawal favored west yet flipped only two decisions. The far Zealot win shared fire by tick 8, while the loss still had one attacker at tick 10.",
+  "invent": [
+    {
+      "features": [
+        "atk * (weak - th - ts)",
+        "atk * (close - td)",
+        "atk * (a == prev)",
+        "atk * ranged"
+      ],
+      "gate": "shoot > 1",
+      "name": "ConcentratedFire",
+      "purpose": "Finish vulnerable opponents together when multiple targets become available.",
+      "reward": "-0.35 * atk * min(1, th + ts - weak)",
+      "success": "atk and th + ts <= weak + 0.05"
+    }
+  ],
+  "prediction": "Stronger early withdrawal should preserve Zealot health and increase simultaneous attackers by tick 10, at the cost of later first attacks. Concentrating damage should accelerate the first kill, though reduced pursuit may delay contact on vertically offset layouts.",
+  "priority": [
+    {
+      "score": "where(a == 5, 0.85, -0.85)",
+      "when": "lead and zealot and t < 7 and x > 0.30 and (friends == 0 or ax < -0.30)"
+    },
+    {
+      "score": "0.65 * dy * sign(ey)",
+      "when": "zealot and not lead and t < 16 and foes > 0 and shoot == 0 and abs(ey) > abs(ex)"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead and zealot and t < 7 and x > 0.30 and (friends == 0 or ax < -0.30)",
+      "name": "ZealotWithdrawal"
+    }
+  ],
+  "route": [
+    {
+      "name": "ZealotWithdrawal",
+      "scale": "2"
+    },
+    {
+      "name": "MeleeConvergence",
+      "scale": "where(abs(ey) > abs(ex), 0.2, 0.65)"
+    }
+  ]
+}

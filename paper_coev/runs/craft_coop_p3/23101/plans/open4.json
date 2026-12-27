@@ -1,0 +1,34 @@
+{
+  "diagnosis": "Round zero had 224 greedy failures missing only wood. In #375 the warrior harvested local wood while receiving stone and crafted next tick. In #240 it reached the local tree beside the table but repeatedly turned and switched requests instead of harvesting. Execute the simultaneous harvest and delivery whenever available. For PPO, teach the preceding route choice and how to preserve crafting range during the final transfer. Earlier skills have no measured follow-up yet.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and lx<0 and tx< -1 and wleft==0) or (a==2 and lx>0 and tx>1 and wright==0) or (a==3 and ly<0 and ty< -1 and wup==0) or (a==4 and ly>0 and ty>1 and wdown==0)",
+        "(a==1 and lx<0 and wleft==0) or (a==2 and lx>0 and wright==0) or (a==3 and ly<0 and wup==0) or (a==4 and ly>0 and wdown==0)",
+        "dl==1 and faceL==0 and ((a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1))",
+        "where(faceL,where(a==5,1,-1),0)",
+        "(a==7)-(a==6)",
+        "a==5 and reqS and ms"
+      ],
+      "gate": "role==0 and win==0 and wood==0 and cut==0 and (faceL or (fw==0 and faceF==0 and reqW==0)) and (reqW==0 or fw==0) and dl+max(0,abs(ty-ly)-1)+max(0,abs(tx-lx)-1)<=dt+2 and t+dt+3-faceL+(stone==0 and reqS==0)<=10",
+      "name": "wood_on_the_way",
+      "purpose": "Approach local wood along the table route when remote wood is delayed, request stone and harvest without unnecessary detours.",
+      "reward": "where(a==5 and n_cut and n_wood,0.2,where(faceL and a!=7,-0.6,where(a<=4 and n_dt>=dt and n_dl>=dl and n_faceL==0,-0.25,0)))",
+      "success": "a==5 and n_cut and n_wood and (n_stone or n_reqS)"
+    },
+    {
+      "features": [
+        "where(wood and stone,a==9,a==0)",
+        "(a==1 and tx==1) or (a==2 and tx==-1) or (a==3 and ty==1) or (a==4 and ty==-1)",
+        "a==9"
+      ],
+      "gate": "role==0 and win==0 and near and ((wood and stone) or (wood and reqS and ms) or (stone and reqW and fw))",
+      "name": "receive_at_table",
+      "purpose": "Stay within crafting range while the last stocked supplier gives, then craft immediately.",
+      "reward": "where(n_win,0,where(wood and stone,-0.8,where(n_near==0,-0.8,0)))",
+      "success": "n_win or (n_near and n_wood and n_stone and (wood==0 or stone==0))"
+    }
+  ],
+  "prediction": "After this round's three PPO batches, greedy wins on 1024 fresh layouts will exceed 200, versus 146 at round zero.",
+  "revise": []
+}

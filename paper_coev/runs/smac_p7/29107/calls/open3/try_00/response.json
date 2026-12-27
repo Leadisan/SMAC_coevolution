@@ -1,0 +1,148 @@
+{
+  "diagnosis": "Only round 0 is measured. All 3 wins came from the 4 near Stalker starts. Far starts went 0/8, with four leads dead by tick 12. Near Zealots achieved joint attacks in 4/4 losses. Early concentration remains promising, but the rear must sustain contact and convert damage into kills. Preserve the westward draw, rear advance and wounded-target focus. Delay the Zealot lead's return until support is closer. The main risks are excessive retreat, blocked melee approaches and interrupted volleys.",
+  "invent": [
+    {
+      "features": [
+        "atk*((ex-ax)*(ex-ax)+(ey-ay)*(ey-ay)<0.36)",
+        "(dx*ax+dy*ay)*((ex-ax)*(ex-ax)+(ey-ay)*(ey-ay)>0.49)",
+        "(dx*ex+dy*ey)*(ax>=-0.1 and abs(ay)<0.3)",
+        "atk*(ax>=0)",
+        "-dx*(zealot and shoot==0 and ax<-0.1)",
+        "atk*(shield<0.2 and hp>0.5)"
+      ],
+      "gate": "lead and t < 15 and friends >= 2 and foes > 0",
+      "name": "ContactDepth",
+      "purpose": "Learn when arriving allies are close enough to take over pressure. Distinguish a nearby enemy separated from the allied formation from one already within its reach. Avoid sending a returning melee lead straight back into isolation.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "(dx*sign(ex)+dy*sign(ey))*(ex*ax+ey*ay>0)",
+        "(dy*sign(ex)-dx*sign(ey))*sign(ey*ax-ex*ay)",
+        "(a==prev)*(dx*ex+dy*ey>0)",
+        "(dx*ex+dy*ey>0)*(dx*ax+dy*ay<=0)",
+        "(dx*ex+dy*ey==max(abs(ex),abs(ey)))*(dist<0.35)"
+      ],
+      "gate": "zealot and friends >= 2 and foes > 0 and shoot == 0 and dist < 0.65",
+      "name": "MeleeEntryAngle",
+      "purpose": "Help approaching Zealots enter crowded fights from an available side. Learn whether a short lateral adjustment beats continuing directly into the allied formation. Excessive sidestepping could delay damage.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(a==prev)*(th+ts-weak)",
+        "atk*(a!=prev)*(th+ts==weak)*(weak<1.2)",
+        "atk*(a==prev)*(ts==0 and th>0.5)",
+        "atk*(th+ts==weak)*((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay)<0.25)",
+        "atk*(a!=prev)*(td==close)*(th+ts>weak)"
+      ],
+      "gate": "friends > 0 and shoot >= 2 and prev >= 6",
+      "name": "TargetHandoff",
+      "purpose": "Learn when to abandon a previous target for a visibly weaker alternative and when to maintain an attack on a damaged opponent accessible to allies. Reduce fragmented follow-up fire as the frontline changes.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "-3*(dx*ex+dy*ey)*(prev>=6)",
+        "atk*melee*(td<0.32)",
+        "atk*ranged",
+        "atk*(prev>=2 and prev<=5)",
+        "atk*(th+ts<0.55)",
+        "(dx*ax+dy*ay)*(friends==1 and hp<0.5)"
+      ],
+      "gate": "stalker and t >= 12 and friends <= 1 and foes > 0 and dist < 0.48 and shoot > 0",
+      "name": "DuelSpacing",
+      "purpose": "Give surviving Stalkers a separate close-pressure response when few allies remain visible. Learn short retreats against melee pressure and prompt renewed attacks. An attack command is only an imperfect timing cue.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 on a fresh balanced 16-game panel, I predict 5 wins, including at least one far-layout win and one Zealot-led win. Near Stalker starts should remain the strongest group or tie for strongest. Confidence is low because rounds 1 and 2 have no supplied measurements.",
+  "priority": [
+    {
+      "score": "where(dy*ay>0.3,1.2,where(a==5,1.25-0.8*(abs(ay)>0.4 and ax>-0.22),where(atk and stalker and t==0,-0.2,-1.15)))",
+      "when": "lead and t<11 and x>0.23 and (friends<2 or ax<-0.1-0.15*stalker*(friends>=3) or abs(ay)>0.4)"
+    },
+    {
+      "score": "where(a==4,1.25,where(a==5,-1.25,where(dy*ay>0.25,0.4,-0.65)))",
+      "when": "lead==0 and foes==0 and t<14 and x<0.44"
+    },
+    {
+      "score": "1.1*(dx*ax+dy*ay)+0.3*(dx*ax+dy*ay==max(abs(ax),abs(ay)))",
+      "when": "foes==0 and friends>0 and (t>=14 or (lead==0 and x>=0.44)) and (abs(ax)>0.25 or abs(ay)>0.25)"
+    },
+    {
+      "score": "1.1*(dx*ex+dy*ey)+0.45*(dx*ex+dy*ey==max(abs(ex),abs(ey)))",
+      "when": "foes>0 and shoot==0 and (lead==0 or t>=11 or (friends>=2 and ax>=-0.1-0.15*stalker*(friends>=3) and abs(ay)<=0.4))"
+    },
+    {
+      "score": "atk*(0.45+0.35*zealot+0.12*(friends>=2)-0.22*(shoot>=2))-0.25*(a==1)",
+      "when": "shoot>0 and (lead==0 or t>=11 or x<=0.23 or (friends>=2 and ax>=-0.1-0.15*stalker*(friends>=3) and abs(ay)<=0.4))"
+    },
+    {
+      "score": "atk*(0.45*(th+ts==weak)+0.28*(1-th-ts)-0.7*tx+0.1*ranged-0.3*(th+ts>weak and weak<1.1))",
+      "when": "shoot>=2 and friends>=1 and (lead==0 or t>=11 or x<=0.23 or (friends>=2 and ax>=-0.1-0.15*stalker*(friends>=3) and abs(ay)<=0.4))"
+    },
+    {
+      "score": "0.5*atk*(th+ts==weak)",
+      "when": "shoot>0 and weak<0.55 and friends>=2"
+    },
+    {
+      "score": "0.6*(a==5)+0.55*(dx*ax+dy*ay)-0.65*(dx*ex+dy*ey)-0.25*atk",
+      "when": "stalker and prev>=6 and friends>=2 and shield<0.3 and foes>0 and dist<0.32 and weak>0.6 and ax<-0.08"
+    }
+  ],
+  "route": [
+    {
+      "name": "OpeningDraw",
+      "scale": "1.15"
+    },
+    {
+      "name": "OffsetRendezvous",
+      "scale": "where(abs(ay)>0.35,1.15,1)"
+    },
+    {
+      "name": "RearAdvance",
+      "scale": "1.2"
+    },
+    {
+      "name": "SupportedApproach",
+      "scale": "where(lead and t<11 and ax<-0.1 and zealot,0.55,where(zealot and friends>=2,1.15,1))"
+    },
+    {
+      "name": "SharedFront",
+      "scale": "1"
+    },
+    {
+      "name": "FinishTogether",
+      "scale": "where(weak<1,1.2,1)"
+    },
+    {
+      "name": "FrontRelief",
+      "scale": "where(zealot and hp>0.4 and shoot>0,0.45,where(weak<0.5,0.5,1))"
+    },
+    {
+      "name": "ResumeFire",
+      "scale": "where(zealot and friends>=2,1.2,1)"
+    },
+    {
+      "name": "ThinSupport",
+      "scale": "where(zealot and ax<-0.1,1.1,1)"
+    },
+    {
+      "name": "CatchUp",
+      "scale": "1.1"
+    },
+    {
+      "name": "MeleeCommit",
+      "scale": "where(hp>0.4 and friends>=2,1.1,1)"
+    },
+    {
+      "name": "ScreenedStep",
+      "scale": "where(weak<0.55,0.5,1)"
+    },
+    {
+      "name": "VolleyAccess",
+      "scale": "1"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Wins rose from 110 to 504. With 843 iron deliveries, forge access matters more. Keeping forge_approach saved 149 wins and lost nine. Warrior 623 repeatedly hit the table despite holding both materials. All 149 overlapping wood shipments failed.",
+  "invent": [
+    {
+      "features": [
+        "where(tx==ux,(a==left or a==right)*(tx==0),(a==up or a==down)*(ty==0))",
+        "where(tx==ux,(a==left or a==right)*(abs(tx)==1),(a==up or a==down)*(abs(ty)==1))",
+        "(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown)"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (wood and (mw or pick)) or (reserve and (fw or not fc)))",
+      "name": "forge_alignment",
+      "purpose": "Move beside aligned stations and preserve the approach lane.",
+      "reward": "where(tx==ux,(tx==0)-(n_tx==0),(ty==0)-(n_ty==0))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "where(faceL,a==do,((a==right)-(a==left))*sign(lx)+((a==down)-(a==up))*sign(ly))",
+        "(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown)",
+        "(tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up))",
+        "((a==left or a==right)-(a==up or a==down))*sign(abs(lx)-abs(ly))"
+      ],
+      "gate": "role==0 and not cut and not win and (not reserve or (fc and not fw and not wood))",
+      "name": "warrior_harvest",
+      "purpose": "Secure the second wood despite walls and intervening stations.",
+      "reward": "where(n_cut,1,where(a>=left and a<=down and dl==n_dl and not n_faceL,-1,dl-n_dl))",
+      "success": "n_cut>cut"
+    },
+    {
+      "features": [
+        "(a==askW) or (a==upgrade)",
+        "max(abs(bx-(a==right)+(a==left)),abs(by-(a==down)+(a==up)))>1",
+        "((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)",
+        "((a==up or a==down) and my==0 and by==0 and bx*mx>0) or ((a==left or a==right) and mx==0 and bx==0 and by*my>0)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_staging",
+      "purpose": "Use wood transit time to position for mining while retaining upgrade access.",
+      "reward": "where(n_pick,1,-(not n_bench or mw or (n_my==0 and n_by==0 and n_bx*n_mx>0) or (n_mx==0 and n_bx==0 and n_by*n_my>0)))",
+      "success": "n_pick and n_dm<=i_dm"
+    }
+  ],
+  "prediction": "On comparable layouts, expect fewer than 149 overlaps per 1024 episodes and iron-to-sword conversion above 60%. Warriors should donate less often and spend more moves sidestepping without reducing dt, but suffer fewer repeated station collisions.",
+  "priority": [
+    {
+      "score": "1-2*(a==giveM)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "(a==giveM)-(a==giveW)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "a==giveM",
+      "when": "role==0 and reserve and wood and reqM and not fw and not mw and not pick"
+    },
+    {
+      "score": "a==askI",
+      "when": "role==0 and wood and mi and not reqI"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "role==0 and not win and (cut or (wood and (mw or pick)) or (reserve and (wood or fw or not fc)))",
+      "name": "forge_approach"
+    }
+  ],
+  "route": []
+}

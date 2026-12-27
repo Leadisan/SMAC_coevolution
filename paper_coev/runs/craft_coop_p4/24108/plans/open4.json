@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy upgraded 1024/1024 but mined 7 and delivered 0. Trace 14 oscillated and 995 stranded iron. Reliable upgrades open time for prepositioning, but position reverses the bench-offset inequalities and can favor leaving upgrade range. Wins 868 and 259 support retaining both wood routes. Partial runs 582 and 898 expose missed requests and late forge positioning. Preserve existing navigation and dispatch learning while strengthening decisive interactions and adapting supplier priority to available wood.",
+  "invent": [
+    {
+      "features": [
+        "(dm>1)*(2*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))-(a!=0))",
+        "(dm==1)*(2*where(faceM,a==0,mx==(a==2)-(a==1) and my==(a==4)-(a==3))-1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "benchstep",
+      "purpose": "Approach iron during supply waits while preserving immediate upgrade access, especially with slowM or absent reserve.",
+      "reward": "where(n_bench,0.35*(dm-n_dm+n_faceM-faceM),-0.8)",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "2*where(mi,a==8,where(not pick,a==11,where(faceM,a==5,mx==(a==2)-(a==1) and my==(a==4)-(a==3))))-1"
+      ],
+      "gate": "role==2 and not iron and not win and ((mw and bench and not pick) or (pick and not mi and dm==1 and (mMove or faceM)) or (mi and reqI))",
+      "name": "extract",
+      "purpose": "Transfer frequent upgrade decisions to exact deposit turns, immediate mining and requested iron delivery.",
+      "reward": "-0.4*where(mi,not n_iron,where(not pick,not n_pick,where(faceM,not n_mi,not n_faceM)))",
+      "success": "n_mi>mi or n_iron>iron"
+    },
+    {
+      "features": [
+        "2*where(not fc,a==5,where(mw or pick,a==8,where(wood,a==0,a==10)))-1"
+      ],
+      "gate": "role==1 and fReady and ((not fc and faceF) or (fw and ((reqM and not mw and not pick) or (reqW and not wood and (mw or pick)))))",
+      "name": "allocate",
+      "purpose": "Use forager harvest experience to learn immediate delivery when needed and avoid duplicate miner shipments when the warrior can supply.",
+      "reward": "-0.35*((not fc and not n_fc) or (fw and (mw or pick or not wood) and n_fw))-0.7*(a==10 and n_mwQty>1)",
+      "success": "n_fc>fc or (a==8 and n_wood>wood) or (a==10 and n_mwQty==1 and not mw and not pick)"
+    },
+    {
+      "features": [
+        "2*where(wood and iron,a==9,where(mi and not reqI,a==7,a==6))-1"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and ((mi and not reqI and not iron) or (fw and not reqW and not wood) or (near and wood and iron))",
+      "name": "ready",
+      "purpose": "Replace stale requests when the other supplier is ready, switch during receipt and prioritize forging once complete.",
+      "reward": "-0.35*where(wood and iron,not n_win,where(mi and not reqI,not n_reqI,not n_reqW))",
+      "success": "n_win or (mi and not reqI and n_reqI) or (fw and not reqW and n_reqW)"
+    },
+    {
+      "features": [
+        "where(role==1,(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown),((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==1 and fReady and not fc and df>1) or (role==0 and not win and not cut and dl>1 and (not wood or (not reqM and not mw and not pick)) and (not reserve or (slowF and not fw and dl<=3 and t<8)))",
+      "name": "treepath",
+      "purpose": "Reduce wasted tree approaches around walls and warrior stations when either wood source becomes essential.",
+      "reward": "-0.25*(a>=1 and a<=4 and where(role==1,n_df==df,n_dl==dl))",
+      "success": "where(role==1,n_df<df,n_dl<dl)"
+    }
+  ],
+  "prediction": "After round 4, at least 128 of 1024 fresh greedy plays will complete the native iron sword by t=17.",
+  "revise": [
+    {
+      "gate": "0",
+      "name": "position",
+      "reward": "0"
+    }
+  ]
+}

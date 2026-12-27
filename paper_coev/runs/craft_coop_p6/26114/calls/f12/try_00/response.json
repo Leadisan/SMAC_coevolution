@@ -1,0 +1,68 @@
+{
+  "diagnosis": "Round 1 greedy wins rose from 186 to 665. All 1024 upgraded and 930 received iron, making wood conservation especially valuable. Simultaneous donations increased to 167, with zero wins. Traces 444 and 85 lose both logs, while 836 and 860 succeed through different suppliers. Trace 397 repeatedly hits an obstacle and 162 misses the forge after delivery. Preserve both supply routes and exploit preparation time before upgrade, especially with miner cooldowns.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "a>=1 and a<=4 and not near",
+        "a==0 and near"
+      ],
+      "gate": "role==0 and reqM and not pick and not mw and wood and fw",
+      "name": "retain_forge_wood",
+      "purpose": "When both suppliers are ready, let the forager supply the miner while the warrior keeps wood and starts positioning.",
+      "reward": "where(a==10,-1,where(n_mwQty==1 and n_wood,0.85,-0.1))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a==0",
+        "a>=1 and a<=4 and abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1 and abs(my+(a==3)-(a==4))+abs(mx+(a==1)-(a==2))>dm",
+        "dm==1 and not faceM and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "faceM and a==0"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "prepare_extraction",
+      "purpose": "Use wood delivery latency to approach or face iron within bench range before cooldowns begin.",
+      "reward": "0.16*(dm-n_dm)+0.25*(n_faceM-faceM)-0.45*(not n_bench)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "2*((a==1 and where(role==0,lx,mx)>=0 and not where(role==0,wleft,mleft)) or (a==2 and where(role==0,lx,mx)<=0 and not where(role==0,wright,mright)) or (a==3 and where(role==0,ly,my)>=0 and not where(role==0,wup,mup)) or (a==4 and where(role==0,ly,my)<=0 and not where(role==0,wdown,mdown)))-1",
+        "((a==1 or a==2) and where(role==0,lx,mx)==0) or ((a==3 or a==4) and where(role==0,ly,my)==0)",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "not win and ((role==0 and not cut and (not reserve or (not wood and fc and not fw)) and not faceL and (lx==0 or where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))) and (ly==0 or where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (role==2 and pick and mMove and not mi and not iron and not faceM and (mx==0 or where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and (my==0 or where(my<0,mup,mdown) or (bx==0 and by==sign(my)))))",
+      "name": "blocked_approach",
+      "purpose": "Escape when every distance-reducing approach to a necessary tree or iron deposit is blocked.",
+      "reward": "where(a<=4 and where(role==0,n_dl==dl,n_dm==dm),-0.75,0)",
+      "success": "where(role==0,n_dl!=dl,n_dm!=dm)"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1 and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3)))-1",
+        "((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0)",
+        "a==0",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or not fc or fw)))",
+      "name": "forge_entry",
+      "purpose": "Recognize unobstructed squares adjacent to both stations and step off their shared axis when approaching.",
+      "reward": "-0.1*(a<=4 and not n_near)",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "Round 2 greedy will exceed 740 wins per 1024 fresh layouts at the measured settings. Yielding to a loaded forager should preserve forging wood without delaying upgrades. The main risk is that stronger obstacle avoidance delays necessary detours or harvesting.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(a==10 and n_mw,0.65,-0.2)"
+    },
+    {
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and (not pick or mMove)))",
+      "name": "clear_path",
+      "reward": "where(a>=1 and a<=4 and where(role==0,n_ty==ty and n_tx==tx and (cut or not n_faceL or faceL),where(role==1,n_fy==fy and n_fx==fx and (not n_faceF or faceF),n_my==my and n_mx==mx and (not n_faceM or faceM))),-0.85,0)"
+    }
+  ]
+}

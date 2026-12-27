@@ -1,0 +1,106 @@
+{
+  "diagnosis": "Greedy wins rose from 421 to 691 to 809. All 1024 now receive iron, exposing wood allocation as the main bottleneck. Both suppliers sent wood in 146 episodes, with zero wins, including 398 and 384. In 652 the warrior donated before the forager replenished it. In 244 the forager supplied the miner while the warrior harvested. Faster harvesting has increased the cost of simultaneous readiness. Trace 404 also shows repeated movement into a station, and sampled 484 leaves forge range during delivery.",
+  "invent": [
+    {
+      "features": [
+        "where(wood,near*(a==0)-(a==10), (a==0)-(a==5))",
+        "wood*(((a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1))-(a==10))",
+        "(a==7 and not reqI)-(a==10 and reqW)"
+      ],
+      "gate": "role==0 and not mw and not pick and ((reqM and wood and fw) or (not wood and not cut and faceL and fReady and faceF and not fc))",
+      "name": "Reserve the second wood",
+      "purpose": "Learn a productive alternative to donating when both suppliers are ready, and stagger imminent simultaneous harvests by one tick.",
+      "reward": "where(wood,0,n_fc*(2*(n_faceL and not n_cut)-1))",
+      "success": "where(wood,n_mwQty==1 and n_wood,n_fc and n_faceL and not n_cut)"
+    },
+    {
+      "features": [
+        "(ly==0 and (a==3 or a==4)) or (lx==0 and (a==1 or a==2))",
+        "((a==3 or a==4) and ly==(a==4)-(a==3) and (ty==ly or uy==ly)) or ((a==1 or a==2) and lx==(a==2)-(a==1) and (tx==lx or ux==lx))",
+        "((a==2)-(a==1))*sign(lx)*(ly!=0 and (ty==ly or uy==ly))+((a==4)-(a==3))*sign(ly)*(lx!=0 and (tx==lx or ux==lx))"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1 and ((ty==ly and tx*(lx-tx)>0) or (uy==ly and ux*(lx-ux)>0) or (tx==lx and ty*(ly-ty)>0) or (ux==lx and uy*(ly-uy)>0))",
+      "name": "Pass the stations",
+      "purpose": "Learn to leave a blocked tree approach early and stay alongside the obstruction until the route clears.",
+      "reward": "((ly==0 or lx==0) and n_ly!=0 and n_lx!=0)-((ly!=0 and lx!=0) and ((n_ly==0 and (ty==ly or uy==ly)) or (n_lx==0 and (tx==lx or ux==lx))))",
+      "success": "n_dl<dl and not ((n_ty==n_ly and n_tx*(n_lx-n_tx)>0) or (n_uy==n_ly and n_ux*(n_lx-n_ux)>0) or (n_tx==n_lx and n_ty*(n_ly-n_ty)>0) or (n_ux==n_lx and n_uy*(n_ly-n_uy)>0))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1",
+        "near and (a==0 or a==6 or a==7) and ((reqI and mi) or (reqW and fw))",
+        "near and a>=1 and a<=4 and ((reqI and mi) or (reqW and fw))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win and (near or dt<=1)",
+      "name": "Receive at the forge",
+      "purpose": "Learn which moves enter or preserve the shared station neighborhood during remote handoffs.",
+      "reward": "0",
+      "success": "n_near and (n_iron>iron or n_wood>wood)"
+    }
+  ],
+  "prediction": "I predict over 880 greedy swords per 1024 fresh standard layouts with both interventions and fewer than 80 duplicate donations. Excessive staggering could regress slow-miner performance by delaying the upgrade past a movement window.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick and wood"
+    },
+    {
+      "score": "2*(a==0 or a==7)-2*(a==5)",
+      "when": "role==0 and reqM and not mw and not pick and not wood and not cut and faceL and fReady and faceF and not fc"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and not mw and not pick and wood and not fw and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))))",
+      "when": "role==0 and not reserve and not cut and not faceL"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and (max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))>1 or max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))>1))",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "(a==6 and (not reqI or mi or (not pick or dm>3)))+(a==7 and reqW and fw)-(a==7 and reqW and not fw and not mi and dm>3)",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc)"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and (abs(by+(a==3)-(a==4))>1 or abs(bx+(a==1)-(a==2))>1))",
+      "when": "role==2 and slowM and bench and reqM and not mw and not pick"
+    }
+  ],
+  "route": [
+    {
+      "name": "Single supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "Harvest synchronization",
+      "scale": "2"
+    },
+    {
+      "name": "Harvest approach",
+      "scale": "where(role==0 and a==5 and not wood and reqM and not mw and not pick and fReady and faceF and not fc,0,1)"
+    },
+    {
+      "name": "Obstacle recovery",
+      "scale": "where(role==0 and not cut and a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))),2,1)"
+    },
+    {
+      "name": "Harvest detour",
+      "scale": "where(role==0 and ((ly==0 and ((tx==sign(lx) and ty==0) or (ux==sign(lx) and uy==0))) or (lx==0 and ((ty==sign(ly) and tx==0) or (uy==sign(ly) and ux==0)))),2,1)"
+    },
+    {
+      "name": "Protect mining distance",
+      "scale": "where(slowM,2,1)"
+    },
+    {
+      "name": "Request handover",
+      "scale": "where(not wood and (cut or reserve) and (fw or (slowF and not fc)),2,1)"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "second": {
+    "diagnosis": "Warm greedy upgrades reach 1017/1024, but only 540 mine and 194 forge. Exploring mines only 379. In 689 the upgraded miner repeatedly moves right and down. In 827 the miner leaves the bench before upgrading. The warrior-first relay works in 70 and the forager-first route works in 713. Preserve both, but resolve simultaneous donations like 6, which strand both logs. All 116 greedy overlaps failed.",
+    "invent": [
+      {
+        "features": [
+          "where(faceM,a==5,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+          "a==5",
+          "dm==1 and not faceM and (a==2)-(a==1)==mx and (a==4)-(a==3)==my",
+          "a==0"
+        ],
+        "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+        "name": "B_ore",
+        "purpose": "Teach the miner direct pursuit, deliberate facing and immediate extraction, including extraction during movement cooldown.",
+        "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM-(dm==n_dm and faceM==n_faceM))",
+        "success": "not mi and n_mi"
+      },
+      {
+        "features": [
+          "a==6 and not mw and not reqM",
+          "a==11",
+          "db-max(0,abs(bx+(a==1)-(a==2))-1)-max(0,abs(by+(a==3)-(a==4))-1)",
+          "(bench and reqM and not mw and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+          "a==0 and bench and reqM and not mw"
+        ],
+        "gate": "role==2 and not pick and not win",
+        "name": "B_bench",
+        "purpose": "Ask promptly, stay within upgrade range and use supply waiting time to approach the deposit. This saves scarce moves when slowM is active.",
+        "reward": "where(n_pick,1,where(not mw and not reqM,-(a!=6),where(bench and mw,-1,where(bench and n_bench,dm-n_dm+n_faceM-faceM,db-n_db))))",
+        "success": "not pick and n_pick and n_dm<=i_dm"
+      },
+      {
+        "features": [
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "a>=1 and a<=4 and (a==2)-(a==1)==bx and (a==4)-(a==3)==by"
+        ],
+        "gate": "role==2 and not win and not iron and not mi and (not pick or mMove)",
+        "name": "B_clear",
+        "purpose": "Avoid miner wall and table collisions in both movement phases while allowing useful turns into iron.",
+        "reward": "-(a>=1 and a<=4 and n_mx==mx and n_my==my and n_faceM<=faceM)",
+        "success": "a>=1 and a<=4 and (n_mx!=mx or n_my!=my or n_faceM>faceM)"
+      }
+    ],
+    "prediction": "After round 2, at least 550/1024 fresh greedy plays will have mined by t=11, up from 336 at warm start.",
+    "revise": [
+      {
+        "gate": "not win and reqM and not mw and not pick and (role==0 and wood or role==1 and fw)",
+        "name": "A_early_supply",
+        "reward": "where(role==0 and fw,-(a==10),where(a==10 and n_mw,1,-1))"
+      }
+    ]
+  },
+  "third": {
+    "diagnosis": "If mining accelerates, more episodes should expose request timing and forge positioning failures. In 105 the miner holds iron without a request. In 1013 the warrior reaches both stations one tick too late. In 240 timely positioning and delivery leave time to forge. Keep the harvest and mining skills. Let early iron delivery coexist with delayed replacement wood, and make the warrior's final approach more reliable.",
+    "invent": [
+      {
+        "features": [
+          "a==7 and reqW and fw",
+          "a==6 and reqI and mi"
+        ],
+        "gate": "role==0 and not win and not iron and not wood and (cut or reserve) and (reqW and fw or reqI and mi and (fw or not fc))",
+        "name": "C_exchange",
+        "purpose": "Use simultaneous transfer and request replacement to receive the second material sooner, in either order.",
+        "reward": "where(reqW,n_wood*n_reqI,n_iron*n_reqW)",
+        "success": "n_wood and n_reqI or n_iron and n_reqW"
+      },
+      {
+        "features": [
+          "(a==1 and min(tx,ux)<-1 and not wleft or a==2 and max(tx,ux)>1 and not wright or a==3 and min(ty,uy)<-1 and not wup or a==4 and max(ty,uy)>1 and not wdown) and not ((a==2)-(a==1)==tx and (a==4)-(a==3)==ty or (a==2)-(a==1)==ux and (a==4)-(a==3)==uy)",
+          "not near and (a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3)",
+          "near and a>=1 and a<=4",
+          "near and wood and iron and a==9"
+        ],
+        "gate": "role==0 and not win and (cut or reserve and (wood or fw or not fc))",
+        "name": "C_home",
+        "purpose": "Prefer unobstructed steps into the shared station neighborhood, suppress reversals and remain ready for delivery.",
+        "reward": "-(not near and n_dt>=dt and (a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3))",
+        "success": "not iron and n_iron and n_wood and n_near and t<17"
+      }
+    ],
+    "prediction": "On matched fresh greedy layouts, round 3 will increase the fraction of iron deliveries converted to swords by at least 5 percentage points over round 2.",
+    "revise": [
+      {
+        "gate": "role==0 and not win and not iron and (mw or pick) and (wood or reqW and fw or not cut and not reserve or mi and not reqI and not fw and not faceF)",
+        "name": "A_iron_window",
+        "reward": "where(n_iron,1,-(n_mi and not n_reqI)-(reqI and a==6))"
+      },
+      {
+        "gate": "not win and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and (role==0 and (not mi or reqI or fw or faceF) or role==1 and fw and reqW)",
+        "name": "A_replacement",
+        "reward": "n_wood-(not n_wood and (not n_reqW or fw and reqW))"
+      }
+    ]
+  }
+}

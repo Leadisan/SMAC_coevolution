@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Round 2 raised greedy wins from 635 to 732. All 1024 miners upgrade and 993 deliver iron, yet 145 simultaneous wood donations lose every time (56, 1010). The faster miner makes preserving the second log especially valuable. Sequential donations succeed in 516 and direct forager supply succeeds in 640. Repeated blocked moves still strand the warrior (621, 186) and miner (975). Retain the successful acquisition, trade and forge skills.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,1,-1)*where(fw,-1,1)",
+        "fw and (a==1 and min(tx,ux)<-1 or a==2 and max(tx,ux)>1 or a==3 and min(ty,uy)<-1 or a==4 and max(ty,uy)>1)"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick and (fw or reserve or slowM or not fReady or not faceF or dt<3)",
+      "name": "C_supplier_priority",
+      "purpose": "Train the warrior to yield when both suppliers are ready and donate promptly when alone, especially with a reserve or delayed teammate. Preserve the learned imminent-harvest exception.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,where(a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-1,1),0)",
+        "((a==1 or a==2)-(a==3 or a==4))*((wup or wdown or tx==0 and abs(ty)==1 or ux==0 and abs(uy)==1)-(wleft or wright or ty==0 and abs(tx)==1 or uy==0 and abs(ux)==1))",
+        "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve,not near,not faceL) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "C_warrior_detour",
+      "purpose": "Learn lateral escapes around walls and stations on both tree and forge routes, preserving useful facing turns.",
+      "reward": "-7e-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and (cut or reserve or not n_faceL))",
+      "success": "(n_tx!=tx or n_ty!=ty) and where(cut or reserve,n_dt<=dt,n_dl<=dl)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,where(a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)),-1,1),0)",
+        "((a==1 or a==2)-(a==3 or a==4))*((mup or mdown or bx==0 and abs(by)==1)-(mleft or mright or by==0 and abs(bx)==1))",
+        "(a==1 or a==2) and mx==0 and (my<0 and mup or my>0 and mdown) or (a==3 or a==4) and my==0 and (mx<0 and mleft or mx>0 and mright)"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win and (mleft or mright or mup or mdown or abs(bx)+abs(by)==1)",
+      "name": "C_miner_detour",
+      "purpose": "Use available movement ticks to escape blocked approaches to iron, including when cooldown makes wasted moves costly.",
+      "reward": "-7e-1*(a>=1 and a<=4 and n_mx==mx and n_my==my and not n_faceM)",
+      "success": "n_faceM or n_dm<dm"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy layouts with the original capabilities, simultaneous wood donations will fall below 75 and sword completions will exceed 790.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "A_split_wood",
+      "reward": "where(wood and fw,where(role==1,where(a==10,8e-1,-6e-1),where(a==10,-1,8e-1*n_mw)),where(n_mwQty>1,-1,(n_mwQty==1)*where(n_wood,8e-1,3e-1)))"
+    }
+  ]
+}

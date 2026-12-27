@@ -1,0 +1,87 @@
+{
+  "diagnosis": "Warm-start greedy won 428/1024. Mining reached 990, but 164 stalled before delivery and 398 after delivery. All 428 timely forge-ready states converted. Both suppliers sent wood in 112 episodes with zero wins. Successful 208 and 616 combine early warrior supply, replacement wood and forge approach. Failures 249, 435 and 692 expose blocked routes and oscillation. Round 1 outcomes are unavailable. Its new supply and positioning skills should open earlier iron handovers, making precise forge entry and preserving the second wood especially valuable.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "ty==uy and abs(ty)==1 and ((a==1 and tx+ux<0 and not wleft) or (a==2 and tx+ux>0 and not wright))",
+        "tx==ux and abs(tx)==1 and ((a==3 and ty+uy<0 and not wup) or (a==4 and ty+uy>0 and not wdown))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and dt<=3 and not win",
+      "name": "forge_entry",
+      "purpose": "Recognize an exact legal step into both station neighborhoods and maintain the correct approach lane.",
+      "reward": "0",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright)) and ((wup and where(cut or reserve,ty+uy,ly)<0) or (wdown and where(cut or reserve,ty+uy,ly)>0) or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))",
+        "((a==3 and not wup) or (a==4 and not wdown)) and ((wleft and where(cut or reserve,tx+ux,lx)<0) or (wright and where(cut or reserve,tx+ux,lx)>0) or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1))"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))",
+      "name": "warrior_bypass",
+      "purpose": "Learn a clear perpendicular step when the direct tree or forge route meets a wall or station.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and (n_tx!=tx or n_ty!=ty) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)"
+    },
+    {
+      "features": [
+        "role==1 and ((a==1 and not fleft) or (a==2 and not fright)) and ((fy<0 and fup) or (fy>0 and fdown))",
+        "role==1 and ((a==3 and not fup) or (a==4 and not fdown)) and ((fx<0 and fleft) or (fx>0 and fright))",
+        "role==2 and ((a==1 and not mleft) or (a==2 and not mright)) and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and abs(by)==1))",
+        "role==2 and ((a==3 and not mup) or (a==4 and not mdown)) and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and abs(bx)==1))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not mi and not iron and not faceM)",
+      "name": "gather_bypass",
+      "purpose": "Recover blocked gathering routes and avoid undoing a sidestep, especially when miner moves are scarce.",
+      "reward": "0-(role==2 and a>=1 and a<=4 and dm==n_dm and not n_faceM)",
+      "success": "(role==1 and (n_df<df or n_faceF)) or (role==2 and (n_dm<dm or n_faceM))"
+    }
+  ],
+  "prediction": "After round 2, greedy completion should exceed 550/1024 with fewer than 60 double supplies. Regression is plausible if earlier iron requests displace replacement wood requests during forager delays.",
+  "priority": [
+    {
+      "score": "(a==10)*where(fw,0-2,1)-(a==6)-(a==7)",
+      "when": "role==0 and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==6)*where(not reqI or mi,2,0-1)-(a==7)*(not mi or reqW)",
+      "when": "role==0 and (mw or pick) and not wood and (fw or not fc) and not (reqW and fw)"
+    },
+    {
+      "score": "2*(a==7)*(t>=6 or faceM or mi or (reqW and fw and pick and dm<=3))-(a==6)",
+      "when": "role==0 and not iron and (mw or pick) and (wood or (fc and not fw) or (reqW and fw))"
+    },
+    {
+      "score": "0-(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "0-(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    }
+  ],
+  "route": [
+    {
+      "name": "warrior_detour",
+      "scale": "where(a==prev,2,1)"
+    },
+    {
+      "name": "ore_position",
+      "scale": "where(slowM and pick and mMove,2,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "forge_approach",
+      "scale": "where(near and a==9,2,1)"
+    }
+  ]
+}

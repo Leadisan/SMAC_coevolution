@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Greedy wins rose from 529 to 724. Every miner upgraded, exposing two remaining bottlenecks. All 128 simultaneous donations failed, accounting for 43% of losses. In 680 both logs went to the miner, while 515 preserved the warrior's log and won. Earlier upgrades also create time to position before mining. Of 1024 upgrades, 84 never reached mining. Repeated blocked moves stranded the miner in 269 and the equipped warrior in 472. All 724 timely forge arrivals with materials converted.",
+  "invent": [
+    {
+      "features": [
+        "where(a==giveM,-1,1)",
+        "a==askI",
+        "near and a==wait"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "KeepForgeLog",
+      "purpose": "When both suppliers are ready, let the forager supply the miner and retain the warrior's log. Preserve immediate warrior donation when the forager is delayed.",
+      "reward": "where(a==giveM,-1,n_mw)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))==1)*(((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my))",
+        "a==wait",
+        "a>=left and a<=down and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))>1",
+        "a>=left and a<=down and by==(a==down)-(a==up) and bx==(a==right)-(a==left)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "StageForIron",
+      "purpose": "Use the wait for wood to approach iron within bench reach, saving scarce post-upgrade moves for slow miners.",
+      "reward": "where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "where(a==prev,-1,1)",
+        "(prev<=right and (a==up or a==down)) or (prev>=up and (a==left or a==right))",
+        "(a==left and where(role==0,wleft,mleft)) or (a==right and where(role==0,wright,mright)) or (a==up and where(role==0,wup,mup)) or (a==down and where(role==0,wdown,mdown))"
+      ],
+      "gate": "prev>=left and prev<=down and ((role==0 and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near)) and (faceT or (ux==(prev==right)-(prev==left) and uy==(prev==down)-(prev==up)) or (prev==left and wleft) or (prev==right and wright) or (prev==up and wup) or (prev==down and wdown))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((bx==(prev==right)-(prev==left) and by==(prev==down)-(prev==up)) or (prev==left and mleft) or (prev==right and mright) or (prev==up and mup) or (prev==down and mdown))))",
+      "name": "ClearObstacle",
+      "purpose": "Break repeated pushes into walls and stations during tree, forge and iron approaches. Permit lateral detours even when direct progress is temporarily impossible.",
+      "reward": "0-(a==prev)",
+      "success": "a>=left and a<=down and where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    }
+  ],
+  "prediction": "After three more batches, greedy sword completion will reach at least 790 of 1024 fresh layouts under the same capability distribution.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "SupplyMinerEarly",
+      "reward": "where(a==giveM,n_mw,0-bench)"
+    },
+    {
+      "gate": "role==2 and pick and not iron and ((not mi and (mMove or faceM)) or (mi and reqI))",
+      "name": "MineIron",
+      "reward": "where(mi,where(n_iron,1,-1),where(n_mi,1,0-(faceM or (not n_faceM and n_mx==mx and n_my==my))))"
+    },
+    {
+      "gate": "(role==0 and not cut and (not reserve or (faceL and not reqM and not fw and (t==0 or not wood)))) or (role==1 and fReady and not fc)",
+      "name": "ReachTree",
+      "reward": "where(role==0,where(n_cut,1,sign(dl-n_dl)),where(n_fc,1,sign(df-n_df)))"
+    }
+  ]
+}

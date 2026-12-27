@@ -1,0 +1,85 @@
+{
+  "diagnosis": "Greedy wins rose from 264 to 562. Reliable delivery now exposes navigation failures. Of 928 deliveries, 366 still lost. Warriors oscillate with materials in 581 and 598, while 136 and 329 repeatedly hit walls. All 108 double donations lost, including 980. Successful 557 and 816 show that early warrior donation and forager replacement work. Preserve that route, resolve simultaneous supply explicitly and use the miner's waiting time to shorten mining, especially under cooldown.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a==prev and a>=1 and a<=4",
+        "(a==1 or a==2) and (prev==3 or prev==4) or (a==3 or a==4) and (prev==1 or prev==2)"
+      ],
+      "gate": "not win and ((role==0 and (wleft or wright or wup or wdown)) or (role==1 and fReady and not fc and (fleft or fright or fup or fdown)) or (role==2 and not mi and not iron and mMove and (mleft or mright or mup or mdown)))",
+      "name": "wall_escape",
+      "purpose": "Teach every mobile role to avoid blocked directions and break repeated wall collisions.",
+      "reward": "0-((role==0 and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))) or (role==1 and ((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))) or (role==2 and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))))",
+      "success": "(role==0 and (n_tx!=tx or n_ty!=ty)) or (role==1 and (n_fx!=fx or n_fy!=fy)) or (role==2 and (n_mx!=mx or n_my!=my))"
+    },
+    {
+      "features": [
+        "where(tx==ux,abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1),abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1))",
+        "where(tx==ux,((a==4)-(a==3))*sign(ty+uy)*(abs(ty+uy)>1),((a==2)-(a==1))*sign(tx+ux)*(abs(tx+ux)>1))",
+        "(tx==ux and abs(tx)==1 and (a==3 or a==4)) or (ty==uy and abs(ty)==1 and (a==1 or a==2))",
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve and (wood or fw or not fc))",
+      "name": "forge_side",
+      "purpose": "Approach the open side of paired stations and finish the remaining axis without oscillating.",
+      "reward": "n_near",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "(a==10)*where(fw,-1,1)",
+        "a==10 and not fw and (reserve or slowF or slowM)",
+        "a>=1 and a<=4 and fw"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "wood_dispatch",
+      "purpose": "Send immediately when the warrior is the sole ready supplier, exploiting reserves and delayed teammates. Yield to a ready forager.",
+      "reward": "where(fw,0,where(a==10,1,-1))",
+      "success": "n_mwQty==1 and (n_wood or n_fw or not n_fc)"
+    },
+    {
+      "features": [
+        "a==6 and not mw",
+        "a==11",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a==0 and bench and reqM and not mw"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_position",
+      "purpose": "Request promptly, move toward iron within bench range while awaiting wood and upgrade immediately on receipt.",
+      "reward": "where(n_pick,1,where(not reqM and not mw,0-(a!=6),where(db>0,db-n_db,where(mw or not n_bench,-1,dm-n_dm))))",
+      "success": "n_pick and not pick and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "a>=1 and a<=4 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "a==5 and faceM",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_approach",
+      "purpose": "Spend scarce upgraded movement ticks closing on iron, turn to face it and harvest even during a movement cooldown.",
+      "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM)",
+      "success": "n_mi and not mi and t<=15"
+    }
+  ],
+  "prediction": "After three batches, fresh greedy evaluation on 1024 comparable layouts will exceed 650 swords and reduce double donations below 50.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and fw and (role==1 or (role==0 and wood))",
+      "name": "keep_warrior_wood",
+      "reward": "where(role==1,where(a==10,1,-1),where(a==10,-1,n_mw))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve and (wood or fw or not fc))",
+      "name": "forge_return",
+      "reward": "dt-n_dt+((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))-(dt>0 and a>=1 and a<=4 and n_tx==tx and n_ty==ty)"
+    }
+  ]
+}

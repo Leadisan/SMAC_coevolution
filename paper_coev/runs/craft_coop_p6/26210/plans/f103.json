@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Round 1 greedy miners all upgraded and mined, yet 343 of 999 iron deliveries ended without a sword. Overlaps lost 154/154. Round 2 arbitration and detours may have reduced these losses, but remain unmeasured. Traces 515 and 632 show both supply routes work. Traces 754 and 610 show wasted movement after delivery. Preserve donor priority and improve harvest approaches, forge access and request timing when the forager is delayed.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0,(a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1),where(role==1,(a==1 and fx==-1) or (a==2 and fx==1) or (a==3 and fy==-1) or (a==4 and fy==1),(a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1)))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl==3) or (role==1 and fReady and not fc and df==3) or (role==2 and pick and mMove and not mi and not iron and dm==3)",
+      "name": "straight_harvest",
+      "purpose": "Finish approaches facing the resource to save a turning tick, especially under miner cooldown.",
+      "reward": "0",
+      "success": "where(role==0,n_dl==2 and n_lx*n_ly==0,where(role==1,n_df==2 and n_fx*n_fy==0,n_dm==2 and n_mx*n_my==0))"
+    },
+    {
+      "features": [
+        "(a==1 and lx==-1 and not wleft and tx+ux<=0) or (a==2 and lx==1 and not wright and tx+ux>=0) or (a==3 and ly==-1 and not wup and ty+uy<=0) or (a==4 and ly==1 and not wdown and ty+uy>=0)",
+        "(a==1 and lx==-1 and not wleft) or (a==2 and lx==1 and not wright) or (a==3 and ly==-1 and not wup) or (a==4 and ly==1 and not wdown)"
+      ],
+      "gate": "role==0 and not reserve and not cut and abs(lx)==1 and abs(ly)==1",
+      "name": "tree_return",
+      "purpose": "Choose the cheaper return route when either adjacent side of the warrior tree is reachable.",
+      "reward": "0",
+      "success": "n_dl==1 and n_dt<=dt"
+    },
+    {
+      "features": [
+        "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+        "(ty==uy and ((a==3 and ty==-1) or (a==4 and ty==1))) or (tx==ux and ((a==1 and tx==-1) or (a==2 and tx==1)))",
+        "(((a==1 and not wleft and min(tx,ux)==-2) or (a==2 and not wright and max(tx,ux)==2)) and max(abs(ty),abs(uy))==1) or (((a==3 and not wup and min(ty,uy)==-2) or (a==4 and not wdown and max(ty,uy)==2)) and max(abs(tx),abs(ux))==1)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win and not near",
+      "name": "forge_flank",
+      "purpose": "Approach the walkable side of the station pair and escape approaches blocked by the stations themselves.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "After round 3, on 1024 fresh greedy layouts with the round-1 capability mix, at least 760 swords will be forged. Earlier iron orders should reduce waiting during forager delays, with premature cancellation of wood requests the main risk.",
+  "revise": [
+    {
+      "gate": "role==0 and pick and not iron and (wood or (reqW and fw) or (not cut and not reserve) or (not fc and (mi or faceM))) and (mi or dm<=4 or t>=10)",
+      "name": "iron_order",
+      "reward": "max(n_iron,n_reqI)-reqI"
+    },
+    {
+      "gate": "role==0 and (mw or pick) and (cut or reserve) and not wood and (fw or not fc) and (iron or (reqI and mi) or (not reqI and (fw or not (mi or (pick and faceM)))))",
+      "name": "replace_donated_wood",
+      "reward": "max(n_wood,n_reqW)-reqW"
+    }
+  ]
+}

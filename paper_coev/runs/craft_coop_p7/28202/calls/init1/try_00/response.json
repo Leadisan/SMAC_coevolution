@@ -1,0 +1,78 @@
+{
+  "diagnosis": "Greedy mined 1013/1024, delivered 882 and forged 467. All 123 greedy and 109 sampled double deliveries lost. Traces 887 and 28 demonstrate both viable wood allocations. Trace 403 missed the warrior harvest, while sampled 1011 reached the forge a tick too late. Reliable upgrades now make advance miner positioning and earlier iron requests valuable. Preserve extraction and forging.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(where(role==0,lx,fx))+((a==4)-(a==3))*sign(where(role==0,ly,fy))",
+        "(a==5)*where(role==0,faceL,faceF)",
+        "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown)"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc)",
+      "name": "tree_approach",
+      "purpose": "Reach and face each required tree, avoiding repeated wall collisions. Skip the warrior harvest when reserve permits.",
+      "reward": "where(role==0,0.2*(dl-n_dl)+0.25*(n_faceL-faceL)+0.8*n_cut,0.2*(df-n_df)+0.25*(n_faceF-faceF)+0.8*n_fc)",
+      "success": "where(role==0,n_cut,n_fc)"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 and fw,-1,1)",
+        "(a==10)*(role==0)*(slowF or reserve)*(1-fw)"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "purpose": "Use the first available wood source. When both are ready, let the forager supply the miner and retain warrior wood.",
+      "reward": "where(role==0 and fw,where(a==10,-1,0.6*(n_mwQty==1)),0.6*(a==10)*(n_mwQty==1))",
+      "success": "n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a==6)+(a==8)",
+        "(a==7)*reqW*(1-fw)"
+      ],
+      "gate": "not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and (role==0 or (role==1 and fw and reqW))",
+      "name": "replace_wood",
+      "purpose": "Replenish the warrior after supplying the miner, including reserve openings and delayed foragers.",
+      "reward": "0.7*n_wood-0.2*fw*(1-n_wood)",
+      "success": "n_wood==1"
+    },
+    {
+      "features": [
+        "(a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1)",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "(a==0)*near",
+        "(a>=1 and a<=4)*near"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_position",
+      "purpose": "Travel to the intersection of both station neighborhoods during production and hold position for delivery.",
+      "reward": "0.24*(dt-n_dt)+0.4*(n_near-near)",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "(a==7)-(a==6)",
+        "(a==7)*(mi or faceM)"
+      ],
+      "gate": "role==0 and not iron and (mi or (pick and (t>=7 or dm<=2))) and (wood or (fc and not fw) or (reqW and fw))",
+      "name": "iron_request_window",
+      "purpose": "Arrange iron transfer by mining time without canceling an outstanding wood delivery prematurely.",
+      "reward": "0.5*(not mi and n_mi and n_reqI)+0.6*n_iron-0.2*(mi and not reqI)",
+      "success": "n_iron and not iron"
+    },
+    {
+      "features": [
+        "((a==2)*(bx>=0)-(a==1)*(bx<=0))*sign(mx)+((a==4)*(by>=0)-(a==3)*(by<=0))*sign(my)",
+        "(a==1)*(bx>0)+(a==2)*(bx<0)+(a==3)*(by>0)+(a==4)*(by<0)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Use wood-request waiting ticks to approach iron inside bench range, saving scarce post-upgrade moves under slowM.",
+      "reward": "0.3*(dm-n_dm)-0.8*(1-n_bench)",
+      "success": "n_mw and n_bench and n_dm<i_dm"
+    }
+  ],
+  "prediction": "I predict at least 520 greedy swords per 1024 fresh layouts of comparable difficulty after round 1. Premature miner departures from bench range could offset coordination gains, especially with slowM.",
+  "priority": [],
+  "route": []
+}

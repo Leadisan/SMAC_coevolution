@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy delivered iron 880 times but forged 386 swords. Trace 830 converted parallel travel into a win, while 116 stalled with materials and 581 repeatedly hit a wall. All 139 overlapping donations failed. Earlier supply arbitration and bench retention should open more time for purposeful travel and timed requests. Preserve both supply routes, especially with a delayed forager. The main risk is undoing useful detours or replacing a request before its supplier acts.",
+  "invent": [
+    {
+      "features": [
+        "(a==1)*(1-wleft)*where(cut or reserve,min(tx,ux)<-1,lx<0)+(a==2)*(1-wright)*where(cut or reserve,max(tx,ux)>1,lx>0)+(a==3)*(1-wup)*where(cut or reserve,min(ty,uy)<-1,ly<0)+(a==4)*(1-wdown)*where(cut or reserve,max(ty,uy)>1,ly>0)",
+        "(not cut and not reserve)*((a==1)*(lx<0)*(max(tx,ux)>1)+(a==2)*(lx>0)*(min(tx,ux)<-1)+(a==3)*(ly<0)*(max(ty,uy)>1)+(a==4)*(ly>0)*(min(ty,uy)<-1))",
+        "(a==5)*faceL*(not cut)*(not reserve or not wood)",
+        "(a==0)+(a==6)*(fc and not fw)"
+      ],
+      "gate": "role==0 and not win and ((not reserve and not cut) or not near)",
+      "name": "warrior_clear_route",
+      "purpose": "Prefer unobstructed progress toward the required tree, then both stations. Spend a reserve without committing to another harvest.",
+      "reward": "-0.12*(a!=10 and not n_win and (not n_near or (not reserve and not n_cut)))",
+      "success": "where(cut or reserve,n_near,n_cut)"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*where(role==0,where(cut or reserve,(wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1),wup*ly<0 or wdown*ly>0),where(role==1,fup*fy<0 or fdown*fy>0,mup*my<0 or mdown*my>0))",
+        "(a==3 or a==4)*where(role==0,where(cut or reserve,(wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1),wleft*lx<0 or wright*lx>0),where(role==1,fleft*fx<0 or fright*fx>0,mleft*mx<0 or mright*mx>0))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==0 and not win and ((not reserve and not cut and not faceL) or ((reserve or cut) and not near)) and (wleft or wright or wup or wdown)) or (role==1 and fReady and not fc and not faceF and (fleft or fright or fup or fdown)) or (role==2 and pick and mMove and not mi and not iron and not faceM and (mleft or mright or mup or mdown))",
+      "name": "wall_bypass",
+      "purpose": "Learn perpendicular escape when a wall blocks the desired axis, including during scarce miner movement ticks.",
+      "reward": "-0.35*(a>=1 and a<=4 and where(role==0,tx==n_tx and ty==n_ty and not n_faceL,where(role==1,fx==n_fx and fy==n_fy and not n_faceF,mx==n_mx and my==n_my and not n_faceM)))",
+      "success": "a>=1 and a<=4 and where(role==0,tx!=n_tx or ty!=n_ty,where(role==1,fx!=n_fx or fy!=n_fy,mx!=n_mx or my!=n_my))"
+    },
+    {
+      "features": [
+        "(a==7)*(t>=6)*(pick or mi)*(not iron)*(wood or (fc and not fw) or (reqW and fw))",
+        "(a==7)*reqW*(not wood and not fc and not fw)",
+        "(a==6)*(not wood)*(cut or reserve)*(mw or pick)*(fw or (fReady and faceF and not fc))*(not reqI or mi)",
+        "(a==6)*(wood or (fc and not fw) or (not mw and not pick and not fw))",
+        "(a==7)*reqW*fw*(mw or pick)+(a==6)*reqI*mi*(not wood and (fw or not fc))"
+      ],
+      "gate": "role==0 and not win and (not wood or not iron)",
+      "name": "delivery_window",
+      "purpose": "Use the ten-tick request lifetime to cover late mining, preserve pending wood deliveries and exploit simultaneous replacement.",
+      "reward": "0.35*(not iron and n_iron)+0.3*(reqW and fw and not n_fw and n_wood and not wood and a!=5)-0.25*(a==7 and reqW and not wood and not fw and not fc and not mi)-0.2*(a==6 and (wood or (fc and not fw)))",
+      "success": "(not iron and n_iron) or (reqW and fw and not n_fw and n_wood and not wood and a!=5)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1)*(abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))<dm)*(mx==(a==2)-(a==1) or my==(a==4)-(a==3))",
+        "(a==0)*faceM",
+        "(a>=1 and a<=4)*(dm==1)*(mx==(a==2)-(a==1))*(my==(a==4)-(a==3))*(not faceM)",
+        "(a==0)*slowM*(wood or fw)*(mx==0 or my==0)"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "miner_launch",
+      "purpose": "Use time before wood arrives to align with iron while retaining upgrade access, reducing exposure to movement cooldowns.",
+      "reward": "n_mw*n_bench*(0.16*(n_mx==0 or n_my==0)+0.24*n_faceM)",
+      "success": "n_mw and n_bench and (n_faceM or n_dm<dm)"
+    }
+  ],
+  "prediction": "After round 3, at least 65% of iron deliveries will become swords within 18 ticks across 1024 fresh greedy baseline layouts, compared with 386/880 at warm start.",
+  "revise": [
+    {
+      "gate": "(role==0 and not win and (not near or (not reserve and not cut))) or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and mMove)",
+      "name": "escape_stalls",
+      "reward": "-(a==prev and a>=1 and a<=4 and where(role==0,tx==n_tx and ty==n_ty and not n_faceL,where(role==1,fx==n_fx and fy==n_fy and not n_faceF,mx==n_mx and my==n_my and not n_faceM)))-0.16*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))*where(role==0,not n_near and not n_faceL,where(role==1,not n_faceF,pick and not n_faceM))"
+    }
+  ]
+}

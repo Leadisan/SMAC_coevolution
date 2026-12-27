@@ -1,0 +1,98 @@
+{
+ "diagnosis": "Wins fell from 6 to 5 to 2 per 16 games. Latest joint attacks occurred in 15 games, yet far starts went 0/8. Both illustrated wins killed an enemy at tick 13 before losing the lead at 14. The far examples lost the lead at 13 and secured their first kills at 19–20. Preserve rear convergence and coordinated finishing. The opportunity is to engage farther west, retain the fifth attacker longer and transfer pressure to healthier allies. Excessive withdrawal risks sacrificing damage.",
+ "prediction": "For round 3 on 16 fresh balanced layouts, I forecast 4 wins, including one far win, with considerable uncertainty. I expect fewer than six leads dead by tick 12 and at least three battles where the first enemy dies before the first ally. Improved survival without additional wins would weaken the case for withdrawal.",
+ "invent": [
+  {
+   "name": "rally_turn",
+   "purpose": "Learn when to end the opening retreat, resist an immediate eastward reversal and resume fire as support arrives.",
+   "gate": "lead and t<7 and weak>1 and (friends==0 or 3*ax< -1) and (foes==0 or ex>0)",
+   "features": [
+    "(a==4)*(shoot==0)",
+    "(a==4)*(prev==5)",
+    "(a==5)*(prev==5)",
+    "(a==1)*(shoot==0 and friends>0)",
+    "atk*(prev==5)",
+    "dy*sign(ay)*(abs(ay)>abs(ax))"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "covered_withdrawal",
+   "purpose": "Allow either unit type to relinquish an exposed position when badly hurt, with allies behind it and no immediate finishing opportunity. Learn whether continued retreat costs too much attack time.",
+   "gate": "friends>=2 and foes>0 and shield==0 and 4*hp<3 and 2*weak>1 and ax*ex+ay*ey<0",
+   "features": [
+    "(dx*ax+dy*ay>0)*(dx*ex+dy*ey<0)",
+    "-3*(dx*ex+dy*ey)",
+    "atk*(prev>=6)",
+    "atk*(prev<6)",
+    "(a==prev)*(prev>=2 and prev<=5)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "target_tradeoff",
+   "purpose": "Learn how much additional travel is justified to finish a wounded opponent, with separate sensitivity to reachable enemy Stalkers and target switching.",
+   "gate": "shoot>1 and weak<2",
+   "features": [
+    "atk*min(1,2*(th+ts-weak))",
+    "atk*min(1,3*(td-close))",
+    "atk*(th+ts==weak)*min(1,3*(td-close))",
+    "atk*ranged*(2*(th+ts-weak)<1)",
+    "atk*(a!=prev)*(prev>=6)*(th+ts==weak)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "western_lure",
+   "scale": "1"
+  },
+  {
+   "name": "rear_advance",
+   "scale": "1"
+  },
+  {
+   "name": "intercept",
+   "scale": "1"
+  },
+  {
+   "name": "shared_reach",
+   "scale": "where(weak<=1,0,1)"
+  },
+  {
+   "name": "finish_together",
+   "scale": "1"
+  },
+  {
+   "name": "stalker_relief",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and t==0 and stalker and shoot>0",
+   "score": "atk*(2-td)"
+  },
+  {
+   "when": "lead and t<6 and foes>0 and ex>0 and weak>1 and (friends==0 or 2*ax< -1) and (t>0 or zealot or shoot==0)",
+   "score": "where(dx<0,2,-1-atk-dx)"
+  },
+  {
+   "when": "lead==0 and t<9 and foes==0 and shoot==0",
+   "score": "dx"
+  },
+  {
+   "when": "foes>0 and shoot==0 and (lead==0 or t>=6 or ex<=0 or (friends>0 and 2*ax>=-1))",
+   "score": "2*(dx*ex+dy*ey)"
+  },
+  {
+   "when": "shoot>0 and (lead==0 or t>=6 or ex<=0 or weak<=1 or (friends>0 and 2*ax>=-1))",
+   "score": "atk*where(weak==2,1-tx,where(th+ts==weak,1,-min(1,2*(th+ts-weak))))"
+  },
+  {
+   "when": "stalker and friends>=2 and shoot>0 and prev>=6 and 2*shield<1 and 2*dist<1 and weak>1 and ax*ex+ay*ey<0",
+   "score": "2*(dx*ax+dy*ay)-3*(dx*ex+dy*ey)-atk"
+  }
+ ]
+}

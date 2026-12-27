@@ -1,0 +1,77 @@
+{
+ "diagnosis": "Baseline 6/16. Both lead types won 3/4 near and 0/4 far. Far teams achieved seven links and six joint attacks but still lost every battle. Both far traces lost the lead at tick 13 before killing an enemy at 20. A near winner lost its lead at 11, so survival alone is a poor objective. Preserve concentrated fire while drawing the first pair west, accelerating reinforcement and opening opportunities for damaged Stalkers to disengage. Excessive retreat risks losing volleys and exposing the rear.",
+ "prediction": "Round 1 forecast on 16 fresh, equally stratified layouts is 7 wins, comprising 1/8 far and 6/8 near. I expect the largest opportunity in far Zealot openings. Earlier links without improved battle wins would weaken the case for the opening changes. Confidence is low given zero-initialized skills and limited training.",
+ "invent": [
+  {
+   "name": "western_lure",
+   "purpose": "Draw the incoming pair toward reinforcements. Let a Stalker open with a shot and a Zealot delay its initial charge.",
+   "gate": "lead and t<7 and foes>0 and ex>0 and weak>1 and (friends==0 or 2*ax< -1)",
+   "features": [
+    "-dx",
+    "dy*sign(ay)*(4*abs(ay)>1)",
+    "atk*(prev<6)",
+    "-dx*(prev>=6)"
+   ],
+   "reward": "where((t==0 and zealot) or (t==1 and stalker and prev>=6),-dx,0)"
+  },
+  {
+   "name": "rear_advance",
+   "purpose": "Reduce wasted opening moves while allowing vertically displaced reinforcements to converge.",
+   "gate": "lead==0 and t<9 and foes==0 and shoot==0",
+   "features": [
+    "dx",
+    "dy*sign(ay)*(4*abs(ay)>1)",
+    "a==1"
+   ],
+   "reward": "where(t==0 and dx<0,-1,0)"
+  },
+  {
+   "name": "intercept",
+   "purpose": "Bring units without legal shots into effective range while learning when vertical correction or cohesion helps.",
+   "gate": "foes>0 and shoot==0 and (lead==0 or t>=7 or ex<=0 or (friends>0 and 2*ax>=-1))",
+   "features": [
+    "2*(dx*ex+dy*ey)",
+    "dy*sign(ey)*(abs(ey)>abs(ex))",
+    "dx*ax+dy*ay",
+    "a==1"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "shared_reach",
+   "purpose": "Learn which legal opponent nearby teammates can most readily attack, especially before a clear wounded target emerges.",
+   "gate": "shoot>1 and friends>0",
+   "features": [
+    "atk*(abs(ax)+abs(ay)-abs(tx-ax)-abs(ty-ay))",
+    "atk*(td==close)",
+    "atk*ranged*(weak==2)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "finish_together",
+   "purpose": "Exploit shared visible damage as a coordination signal and retain an existing target when it remains competitive.",
+   "gate": "shoot>0 and weak<2",
+   "features": [
+    "atk*(th+ts==weak)",
+    "atk*(th+ts==weak)*(weak<=1)",
+    "atk*(a==prev)*(5*(th+ts-weak)<=1)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "stalker_relief",
+   "purpose": "Let either damaged Stalker step away from pressure after attacking, using visible allies for cover and preserving immediate finishing opportunities.",
+   "gate": "stalker and friends>0 and foes>0 and prev>=6 and 2*shield<1 and 2*dist<1 and 2*weak>1",
+   "features": [
+    "-3*(dx*ex+dy*ey)",
+    "2*(dx*ax+dy*ay)",
+    "dx*sign(ax-ex)+dy*sign(ay-ey)",
+    "atk"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [],
+ "priority": []
+}

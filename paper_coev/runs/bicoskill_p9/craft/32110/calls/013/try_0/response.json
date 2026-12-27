@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Wins rose from 495 to 702, yet simultaneous wood deliveries rose to 162, all losses. Solo warrior donations enabled 553 wins. Forge return saved 82 versus four lost, but blocked approaches still waste ticks. Coordinate stocked suppliers while preserving successful deliveries and return navigation.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1,-1)*(1-2*(a==giveM))",
+        "fw*(a==askI)",
+        "fw*near*(a==wait)"
+      ],
+      "gate": "role==0 and reqM and wQty==1 and not mw and not pick",
+      "name": "exclusive_supply",
+      "purpose": "Let the stocked forager supply the miner while preserving fast solo warrior donations.",
+      "reward": "where(n_mwQty>1,-1,where(n_mwQty==1,1,-0.1))",
+      "success": "n_mwQty==1 and (n_wood or n_fw or not n_fc)"
+    },
+    {
+      "features": [
+        "(tx==ux)*(a==left or a==right)*(1-2*abs(tx))+(ty==uy)*(a==up or a==down)*(1-2*abs(ty))",
+        "(tx==ux)*((a==left)*(1-wleft)+(a==right)*(1-wright))+(ty==uy)*((a==up)*(1-wup)+(a==down)*(1-wdown))",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and ((tx==ux and abs(tx)<=1) or (ty==uy and abs(ty)<=1))",
+      "name": "forge_access",
+      "purpose": "Approach the stationary pair from an open side when direct movement leads into a station.",
+      "reward": "0.6*((tx==0 and ux==0) or (ty==0 and uy==0))-0.6*((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "n_near or (tx==0 and ux==0 and n_tx!=0) or (ty==0 and uy==0 and n_ty!=0)"
+    }
+  ],
+  "prediction": "On comparable layouts, expect fewer than 100 overlaps and more than 740 wins per 1024 episodes. Warriors should donate less often when both suppliers hold wood, but delayed foragers should still prompt early warrior donations. More sideways forge moves should reduce repeated collisions.",
+  "priority": [
+    {
+      "score": "0.85-1.7*(a==giveM)",
+      "when": "role==0 and reqM and fw and wQty==1 and not mw and not pick"
+    },
+    {
+      "score": "1.7*(a==do)-0.85",
+      "when": "(role==0 and not cut and not reserve and faceL) or (role==2 and pick and faceM and not mi and not iron)"
+    },
+    {
+      "score": "-0.85*((a==left)*where(role==0,wleft,mleft)+(a==right)*where(role==0,wright,mright)+(a==up)*where(role==0,wup,mup)+(a==down)*where(role==0,wdown,mdown))",
+      "when": "(role==0 and not near and (cut or reserve)) or (role==2 and pick and mMove and not faceM and not mi and not iron)"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

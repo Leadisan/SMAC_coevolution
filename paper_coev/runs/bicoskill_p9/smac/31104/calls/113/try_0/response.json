@@ -1,0 +1,49 @@
+{
+  "diagnosis": "All 25 teams linked and focused, yet zealot_far won 2/6. Its sampled loss had three attackers at tick 10 and lost the lead before a kill. Its win reached five attackers by tick 14. The finish_focus probe showed mixed effects.",
+  "invent": [
+    {
+      "features": [
+        "atk",
+        "atk * (1 - 2 * (abs(tx - ax) + abs(ty - ay)))",
+        "atk * (a == prev)",
+        "atk * (1 - 2 * ts)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2",
+      "name": "support_fire",
+      "purpose": "Let Stalkers learn which targets nearby allies can jointly attack.",
+      "reward": "0",
+      "success": "atk and abs(tx - ax) + abs(ty - ay) <= 0.35"
+    }
+  ],
+  "prediction": "Expect fewer early Zealot lead attacks but more zealot_far kills before lead loss. Stalkers should attack targets closer to allies more often. Extra retreat may delay first kills in zealot_near, and supporting melee may occasionally divert shots from wounded enemies.",
+  "priority": [
+    {
+      "score": "where(a == 5,0.85,-0.85)",
+      "when": "lead and zealot and t < 9 and (friends == 0 or ax < where(friends < 3,-0.2,-0.32))"
+    },
+    {
+      "score": "where(dy * ay > 0,0.85,where(dx > 0 or atk,-0.65,0))",
+      "when": "lead and zealot and t < 9 and friends > 0 and ax >= where(friends < 3,-0.2,-0.32) and abs(ay) > 0.3"
+    },
+    {
+      "score": "where(a == 4,0.85,-0.85)",
+      "when": "lead == 0 and t < 10 and foes == 0"
+    },
+    {
+      "score": "where(dx * ex + dy * ey >= max(abs(ex),abs(ey)),0.75,where(dx * ex + dy * ey > 0,0.25,-0.75))",
+      "when": "lead == 0 and t < 12 and foes > 0 and shoot == 0"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead and t < 9 and (friends == 0 or (zealot and ax < where(friends < 3,-0.2,-0.32)) or (stalker and t > 0 and ax < -0.4))",
+      "name": "lead_fallback"
+    }
+  ],
+  "route": [
+    {
+      "name": "lead_fallback",
+      "scale": "where(zealot,2,1)"
+    }
+  ]
+}

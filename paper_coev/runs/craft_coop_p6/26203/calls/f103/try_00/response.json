@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Round 1 greedy wins rose from 276 to 628. All 1024 miners upgraded, but 356 episodes ended after iron delivery without forging. Successful traces 612 and 950 demonstrate both supply routes. Trace 902 loses both woods to simultaneous gifts, 310 oscillates after delivery, and 664 stalls en route to iron. Round 2 may have reduced contention, but its outcomes are unmeasured. Reliable upgrades make uninterrupted travel and direct supply especially valuable. Reinforce the existing tie convention and preserve bench positioning. The main risk is suppressing necessary backtracking around walls.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*wood)*(2*(a==10)-1)",
+        "(a==8)*where(wood,1,-1)"
+      ],
+      "gate": "role==1 and fw and reqM and not mw and not pick",
+      "name": "direct_dispatch",
+      "purpose": "Transfer experience from uncontested donations to contested ones. The forager funds the pick directly when the warrior lacks wood and yields when the warrior can donate.",
+      "reward": "where(wood,-1*(a==10),where(a==10 and n_mwQty==1,0.55,-0.35))",
+      "success": "n_mwQty==1 and ((wood and a!=10) or (not wood and a==10))"
+    },
+    {
+      "features": [
+        "2*((a==1 and prev!=2 and not wleft and (min(tx,ux)<-1 or (tx==0 and ux==0))) or (a==2 and prev!=1 and not wright and (max(tx,ux)>1 or (tx==0 and ux==0))) or (a==3 and prev!=4 and not wup and (min(ty,uy)<-1 or (ty==0 and uy==0))) or (a==4 and prev!=3 and not wdown and (max(ty,uy)>1 or (ty==0 and uy==0))))-1",
+        "(a==1 and tx==-1 and ux==-1) or (a==2 and tx==1 and ux==1) or (a==3 and ty==-1 and uy==-1) or (a==4 and ty==1 and uy==1)",
+        "a==prev and a>=1 and a<=4",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_stride",
+      "purpose": "Combine station geometry, wall clearance and movement history to finish the forge approach while teammates work.",
+      "reward": "-0.14*(not n_near)-0.2*(a==0)",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "2*((a==1 and prev!=2 and not where(role==0,wleft,where(role==1,fleft,mleft)) and where(role==0,lx,where(role==1,fx,mx))<0) or (a==2 and prev!=1 and not where(role==0,wright,where(role==1,fright,mright)) and where(role==0,lx,where(role==1,fx,mx))>0) or (a==3 and prev!=4 and not where(role==0,wup,where(role==1,fup,mup)) and where(role==0,ly,where(role==1,fy,my))<0) or (a==4 and prev!=3 and not where(role==0,wdown,where(role==1,fdown,mdown)) and where(role==0,ly,where(role==1,fy,my))>0))-1",
+        "a==prev and a>=1 and a<=4",
+        "(a==1 and where(role==0,lx,where(role==1,fx,mx))==-1) or (a==2 and where(role==0,lx,where(role==1,fx,mx))==1) or (a==3 and where(role==0,ly,where(role==1,fy,my))==-1) or (a==4 and where(role==0,ly,where(role==1,fy,my))==1)"
+      ],
+      "gate": "not win and ((role==0 and not cut and not faceL and (not reserve or (not wood and not fw and fc))) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "harvest_stride",
+      "purpose": "Prefer unobstructed progress that continues around a wall instead of immediately reversing a detour. Apply the same rule to delayed foragers and movement-limited miners.",
+      "reward": "-0.12*(a==0)",
+      "success": "where(role==0,n_faceL,where(role==1,n_faceF,n_faceM))"
+    }
+  ],
+  "prediction": "After round 3, at least 730 of 1024 fresh greedy dev episodes will produce a sword within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (not iron or not wood)",
+      "name": "request_order",
+      "reward": "0.45*(not iron and n_iron)+0.35*(fw and not n_fw and (n_wQty>wQty or (a==10 and n_wood)) and (mw or pick or a==10))-0.45*(a==6 and (wood or (fc and not fw) or (not cut and not reserve and not mw and not pick)))-0.25*(a==7 and reqW and not wood and not fw and not fc)"
+    }
+  ]
+}

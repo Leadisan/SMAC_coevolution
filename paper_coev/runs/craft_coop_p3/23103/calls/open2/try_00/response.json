@@ -1,0 +1,39 @@
+{
+  "diagnosis": "In 682, asking for stone on the miner\u2019s harvest tick enabled delivery on tick 9 and crafting on tick 10. In 914 both suppliers stocked up while the warrior repeatedly moved up without requesting anything. In 422 the forager pressed right all ten ticks without harvesting. Execute the harvest-timed request and 409\u2019s simultaneous delivery and request switch immediately. Train anticipation of supplier readiness and precise final turns. Round 1 results are unavailable, so retain the existing skills.",
+  "invent": [
+    {
+      "features": [
+        "a==7 and not stone and not reqS and (ms or faceM)",
+        "a==6 and not wood and not reqW and (fw or faceF)",
+        "a==7 and faceM and not ms",
+        "a==6 and faceF and not fw",
+        "a==7 and reqW and fw",
+        "a==6 and reqS and ms",
+        "near and a>=1 and a<=4",
+        "near and a==prev and a>=1 and a<=4",
+        "a==5 and faceL and not wood"
+      ],
+      "gate": "role==0 and not win and t<=7 and dt<=8-t and ((not stone and not reqS and (ms or faceM) and (not reqW or wood or fw)) or (not wood and not reqW and (fw or faceF) and (not reqS or stone or ms)))",
+      "name": "request_on_harvest",
+      "purpose": "Use a supplier\u2019s facing state to queue a request during harvesting, preserve pending deliveries and break repeated movement at the table.",
+      "reward": "0.55*((a==7 and not ms and n_ms and (not reqW or n_wood)) or (a==6 and not fw and n_fw and (not reqS or n_stone)))-0.35*(near and a>=1 and a<=4 and not n_faceL)",
+      "success": "(a==7 and not ms and n_ms and n_reqS and (not reqW or n_wood)) or (a==6 and not fw and n_fw and n_reqW and (not reqS or n_stone))"
+    },
+    {
+      "features": [
+        "a==5",
+        "a==prev and a>=1 and a<=4",
+        "(a==1 and where(role==1,fx,mx)<0) or (a==2 and where(role==1,fx,mx)>0) or (a==3 and where(role==1,fy,my)<0) or (a==4 and where(role==1,fy,my)>0)",
+        "((a==1 or a==2) and where(role==1,fx,mx)==0) or ((a==3 or a==4) and where(role==1,fy,my)==0)",
+        "where(role==1,df,dm)==1 and ((a==1 and where(role==1,fx,mx)==-1) or (a==2 and where(role==1,fx,mx)==1) or (a==3 and where(role==1,fy,my)==-1) or (a==4 and where(role==1,fy,my)==1))"
+      ],
+      "gate": "not win and t<=7 and ((role==1 and not fw and not wood and df<=2) or (role==2 and not ms and not stone and dm<=2))",
+      "name": "supplier_final_turn",
+      "purpose": "Learn when to stop repeating a movement, turn toward an adjacent resource and harvest immediately.",
+      "reward": "where(where(role==1,faceF,faceM),-0.65*(a!=5),-0.4*(where(role==1,df,dm)==1 and not where(role==1,n_faceF,n_faceM)))",
+      "success": "a==5 and where(role==1,n_fw,n_ms)"
+    }
+  ],
+  "prediction": "After round 2, at least 80 of 1024 fresh greedy episodes will craft a sword by tick 10, compared with 3 at baseline.",
+  "revise": []
+}

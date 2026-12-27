@@ -1,0 +1,101 @@
+{
+  "diagnosis": "Greedy wins rose 331\u2192603\u2192749. All 1024 miners upgraded, 1002 delivered iron and all 749 timely forge opportunities converted. Reliable harvesting now exposes competing suppliers. All 137 double sends lost, including 28 and 289. Warrior supply followed by replenishment won 584/644, while 747 shows early forager supply also works. Repeated blocked moves cost 241, 167 and 1008. Only 279 bench successes suggest room to prepare before cooldowns.",
+  "invent": [
+    {
+      "features": [
+        "((a==0)-(a==10))*(wood and not mw and not pick)",
+        "((a==10)-(a==8))*(not wood and not mw and not pick)",
+        "((a==8)-(a==0))*(mw or pick)"
+      ],
+      "gate": "role==1 and fw and ((reqM and not mw and not pick) or (reqW and not wood and (mw or pick)))",
+      "name": "protect_refill",
+      "purpose": "Teach the forager to defer on simultaneous availability, dispatch immediately when alone and complete the subsequent refill.",
+      "reward": "where(mw or pick,1-2*n_fw,-(n_mwQty>1 or (not wood and not n_mw)))",
+      "success": "n_mwQty==1 and not mw and not pick and (n_fw or n_wood or not cut)"
+    },
+    {
+      "features": [
+        "(a==prev)*((a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown)",
+        "(a==1 or a==2)*(wup or wdown)+(a==3 or a==4)*(wleft or wright)",
+        "(cut or reserve)*((tx==ux and abs(tx)==1)*(a==1 or a==2)+(ty==uy and abs(ty)==1)*(a==3 or a==4))",
+        "(cut or reserve)*(((a==2)-(a==1))*sign(tx+ux)*(ty==uy and abs(ty)==1)+((a==4)-(a==3))*sign(ty+uy)*(tx==ux and abs(tx)==1))",
+        "(not cut and reserve and a>=1 and a<=4 and ly==(a==4)-(a==3) and lx==(a==2)-(a==1))"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))",
+      "name": "warrior_detour",
+      "purpose": "Escape persistent obstructions and retain the correct approach lane alongside the stations.",
+      "reward": "-((a>=1 and a<=4) and n_ty==ty and n_tx==tx and not (not cut and not reserve and not faceL and n_faceL))",
+      "success": "(not cut and not reserve and not faceL and n_faceL) or ((cut or reserve) and not near and n_near)"
+    },
+    {
+      "features": [
+        "(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(a>=1 and a<=4) and by==(a==4)-(a==3) and bx==(a==2)-(a==1)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==0)*(dm==1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_edge",
+      "purpose": "Use wood transit time to gain iron distance without losing upgrade access, especially for slow miners.",
+      "reward": "-((a>=1 and a<=4) and n_by==by and n_bx==bx and not (not faceM and n_faceM))",
+      "success": "n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+    }
+  ],
+  "prediction": "Next greedy evaluation should exceed 820/1024 wins with fewer than 65 double sends. Delayed foragers could regress if withholding outlasts warrior supply or replacement requests expire before harvest.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==1 and fw and reqM and not mw and not pick and wood"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and wood and reqM and not mw and not pick and (fw or reserve)"
+    },
+    {
+      "score": "(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick and not wood"
+    },
+    {
+      "score": "(a==6)-(a==7)*(not mi)",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and (fw or not fc) and not (reqW and fw)"
+    },
+    {
+      "score": "(a==7)-(a==6)",
+      "when": "role==0 and not iron and (wood or (fc and not fw and not cut) or (reqW and fw and (mw or pick))) and (mi or (pick and (dm<=2 or t>=7)))"
+    },
+    {
+      "score": "-2*((a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown+(a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))) )",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "-(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve)"
+    },
+    {
+      "score": "-2*((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown+(a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+      "when": "role==2 and pick and not mi and not iron and mMove"
+    }
+  ],
+  "route": [
+    {
+      "name": "wood_assignment",
+      "scale": "where(role==1 and wood,2,1)"
+    },
+    {
+      "name": "home_timber",
+      "scale": "where(faceL,2,1)"
+    },
+    {
+      "name": "forge_access",
+      "scale": "where(not near and ((tx==0 and ux==0) or (ty==0 and uy==0)),2,1)"
+    },
+    {
+      "name": "iron_approach",
+      "scale": "where(slowM or mleft or mright or mup or mdown,2,1)"
+    },
+    {
+      "name": "forager_approach",
+      "scale": "1+slowF"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "diagnosis": "Greedy improved from 279 to 785 wins. Keep the delivery overlap demonstrated by 779 and 661. The clearest remaining failure is an aligned wall. Warriors in 356 and 968 repeatedly push into walls despite receiving both materials. Miners in 178 and 729 do the same. Existing distance rewards penalize the necessary sideways step for suppliers. Train that detour explicitly while preserving the working request and crafting policies.",
+  "invent": [
+    {
+      "features": [
+        "where(ty==0,2*((a==up and not wup) or (a==down and not wdown))-1,where(tx==0,2*((a==left and not wleft) or (a==right and not wright))-1,0))",
+        "(abs(ty)==1 and ((a==left and tx< -1 and not wleft) or (a==right and tx>1 and not wright))) or (abs(tx)==1 and ((a==up and ty< -1 and not wup) or (a==down and ty>1 and not wdown)))",
+        "(ty==0 and a==up and not wup) or (tx==0 and a==left and not wleft)"
+      ],
+      "gate": "role==0 and not win and not near and (min(abs(ty),abs(tx))==1 or (ty==0 and where(tx>0,wright,wleft)) or (tx==0 and where(ty>0,wdown,wup)))",
+      "name": "warrior_wall_detour",
+      "purpose": "Step sideways when a wall blocks the direct line to the table, then advance along the open parallel path. Reward escaping the obstruction and charge for returning to it.",
+      "reward": "0.9*((tx==0 or ty==0)-((n_ty==0 and where(n_tx>0,n_wright,n_wleft)) or (n_tx==0 and where(n_ty>0,n_wdown,n_wup))))",
+      "success": "(tx==0 or ty==0) and n_tx!=0 and n_ty!=0"
+    },
+    {
+      "features": [
+        "where(my==0,2*((a==up and not mup) or (a==down and not mdown))-1,where(mx==0,2*((a==left and not mleft) or (a==right and not mright))-1,0))",
+        "(abs(my)==1 and ((a==left and mx<0 and not mleft) or (a==right and mx>0 and not mright))) or (abs(mx)==1 and ((a==up and my<0 and not mup) or (a==down and my>0 and not mdown)))",
+        "(my==0 and a==up and not mup) or (mx==0 and a==left and not mleft)"
+      ],
+      "gate": "role==2 and not win and not stone and not ms and dm>1 and (min(abs(my),abs(mx))==1 or (my==0 and where(mx>0,mright,mleft)) or (mx==0 and where(my>0,mdown,mup)))",
+      "name": "miner_wall_detour",
+      "purpose": "Allow a temporary increase in stone distance to get around a wall, then favor the open direction along the longer axis.",
+      "reward": "0.95*((mx==0 or my==0)-((n_my==0 and where(n_mx>0,n_mright,n_mleft)) or (n_mx==0 and where(n_my>0,n_mdown,n_mup))))",
+      "success": "(mx==0 or my==0) and n_mx!=0 and n_my!=0 and n_dm>dm"
+    },
+    {
+      "features": [
+        "where(fy==0,2*((a==up and not fup) or (a==down and not fdown))-1,where(fx==0,2*((a==left and not fleft) or (a==right and not fright))-1,0))",
+        "(abs(fy)==1 and ((a==left and fx<0 and not fleft) or (a==right and fx>0 and not fright))) or (abs(fx)==1 and ((a==up and fy<0 and not fup) or (a==down and fy>0 and not fdown)))",
+        "(fy==0 and a==up and not fup) or (fx==0 and a==left and not fleft)"
+      ],
+      "gate": "role==1 and not win and not wood and not fw and df>1 and (min(abs(fy),abs(fx))==1 or (fy==0 and where(fx>0,fright,fleft)) or (fx==0 and where(fy>0,fdown,fup)))",
+      "name": "forager_wall_detour",
+      "purpose": "Transfer the same obstacle recovery to wood collection, which still has the lower supplier harvest rate.",
+      "reward": "0.95*((fx==0 or fy==0)-((n_fy==0 and where(n_fx>0,n_fright,n_fleft)) or (n_fx==0 and where(n_fy>0,n_fdown,n_fup))))",
+      "success": "(fx==0 or fy==0) and n_fx!=0 and n_fy!=0 and n_df>df"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play on fresh layouts will exceed 830 wins per 1024 episodes, with fewer than 45 failures despite holding both materials by tick nine.",
+  "revise": []
+}

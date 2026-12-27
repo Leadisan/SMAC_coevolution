@@ -1,0 +1,116 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy delivered iron 856 times but stranded 525 deliveries. All 331 teams ready at both stations in time forged. Traces 73 and 870 show persistent movement loops, while 43 and 105 complete the relay. Every double supply failed in both probes. I expect improved approaches to expose more supply ties and opportunities to request iron during wood receipt. Preserve warrior precedence on ties and exploit the miner's waiting time before cooldowns.",
+  "invent": [
+    {
+      "features": [
+        "dt==1 and ((a==1 and min(tx,ux)==-2) or (a==2 and max(tx,ux)==2) or (a==3 and min(ty,uy)==-2) or (a==4 and max(ty,uy)==2))",
+        "((a==1 or a==2) and tx==ux and tx==(a==2)-(a==1)) or ((a==3 or a==4) and ty==uy and ty==(a==4)-(a==3))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "near and a==0 and ((reqW and not wood) or (reqI and not iron))",
+        "reserve and not cut and faceL and a==5 and not wood"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_entry",
+      "purpose": "Enter the usable side of the station pair, avoid crossing into their blocked line and hold position during trades.",
+      "reward": "-((near and not n_near) or (a>=1 and a<=4 and tx==n_tx and ty==n_ty and not n_faceL))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and (a==2)-(a==1)==where(role==0,lx,where(role==1,fx,mx))",
+        "(a==3 or a==4) and (a==4)-(a==3)==where(role==0,ly,where(role==1,fy,my))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==1 or a==2) and where(role==0,wup or wdown,where(role==1,fup or fdown,mup or mdown))",
+        "(a==3 or a==4) and where(role==0,wleft or wright,where(role==1,fleft or fright,mleft or mright))"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)",
+      "name": "harvest_alignment",
+      "purpose": "Approach resources along a straight final segment, saving a facing turn, and escape repeated blocked moves.",
+      "reward": "-(a>=1 and a<=4 and where(role==0,dl==n_dl and (faceL or not n_faceL),where(role==1,df==n_df and (faceF or not n_faceF),dm==n_dm and (faceM or not n_faceM))))",
+      "success": "where(role==0,n_faceL and not faceL,where(role==1,n_faceF and not faceF,n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and bx<=0) or (a==2 and mx>0 and bx>=0) or (a==3 and my<0 and by<=0) or (a==4 and my>0 and by>=0)",
+        "((a==1 or a==2) and bx==0 and by*my>0) or ((a==3 or a==4) and by==0 and bx*mx>0)",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "slowM and dm>1 and a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_corner",
+      "purpose": "Move around the bench toward iron while awaiting wood, preserving immediate upgrade eligibility and saving scarce slow-miner moves.",
+      "reward": "-(a>=1 and a<=4 and dm==n_dm and (faceM or not n_faceM))",
+      "success": "n_bench and (n_dm<dm or (not faceM and n_faceM))"
+    },
+    {
+      "features": [
+        "where(role==0,a==7,a==8)",
+        "role==0 and a==7 and (mi or faceM)",
+        "role==0 and a==7 and near"
+      ],
+      "gate": "(role==0 or role==1) and (mw or pick) and reqW and fw and not wood and not iron and (mi or faceM or t>=6)",
+      "name": "receipt_handover",
+      "purpose": "Use the transfer-before-request ordering to replenish warrior wood and open the iron request simultaneously.",
+      "reward": "where(n_wood and n_reqI,1,-(not n_wood and n_reqI))",
+      "success": "n_wood and not n_fw and n_reqI"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 450 native swords in the next 1024 greedy dev plays. Regression is plausible if stronger movement preferences cause repeated reversals around obstacles or premature iron requests interrupt replenishment.",
+  "priority": [
+    {
+      "score": "where(role==0,a==10,where(reqW,a==8,a==0)-(a==10))",
+      "when": "reqM and not mw and not pick and wood and fw and (role==0 or role==1)"
+    },
+    {
+      "score": "(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not wood and not mw and not pick"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and not reqW"
+    },
+    {
+      "score": "(a==7)-(a==6)",
+      "when": "role==0 and not iron and (wood or (not cut and not reserve) or (reqW and fw)) and (mi or (pick and (faceM or t>=6)))"
+    },
+    {
+      "score": "-(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not (wood and iron)"
+    },
+    {
+      "score": "a==11",
+      "when": "role==2 and bench and mw and not pick"
+    }
+  ],
+  "route": [
+    {
+      "name": "home_timber",
+      "scale": "where(mw or pick,2,1)"
+    },
+    {
+      "name": "forge_access",
+      "scale": "where(near and wood and iron,0,where(not near and (dt<=2 or t>=12),2,1))"
+    },
+    {
+      "name": "wood_assignment",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(a==7 and reqW and fw and not wood and (mw or pick) and (mi or faceM or t>=6),0,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(a==11 or (a==6 and not reqM),2,1)"
+    },
+    {
+      "name": "iron_approach",
+      "scale": "where(slowM and mMove,2,1)"
+    },
+    {
+      "name": "forager_approach",
+      "scale": "where(slowF,2,1)"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "diagnosis": "Round 2 won 4/16. Near Stalkers retained 3/4 wins. Far Stalker joint attacks rose from 0/4 to 2/4 across evaluations without a win. Both illustrated near Zealots charged east and died at tick 13 despite early joint attacks. The opportunity is to bring melee damage into the first exchange sooner while preserving supported fire and coordinated finishes. Excessive withdrawal risks losing that exchange too.",
+  "invent": [
+    {
+      "features": [
+        "where(abs(ex)>=abs(ey),dy*sign(ex),-dx*sign(ey))*sign(ax*ey-ay*ex)",
+        "where(abs(ex)>=abs(ey),abs(dy),abs(dx))*(abs(ax*ey-ay*ex)<0.08)",
+        "(a==prev)*(abs(ax*ey-ay*ex)<0.08)",
+        "(dx*ex+dy*ey)*(abs(ax*ey-ay*ex)>=0.08)",
+        "where(abs(ex)>=abs(ey),dy*sign(y-0.5),dx*sign(x-0.5))*(abs(ax*ey-ay*ex)<0.025)"
+      ],
+      "gate": "zealot and shoot==0 and foes>0 and friends>0 and dist<0.85 and ax*ex+ay*ey>0 and (lead==0 or t>=6)",
+      "name": "FlankEntry",
+      "purpose": "Let a blocked approaching Zealot choose the side of the enemy approach opposite the allied crowd, then resume closing. Excessive sidestepping can delay contact.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(where(ranged,80*(th+ts),100*th+50*ts)<=where(stalker,13+5*ranged,16))",
+        "atk*(where(ranged,80*(th+ts),100*th+50*ts)<=32)",
+        "atk*(1-where(ranged,0.8*(th+ts),th+0.5*ts))",
+        "stalker*ranged*(th+ts<=weak+0.18)",
+        "atk*(ts==0)*(th<0.45)*(a!=prev)"
+      ],
+      "gate": "shoot>=2",
+      "name": "VolleyChoice",
+      "purpose": "Learn approximate finishing costs from type-specific health and shield pools. Give Stalkers an opportunity to exploit their armored-target damage when competing targets are similarly vulnerable.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "where(abs(ex)>=abs(ey),-dy*sign(ay),-dx*sign(ax))*(close<0.48)",
+        "where(abs(ex)>=abs(ey),abs(dy),abs(dx))*(abs(ax*ey-ay*ex)<0.08)*(close<0.48)",
+        "(-dx*ex-dy*ey)*(close>0.5)",
+        "atk*(close>0.5)",
+        "atk*(a==prev)*(close<0.35)*(shield<0.25)"
+      ],
+      "gate": "stalker and prev>=6 and shoot>0 and friends>=2 and ax*ex+ay*ey<0 and weak>0.55",
+      "name": "ClearFiringLane",
+      "purpose": "Let a Stalker that just attacked make room for approaching melee allies while retaining firing range. Learn when lateral movement costs too much damage.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "With both parts applied, I predict 5\u20137 wins on a fresh balanced 16-game round 3 evaluation, including at least one far win and at least two near Stalker wins. I expect fewer isolated eastward Zealot openings. The largest uncertainty is whether earlier convergence produces a first kill before an allied loss.",
+  "priority": [
+    {
+      "score": "where(a==5,1.25,where(a==4 or atk,-1.25,-0.35))+0.45*dy*sign(ay)",
+      "when": "lead and zealot and t<7 and x>0.32 and (t<2 or friends==0 or ax< -0.26)"
+    },
+    {
+      "score": "0.95*(a==5)-0.85*(a==4)-0.4*atk+0.35*dy*sign(ay)",
+      "when": "lead and stalker and t>0 and t<6 and x>0.33 and (friends==0 or ax< -0.45)"
+    },
+    {
+      "score": "1.15*dx+0.5*dy*sign(0.5-y)*(abs(y-0.5)>0.1)-0.5*(a==1)",
+      "when": "lead==0 and t<11 and foes==0 and x<0.4"
+    },
+    {
+      "score": "0.9*dy*sign(ay)-0.35*(a==4)",
+      "when": "lead and t<8 and friends>0 and abs(ay)>0.36 and shoot==0 and (x<=0.32 or ax>= -0.26) and t>=2"
+    },
+    {
+      "score": "0.65*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))+0.35*(dx*sign(ex)+dy*sign(ey))-0.3*(a==1)",
+      "when": "foes>0 and shoot==0 and friends>=1 and hp+shield>=0.9 and (lead==0 or t>=7 or (t>=2 and ax>= -0.26 and abs(ay)<=0.36))"
+    },
+    {
+      "score": "0.35*atk",
+      "when": "shoot>0 and friends>=2 and t<25 and (hp+shield>=1.15 or weak<0.55) and (lead==0 or t>=7 or (t>=2 and ax>= -0.26))"
+    },
+    {
+      "score": "atk*(0.5-min(1.5,2.5*(th+ts-weak))-0.45*tx+0.2*(td<=close+0.1)+0.15*ranged*(th+ts<=weak+0.12))",
+      "when": "shoot>=2 and (lead==0 or t>=7 or (t>=2 and friends>=1 and ax>= -0.26))"
+    },
+    {
+      "score": "0.9*where(abs(ax-ex)>=abs(ay-ey),dx*sign(ax-ex),dy*sign(ay-ey))-0.35*atk",
+      "when": "stalker and friends>=2 and foes>0 and shield<0.2 and hp<0.8 and dist<0.6 and prev>=6 and weak>0.65 and ax*ex+ay*ey<0"
+    }
+  ],
+  "route": [
+    {
+      "name": "OpeningWithdrawal",
+      "scale": "1"
+    },
+    {
+      "name": "RearAdvance",
+      "scale": "1"
+    },
+    {
+      "name": "CloseToContact",
+      "scale": "where(lead and zealot and t<6 and x>0.32 and (t<2 or ax< -0.26),0,1)"
+    },
+    {
+      "name": "SupportedFire",
+      "scale": "where(lead and zealot and t<5 and x>0.32 and (t<2 or ax< -0.26),0.25,1)"
+    },
+    {
+      "name": "SharedFinish",
+      "scale": "1"
+    },
+    {
+      "name": "StalkerRelief",
+      "scale": "1"
+    },
+    {
+      "name": "RallyTurn",
+      "scale": "where(zealot and t<2,0.25,1)"
+    },
+    {
+      "name": "MeleeAccess",
+      "scale": "where(lead and t<6 and x>0.32 and (t<2 or ax< -0.26),0,1)"
+    },
+    {
+      "name": "CommonReach",
+      "scale": "1"
+    },
+    {
+      "name": "FrontRotation",
+      "scale": "1"
+    }
+  ]
+}

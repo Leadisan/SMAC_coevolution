@@ -1,0 +1,111 @@
+{
+  "diagnosis": "Greedy upgrades in 1019/1024 episodes, but 508 stop before mining and 315 more after delivery. Trace 829 oscillates after upgrade. In 861 the equipped warrior waits away from the forge. All 151 timely assemblies win. Reliable upgrades open time for miner positioning, while successful trades make warrior navigation and request timing valuable. Both wood routes work, but all 110 overlapping transfers fail. No earlier skills exist to retire.",
+  "invent": [
+    {
+      "features": [
+        "sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))",
+        "(a==1 and bx>0) or (a==2 and bx<0) or (a==3 and by>0) or (a==4 and by<0)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not (mw or pick or faceM)",
+      "name": "bench_position",
+      "purpose": "Move toward ore during the supply wait without losing upgrade access.",
+      "reward": "where(n_bench,2e-1*(dm-n_dm+n_faceM-faceM),-1)",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))",
+        "(a==1 and (mleft or (bx==-1 and by==0))) or (a==2 and (mright or (bx==1 and by==0))) or (a==3 and (mup or (by==-1 and bx==0))) or (a==4 and (mdown or (by==1 and bx==0)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(dm==1 and not faceM)*(mx*((a==2)-(a==1))+my*((a==4)-(a==3)))",
+        "(a==5)-mMove*(a==0)"
+      ],
+      "gate": "role==2 and pick and not (mi or iron or win)",
+      "name": "ore_approach",
+      "purpose": "Convert upgrades into timely mining, including turns and cooldown opportunities.",
+      "reward": "where(n_mi,1,3e-1*(dm-n_dm+n_faceM-faceM)-2e-1*(mMove and dm==n_dm and faceM==n_faceM))",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "sign(lx)*((a==2)-(a==1))+sign(ly)*((a==4)-(a==3))",
+        "(dl==1 and not faceL)*(lx*((a==2)-(a==1))+ly*((a==4)-(a==3)))",
+        "(a==5)-faceL*(a>=1 and a<=4)"
+      ],
+      "gate": "role==0 and not cut and not win and (not reserve or (not wood and fc and not fw) or (slowF and not wood and dl<=2))",
+      "name": "warrior_timber",
+      "purpose": "Secure the indispensable second wood and recover stranded reserve layouts.",
+      "reward": "where(n_cut,1,2e-1*(dl-n_dl+n_faceL-faceL))",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "sign(fx)*((a==2)-(a==1))+sign(fy)*((a==4)-(a==3))",
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==5)-(a==0)"
+      ],
+      "gate": "role==1 and fReady and not fc and not win",
+      "name": "forager_access",
+      "purpose": "Escape wall stalls and supply either recipient promptly after release.",
+      "reward": "where(n_fc,1,2e-1*(df-n_df+n_faceF-faceF)-2e-1*(df==n_df and faceF==n_faceF))",
+      "success": "n_fc and not fc"
+    },
+    {
+      "features": [
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(a==1 and ((tx==-1 and ty==0) or (ux==-1 and uy==0))) or (a==2 and ((tx==1 and ty==0) or (ux==1 and uy==0))) or (a==3 and ((ty==-1 and tx==0) or (uy==-1 and ux==0))) or (a==4 and ((ty==1 and tx==0) or (uy==1 and ux==0)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win",
+      "name": "warrior_obstacles",
+      "purpose": "Recognize blocked approaches and avoid repeated reversals across both warrior destinations.",
+      "reward": "-4e-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and (cut or faceL or not n_faceL))",
+      "success": "a>=1 and a<=4 and (n_tx!=tx or n_ty!=ty)"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1))",
+        "(tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4))",
+        "near*(a>=1 and a<=4)",
+        "(a==9)-(not near and a==0)"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc) and not (slowF and not wood and dl<=2)))",
+      "name": "forge_position",
+      "purpose": "Reach the common station neighborhood while iron is in transit and retain it through assembly.",
+      "reward": "where(n_win,1,3e-1*(dt-n_dt+n_near-near))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 or not wood,1,-1)",
+        "(a==10)*(role==1 and wood)",
+        "(a==8 and reqW)-(a==0 and not wood)"
+      ],
+      "gate": "reqM and not (mw or pick or win) and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "purpose": "Keep either first donor viable and give the warrior precedence when both can supply the miner.",
+      "reward": "where(n_mwQty>1,-1,5e-1*(n_mwQty==1))",
+      "success": "mwQty==0 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a==6)*where(not wood and (cut or reserve) and (fw or not fc),1,-1)",
+        "(a==7)*where(mi or (pick and (dm<=3 or t>=7)),1,-1)",
+        "(a==7 and reqW and not wood and not fw and not fc)",
+        "(a==7 and reqW and fw and (pick or mi))",
+        "(a==7 and mi and not reqI)"
+      ],
+      "gate": "role==0 and not win and (not wood or not iron)",
+      "name": "request_sequence",
+      "purpose": "Recover replacement wood after donating and switch to iron when the miner approaches delivery.",
+      "reward": "0",
+      "success": "(not iron and n_iron) or (reqW and fw and n_wQty>wQty)"
+    }
+  ],
+  "prediction": "After one round, predict at least 225/1024 greedy swords on fresh layouts, with more mining and fewer duplicate transfers. Regression is plausible if anticipatory miner movement delays upgrades or the forager defers to a warrior who fails to send.",
+  "priority": [],
+  "route": []
+}

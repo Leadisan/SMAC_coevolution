@@ -1,0 +1,50 @@
+{
+  "diagnosis": "Greedy improved from 668 to 1006 swords. All 1024 received iron and every timely forge opportunity converted. All 18 losses missed forge proximity. In 244 and 52 the warrior reverses repeatedly, while 739 advances into a station. Extend learned wall detours to occupied tiles. The reliable donation also opens a pre-upgrade positioning tick, valuable under miner cooldown. Without reserve both trees matter, but the forager's miner donation has zero training examples. Transfer its successful delivery behavior across recipients. Preserve the exchange and forge skills.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==prev and a>=1 and a<=4 and ((a<=2 and max(abs(tx),abs(ux))<=1) or (a>=3 and max(abs(ty),abs(uy))<=1))",
+        "a>=1 and a<=4 and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)) or (not cut and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)))",
+        "a>=1 and a<=4 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1"
+      ],
+      "gate": "role==0 and not near and not win and (reserve or cut) and (wood or cut or not slowF or fw or t>=7 or dl>3)",
+      "name": "forge_continuation",
+      "purpose": "Continue around obstacles without immediately reversing or repeatedly entering occupied tiles.",
+      "reward": "0-(n_dt>=dt and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(((a==2)-(a==1))*mx+((a==4)-(a==3))*my)*(max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))<=1)",
+        "a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))>1",
+        "a==0 and faceM",
+        "dm==1 and ((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_launch",
+      "purpose": "Use the pending wood transfer to approach or face iron while retaining immediate upgrade access.",
+      "reward": "where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1)",
+      "success": "n_mw and n_bench and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "2*(a==where(mw or pick,8,10))-1",
+        "a==0"
+      ],
+      "gate": "role==1 and fw and not wood and ((reqM and not mw and not pick) or (reqW and (mw or pick)))",
+      "name": "forager_dispatch",
+      "purpose": "Train one recipient-selection feature on familiar warrior deliveries and reuse it when the miner needs the first wood and the warrior has none.",
+      "reward": "where((a==10 and n_mwQty==1) or (a==8 and n_wood),1,-1)",
+      "success": "a==10 and n_mwQty==1"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy layouts with reserve=1, slowF=1 and slowM=0, at least 1010 will forge within 18 ticks, up from 1006.",
+  "revise": [
+    {
+      "gate": "role==0 and not near and not win and (reserve or cut) and (wood or cut or not slowF or fw or t>=7 or dl>3) and ((max(abs(ty),abs(uy))<=1 and (where(tx+ux<0,wleft,wright) or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1) or (not cut and ly==0 and lx==sign(tx+ux)))) or (max(abs(tx),abs(ux))<=1 and (where(ty+uy<0,wup,wdown) or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1) or (not cut and lx==0 and ly==sign(ty+uy)))))",
+      "name": "forge_detour",
+      "reward": "0-(a==0 or (a>=1 and a<=4 and n_ty==ty and n_tx==tx and not (n_faceL and not faceL and not cut)))"
+    }
+  ]
+}

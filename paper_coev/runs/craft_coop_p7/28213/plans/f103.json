@@ -1,0 +1,112 @@
+{
+  "diagnosis": "Greedy swords rose from 672 to 812. All 1024 upgraded and 1001 received iron, exposing wood allocation as the main bottleneck. Both suppliers sent in 133 games, winning none. The same failure persisted in 143 sampled games. Trace 18 shows that harvesting one tick apart permits direct miner supply while preserving forge wood. The current route silences the warrior's learned veto exactly when both suppliers are ready. Traces 582 and 272 also show repeated blocked approaches. Bench staging achieved 106 advances against a reward sum of -630, making wasted movement especially concerning under miner slowdown.",
+  "invent": [
+    {
+      "features": [
+        "a==0",
+        "not wood and a==5",
+        "where(wood,where(a==10,-1,where(near,a==0,a>=1 and a<=4)),0)",
+        "not wood and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and ((wood and fw) or (not reserve and not cut and faceL and fReady and faceF and not fc))",
+      "name": "stagger_harvest",
+      "purpose": "Let the forager finish first on synchronized harvests. Preserve warrior wood if both suppliers are already ready.",
+      "reward": "where(wood,(n_mwQty==1 and n_wood)-(n_mwQty>1),(n_fw and n_faceL and not n_cut)-(n_cut and n_fw))",
+      "success": "where(wood,n_mwQty==1 and n_wood,n_fw and n_faceL and not n_cut)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((a<=2)==where(role==0,lx==0,mx==0))",
+        "where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "a==prev and a>=1 and a<=4",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl>1 and (lx==0 or ly==0) and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown) or (ty==sign(ly) and tx==sign(lx)) or (uy==sign(ly) and ux==sign(lx)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and (mx==0 or my==0) and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown) or (by==sign(my) and bx==sign(mx))))",
+      "name": "obstacle_detour",
+      "purpose": "Learn a free lateral step when a wall or station blocks the only distance-reducing approach to timber or iron.",
+      "reward": "where(role==0,(lx==0 and n_lx!=0) or (ly==0 and n_ly!=0),(mx==0 and n_mx!=0) or (my==0 and n_my!=0))",
+      "success": "where(role==0,(lx==0 and n_lx!=0) or (ly==0 and n_ly!=0),(mx==0 and n_mx!=0) or (my==0 and n_my!=0))"
+    }
+  ],
+  "prediction": "With both interventions, I predict at least 850 greedy swords per 1024 fresh matched layouts and fewer than 80 overlapping transfers. Excessive harvest delays or lost bench access could erase the gain under slowdown.",
+  "priority": [
+    {
+      "score": "2-5*(a==10)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-2*(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick and wood"
+    },
+    {
+      "score": "2*(a==0)-4*(a==5)-2*(a==6)",
+      "when": "role==0 and not reserve and not cut and faceL and faceF and fReady and not fc and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and reserve and not reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reserve and wood and reqM and not fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and (fw or not fc) and not reqW and not (reqI and mi)"
+    },
+    {
+      "score": "3*((a==1 and not wleft) or (a==2 and not wright))-(a<=4)",
+      "when": "role==0 and (cut or reserve) and not near and tx==0 and ux==0"
+    },
+    {
+      "score": "3*((a==3 and not wup) or (a==4 and not wdown))-(a<=4)",
+      "when": "role==0 and (cut or reserve) and not near and ty==0 and uy==0"
+    },
+    {
+      "score": "2*((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))-(a==0)",
+      "when": "role==0 and (cut or reserve) and not near and (tx!=0 or ux!=0) and (ty!=0 or uy!=0)"
+    },
+    {
+      "score": "0-2*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "2*(a==5)-(a>=1 and a<=4)",
+      "when": "(role==0 and faceL and not cut and not reserve) or (role==2 and pick and faceM and not mi and not iron)"
+    },
+    {
+      "score": "3*(not faceM and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))-2*(a>=1 and a<=4)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "0-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+      "when": "role==0 and not cut and not reserve and dl>1"
+    },
+    {
+      "score": "0-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1"
+    }
+  ],
+  "route": [
+    {
+      "name": "local_timber",
+      "scale": "where((faceL and a>=1 and a<=4) or (faceL and faceF and fReady and not fc and reqM and not mw and not pick and a==5) or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),0,1)"
+    },
+    {
+      "name": "resource_approach",
+      "scale": "where(((role==1 and faceF) or (role==2 and faceM)) and a>=1 and a<=4,0,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where((not near and (tx!=0 or ux!=0) and (ty!=0 or uy!=0)) or (near and wood and fw and reqM and a==0),2,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and a==10,2,1)"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where(bench and slowM,2,1)"
+    }
+  ]
+}

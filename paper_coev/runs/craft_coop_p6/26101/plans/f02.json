@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy achieved 1019 upgrades, 536 mines, 484 deliveries and 229 swords. All 229 timely forge-ready states converted. Successful 58 and 127 support warrior supply followed by refill. All 126 overlapping supplies failed. Prior navigation learning should make earlier miner positioning and precise delivery timing more valuable. Its distance incentives can still resist necessary detours around benches, stations and walls, as suggested by 693, 850 and 923.",
+  "invent": [
+    {
+      "features": [
+        "(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)*(dm-abs(my+(a==3)-(a==4))-abs(mx+(a==1)-(a==2)))",
+        "max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "dm==1 and not faceM and ((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "a==0 and faceM",
+        "a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_position",
+      "purpose": "Use wood transit time to approach or face iron without leaving upgrade range, before miner cooldowns begin.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "(a==3 or a==4) and my==0 and ((by==0 and bx*(mx-bx)>0) or (mx<0 and mleft) or (mx>0 and mright))",
+        "(a==1 or a==2) and mx==0 and ((bx==0 and by*(my-by)>0) or (my<0 and mup) or (my>0 and mdown))",
+        "a>=1 and a<=4 and ((by==my and my==(a==4)-(a==3) and bx*(mx-bx)>0) or (bx==mx and mx==(a==2)-(a==1) and by*(my-by)>0))",
+        "(a==1 and mx<0 and abs(mx)>abs(my) and not mleft) or (a==2 and mx>0 and abs(mx)>abs(my) and not mright) or (a==3 and my<0 and abs(my)>abs(mx) and not mup) or (a==4 and my>0 and abs(my)>abs(mx) and not mdown)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not win and dm>1",
+      "name": "ore_bypass",
+      "purpose": "Account for the two extra steps needed when the miner table lies directly between miner and iron. Recognize open sidesteps around walls.",
+      "reward": "2*((my==0 and by==0 and bx*(mx-bx)>0) or (mx==0 and bx==0 and by*(my-by)>0))-2*((n_my==0 and n_by==0 and n_bx*(n_mx-n_bx)>0) or (n_mx==0 and n_bx==0 and n_by*(n_my-n_by)>0))",
+      "success": "n_dm<dm and n_bench==0"
+    },
+    {
+      "features": [
+        "ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))",
+        "tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))",
+        "a>=1 and a<=4 and ((ty==uy and ty==(a==4)-(a==3)) or (tx==ux and tx==(a==2)-(a==1)))",
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_lane",
+      "purpose": "Approach a usable tile alongside both stations and avoid walking directly into their occupied line.",
+      "reward": "((ty==0 and uy==0) or (tx==0 and ux==0))-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "where(role==0,ly==0 and ((lx<0 and wleft) or (lx>0 and wright)) and ((a==3 and not wup) or (a==4 and not wdown)),fy==0 and ((fx<0 and fleft) or (fx>0 and fright)) and ((a==3 and not fup) or (a==4 and not fdown)))",
+        "where(role==0,lx==0 and ((ly<0 and wup) or (ly>0 and wdown)) and ((a==1 and not wleft) or (a==2 and not wright)),fx==0 and ((fy<0 and fup) or (fy>0 and fdown)) and ((a==1 and not fleft) or (a==2 and not fright)))"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and dl>1) or (role==1 and fReady and not fc and df>1))",
+      "name": "tree_detour",
+      "purpose": "Escape straight-line wall stalls while preserving ordinary tree collection and delayed forager readiness.",
+      "reward": "0",
+      "success": "where(role==0,n_dl<dl,n_df<df)"
+    }
+  ],
+  "prediction": "After round 2, at least 650 of 1024 comparable fresh greedy episodes will reach mining and at least 350 will finish swords within 18 ticks. Parallel positioning should particularly help slow miners. The main risk is premature miner movement delaying upgrades.",
+  "revise": [
+    {
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron))",
+      "name": "clear_obstacles",
+      "reward": "-(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not (n_faceL and not faceL and not cut),where(role==1,n_fx==fx and n_fy==fy and not (n_faceF and not faceF),n_mx==mx and n_my==my and not (n_faceM and not faceM))))"
+    },
+    {
+      "gate": "not win and not mw and not pick and (role==0 or (role==1 and fReady))",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty>1,-(role==0),where(n_mwQty==1,1,-(reqM and ((role==1 and fw) or (role==0 and wood and not fw)))))"
+    },
+    {
+      "gate": "not win and (mw or pick) and (role==0 or (role==1 and fw) or (role==2 and mi))",
+      "name": "supply_handoff",
+      "reward": "where(role==0,where((not iron and n_iron) or (not wood and n_wood and fw),1,-(mi and not iron and not reqI and not n_reqI and (wood or n_wood or fc))),a==8 and where(role==1,not n_fw,not n_mi))"
+    }
+  ]
+}

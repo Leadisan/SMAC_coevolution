@@ -1,0 +1,77 @@
+{
+  "diagnosis": "All 223 teams ready in time forged. Yet 501 stopped after upgrading, including miner oscillation in 445. Double donations lost all 138 episodes. In 197 the warrior donated first, obtained replacement wood and requested iron in time.",
+  "invent": [
+    {
+      "features": [
+        "not pick and bench and (abs(bx-(a==2)+(a==1))>1 or abs(by-(a==4)+(a==3))>1)",
+        "sign(mx)*((a==2)*(1-mright)-(a==1)*(1-mleft))+sign(my)*((a==4)*(1-mdown)-(a==3)*(1-mup))",
+        "sign(abs(mx)-abs(my))*((a==1 or a==2)-(a==3 or a==4))",
+        "dm>1 and a==mdir"
+      ],
+      "gate": "role==2 and not mi and not iron",
+      "name": "ore_stride",
+      "purpose": "Preserve useful positioning before upgrading and learn unobstructed, sustained approaches afterward.",
+      "reward": "0.14*(dm-n_dm)+0.35*((n_pick or n_bench)-(pick or bench))+0.25*(n_pick-pick)+0.5*n_mi-0.03*mMove",
+      "success": "n_mi>mi"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1))",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "near*((a==9)-(a>=1 and a<=4))"
+      ],
+      "gate": "role==0 and (wood or cut or reserve) and not win",
+      "name": "forge_return",
+      "purpose": "Reach the shared station neighborhood while supplies travel and stay ready to forge.",
+      "reward": "0.2*(dt-n_dt)+0.6*n_win-0.03*(not near)",
+      "success": "n_near>near"
+    },
+    {
+      "features": [
+        "(a==6)*where(not wood and (cut or reserve) and (fw or not fc),1,-1)",
+        "(a==7)*where(reqW and not fw,-1,mi or faceM or (near and wood))",
+        "(a==7)*reqW*fw",
+        "(a==7)*pick*(dm<=2)"
+      ],
+      "gate": "role==0 and (mw or pick) and not win",
+      "name": "request_window",
+      "purpose": "Secure replacement wood and time iron requests around mining and incoming transfers.",
+      "reward": "0.3*(n_mi>mi and n_reqI)+0.35*(n_wQty>wQty and n_cut==cut)+0.35*(n_iron>iron)",
+      "success": "n_iron>iron and n_wood"
+    }
+  ],
+  "prediction": "Expect fewer than 138 overlapping donations and more than 223 swords per 1024 comparable episodes. Prioritizing replacement wood should reduce woodless iron receipts but lengthen mine-to-delivery times when the forager starts late.",
+  "priority": [
+    {
+      "score": "1.7*where(mw,a==11,a==6)-0.85",
+      "when": "role==2 and not pick and ((mw and bench) or (not mw and not reqM))"
+    },
+    {
+      "score": "where(faceM,1.7*(a==5)-0.85,0.8*(sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3)))-1.7*((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))",
+      "when": "role==2 and pick and not mi and not iron"
+    },
+    {
+      "score": "where(fw,0.85-1.7*(a==10),1.7*(a==10)-0.85)",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "1.7*(a==10)-0.85",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "0.85*((a==6)-(a==7)*(not fw))",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)"
+    },
+    {
+      "score": "1.7*(a==7)-0.85",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and faceM) or (pick and near and wood)) and (wood or (fw and reqW) or (fc and not fw))"
+    },
+    {
+      "score": "where(iron,1.7*(a==9)-0.85,-0.85*(a>=1 and a<=4))",
+      "when": "role==0 and near and wood and (mw or pick)"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

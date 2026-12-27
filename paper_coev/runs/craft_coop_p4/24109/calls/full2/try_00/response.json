@@ -1,0 +1,77 @@
+{
+  "diagnosis": "Greedy wins rose from 0 to 466/1024. All 1007 wood recipients upgrade, but 317 never mine. Trace 576 shows miner reversals and a blocked forager, while 258 repeats a blocked warrior move. Reliable upgrades now make prepositioning and obstacle avoidance valuable. Both supply routes win (679 and 39), but simultaneous donations lose all 104 cases. In 120, a lingering wood request delays iron delivery until tick 17. Preserve both supply routes and the forge interaction, which converts all 466 timely arrivals.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)) or (not pick and dm>1 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1),-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "where(faceM,(a==5 or (not pick and a==0))-(a>=1 and a<=4),0)",
+        "(a==5)-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+      ],
+      "gate": "role==2 and not mi and not iron and ((not pick and bench and reqM and not mw) or (pick and (mMove or faceM)))",
+      "name": "clear_ore_path",
+      "purpose": "Use wood waiting time to approach ore within bench range, then favor unobstructed progress on available movement ticks.",
+      "reward": "where(not pick,0.35*(dm-n_dm)+0.45*(n_faceM-faceM)-0.65*(not n_bench),0)",
+      "success": "n_mi>mi or (not pick and n_bench and n_dm<dm)"
+    },
+    {
+      "features": [
+        "where((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),-1,((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy))",
+        "where(faceF,(a==5)-(a>=1 and a<=4),0)",
+        "(a==5)-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "clear_forager_path",
+      "purpose": "Break repeated wall approaches after the forager becomes available.",
+      "reward": "0",
+      "success": "n_fc>fc"
+    },
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-1,where(not wood and not cut and (not reserve or (fc and not fw)),((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly),(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1)))",
+        "(a==5 or a==9)-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+        "faceL and not wood and not cut and a==5"
+      ],
+      "gate": "role==0 and not win and (not near or (not wood and not cut and (not reserve or (fc and not fw))))",
+      "name": "clear_warrior_path",
+      "purpose": "Learn obstacle avoidance across both tree collection and return to the shared station neighborhood.",
+      "reward": "0",
+      "success": "n_cut>cut or n_near>near"
+    },
+    {
+      "features": [
+        "(a==10)*(1-2*fw)",
+        "fw and a!=10"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "single_supplier",
+      "purpose": "Transfer the frequent solo donation preference into withholding warrior wood when the forager can supply immediately.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_mw>mw and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "(a==7)-(a==0 or a==6)",
+        "a==7 and (reqW or near or mi)",
+        "a==7 and reqW and fw"
+      ],
+      "gate": "role==0 and not iron and not reqI and (mi or (pick and (not slowM or dm<=5))) and (wood or (reqW and fw) or (not cut and not reserve))",
+      "name": "iron_order_handoff",
+      "purpose": "Replace stale wood orders as the miner approaches delivery, including the tick of an expected wood transfer. Allow extra travel time for a slowed miner.",
+      "reward": "0.35*(a==7 and n_reqI and (wood or n_wood or not cut))",
+      "success": "n_reqI>reqI and (wood or n_wood or (not cut and not reserve))"
+    }
+  ],
+  "prediction": "After round 2, at least 600 of 1024 fresh greedy episodes with the round-1 capability mix will complete the sword within 18 ticks.",
+  "revise": [
+    {
+      "gate": "(role==1 and fw) or (role==0 and wood and reqM and not mw and not pick)",
+      "name": "wood_allocation",
+      "reward": "where(a==10,where(role==0 and fw,-1,n_mw>mw),where(a==8,where(mw or pick,n_wood-wood,-0.6),0.6*(role==0 and fw and n_mw>mw and n_wood)))"
+    },
+    {
+      "gate": "role==0 and not win and (not wood or not iron)",
+      "name": "warrior_orders",
+      "reward": "where(a==6,where(not wood and (cut or reserve) and (fw or not fc) and not reqI,0.5,-0.65),where(a==7,where(pick and (wood or n_wood or (not cut and not reserve) or (fc and not fw)),0.55,-0.65),0))"
+    }
+  ]
+}

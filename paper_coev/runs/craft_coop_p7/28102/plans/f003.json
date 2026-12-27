@@ -1,0 +1,98 @@
+{
+  "diagnosis": "Greedy wins rose from 345 to 600 to 766. All 1024 miners upgraded and 996 delivered iron, exposing wood allocation as the main bottleneck. All 144 overlapping deliveries lost, while 595 of 644 forager-to-warrior deliveries won. Traces 946 and 24 show simultaneous harvests preceding double supply. Traces 911 and 339 show repeated blocked approaches despite securing both materials. Preserve mining, replacement trades and forging. Use supply latency for positioning when movement is limited.",
+  "invent": [
+    {
+      "features": [
+        "a==0 and not fw",
+        "a==7 and not fw",
+        "a==5 and fw",
+        "wood and (a==0 or a==7)",
+        "wood and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and ((wood and fw) or (not wood and not cut and faceL and (fw or (fReady and faceF and not fc))))",
+      "name": "staggered_harvest",
+      "purpose": "Let the warrior defer a synchronized harvest, then harvest while the forager supplies the miner. Learn to retain wood if both already hold it.",
+      "reward": "(not fw and n_fw and not n_cut and n_faceL)+(n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==3 and not wup or a==4 and not wdown) and ((wleft and where(cut or reserve,min(tx,ux)<-1,lx<0)) or (wright and where(cut or reserve,max(tx,ux)>1,lx>0)) or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1))",
+        "(a==1 and not wleft or a==2 and not wright) and ((wup and where(cut or reserve,min(ty,uy)<-1,ly<0)) or (wdown and where(cut or reserve,max(ty,uy)>1,ly>0)) or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "a>=1 and a<=4 and not cut and reserve and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near)) and (wleft or wright or wup or wdown or abs(ty)+abs(tx)==1 or abs(uy)+abs(ux)==1)",
+      "name": "warrior_detour",
+      "purpose": "Learn open perpendicular steps when the direct tree or forge approach encounters a wall or station.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and (n_tx!=tx or n_ty!=ty) and ((a<=2 and prev>=3 and prev<=4) or (a>=3 and prev>=1 and prev<=2))"
+    },
+    {
+      "features": [
+        "mx==0 and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and ((a==3 and not mup) or (a==4 and not mdown))",
+        "not pick and a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1",
+        "a==0 and slowM and not pick"
+      ],
+      "gate": "role==2 and not mi and not iron and dm>1 and ((pick and mMove) or (not pick and bench and reqM and not mw)) and ((my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))) or (mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))))",
+      "name": "ore_bypass",
+      "purpose": "Clear an aligned bench or wall before upgrade when possible, conserving scarce post-upgrade moves.",
+      "reward": "0",
+      "success": "n_mx!=0 and n_my!=0 and (pick or n_bench)"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 830 greedy swords per 1024 fresh layouts and fewer than 70 overlaps. Excessive harvest deferral could instead delay upgrades, particularly with a slow miner.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-2*(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick and wood"
+    },
+    {
+      "score": "2*(a==0)-2*(a==5)",
+      "when": "role==0 and reqM and not mw and not pick and not wood and not cut and faceL and fReady and faceF and not fc"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and wood and not fw and reqM and not mw and not pick and (reserve or slowF)"
+    },
+    {
+      "score": "(a==6)*(not reqW)-(a==7)*(not fw)+(a==7)*fw*reqW*pick*(dm<=4)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not mi"
+    },
+    {
+      "score": "(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+      "when": "role==2 and bench and reqM and not mw and not pick and slowM"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))) and not (not cut and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)))",
+      "when": "role==0 and not win and not (near and wood and iron)"
+    }
+  ],
+  "route": [
+    {
+      "name": "local_timber",
+      "scale": "where(a==5 and reqM and not mw and not pick and not wood and faceL and fReady and faceF and not fc,0,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)) or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)),0,1)"
+    },
+    {
+      "name": "ore_pursuit",
+      "scale": "where(a>=1 and a<=4 and dm>1 and ((by==(a==4)-(a==3) and bx==(a==2)-(a==1)) or (a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)),0,1)"
+    },
+    {
+      "name": "navigation_recovery",
+      "scale": "where(a==prev and a>=1 and a<=4,2,1)"
+    }
+  ]
+}

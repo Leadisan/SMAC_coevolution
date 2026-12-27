@@ -1,0 +1,108 @@
+{
+  "diagnosis": "Round 1 won 4/16, up from 3/16. Stalker leads retained 3/4 near wins and opened a far win. Five Zealot games achieved joint fire but all eight lost. In one near loss the Zealot charged east, died at tick 13 and the first enemy fell at 17. The winning near Stalker example had all five attacking by tick 14. Preserve concentrated fire, bring the rear into range sooner and delay exposed commitments.",
+  "invent": [
+    {
+      "features": [
+        "(a==5)*(prev==5)*(friends==0)",
+        "(a==5)*(prev>=6)",
+        "atk*(prev==5)*(friends>0)",
+        "atk*stalker*(t==0)",
+        "(a==4)*zealot*(shoot==0)",
+        "dy*sign(ay)*(abs(ay)>0.25)"
+      ],
+      "gate": "lead and t<10 and x>0.27 and (friends<3 or ax< -0.32)",
+      "name": "RallyTiming",
+      "purpose": "Learn when to continue withdrawing, correct vertical separation or resume combat as support arrives.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "(dx*sign(ex)+dy*sign(ey))*(ax*ex+ay*ey>0)",
+        "(dx*sign(ex)+dy*sign(ey))*(dist<0.35)",
+        "sign(ay*ex-ax*ey)*(dx*ey-dy*ex)",
+        "(a==prev)*(dx*ex+dy*ey>0)*(dist<0.5)",
+        "(dx*ex+dy*ey)*(foes>friends)"
+      ],
+      "gate": "zealot and foes>0 and friends>0 and shoot==0 and (lead==0 or t>=7 or ax>= -0.32)",
+      "name": "ZealotScreen",
+      "purpose": "Learn to pass allies toward contact, approach from an open side and avoid getting stuck behind the firing line.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "0-dx*sign(ex)*(abs(ex)>=abs(ey))-dy*sign(ey)*(abs(ey)>abs(ex))",
+        "abs(dx*ey-dy*ex)",
+        "melee*(td<0.32)",
+        "atk*(a==prev)",
+        "atk*(friends==0 or foes>friends)",
+        "dx*ax+dy*ay"
+      ],
+      "gate": "stalker and prev>=6 and close<0.38 and weak>0.5 and (lead==0 or t>=7 or friends>=3)",
+      "name": "StalkerFootwork",
+      "purpose": "Learn short separation moves after attack commands under close pressure, including isolated late fights. Previous attack is an imperfect timing cue.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(1-abs(tx-ax)-abs(ty-ay))",
+        "atk*(abs(tx-ax)+abs(ty-ay)<0.32)",
+        "atk-0.625*melee*(th+0.5*ts)-0.5*ranged*(th+ts)",
+        "ranged*(th+ts<=weak+0.12)",
+        "atk*(a!=prev)*(prev>=6)*(th+ts<=weak+0.05)"
+      ],
+      "gate": "shoot>=2 and friends>0",
+      "name": "GroupReach",
+      "purpose": "Learn to favor targets accessible to several allies, account for different health and shield pools, and switch promptly to a vulnerable opponent.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 2, I forecast 5\u20137 wins per 16 comparable fresh layouts, including at least one Zealot-led win and two Stalker-near wins. The main risks are excessive withdrawal surrendering damage and repeated movement interrupting attacks. More joint fire without more wins would undermine the proposed timing changes.",
+  "priority": [
+    {
+      "score": "where(a==5,1.25,where(stalker and t==0 and atk,1.15,where(a==4 or atk,-1.25,-0.35+0.75*dy*ay)))",
+      "when": "lead and t<7 and x>0.30 and (friends==0 or ax< -0.32) and weak>0.5"
+    },
+    {
+      "score": "1.2*dx-0.4*(a==1)+0.32*dy*sign(0.5-y)*(abs(y-0.5)>0.08)",
+      "when": "lead==0 and foes==0 and t<11 and x<0.46"
+    },
+    {
+      "score": "(0.65+0.45*zealot)*(dx*sign(ex)*where(abs(ex)>=abs(ey),1,0.3)+dy*sign(ey)*where(abs(ey)>abs(ex),1,0.3))",
+      "when": "foes>0 and shoot==0 and (lead==0 or t>=7 or (friends>0 and ax>= -0.32)) and (shield>=0.22 or friends<2 or ax*ex+ay*ey>= -0.025)"
+    },
+    {
+      "score": "atk*(0.32+0.52*(shoot>1 and th+ts<=weak+0.06)+0.8*(th+ts<=0.5)-0.45*min(1,th+ts-weak)-0.3*tx*(shoot>1))",
+      "when": "shoot>0 and (lead==0 or t>=7 or x<=0.30 or (friends>0 and ax>= -0.32) or weak<=0.5)"
+    },
+    {
+      "score": "1.65*(dx*(ax-ex)+dy*(ay-ey))-0.32*atk",
+      "when": "friends>=2 and foes>0 and prev>=6 and shield<0.22 and weak>0.5 and ax*ex+ay*ey< -0.025"
+    }
+  ],
+  "route": [
+    {
+      "name": "VanguardWithdrawal",
+      "scale": "where(zealot or prev>=6,1.35,1)"
+    },
+    {
+      "name": "RearAdvance",
+      "scale": "where(t<6,1.3,1)"
+    },
+    {
+      "name": "SupportedApproach",
+      "scale": "where(lead and t<7 and x>0.30 and ax< -0.32,0.3,1)"
+    },
+    {
+      "name": "SupportedFire",
+      "scale": "where(lead and t<7 and x>0.30 and ax< -0.32 and weak>0.5,0.25,where(shield<0.22 and prev>=6 and weak>0.5,0.7,1))"
+    },
+    {
+      "name": "SharedTarget",
+      "scale": "1"
+    },
+    {
+      "name": "FrontlineRelief",
+      "scale": "1"
+    }
+  ]
+}

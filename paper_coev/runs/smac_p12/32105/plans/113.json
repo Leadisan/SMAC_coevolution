@@ -1,0 +1,41 @@
+{
+ "diagnosis": "W2 reach hit 30/32, but 9 losses follow W2 4+ (5 stalker_far, 3 zealot_far). focus_fire_engage (LOO -1) suppresses non-weakest attacks in far; vanguard_extract (4 lost) over-extracts late; colossus_counter is under-scaled (1-2 far flips).",
+ "prediction": "Zeroing focus_fire_engage non-weakest attack drag, tightening forward extraction to t<14 with tighter linked handoff, and amplifying colossus_counter targeting/anti-clump routing should speed far Wave-1 kills and lift Wave-2 conversion across stalker_far and zealot_far.",
+ "invent": [],
+ "route": [
+  {
+   "name": "split_rendezvous",
+   "scale": "where(lead == 1, where(atk == 1, where(th + ts <= 0.22, 0.3, 1.15), 0.85), 1.25)"
+  },
+  {
+   "name": "vanguard_extract",
+   "scale": "where(atk == 1, where(th + ts <= 0.22, 0.5, 1.0), where(foes > 0 and dist < 0.68, 1.15, 0.95))"
+  },
+  {
+   "name": "focus_fire_engage",
+   "scale": "where(atk == 1, where(th + ts <= weak + 0.15, 1.4, 0.0), where((hp >= 0.42 or shield >= 0.08) and ((zealot == 1 and dist > 0.24) or (stalker == 1 and dist > 0.58) or (colossus == 1 and dist > 0.72)), 1.1, 0.45))"
+  },
+  {
+   "name": "colossus_counter",
+   "scale": "where(atk == 1, where(tcol == 1, 1.9, where(th + ts <= 0.30, 1.6, 0.55)), where(clump >= 2, 1.85, where(clump >= 1 or (hp < 0.35 and shield < 0.08), 1.6, 1.35)))"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "(lead == 1 and ecol == 0 and t < 14 and x > 0.24 and (friends <= 1 or (friends <= 2 and ax < -0.36) or ax < -0.44)) or (lead == 0 and foes == 0 and t < 24 and x < 0.82 and (friends <= 2 or fx > 0.05 or abs(fy) > 0.22))",
+   "name": "split_rendezvous"
+  },
+  {
+   "gate": "lead == 1 and ecol == 0 and t < 14 and x > 0.24 and (friends <= 1 or (friends <= 2 and ax < -0.36) or ax < -0.44)",
+   "name": "vanguard_extract"
+  },
+  {
+   "gate": "foes > 0 and ecol == 0 and (lead == 0 or t >= 14 or x <= 0.24 or (friends >= 2 and (friends >= 3 or ax >= -0.36) and ax >= -0.44))",
+   "name": "focus_fire_engage"
+  },
+  {
+   "gate": "ecol > 0",
+   "name": "colossus_counter"
+  }
+ ]
+}

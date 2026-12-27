@@ -1,0 +1,82 @@
+{
+  "diagnosis": "Round 1 greedy mining rose from 613 to 819 and swords from 260 to 464. All 464 timely assemblies forged, but 334 episodes stopped after delivery. Successes 725 and 881 support both supply routes. Failures 829 and 954 repeat obstructed moves, while 800 illustrates the 153 overlapping donations with zero wins. Round 2 outcomes are unavailable. Its detours and tie handling may open more chances to shorten the warrior's return and preposition the miner. Preserve both routes and anticipate forager handoffs only when the warrior has a long return. The risk is delaying an upgrade if the anticipated harvest fails.",
+  "invent": [
+    {
+      "features": [
+        "(((a==right)-(a==left))*sign(lx)+((a==down)-(a==up))*sign(ly)>0)*(((a==right)-(a==left))*sign(tx+ux)+((a==down)-(a==up))*sign(ty+uy))",
+        "(a==left and lx<0 and not wleft) or (a==right and lx>0 and not wright) or (a==up and ly<0 and not wup) or (a==down and ly>0 and not wdown)"
+      ],
+      "gate": "role==0 and not cut and not reserve and lx!=0 and ly!=0",
+      "name": "harvest_approach",
+      "purpose": "Choose between equally short tree approaches to shorten the subsequent forge trip.",
+      "reward": "0",
+      "success": "n_dl<dl and n_dt<dt"
+    },
+    {
+      "features": [
+        "where(a>=left and a<=down,where(abs(bx-(a==right)+(a==left))>1 or abs(by-(a==down)+(a==up))>1,-1,((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)),0)",
+        "(a==left and mx<0 and bx>=0 and not mleft) or (a==right and mx>0 and bx<=0 and not mright) or (a==up and my<0 and by>=0 and not mup) or (a==down and my>0 and by<=0 and not mdown)",
+        "a==wait and (faceM or (abs(bx-sign(mx))>1 and abs(by-sign(my))>1))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Spend wood delivery time approaching iron without losing upgrade access, especially before slow miner movement begins.",
+      "reward": "where(not n_bench,-1,where(n_faceM>faceM,1,0))",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "a==prev",
+        "prev<=right and ((a==up and not where(role==0,wup,mup)) or (a==down and not where(role==0,wdown,mdown)))",
+        "prev>=up and ((a==left and not where(role==0,wleft,mleft)) or (a==right and not where(role==0,wright,mright)))"
+      ],
+      "gate": "prev>=left and prev<=down and ((role==0 and not win and (not near or (not cut and not reserve)) and ((prev==left and wleft) or (prev==right and wright) or (prev==up and wup) or (prev==down and wdown) or faceT or (ux==(prev==right)-(prev==left) and uy==(prev==down)-(prev==up)))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((prev==left and mleft) or (prev==right and mright) or (prev==up and mup) or (prev==down and mdown) or (bx==(prev==right)-(prev==left) and by==(prev==down)-(prev==up)))))",
+      "name": "blocked_turn",
+      "purpose": "Break repeated collisions with walls and stations by turning onto an open perpendicular path.",
+      "reward": "0",
+      "success": "where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    },
+    {
+      "features": [
+        "a>=left and a<=down and max(abs(tx-(a==right)+(a==left)),abs(ux-(a==right)+(a==left)))<=1 and max(abs(ty-(a==down)+(a==up)),abs(uy-(a==down)+(a==up)))<=1 and (tx!=ux or tx!=(a==right)-(a==left)) and (ty!=uy or ty!=(a==down)-(a==up)) and not ((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown))",
+        "(a==left and not wleft and tx+ux<0) or (a==right and not wright and tx+ux>0) or (a==up and not wup and ty+uy<0) or (a==down and not wdown and ty+uy>0)"
+      ],
+      "gate": "role==0 and not win and not near and dt<=1 and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Recognize an open final step into the intersection of both station neighborhoods.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a==askW and not wood and (fw or not fc)",
+        "a==askI and wood and not iron and (mi or t>=7 or dm<=2)",
+        "a==wait and ((reqW and not wood and (fw or not fc)) or (reqI and wood and not iron))",
+        "where(wood and iron,a==forge,a>=left and a<=down)"
+      ],
+      "gate": "role==0 and near and not win and (mw or pick) and (cut or reserve)",
+      "name": "hold_for_delivery",
+      "purpose": "Keep a usable forge square while requesting the missing material and waiting for remote delivery.",
+      "reward": "where(n_win,1,where(not n_near,-1,0))",
+      "success": "n_win or (n_near and (n_iron>iron or n_wood>wood))"
+    }
+  ],
+  "prediction": "After round 3, greedy play will complete at least 600 swords in 1024 fresh layouts, with fewer than 90 overlapping donations.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not (not fw and fReady and faceF and not fc and not slowM and dt>=dm+2)) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,0,where(a==giveM,1,-1))"
+    },
+    {
+      "gate": "role==0 and wood and reqM and not mw and not pick and (fw or (fReady and faceF and not fc and not slowM and dt>=dm+2))",
+      "name": "retain_forge_log",
+      "reward": "where(a==giveM,-1,where(fw,n_mwQty==1 and n_wood,n_fw and n_wood))"
+    },
+    {
+      "gate": "(role==1 and fReady and not fc) or (role==0 and not cut and (not reserve or (not wood and fc and not fw)))",
+      "name": "collect_logs",
+      "reward": "where(role==1,where(n_fc,1,sign(df-n_df+n_faceF-faceF)),where(n_cut,1,sign(dl-n_dl+n_faceL-faceL+2*((lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright))))-2*((n_lx==0 and ((n_ly<0 and n_wup) or (n_ly>0 and n_wdown))) or (n_ly==0 and ((n_lx<0 and n_wleft) or (n_lx>0 and n_wright)))))))"
+    }
+  ]
+}

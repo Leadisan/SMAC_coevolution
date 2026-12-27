@@ -1,0 +1,47 @@
+{
+  "diagnosis": "I expect faster mining to expose more delivery and return failures. Initially 219 greedy plays stopped after iron delivery, including 586's oscillation, while all 119 timely arrivals with materials forged. Earlier iron can precede delayed replacement wood. A reserve also makes an incidental local harvest valuable. Preserve the bench and supplier policies while refining these interactions.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy))",
+        "(cut or reserve)*(tx==ux)*(abs(ty-uy)==1)*((tx==0)*(a==1 or a==2)-(abs(tx)==1)*((a==2)-(a==1)==tx))",
+        "(cut or reserve)*(ty==uy)*(abs(tx-ux)==1)*((ty==0)*(a==3 or a==4)-(abs(ty)==1)*((a==4)-(a==3)==ty))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))",
+      "name": "C_station_paths",
+      "purpose": "Avoid station collisions on the tree route and approach adjacent station pairs from an accessible side. Reduce immediate reversals during the return.",
+      "reward": "0-(not cut and not reserve and a>=1 and a<=4 and n_tx==tx and n_ty==ty and not n_faceL)",
+      "success": "(not near and n_near and (cut or reserve)) or (not cut and not reserve and not faceL and n_faceL)"
+    },
+    {
+      "features": [
+        "(a==1)*(mx==-1)+(a==2)*(mx==1)+(a==3)*(my==-1)+(a==4)*(my==1)",
+        "slowM*((a==1)*(mx==-1)+(a==2)*(mx==1)+(a==3)*(my==-1)+(a==4)*(my==1))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm==3 and mx!=0 and my!=0",
+      "name": "C_ore_alignment",
+      "purpose": "From a two-by-one offset, clear the shorter axis first so the final approach also faces iron. Save a movement tick when the miner is slow.",
+      "reward": "0-(n_dm==2 and n_mx!=0 and n_my!=0)",
+      "success": "n_dm==2 and (n_mx==0 or n_my==0)"
+    }
+  ],
+  "prediction": "On matched fresh layouts with slowF=1, round 3 will increase native sword completion by at least 3 percentage points over round 2.",
+  "revise": [
+    {
+      "gate": "role==0 and not cut and not win and (not reserve or (not wood and not fc and faceL))",
+      "name": "A_local_wood",
+      "reward": "where(n_cut,1,dl-n_dl-(a==6))"
+    },
+    {
+      "gate": "(mw or pick) and (cut or reserve) and not wood and ((role==1 and fw and reqW and fReady) or (role==0 and (fw or not fc) and not (fw and reqW) and (fw or iron or not mi or reqI) and not (reserve and not cut and faceL and not fc)))",
+      "name": "A_replace_wood",
+      "reward": "where(n_wood,1,0-(not n_reqW))"
+    },
+    {
+      "gate": "role==0 and not iron and (mi or (pick and (faceM or t>=6))) and (wood or (fw and reqW) or (fc and not fw and not cut) or (mi and not fc and (cut or reserve) and not reqI and (not reqW or near)))",
+      "name": "A_iron_window",
+      "reward": "where(n_iron,1,0-(not n_reqI))"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "diagnosis": "Warm-start greedy win rate is 212/1024 (20.7%; exploring 121/1024) with four dominant, evidence-backed failure modes: (1) Stage 4 forge failures (465/1024 greedy; 309 exploring): despite 677 iron deliveries, Warrior reaches near_forge in only 380/1024 episodes (yet wins 212/212 whenever at_both_with_materials_before_deadline), getting stuck bumping walls/stations/furnace (traces 572, 354, 504, 911) or oscillating/wandering off near=1 (traces 200, 237); (2) Wood double-send overlap (124/1024 greedy, 114 exploring; 0 wins in both), driving iron_received_but_no_wood (93 greedy) because Warrior and Forager both press giveM when holding wood simultaneously; (3) Stage 2 post-upgrade mining failures (238/1024 greedy; 463 exploring) and slow mining (median ~t=11 vs upgrade ~t=4) from wall bumps (trace 354), wandering/idling (traces 429, 804), and stepping off bench before upgrading (traces 657, 826); (4) Stage 3 delivery failures (95/1024 greedy; 89 exploring) from delayed/missing askI (traces 596, 200, 504, 988) plus Forager wall stalls (traces 572, 129, 988). Round 1 invents five mutually exclusive, loop-proof skills covering obstacle/station-aware navigation, deterministic anti-overlap (Forager supplies Miner when both hold wood; Warrior supplies when fw=0, including reserve=1 at t=1), early askI/askW coordination, bench pre-positioning toward iron (critical under slowM=1), and obstacle-aware mining/foraging. Library is empty, so route and priority are empty.",
+  "invent": [
+    {
+      "features": [
+        "where(wood==1, a==10, where(faceL==1, a==5, 0))",
+        "(wood==0 and faceL==0)*((a==1 and lx<0 and not (wleft or (ty==0 and tx==-1) or (uy==0 and ux==-1))) or (a==2 and lx>0 and not (wright or (ty==0 and tx==1) or (uy==0 and ux==1))) or (a==3 and ly<0 and not (wup or (ty==-1 and tx==0) or (uy==-1 and ux==0))) or (a==4 and ly>0 and not (wdown or (ty==1 and tx==0) or (uy==1 and ux==0))))",
+        "(wood==0 and faceL==0)*((((a==3 and prev!=4 and not (wup or (ty==-1 and tx==0) or (uy==-1 and ux==0))) or (a==4 and prev!=3 and not (wdown or (ty==1 and tx==0) or (uy==1 and ux==0)))) and ly==0 and ((lx<0 and (wleft or (ty==0 and tx==-1) or (uy==0 and ux==-1))) or (lx>0 and (wright or (ty==0 and tx==1) or (uy==0 and ux==1))))) or (((a==1 and prev!=2 and not (wleft or (ty==0 and tx==-1) or (uy==0 and ux==-1))) or (a==2 and prev!=1 and not (wright or (ty==0 and tx==1) or (uy==0 and ux==1)))) and lx==0 and ((ly<0 and (wup or (ty==-1 and tx==0) or (uy==-1 and ux==0))) or (ly>0 and (wdown or (ty==1 and tx==0) or (uy==1 and ux==0))))))",
+        "(wood==0 and faceL==0)*(a==0 or (a==1 and (wleft or (ty==0 and tx==-1) or (uy==0 and ux==-1))) or (a==2 and (wright or (ty==0 and tx==1) or (uy==0 and ux==1))) or (a==3 and (wup or (ty==-1 and tx==0) or (uy==-1 and ux==0))) or (a==4 and (wdown or (ty==1 and tx==0) or (uy==1 and ux==0))))"
+      ],
+      "gate": "role==0 and win==0 and ((wood==0 and cut==0 and not (fw==1 and (mw==1 or pick==1) and dl>1)) or (wood==1 and mw==0 and pick==0 and reqM==1 and fw==0))",
+      "name": "w_harvest_supply",
+      "purpose": "Warrior navigates around walls and stations to harvest own tree and supplies wood to Miner only when Forager does not already hold wood.",
+      "reward": "0.6*(n_cut>cut) + 0.6*(a==10 and n_mw>mw) + 0.25*(wood==0 and n_cut==0)*(dl-n_dl) + 0.15*(wood==0 and n_cut==0)*(n_faceL-faceL) - 0.3*(wood==0 and a>=1 and a<=4 and n_ty==ty and n_tx==tx and not (n_faceL>faceL))",
+      "success": "n_cut>cut or (a==10 and n_mw>mw and fw==0)"
+    },
+    {
+      "features": [
+        "where(near==1 and wood==1 and iron==1, a==9, where(wood==1 and iron==0 and reqI==0 and (pick==1 or mi==1 or t>=7), a==7, where(wood==0 and reqW==0 and (fw==1 or (fc==0 and mi==0)), a==6, where(wood==0 and iron==0 and mi==1 and fw==0 and reqI==0, a==7, 0))))",
+        "(near==0)*((a==1 and min(tx,ux)<-1 and not (wleft or (ty==0 and tx==-1) or (uy==0 and ux==-1) or (cut==0 and ly==0 and lx==-1))) or (a==2 and max(tx,ux)>1 and not (wright or (ty==0 and tx==1) or (uy==0 and ux==1) or (cut==0 and ly==0 and lx==1))) or (a==3 and min(ty,uy)<-1 and not (wup or (ty==-1 and tx==0) or (uy==-1 and ux==0) or (cut==0 and ly==-1 and lx==0))) or (a==4 and max(ty,uy)>1 and not (wdown or (ty==1 and tx==0) or (uy==1 and ux==0) or (cut==0 and ly==1 and lx==0))))",
+        "(near==0)*((((a==3 and prev!=4 and not (wup or (ty==-1 and tx==0) or (uy==-1 and ux==0) or (cut==0 and ly==-1 and lx==0))) or (a==4 and prev!=3 and not (wdown or (ty==1 and tx==0) or (uy==1 and ux==0) or (cut==0 and ly==1 and lx==0)))) and min(ty,uy)>=-1 and max(ty,uy)<=1 and ((min(tx,ux)<-1 and (wleft or (ty==0 and tx==-1) or (uy==0 and ux==-1) or (cut==0 and ly==0 and lx==-1))) or (max(tx,ux)>1 and (wright or (ty==0 and tx==1) or (uy==0 and ux==1) or (cut==0 and ly==0 and lx==1))))) or (((a==1 and prev!=2 and not (wleft or (ty==0 and tx==-1) or (uy==0 and ux==-1) or (cut==0 and ly==0 and lx==-1))) or (a==2 and prev!=1 and not (wright or (ty==0 and tx==1) or (uy==0 and ux==1) or (cut==0 and ly==0 and lx==1)))) and min(tx,ux)>=-1 and max(tx,ux)<=1 and ((min(ty,uy)<-1 and (wup or (ty==-1 and tx==0) or (uy==-1 and ux==0) or (cut==0 and ly==-1 and lx==0))) or (max(ty,uy)>1 and (wdown or (ty==1 and tx==0) or (uy==1 and ux==0) or (cut==0 and ly==1 and lx==0))))))",
+        "(a==10 and fw==1 and mw==0 and pick==0) or (near==1 and a>=1 and a<=4) or (near==0 and (a==0 or (a==1 and (wleft or (ty==0 and tx==-1) or (uy==0 and ux==-1) or (cut==0 and ly==0 and lx==-1))) or (a==2 and (wright or (ty==0 and tx==1) or (uy==0 and ux==1) or (cut==0 and ly==0 and lx==1))) or (a==3 and (wup or (ty==-1 and tx==0) or (uy==-1 and ux==0) or (cut==0 and ly==-1 and lx==0))) or (a==4 and (wdown or (ty==1 and tx==0) or (uy==1 and ux==0) or (cut==0 and ly==1 and lx==0)))))"
+      ],
+      "gate": "role==0 and win==0 and not ((wood==0 and cut==0 and not (fw==1 and (mw==1 or pick==1) and dl>1)) or (wood==1 and mw==0 and pick==0 and reqM==1 and fw==0))",
+      "name": "w_forge_coord",
+      "purpose": "Warrior navigates around walls and stations to both forge stations, coordinates askW/askI without overlap, holds forge adjacency, and forges.",
+      "reward": "0.8*(n_win>win) + 0.25*(dt-n_dt) + 0.35*(a==7 and wood==1 and iron==0 and reqI==0 and (pick==1 or mi==1 or t>=7)) - 0.5*(a==6 and wood==1) + 0.3*(a==6 and wood==0 and reqW==0 and (fw==1 or (fc==0 and mi==0))) - 0.45*(a==7 and wood==0 and (fw==1 or mi==0)) + 0.25*(a==7 and wood==0 and fw==0 and mi==1 and iron==0 and reqI==0) - 0.4*(a==6 and wood==0 and fw==0 and mi==1) - 0.8*(a==10 and fw==1) - 0.25*(near==0 and a>=1 and a<=4 and n_ty==ty and n_tx==tx)",
+      "success": "n_win>win or (near==0 and n_near==1) or (wood==1 and iron==0 and reqI==0 and n_reqI==1)"
+    },
+    {
+      "features": [
+        "where(fc==0, faceF==1 and a==5, where(mw==0 and pick==0 and reqM==1, a==10, where((mw==1 or pick==1) and reqW==1, a==8, 0)))",
+        "(fc==0 and faceF==0)*((a==1 and fx<0 and fleft==0) or (a==2 and fx>0 and fright==0) or (a==3 and fy<0 and fup==0) or (a==4 and fy>0 and fdown==0))",
+        "(fc==0 and faceF==0)*((((a==3 and prev!=4 and fup==0) or (a==4 and prev!=3 and fdown==0)) and fy==0 and ((fx<0 and fleft==1) or (fx>0 and fright==1))) or (((a==1 and prev!=2 and fleft==0) or (a==2 and prev!=1 and fright==0)) and fx==0 and ((fy<0 and fup==1) or (fy>0 and fdown==1))))",
+        "(fc==0 and faceF==0 and (a==0 or (a==1 and fleft==1) or (a==2 and fright==1) or (a==3 and fup==1) or (a==4 and fdown==1))) or (fc==1 and fw==1 and mw==0 and pick==0 and reqM==1 and a==8)"
+      ],
+      "gate": "role==1 and win==0 and fReady==1 and (fc==0 or fw==1)",
+      "name": "f_harvest_deliver",
+      "purpose": "Forager navigates around walls to harvest tree and delivers wood to Miner first or Warrior once Miner is supplied.",
+      "reward": "0.5*(n_fc>fc) + 0.5*(a==10 and n_mw>mw and mw==0 and pick==0) + 0.5*(a==8 and n_wood>wood and (mw==1 or pick==1)) + 0.25*(fc==0 and n_fc==0)*(df-n_df) + 0.15*(fc==0 and n_fc==0)*(n_faceF-faceF) - 0.3*(fc==0 and a>=1 and a<=4 and n_fy==fy and n_fx==fx and not (n_faceF>faceF))",
+      "success": "n_fc>fc or (a==10 and n_mw>mw and mw==0 and pick==0) or (a==8 and n_wood>wood and (mw==1 or pick==1))"
+    },
+    {
+      "features": [
+        "where(mw==1 and bench==1, a==11, where(mw==0 and reqM==0, a==6, 0))",
+        "where(bench==0, (a==1 and bx<-1 and mleft==0) or (a==2 and bx>1 and mright==0) or (a==3 and by<-1 and mup==0) or (a==4 and by>1 and mdown==0), where(mw==0 and reqM==1, (a==1 and mx<0 and bx<=0 and mleft==0 and not (by==0 and bx==-1)) or (a==2 and mx>0 and bx>=0 and mright==0 and not (by==0 and bx==1)) or (a==3 and my<0 and by<=0 and mup==0 and not (by==-1 and bx==0)) or (a==4 and my>0 and by>=0 and mdown==0 and not (by==1 and bx==0)), 0))",
+        "where(bench==1, (a==1 and (bx==1 or mleft==1 or (by==0 and bx==-1))) or (a==2 and (bx==-1 or mright==1 or (by==0 and bx==1))) or (a==3 and (by==1 or mup==1 or (by==-1 and bx==0))) or (a==4 and (by==-1 or mdown==1 or (by==1 and bx==0))), (a==1 and mleft==1) or (a==2 and mright==1) or (a==3 and mup==1) or (a==4 and mdown==1))",
+        "bench==1 and mw==0 and reqM==1 and a==0"
+      ],
+      "gate": "role==2 and win==0 and pick==0",
+      "name": "m_bench_upgrade",
+      "purpose": "Miner requests wood immediately, pre-positions around own bench toward iron without leaving bench adjacency, and upgrades pick on receipt.",
+      "reward": "0.6*(n_pick>pick) + 0.4*(a==6 and mw==0 and reqM==0) + 0.3*(db-n_db) + 0.15*(bench==1 and n_bench==1)*(dm-n_dm) - 0.35*(bench==1 and n_bench==0) - 0.25*(a>=1 and a<=4 and n_my==my and n_mx==mx and not (n_faceM>faceM))",
+      "success": "n_pick>pick or (a==6 and reqM==0 and n_reqM==1) or (bench==0 and n_bench==1)"
+    },
+    {
+      "features": [
+        "where(mi==1, reqI==1 and a==8, faceM==1 and a==5)",
+        "(mi==0 and faceM==0 and mMove==1)*((a==1 and mx<0 and mleft==0 and not (by==0 and bx==-1)) or (a==2 and mx>0 and mright==0 and not (by==0 and bx==1)) or (a==3 and my<0 and mup==0 and not (by==-1 and bx==0)) or (a==4 and my>0 and mdown==0 and not (by==1 and bx==0)))",
+        "(mi==0 and faceM==0 and mMove==1)*((((a==3 and prev!=4 and mup==0 and not (by==-1 and bx==0)) or (a==4 and prev!=3 and mdown==0 and not (by==1 and bx==0))) and my==0 and ((mx<0 and (mleft==1 or (by==0 and bx==-1))) or (mx>0 and (mright==1 or (by==0 and bx==1))))) or (((a==1 and prev!=2 and mleft==0 and not (by==0 and bx==-1)) or (a==2 and prev!=1 and mright==0 and not (by==0 and bx==1))) and mx==0 and ((my<0 and (mup==1 or (by==-1 and bx==0))) or (my>0 and (mdown==1 or (by==1 and bx==0))))))",
+        "(mi==0 and faceM==0 and mMove==1)*(a==0 or (a==1 and (mleft==1 or (by==0 and bx==-1))) or (a==2 and (mright==1 or (by==0 and bx==1))) or (a==3 and (mup==1 or (by==-1 and bx==0))) or (a==4 and (mdown==1 or (by==1 and bx==0))))"
+      ],
+      "gate": "role==2 and win==0 and pick==1 and (mi==1 or iron==0)",
+      "name": "m_mine_deliver",
+      "purpose": "Upgraded Miner navigates around walls and bench to iron without wasting movable ticks, mines iron, and delivers immediately to requesting Warrior.",
+      "reward": "0.6*(n_mi>mi) + 0.7*(a==8 and n_iron>iron) + 0.3*(mi==0 and n_mi==0)*(dm-n_dm) + 0.15*(mi==0 and n_mi==0)*(n_faceM-faceM) - 0.3*(mi==0 and faceM==0 and mMove==1 and (a==0 or (a>=1 and a<=4 and n_my==my and n_mx==mx and not (n_faceM>faceM))))",
+      "success": "n_mi>mi or (a==8 and n_iron>iron)"
+    }
+  ],
+  "prediction": "Greedy iron sword completion will rise from 212/1024 (20.7%) to at least 550/1024 (>=54%) after Round 1, with overlap falling below 25/1024 (from 124), near_forge exceeding 750/1024 (from 380), and Stage 2 post-upgrade mining failures falling below 100/1024 (from 238). Plausible cause of regression or shortfall: multi-tile wall/corner detours where both direct axes are blocked simultaneously can still cause brief oscillation without a richer detour memory, and Warrior may slightly over-prioritize early askI/askW over movement on tight-deadline layouts (especially slowF=1 or slowM=1) until Round 2 tactical routing tunes timing.",
+  "priority": [],
+  "route": []
+}

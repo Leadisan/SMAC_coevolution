@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Greedy wins rose from 299 to 589, with 1021 upgrades and 589/589 conversions once ready. Keep forging and early supply. All 139 double donations lost, including 553 and 929. Trace 767 shows the successful replacement sequence. Earlier upgrades open time for miner positioning, yet 116 greedy and 276 sampled miners upgrade without mining. Repeated blocked moves strand both gatherers in 421 and the equipped warrior in 723. Faster mining also makes preserving or correctly replacing requests more valuable.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,2*(a==10)-1,1-2*(a==10))",
+        "role==1 and reqW and a==8",
+        "role==0 and a>=1 and a<=4"
+      ],
+      "gate": "(role==0 or role==1) and reqM and not mw and not pick and wood and fw",
+      "name": "single_donor",
+      "purpose": "When both hold wood, let the forager supply the miner and free the warrior to travel. Preserve either player's sole-supplier behavior.",
+      "reward": "where(role==0,where(a==10,-1,6e-1*(n_mwQty==1)),where(a==10,8e-1*(n_mwQty==1),-6e-1))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "not mw and not reqM and a==6",
+        "bench and mw and a==11",
+        "bench and reqM and not mw and abs(bx-(a==2)+(a==1))<=1 and abs(by-(a==4)+(a==3))<=1 and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))",
+        "bench and a>=1 and a<=4 and (abs(bx-(a==2)+(a==1))>1 or abs(by-(a==4)+(a==3))>1)",
+        "(not bench)*(((a==2)-(a==1))*sign(bx)+((a==4)-(a==3))*sign(by))",
+        "bench and reqM and not mw and a==0"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_position",
+      "purpose": "Use waiting ticks to approach iron within bench range, saving scarce movement ticks after upgrade. Recover bench access if displaced.",
+      "reward": "5e-1*(db-n_db)+3e-1*bench*n_bench*(dm-n_dm)+2e-1*bench*n_bench*(n_faceM-faceM)+5e-1*n_pick-3e-1*(bench and mw and not n_pick)",
+      "success": "n_pick and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==5)-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "dm==1 and not faceM and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))",
+        "not faceM and mMove and a==0",
+        "slowM and mMove and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "ore_route",
+      "purpose": "Spend available movement ticks approaching and facing iron, then mine immediately even during movement cooldown.",
+      "reward": "4e-1*(dm-n_dm)+2e-1*(n_faceM-faceM)+8e-1*n_mi-2e-1*(a==0 and mMove)",
+      "success": "not mi and n_mi and t<=13"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(1-2*((a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown)))))",
+        "a>=1 and a<=4 and ((role==0 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))) or (role==2 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((prev==1 or prev==2) and (a==3 or a==4)) or ((prev==3 or prev==4) and (a==1 or a==2))",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "(role==0 and not win and where(cut or reserve,not near,not faceL) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)) or (role==1 and fReady and not fc and not faceF and (fleft or fright or fup or fdown)) or (role==2 and pick and mMove and not mi and not iron and not faceM and (mleft or mright or mup or mdown or abs(bx)+abs(by)==1))",
+      "name": "obstacle_escape",
+      "purpose": "Teach all three routes to favor open steps beside walls and stations, break repeated collisions and discourage immediate backtracking. Preserve productive resource turns.",
+      "reward": "-8e-1*(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and (cut or not n_faceL),where(role==1,n_fx==fx and n_fy==fy and not n_faceF,n_mx==mx and n_my==my and not n_faceM)))-2e-1*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy plays with the same capability mix, double donations will fall below 70 and at least 650 swords will be completed.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick or mi) and (not iron or not wood)",
+      "name": "B_trade_order",
+      "reward": "5e-1*(not mi and n_mi and n_reqI)+4e-1*(not wood and n_wood and fw)+3e-1*(not wood and n_wood and fw and n_reqI and (pick or mi))+4e-1*(not iron and n_iron)-1e-1*(a==6 or a==7)-4e-1*((a==6 and (wood or (fc and not fw))) or (a==7 and reqW and (cut or reserve) and not n_wood and (fw or not fc) and not mi))"
+    }
+  ]
+}

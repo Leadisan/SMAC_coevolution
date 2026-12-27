@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Greedy wins rose to 686/1024. Delivery succeeded on all 1,727 gated opportunities and crafting on all 686. Keep those immediate actions and the overlapping requests seen in 942. The remaining weakness is navigation. In 304 the warrior repeatedly walks left into a wall despite holding both materials. In 197 the warrior repeats down, in 138 the miner repeats left, and in 283 the forager repeats down. Existing approach rewards penalize necessary sideways steps. Train all three roles to bypass walls and avoid undoing the detour.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(a==1 and not wleft and tx<=0) or (a==2 and not wright and tx>=0) or (a==3 and not wup and ty<=0) or (a==4 and not wdown and ty>=0)",
+        "(tx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and not near and t<=8 and ((tx< -1 and wleft) or (tx>1 and wright) or (ty< -1 and wup) or (ty>1 and wdown))",
+      "name": "warrior_wall_bypass",
+      "purpose": "Take an open alternative toward table range, including a sideways step when the direct route is blocked.",
+      "reward": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),-1,0.25*((tx==0 and n_tx!=0) or (ty==0 and n_ty!=0)))",
+      "success": "n_near or n_dt<dt or (tx==0 and n_tx!=0) or (ty==0 and n_ty!=0)"
+    },
+    {
+      "features": [
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)",
+        "(a==1 and not fleft and fx<=0) or (a==2 and not fright and fx>=0) or (a==3 and not fup and fy<=0) or (a==4 and not fdown and fy>=0)",
+        "(fx==0 and ((a==1 and not fleft) or (a==2 and not fright))) or (fy==0 and ((a==3 and not fup) or (a==4 and not fdown)))"
+      ],
+      "gate": "role==1 and not win and not fw and not wood and t<=6 and ((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown))",
+      "name": "forager_wall_bypass",
+      "purpose": "Escape an obstructed tree approach while preserving harvest and delivery timing.",
+      "reward": "where((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),-1,0.3*((fx==0 and n_fx!=0) or (fy==0 and n_fy!=0)))",
+      "success": "n_df<df or (fx==0 and n_fx!=0) or (fy==0 and n_fy!=0)"
+    },
+    {
+      "features": [
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "(a==1 and not mleft and mx<=0) or (a==2 and not mright and mx>=0) or (a==3 and not mup and my<=0) or (a==4 and not mdown and my>=0)",
+        "(mx==0 and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and ((a==3 and not mup) or (a==4 and not mdown)))"
+      ],
+      "gate": "role==2 and not win and not ms and not stone and t<=6 and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown))",
+      "name": "miner_wall_bypass",
+      "purpose": "Find an open route around walls blocking the mandatory stone.",
+      "reward": "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown),-1,0.3*((mx==0 and n_mx!=0) or (my==0 and n_my!=0)))",
+      "success": "n_dm<dm or (mx==0 and n_mx!=0) or (my==0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "(prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3)",
+        "((prev==1 or prev==2) and (a==3 or a==4)) or ((prev==3 or prev==4) and (a==1 or a==2))"
+      ],
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and not near and t<=8) or (role==1 and not fw and not wood and df>1 and t<=6) or (role==2 and not ms and not stone and dm>1 and t<=6))",
+      "name": "continue_detour",
+      "purpose": "Learn to advance along the newly opened axis before realigning, discouraging immediate reversals that return to an obstructed route.",
+      "reward": "-0.55*((prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3))*((role==0 and ((n_tx< -1 and n_wleft) or (n_tx>1 and n_wright) or (n_ty< -1 and n_wup) or (n_ty>1 and n_wdown))) or (role==1 and ((n_fx<0 and n_fleft) or (n_fx>0 and n_fright) or (n_fy<0 and n_fup) or (n_fy>0 and n_fdown))) or (role==2 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright) or (n_my<0 and n_mup) or (n_my>0 and n_mdown))))",
+      "success": "((prev<=2 and (a==3 or a==4)) or (prev>=3 and (a==1 or a==2))) and ((role==0 and n_dt<dt) or (role==1 and n_df<df) or (role==2 and n_dm<dm))"
+    }
+  ],
+  "prediction": "After round 2, at least 760 of 1024 fresh greedy episodes will craft by tick 10, with fewer than 100 holding both materials by tick nine without winning.",
+  "revise": []
+}

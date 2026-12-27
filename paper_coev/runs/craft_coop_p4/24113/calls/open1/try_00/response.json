@@ -1,0 +1,90 @@
+{
+  "diagnosis": "Greedy reached 779 wood receipts and 773 upgrades but mined zero iron. Exploration mined only 3 times in 508 upgrades. Trace 499 stalls immediately after upgrading. The learned wood supply now makes mining the highest-value opportunity. Warrior harvesting and iron requests also need work. Greedy harvested 104 times and never requested iron. Trace 921 stranded mined iron, while win 132 combined separate wood sources, timely iron exchange and forging. Preserve the bench routine, coordinate the first available wood supplier and train the remaining steps.",
+  "invent": [
+    {
+      "features": [
+        "where(faceM,a==do,(a==left)*(mx<0)+(a==right)*(mx>0)+(a==up)*(my<0)+(a==down)*(my>0))",
+        "(a==left)*mleft+(a==right)*mright+(a==up)*mup+(a==down)*mdown",
+        "(a==right)-(a==left)==bx and (a==down)-(a==up)==by",
+        "a==do"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "extract_iron",
+      "purpose": "Turn upgrades into iron, including turns toward adjacent deposits and movement cooldowns.",
+      "reward": "where(n_mi or n_faceM>faceM,1,where(n_dm<dm,dm>2,-1))",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "where(faceL,a==do,(a==left)*(lx<0)+(a==right)*(lx>0)+(a==up)*(ly<0)+(a==down)*(ly>0))",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown",
+        "a==do"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and not win",
+      "name": "warrior_lumber",
+      "purpose": "Secure the second wood source and enable early miner supply when the forager is delayed.",
+      "reward": "where(n_cut or n_faceL>faceL,1,where(n_dl<dl,dl>2,-1))",
+      "success": "not cut and n_cut"
+    },
+    {
+      "features": [
+        "where(faceF,a==do,(a==left)*(fx<0)+(a==right)*(fx>0)+(a==up)*(fy<0)+(a==down)*(fy>0))",
+        "(a==left)*fleft+(a==right)*fright+(a==up)*fup+(a==down)*fdown",
+        "a==do"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_lumber",
+      "purpose": "Finish the forager harvest promptly once movement becomes available.",
+      "reward": "where(n_fc or n_faceF>faceF,1,where(n_df<df,df>2,-1))",
+      "success": "not fc and n_fc"
+    },
+    {
+      "features": [
+        "(a==giveM)*where(role==0 and fw,-1,1)",
+        "a==giveM and role==0 and fw"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==1 and fw) or (role==0 and wood))",
+      "name": "supply_pick",
+      "purpose": "Use whichever wood is ready first, favor the forager on ties and prevent duplicate deliveries.",
+      "reward": "where(role==0 and fw,0-(a==giveM),where(a==giveM and n_mwQty==1,1,-1))",
+      "success": "a==giveM and n_mwQty==1"
+    },
+    {
+      "features": [
+        "a==where(wood or (mi and not fw),askI,askW)",
+        "a==askI and mi",
+        "a==askW and fw and not wood"
+      ],
+      "gate": "role==0 and not win and (wood or cut or reserve) and (mw or pick) and ((not wood and not reqW and (fw or iron or (not mi and not reqI))) or (pick and not iron and not reqI and (wood or (mi and not fw))))",
+      "name": "order_materials",
+      "purpose": "Request replacement wood after supplying the miner and request iron around upgrade or mining. Allow ready iron to arrive while waiting for delayed wood.",
+      "reward": "where(wood or (mi and not fw),2*n_reqI-1,2*n_reqW-1)",
+      "success": "where(wood or (mi and not fw),n_reqI,n_reqW)"
+    },
+    {
+      "features": [
+        "a==giveW"
+      ],
+      "gate": "not win and ((role==1 and fw and reqW and not wood and (mw or pick)) or (role==2 and mi and reqI and not iron))",
+      "name": "deliver_materials",
+      "purpose": "Complete outstanding warrior orders immediately once the miner's wood is secured.",
+      "reward": "where(a==giveW and where(role==1,n_wood,n_iron),1,-1)",
+      "success": "a==giveW and where(role==1,n_wood,n_iron)"
+    },
+    {
+      "features": [
+        "where(near,a==forge,(a==left)*(min(tx,ux)<-1)+(a==right)*(max(tx,ux)>1)+(a==up)*(min(ty,uy)<-1)+(a==down)*(max(ty,uy)>1))",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown",
+        "near and a==wait and (not wood or not iron)",
+        "a==forge"
+      ],
+      "gate": "role==0 and not win and (wood or cut or reserve) and (mw or pick)",
+      "name": "finish_sword",
+      "purpose": "Approach the intersection of both station neighborhoods during trading and forge immediately when ready.",
+      "reward": "where(n_win,1,where(near and wood and iron,-1,sign(dt-n_dt)))",
+      "success": "not win and n_win"
+    }
+  ],
+  "prediction": "After four batches, at least 100 of 1024 fresh greedy episodes will reach mined iron, up from zero.",
+  "revise": []
+}

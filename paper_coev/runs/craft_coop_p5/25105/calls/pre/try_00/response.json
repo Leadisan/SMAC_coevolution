@@ -1,0 +1,76 @@
+{
+  "second": {
+    "diagnosis": "Warm-start greedy upgrades 1004 times but mines only 448. Exploring loses 659 episodes after upgrade. Trace 204 leaves the bench before upgrading, while 893 oscillates after upgrading. Round 1's faster supply could create earlier mining opportunities if the miner stays ready and uses movement ticks efficiently.",
+    "invent": [
+      {
+        "features": [
+          "a==6",
+          "a==11",
+          "a==0 and bench",
+          "db-max(0,abs(bx-(a==2)+(a==1))-1)-max(0,abs(by-(a==4)+(a==3))-1)",
+          "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)"
+        ],
+        "gate": "role==2 and not pick",
+        "name": "B_bench",
+        "purpose": "Request immediately, approach iron within bench range while awaiting either supplier, then upgrade promptly. Pre-positioning saves cooldown-limited moves.",
+        "reward": "where(n_pick or (a==6 and n_reqM),1,where((not mw and not reqM) or (mw and bench) or not n_bench,-1,dm-n_dm))",
+        "success": "n_pick and not pick"
+      },
+      {
+        "features": [
+          "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+          "a>=1 and a<=4 and abs(mx-(a==2)+(a==1))==1 and abs(my-(a==4)+(a==3))==1",
+          "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)",
+          "a==5"
+        ],
+        "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+        "name": "B_mine",
+        "purpose": "Close on iron, avoid walls and the bench tile, turn into the deposit when adjacent, and extract even during movement cooldown.",
+        "reward": "where(n_mi,1,where(faceM,-1,where(n_faceM or n_dm<dm,1,-1)))",
+        "success": "n_mi and not mi"
+      }
+    ],
+    "prediction": "After round 2, at least 500 of 1024 fresh greedy plays will mine by t=12, up from 316 at warm start.",
+    "revise": []
+  },
+  "third": {
+    "diagnosis": "Faster extraction should expose delivery and positioning losses. Warm-start greedy has 81 mined without delivery and 223 delivered without forging. Trace 937 delivers too late, 117 oscillates away from the forge, and 676 succeeds by arriving early. All 144 timely fully equipped arrivals forge. Preserve supplier priority and wood replacement, especially with delayed foraging or spare wood.",
+    "invent": [
+      {
+        "features": [
+          "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)",
+          "(a==1)*where(role==0,wleft,fleft)+(a==2)*where(role==0,wright,fright)+(a==3)*where(role==0,wup,fup)+(a==4)*where(role==0,wdown,fdown)",
+          "role==0 and not cut and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+        ],
+        "gate": "(role==0 and not win and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc)",
+        "name": "C_navigation",
+        "purpose": "Break repeated reversals and blocked approaches during harvesting and forge travel. Retain the learned target directions.",
+        "reward": "0",
+        "success": "(role==0 and ((n_cut and not cut) or (n_near and not near))) or (role==1 and n_fc and not fc)"
+      },
+      {
+        "features": [
+          "a==8 or a==9",
+          "a==0 and not iron and (reqI or reqW)",
+          "a==7 and wood and not iron",
+          "a>=1 and a<=4"
+        ],
+        "gate": "(role==2 and mi and reqI) or (role==0 and near and not win and (wood or (reqW and (cut or reserve))))",
+        "name": "C_handoff",
+        "purpose": "Send available iron immediately and hold the forge intersection through outstanding trades, including delayed replacement wood.",
+        "reward": "where(role==2,where(n_iron,1,-1),where(n_win,1,where(n_near,0,-1)))",
+        "success": "(role==2 and n_iron and not iron) or (role==0 and n_win and not win)"
+      }
+    ],
+    "prediction": "On matched fresh layouts with slowM=1, round 3 will increase greedy sword completion by at least 3 percentage points over round 2.",
+    "revise": [
+      {
+        "gate": "role==0 and (mw or pick) and wood and not iron and (t>=7 or mi or (pick and dm<=2))",
+        "name": "A_late_iron",
+        "reward": "where(n_iron,1,where(n_reqI,0,-1))"
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "diagnosis": "Greedy completions rose from 419 to 723. All 1024 miners now mined, and 1009 delivered iron. Double donations still lost 171/171 games, including traces 632 and 164. The shared supplier feature has not resolved simultaneous readiness. Wins 541 and 835 demonstrate both successful supply routes. Reliable mining now makes preserving the second log especially valuable. Traces 954 and 374 show repeated blocked moves, while exploring traces 23 and 416 show miners abandoning the bench. Preserve both supply routes, specialize donor ties, and use waiting time for safe positioning. The main risk is delaying wood if the designated donor hesitates.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,-1,1)",
+        "(a>=1 and a<=4)-(a==10 and not near)",
+        "(a==0 and near)-(a==10 and near)",
+        "a==7 and not reqI"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "yield_on_tie",
+      "purpose": "Teach the warrior to keep the forge log and travel while the ready forager supplies the miner.",
+      "reward": "where(a==10,-1,n_mwQty==1)",
+      "success": "a!=10 and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==10)-(a==8)",
+        "a==10 and reqW",
+        "a==0"
+      ],
+      "gate": "role==1 and fw and wood and reqM and not mw and not pick",
+      "name": "forager_commit",
+      "purpose": "Make the forager's tie priority explicit even when the warrior has an outstanding wood request.",
+      "reward": "where(a==10,1,-1)",
+      "success": "a==10 and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==1)*(1-2*wleft)+(a==2)*(1-2*wright)+(a==3)*(1-2*wup)+(a==4)*(1-2*wdown)",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 and not wleft and tx+ux<0) or (a==2 and not wright and tx+ux>0) or (a==3 and not wup and ty+uy<0) or (a==4 and not wdown and ty+uy>0)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve,not near,not faceL) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "warrior_detour",
+      "purpose": "Break repeated wall and station collisions while approaching the tree or forge. Favor open steps that also approach the forge.",
+      "reward": "-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and (cut or not n_faceL))",
+      "success": "a>=1 and a<=4 and (n_tx!=tx or n_ty!=ty or (not faceL and n_faceL))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1",
+        "a==0",
+        "a>=1 and a<=4 and slowM and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_headstart",
+      "purpose": "Use wood delivery latency to approach iron without losing immediate upgrade access, especially with delayed forage or slow mining.",
+      "reward": "where(n_bench,dm-n_dm,-1)",
+      "success": "n_bench and n_dm<dm"
+    }
+  ],
+  "prediction": "After round 3, on 1024 fresh greedy layouts with the measured capability mix, simultaneous donations will fall below 110 and native sword completions will exceed 770 within 18 ticks.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "n_mwQty==1 and a==10"
+    },
+    {
+      "gate": "role==0 and (cut or reserve) and dt<=1 and not win and (near or (abs(tx)+abs(ty)!=1 and abs(ux)+abs(uy)!=1))",
+      "name": "forge_entry",
+      "reward": "where(n_win,1,-1*(near and not n_near))"
+    }
+  ]
+}

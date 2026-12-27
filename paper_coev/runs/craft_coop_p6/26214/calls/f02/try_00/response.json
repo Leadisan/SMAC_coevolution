@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Only warm-start evidence is available. Greedy play mined 990 times and delivered 870 irons, yet forged only 375 swords. Every timely fully equipped arrival won. Traces 908 and 239 oscillate after delivery, 923 repeatedly hits walls, and 113 succeeds by returning to both stations. Round 1's donor and routing skills should open earlier parallel positioning. The next opportunity is to use that time for precise station approach and uninterrupted requests. The risk is replacing a needed wood request prematurely, especially with delayed gathering.",
+  "invent": [
+    {
+      "features": [
+        "(a==1)*(1-wleft)*(min(tx,ux)<-1)+(a==2)*(1-wright)*(max(tx,ux)>1)+(a==3)*(1-wup)*(min(ty,uy)<-1)+(a==4)*(1-wdown)*(max(ty,uy)>1)",
+        "((a==1)*(1-wleft)+(a==2)*(1-wright))*(tx==0 and ux==0)+((a==3)*(1-wup)+(a==4)*(1-wdown))*(ty==0 and uy==0)",
+        "(a==1)*(tx==1 and ux==1)+(a==2)*(tx==-1 and ux==-1)+(a==3)*(ty==1 and uy==1)+(a==4)*(ty==-1 and uy==-1)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_lane",
+      "purpose": "Approach the accessible side of both stations and leave their shared axis before colliding with them.",
+      "reward": "(tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0)",
+      "success": "n_near and not iron"
+    },
+    {
+      "features": [
+        "(a==7)*reqW*fw",
+        "(a==6)*reqI*mi*(not wood)*(cut or reserve)",
+        "(a==7)*(faceM or mi)*(wood or not fw)",
+        "(a==6)*(not wood)*(cut or reserve)*(fw or (fReady and faceF))",
+        "(a==7)*(t>=6)*(wood or (not cut and not reserve))",
+        "(a==0)*near*(reqI or reqW)"
+      ],
+      "gate": "role==0 and (mw or pick) and not win and (not wood or not iron)",
+      "name": "transfer_timing",
+      "purpose": "Queue the second request during the first transfer and anticipate whichever supplier becomes ready first.",
+      "reward": "-1*(not n_win)*(n_mi or (n_fw and not n_wood and (n_cut or reserve)))*(not ((n_mi and n_reqI) or (n_fw and n_reqW and not n_wood)))",
+      "success": "(not wood and n_wood and n_reqI) or (not iron and n_iron and n_reqW)"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*where(role==0,lx==0,where(role==1,fx==0,mx==0))+(a==3 or a==4)*where(role==0,ly==0,where(role==1,fy==0,my==0))",
+        "(a==1)*where(role==0,1-wleft,where(role==1,1-fleft,1-mleft))+(a==2)*where(role==0,1-wright,where(role==1,1-fright,1-mright))+(a==3)*where(role==0,1-wup,where(role==1,1-fup,1-mup))+(a==4)*where(role==0,1-wdown,where(role==1,1-fdown,1-mdown))"
+      ],
+      "gate": "(role==0 and not cut and not reserve and dl>1 and ((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright)))) or (role==1 and fReady and not fc and df>1 and ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))) or (role==2 and pick and not mi and not iron and mMove and dm>1 and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright))))",
+      "name": "wall_detour",
+      "purpose": "Learn free perpendicular steps when a wall blocks the direct harvest route, including during miner cooldown recovery.",
+      "reward": "-1*(a>=1 and a<=4)*where(role==0,n_dl==dl,where(role==1,n_df==df,n_dm==dm))",
+      "success": "where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))"
+    }
+  ],
+  "prediction": "After round 2, fewer than 90 of 1024 comparable fresh greedy episodes will end with mined but undelivered iron, down from 120 at warm start.",
+  "revise": [
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)"
+    }
+  ]
+}

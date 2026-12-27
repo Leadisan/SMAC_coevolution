@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Warm-start greedy forged 426/1024 despite 861 iron deliveries. All 426 ready-at-forge episodes won. Traces 613 and 773 waste movement after delivery, while 133 and 220 finish. Round 1 targets those losses. The newly trainable miner can use the wood wait to shorten mining, avoid the bench departures seen in 183 and recover the 47 upgraded-but-unmined failures. Keep all four existing skills active.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a>=1 and a<=4)*where(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1)",
+        "a==0 and bench and reqM and not mw"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "B_bench",
+      "purpose": "Request promptly, approach iron within bench range while awaiting wood, then upgrade immediately.",
+      "reward": "where(mw and bench,2*n_pick-1,where(not mw and not reqM,n_reqM-1,db-n_db+bench*n_bench*(dm-n_dm+n_faceM-faceM)))",
+      "success": "n_pick and (n_dm<i_dm or n_faceM)"
+    },
+    {
+      "features": [
+        "a==5",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "dm==1 and (a==2)-(a==1)==mx and (a==4)-(a==3)==my",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "B_ore",
+      "purpose": "Conserve available miner moves, avoid table collisions and mine even on movement cooldown.",
+      "reward": "dm-n_dm+n_faceM-faceM+2*n_mi-(a>=1 and a<=4 and dm==n_dm and not n_faceM)",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "(tx==ux and abs(tx)==1 and (a==2)-(a==1)==tx) or (ty==uy and abs(ty)==1 and (a==4)-(a==3)==ty)",
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "B_station_approach",
+      "purpose": "Learn lateral approaches when the station pair obstructs direct forge progress. Reuse A_forge_position shaping.",
+      "reward": "0",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "On matched fresh standard layouts, round 2 will increase the fraction mined by t=10 over round 1. Warm-start greedy reached 601/1024.",
+  "revise": []
+}

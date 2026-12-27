@@ -1,0 +1,39 @@
+{
+  "diagnosis": "Baseline greedy upgraded 721 miners but mined none. Exploring mined twice and delivered once, too late and without warrior wood. Trace 71 shows replacement wood and an iron request can overlap. Earlier funding and bench positioning could now expose more mining and delivery opportunities, although intermediate results are unavailable. Remaining risks include blocked approaches, lost direction after miner cooldowns, and delayed interactions. Preserve the existing supply strategy.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0,(a==where(lx<0,1,2) and not where(lx<0,wleft,wright)) or (a==where(ly<0,3,4) and not where(ly<0,wup,wdown)),where(role==1,(a==where(fx<0,1,2) and not where(fx<0,fleft,fright)) or (a==where(fy<0,3,4) and not where(fy<0,fup,fdown)),(a==where(mx<0,1,2) and not where(mx<0,mleft,mright)) or (a==where(my<0,3,4) and not where(my<0,mup,mdown))))",
+        "where(role==0,(a==where(lx<0,1,2))*(abs(lx)>abs(ly))+(a==where(ly<0,3,4))*(abs(ly)>abs(lx)),where(role==1,(a==where(fx<0,1,2))*(abs(fx)>abs(fy))+(a==where(fy<0,3,4))*(abs(fy)>abs(fx)),(a==where(mx<0,1,2))*(abs(mx)>abs(my))+(a==where(my<0,3,4))*(abs(my)>abs(mx))))"
+      ],
+      "gate": "(role==0 and not wood and not cut and not reserve and lx!=0 and ly!=0) or (role==1 and fReady and not fc and fx!=0 and fy!=0) or (role==2 and pick and mMove and not mi and not iron and mx!=0 and my!=0)",
+      "name": "clear_axis",
+      "purpose": "Choose an unobstructed approach when both resource coordinates differ, including after miner cooldowns.",
+      "reward": "-where(role==0,n_dl>=dl,where(role==1,n_df>=df,n_dm>=dm))",
+      "success": "where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm))"
+    },
+    {
+      "features": [
+        "where(a==where(role==0,where(iron,9,7),where(mi,8,6)),1,-1)"
+      ],
+      "gate": "(role==0 and ((near and wood and iron and not win) or (not iron and not reqI and ((wood and (mw or pick or (reqM and fw))) or (reqW and fw and (mw or pick)) or (not reserve and not cut and not faceL and fc and not fw and (mi or (pick and faceM))))))) or (role==2 and ((not pick and not mw and not reqM) or (mi and reqI)))",
+      "name": "iron_exchange",
+      "purpose": "Transfer request practice to delivery and forging. Order iron during a forager donation when warrior wood is secured, or before finishing local harvest when the forager has already funded the miner.",
+      "reward": "where(role==0,where(iron,n_win,n_reqI),where(mi,n_iron,n_reqM))-1",
+      "success": "where(role==0,where(iron,n_win,n_reqI),where(mi,n_iron,n_reqM))"
+    }
+  ],
+  "prediction": "After round three, at least 100 of 1024 fresh greedy episodes will deliver iron by t=16, compared with zero at baseline.",
+  "revise": [
+    {
+      "gate": "(role==0 and ((faceL and not cut and not wood and (not reserve or (not reqW and not fw))) or (near and wood and iron and not win))) or (role==1 and fReady and faceF and not fc) or (role==2 and ((bench and mw and not pick) or (pick and faceM and not mi and not iron) or (mi and reqI)))",
+      "name": "use_when_ready",
+      "reward": "2*where(role==0,where(wood,n_win,n_cut),where(role==1,n_fc,where(mi,n_iron,where(pick,n_mi,n_pick))))-1"
+    },
+    {
+      "gate": "(prev>=1 and prev<=4 and ((role==0 and not wood and not cut and not reserve and dl>1) or (role==1 and fReady and not fc and df>1))) or (role==2 and pick and not mi and not iron and mMove and dm>1)",
+      "name": "continue_around_wall",
+      "reward": "-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+    }
+  ]
+}

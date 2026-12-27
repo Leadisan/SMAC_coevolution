@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Greedy iron delivery reached 1024/1024, but 154 of 178 losses involved double donations. The previous priority rule failed to reduce these. Traces 737, 930 and 316 show simultaneous harvest followed by simultaneous donation. Warrior-only supply converted 673/678 plays. Reuse that route by staggering tied harvests and giving the warrior priority on remaining ties. Preserve immediate solo supply for delayed teammates. The risk is losing a tick if the forager yields and the warrior hesitates.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-(a==5)",
+        "a>=1 and a<=4"
+      ],
+      "gate": "role==1 and fReady and not fc and faceF and faceL and not cut and not wood and reqM and not mw and not pick",
+      "name": "stagger_harvest",
+      "purpose": "Let the warrior harvest first on an imminent tie. The forager can harvest during the warrior's donation, as in 485.",
+      "reward": "where(n_fc,-1,where(a==0 and n_cut,1,0))",
+      "success": "n_cut and not n_fc and n_faceF"
+    },
+    {
+      "features": [
+        "2*(a==10)-1",
+        "fw and (a==6 or a==7)"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "warrior_dispatch",
+      "purpose": "Transfer the successful solo donation decision to contested states without reversing its sign.",
+      "reward": "where(a==10 and n_mw,1,-1)",
+      "success": "a==10 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "(2*(a==10)-1)*(1-2*wood)",
+        "(2*(a==0)-1)*(2*wood-1)",
+        "a==8 and wood"
+      ],
+      "gate": "role==1 and fw and reqM and not mw and not pick",
+      "name": "forager_allocation",
+      "purpose": "Supply the miner immediately when the warrior lacks wood. Otherwise preserve the second wood for the warrior.",
+      "reward": "where(wood,where(a==10,-1,n_mwQty==1),where(a==10 and n_mw,1,-1))",
+      "success": "n_mwQty==1 and (n_wood or n_fw or not cut)"
+    }
+  ],
+  "prediction": "On the next comparable 1024 greedy plays, double donations will fall below 90 and sword completions will exceed 900.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "where(a==10 and n_mwQty==1,1,-1)"
+    },
+    {
+      "gate": "role==0 and reqM and wood and not fw and not mw and not pick",
+      "name": "wood_priority",
+      "reward": "where(a==10 and n_mwQty==1,1,-1)"
+    },
+    {
+      "gate": "role==1 and fReady and not fc and not (faceF and faceL and not cut and not wood and reqM and not mw and not pick)",
+      "name": "forager_route",
+      "reward": "where(n_fc,1,df-n_df+n_faceF-faceF)"
+    },
+    {
+      "gate": "role==0 and (mw or pick) and not win and (not wood or not iron)",
+      "name": "material_requests",
+      "reward": "where(a==6 and fc and not fw,-1,(not iron and n_iron)+(not mi and n_mi and n_reqI)+(not fw and n_fw and n_reqW and not wood)+(fw and not n_fw and n_wood and not wood))"
+    }
+  ]
+}

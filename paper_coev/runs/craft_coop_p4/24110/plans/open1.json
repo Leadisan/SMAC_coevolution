@@ -1,0 +1,75 @@
+{
+  "diagnosis": "Greedy upgraded 721 of 722 supplied miners, yet mined zero. Trace 535 stalls immediately after upgrading. Warrior harvested only 116 times and never requested iron. Exploring 71 demonstrates an early warrior donation followed by a simultaneous wood receipt and iron request. Trace 277 delivers iron too late without replacement wood. No sword succeeded. Preserve the reliable upgrade, accelerate mining, and coordinate both wood supplies with forge preparation.",
+  "invent": [
+    {
+      "features": [
+        "where(((a==2)-(a==1))*where(role==0,lx,where(role==1,fx,mx))+((a==4)-(a==3))*where(role==0,ly,where(role==1,fy,my))>0,1,-1)",
+        "where(a>=1 and a<=4,1,-1)",
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))"
+      ],
+      "gate": "(role==0 and not wood and not cut and not faceL and (not reserve or (dl<=2 and not reqW and not fw))) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and not mi and not iron and not faceM and mMove)",
+      "name": "resource_approach",
+      "purpose": "Approach and turn toward each required resource. Harvest locally when the reserve cannot cover both uses.",
+      "reward": "sign(where(role==0,dl-n_dl+n_faceL,where(role==1,df-n_df+n_faceF,dm-n_dm+n_faceM)))",
+      "success": "where(role==0,n_faceL,where(role==1,n_faceF,n_faceM))"
+    },
+    {
+      "features": [
+        "where(a==5 or a>=8,1,-1)",
+        "where(a==where(role==0 and wood,9,where(role==2 and mi,8,where(role==2 and not pick,11,5))),1,-1)"
+      ],
+      "gate": "(role==0 and ((faceL and not cut and not wood and (not reserve or (not reqW and not fw))) or (near and wood and iron and not win))) or (role==1 and fReady and faceF and not fc) or (role==2 and ((bench and mw and not pick) or (pick and faceM and not mi and not iron) or (mi and reqI)))",
+      "name": "use_when_ready",
+      "purpose": "Learn immediate interactions across harvest, upgrade, mining, iron delivery and forging. Mine even during movement cooldown.",
+      "reward": "where(role==0,n_win+(n_cut-cut)*(1-wood),where(role==1,n_fc-fc,n_pick-pick+n_mi-mi+2*(n_iron-iron)))",
+      "success": "where(role==0,n_win or (n_cut>cut and not wood),where(role==1,n_fc>fc,n_pick>pick or n_mi>mi or n_iron>iron))"
+    },
+    {
+      "features": [
+        "where(a==6 or a==7,1,-1)",
+        "where(a==where(role==2 or (not wood and not reqW),6,7),1,-1)"
+      ],
+      "gate": "(role==2 and not pick and not mw and not reqM) or (role==0 and ((not wood and not reqW and (cut or (reserve and (dl>2 or fw)))) or (not iron and not reqI and (mw or pick) and (wood or (reqW and fw)))))",
+      "name": "request_sequence",
+      "purpose": "Request miner wood immediately. Replace donated warrior wood through the forager when needed, switching to iron on the receipt tick or once the miner is funded and warrior wood secured.",
+      "reward": "where(role==2,n_reqM,where(wood or reqW,n_reqI,n_reqW))-1",
+      "success": "where(role==2,n_reqM,where(wood or reqW,n_reqI,n_reqW))"
+    },
+    {
+      "features": [
+        "where(role==0 and fw,where(a==10,-1,1),where(a==where(reqM and not mw and not pick,10,8),1,-1))",
+        "where(a==10,1,-1)"
+      ],
+      "gate": "(role==0 and wood and reqM and not mw and not pick) or (role==1 and fw and (reqW or (reqM and not mw and not pick)))",
+      "name": "wood_allocation",
+      "purpose": "Let the first available supplier fund the miner. Give the forager priority on ties so the warrior retains forge wood. Send remaining forager wood to the warrior.",
+      "reward": "where(role==0,where(fw,-(a==10),(a==10)*(n_mw-mw)),(fw-n_fw)*where(reqM and not mw and not pick,where(a==10,1,-1),a==8))",
+      "success": "where(role==0,where(fw,n_mw and n_wood,a==10 and n_mw),n_fw<fw and (n_mw>mw or n_wQty>wQty))"
+    },
+    {
+      "features": [
+        "where(bench,a==0,(a==1 and bx< -1) or (a==2 and bx>1) or (a==3 and by< -1) or (a==4 and by>1))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+      ],
+      "gate": "role==2 and not pick and (reqM or mw) and not (bench and mw)",
+      "name": "bench_position",
+      "purpose": "Keep the miner ready for immediate upgrade while awaiting wood and recover bench adjacency after wandering.",
+      "reward": "where(bench,n_bench-1,sign(db-n_db))",
+      "success": "n_bench and n_mw"
+    },
+    {
+      "features": [
+        "where(near,a==0,(a==1 and min(tx,ux)< -1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)< -1) or (a==4 and max(ty,uy)>1))",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "(a==1 and ((ty==0 and tx==-1) or (uy==0 and ux==-1))) or (a==2 and ((ty==0 and tx==1) or (uy==0 and ux==1))) or (a==3 and ((tx==0 and ty==-1) or (ux==0 and uy==-1))) or (a==4 and ((tx==0 and ty==1) or (ux==0 and uy==1)))"
+      ],
+      "gate": "role==0 and not win and (wood or cut or (reserve and (dl>2 or reqW or fw))) and not (wood and reqM and not mw and not pick) and not (near and wood and iron) and not (not wood and not reqW) and not (not iron and not reqI and (mw or pick) and (wood or (reqW and fw)))",
+      "name": "forge_position",
+      "purpose": "Move toward the intersection of both station neighborhoods while trades and mining proceed. Hold position once there.",
+      "reward": "where(near,n_near-1,sign(dt-n_dt))",
+      "success": "n_near and n_wood and n_iron"
+    }
+  ],
+  "prediction": "After four batches, at least 100 of 1024 fresh greedy episodes will reach mining, up from zero.",
+  "revise": []
+}

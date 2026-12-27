@@ -1,0 +1,83 @@
+{
+  "diagnosis": "Greedy reaches iron delivery in 885/1024 games but finishes only 339. All 339 ready at both stations forge successfully. Traces 36 and 1005 show late arrival and stalled navigation, while 648 shows the value of arriving before delivery. Reliable upgrades now make early forge positioning valuable. Simultaneous wood donations waste the second log in 120 games with zero wins. Preserve bench and crafting behavior, coordinate donors, and improve obstacle handling and request timing.",
+  "invent": [
+    {
+      "features": [
+        "dt+2-max(1,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2))))-max(1,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4))))",
+        "not near and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "not near and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "near and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_position",
+      "purpose": "Approach the intersection of both station neighborhoods as soon as local harvesting is unnecessary, then stay available.",
+      "reward": "dt-n_dt-(not near and a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==10)*(1-2*(role==1 and wood))",
+        "role==1 and wood and a==0"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "purpose": "Give the warrior precedence when both hold wood. Otherwise let the forager supply the miner directly.",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1)",
+      "success": "n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a==6)*(2*((cut or reserve) and not wood and (fw or not fc))-1)",
+        "(a==7)*(2*((wood or (reqW and fw) or (not cut and not reserve)) and (mi or (pick and dm<=3)))-1)",
+        "a==7 and reqW and fw",
+        "a==7 and mi and not reqI"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (not wood or not iron)",
+      "name": "request_handoff",
+      "purpose": "Secure replacement wood after donation and switch to iron as mining approaches completion, including during an incoming wood transfer.",
+      "reward": "where((not iron and n_iron) or (not wood and n_wood and (cut or reserve)),1,-(mi and not reqI and wood and a!=7))",
+      "success": "(n_iron and not iron) or (n_wood and not wood and (cut or reserve))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "a==5 and faceL"
+      ],
+      "gate": "role==0 and not cut and not reserve and not wood",
+      "name": "local_timber",
+      "purpose": "Collect the indispensable local log without getting stuck against stations or walls.",
+      "reward": "where(n_cut,1,dl-n_dl+n_faceL-faceL-(a>=1 and a<=4 and n_lx==lx and n_ly==ly and not n_faceL))",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)",
+        "faceF and a==5"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_access",
+      "purpose": "Recover harvest time after delayed starts and avoid repeated blocked moves.",
+      "reward": "where(n_fc,1,df-n_df+n_faceF-faceF-(a>=1 and a<=4 and n_fx==fx and n_fy==fy and not n_faceF))",
+      "success": "n_fc and not fc"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "faceM and a==5"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_access",
+      "purpose": "Use scarce post-upgrade movement ticks efficiently and mine immediately when facing iron.",
+      "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM-(a>=1 and a<=4 and n_mx==mx and n_my==my and not n_faceM))",
+      "success": "n_mi and not mi"
+    }
+  ],
+  "prediction": "After three batches with these skills, greedy sword completion should exceed 400/1024 on fresh layouts. Regression is plausible if distance rewards discourage necessary detours or delayed foragers leave reserve donors waiting for replacement wood.",
+  "priority": [],
+  "route": []
+}

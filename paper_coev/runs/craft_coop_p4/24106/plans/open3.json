@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Baseline greedy reached 696 upgrades, 2 mines, 1 delivery and 0 swords. Trace 564 stalls after upgrading, 306 misses the iron request and 496 receives iron without sword wood. Rounds 1\u20132 remain unmeasured. Faster harvesting should create more simultaneous wood holdings. The existing allocation then makes the warrior donate and request replacement wood unnecessarily. Let the forager supply the miner while the warrior requests iron. Improve final approach geometry to save turns, especially under movement delays.",
+  "invent": [
+    {
+      "features": [
+        "2*where(mw or pick,a==8,a==10)-1",
+        "a==8 or a==10",
+        "a==10 and wood"
+      ],
+      "gate": "role==1 and fw and ((reqM and not mw and not pick) or (reqW and not wood and (mw or pick)))",
+      "name": "direct_supply",
+      "purpose": "Send available forager wood directly to the outstanding destination. Give the miner priority when both suppliers hold wood, preserving warrior crafting stock.",
+      "reward": "2*where(mw or pick,a==8 and n_wood,a==10 and n_mwQty==1)-1",
+      "success": "(a==8 and n_wood) or (a==10 and n_mwQty==1)"
+    },
+    {
+      "features": [
+        "2*where(role==0,(a==1 and lx==-1 and not wleft) or (a==2 and lx==1 and not wright) or (a==3 and ly==-1 and not wup) or (a==4 and ly==1 and not wdown),where(role==1,(a==1 and fx==-1 and not fleft) or (a==2 and fx==1 and not fright) or (a==3 and fy==-1 and not fup) or (a==4 and fy==1 and not fdown),(a==1 and mx==-1 and not mleft) or (a==2 and mx==1 and not mright) or (a==3 and my==-1 and not mup) or (a==4 and my==1 and not mdown)))-1",
+        "role==0 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "role==2 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl>2 and min(abs(lx),abs(ly))==1) or (role==1 and fReady and not fc and df>2 and min(abs(fx),abs(fy))==1) or (role==2 and pick and mMove and not mi and not iron and dm>2 and min(abs(mx),abs(my))==1)",
+      "name": "straight_finish",
+      "purpose": "Clear the shorter coordinate first when approaching a resource so the final advancing move also faces it. Save an extra turn for harvesting or mining.",
+      "reward": "-where(role==0,n_dl==2 and abs(n_lx)==1,where(role==1,n_df==2 and abs(n_fx)==1,n_dm==2 and abs(n_mx)==1))",
+      "success": "where(role==0,n_dl<dl and n_lx*n_ly==0,where(role==1,n_df<df and n_fx*n_fy==0,n_dm<dm and n_mx*n_my==0))"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0 and min(tx,ux)<-1 and not wleft) or (a==2 and lx>0 and max(tx,ux)>1 and not wright) or (a==3 and ly<0 and min(ty,uy)<-1 and not wup) or (a==4 and ly>0 and max(ty,uy)>1 and not wdown)",
+        "(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not reserve and not cut and abs(lx)==1 and abs(ly)==1",
+      "name": "harvest_side",
+      "purpose": "When either approach to the warrior tree takes equally long, choose the harvesting position that shortens the return to the forge.",
+      "reward": "-(n_dl==1 and n_dt>dt)",
+      "success": "n_dl==1 and n_dt<dt"
+    }
+  ],
+  "prediction": "After round 3, at least 100 of 1024 fresh greedy episodes will complete the sword within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role==1 and fReady and ((faceF and not fc) or (fw and not (wood and reqM and not mw and not pick)))",
+      "name": "wood_allocation",
+      "reward": "where(fw,where(mw or pick,where(reqW,2*(a==8 and n_wood)-1,-(a!=0)),where(reqM and not wood,2*(a==10 and n_mwQty==1)-1,-(a!=0))),2*n_fc-1)"
+    },
+    {
+      "gate": "role==0 and not win and where(cut or reserve,where(wood,where(iron,near,where(mw or pick,not reqI,reqM and not fw)),not reqW),faceL)",
+      "name": "warrior_interactions",
+      "reward": "2*where(cut or reserve,where(wood,where(iron,n_win,where(mw or pick,n_reqI,a==10 and n_mwQty==1)),n_reqW),n_cut)-1"
+    },
+    {
+      "gate": "role==0 and (cut or reserve) and not iron and not reqI and fw and where(wood,reqM and not mw and not pick,reqW and (mw or pick) and (near or mi or t>=14))",
+      "name": "request_on_receipt",
+      "reward": "where(wood,2*(a==7 and n_reqI)-1,where(n_wood,2*n_reqI-1,-(a==7)))"
+    },
+    {
+      "gate": "role==0 and (cut or reserve) and not win and where(wood,where(iron,not near,where(mw or pick,reqI,not reqM or (fw and reqI))),reqW and not (not iron and fw and (mw or pick) and (near or mi or t>=14)))",
+      "name": "forge_position",
+      "reward": "where(near,-(a!=0),where(n_near,1,max(1,max(abs(tx),abs(ux)))+max(1,max(abs(ty),abs(uy)))-max(1,max(abs(n_tx),abs(n_ux)))-max(1,max(abs(n_ty),abs(n_uy)))-(n_ty==ty and n_tx==tx)))"
+    }
+  ]
+}

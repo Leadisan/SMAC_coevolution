@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Greedy wins rose from 348 to 684 as mining reached 882. The remaining losses concentrate in 141 upgrades without mining and 177 deliveries without forging. All 124 double donations failed. Trace 230 wastes both wood units, while 549 succeeds with forager supply and 609 with warrior supply followed by replacement. Traces 350 and 810 expose blocked approaches and oscillation. Reliable early requests now give the miner time to improve its starting position before upgrading, especially valuable under slowM.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "where(a==10,-1,(near and a==0) or (not near and a>=1 and a<=4))"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "retain_tied_wood",
+      "purpose": "When both suppliers are ready, let the forager supply the miner while the warrior keeps sword wood and starts returning.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(abs(by+(a==3)-(a==4))>1 or abs(bx+(a==1)-(a==2))>1,-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Use wood-request waiting ticks to approach iron within bench range before movement cooldowns begin.",
+      "reward": "where(n_bench,where(dm==n_dm,n_faceM-faceM,dm-n_dm),-1)",
+      "success": "n_bench and (n_dm<dm or n_faceM and not faceM)"
+    },
+    {
+      "features": [
+        "(a==1)*(1-2*wleft)+(a==2)*(1-2*wright)+(a==3)*(1-2*wup)+(a==4)*(1-2*wdown)",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==1 or a==2)-(a==3 or a==4))*where(cut or reserve,abs(tx+ux)-abs(ty+uy),abs(lx)-abs(ly))"
+      ],
+      "gate": "role==0 and not win and where(not cut and (not reserve or not wood and fc and not fw),not faceL,not near)",
+      "name": "warrior_detour",
+      "purpose": "Escape repeated blocked moves toward timber or the forge and avoid immediately undoing a sidestep.",
+      "reward": "0-(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (not cut and n_faceL))",
+      "success": "(not cut and not faceL and n_faceL) or (not near and n_near)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,1-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3))),0)",
+        "(a==1 or a==2) and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and abs(by)==1 and by*my>0))",
+        "(a==3 or a==4) and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and abs(bx)==1 and bx*mx>0))",
+        "((a==1 or a==2)-(a==3 or a==4))*(abs(mx)-abs(my))"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win",
+      "name": "miner_detour",
+      "purpose": "Spend available movement ticks on open approaches and sidestep walls or the bench obstructing direct progress.",
+      "reward": "0",
+      "success": "not faceM and n_faceM"
+    }
+  ],
+  "prediction": "After round 3, fewer than 60 of 1024 fresh standard-layout greedy episodes will contain simultaneous wood donations, versus 124 currently.",
+  "revise": [
+    {
+      "gate": "role==0 and (mw or pick) and not win and (not wood or not iron)",
+      "name": "sequence_requests",
+      "reward": "n_wood-wood+n_iron-iron-(n_wood and n_mi and not n_reqI)"
+    }
+  ]
+}

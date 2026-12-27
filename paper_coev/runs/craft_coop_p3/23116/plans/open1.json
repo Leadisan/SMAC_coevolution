@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Greedy won 203/1024. In 729 the miner repeatedly walks right into a wall, and in 384 the forager repeatedly walks left into one. Both strand a warrior already at the table. Success 357 shows a useful overlap, asking for wood on the same tick stone arrives. Success 49 shows why immediate local harvesting is worth preserving. Exploring missed 39 of 47 episodes holding both materials by tick nine, so reinforce finishing during training even though greedy missed only one.",
+  "invent": [
+    {
+      "features": [
+        "where(faceF,a == do,(a == left and fx < 0 and not fleft) or (a == right and fx > 0 and not fright) or (a == up and fy < 0 and not fup) or (a == down and fy > 0 and not fdown))",
+        "(a == left and fleft) or (a == right and fright) or (a == up and fup) or (a == down and fdown)",
+        "fx == 0 and ((fy < 0 and fup) or (fy > 0 and fdown)) and ((a == left and not fleft) or (a == right and not fright))",
+        "fy == 0 and ((fx < 0 and fleft) or (fx > 0 and fright)) and ((a == up and not fup) or (a == down and not fdown))",
+        "(prev == left and a == right) or (prev == right and a == left) or (prev == up and a == down) or (prev == down and a == up)",
+        "faceF and a == do"
+      ],
+      "gate": "role == 1 and not win and not wood and not fw",
+      "name": "forager_route",
+      "purpose": "Approach and face the tree, sidestep a blocking wall, and avoid immediately reversing the detour.",
+      "reward": "0.5*n_fw - 0.8*(not n_fw and (faceF or (n_df == df and not n_faceF)))",
+      "success": "n_fw and t <= 7"
+    },
+    {
+      "features": [
+        "where(faceM,a == do,(a == left and mx < 0 and not mleft) or (a == right and mx > 0 and not mright) or (a == up and my < 0 and not mup) or (a == down and my > 0 and not mdown))",
+        "(a == left and mleft) or (a == right and mright) or (a == up and mup) or (a == down and mdown)",
+        "mx == 0 and ((my < 0 and mup) or (my > 0 and mdown)) and ((a == left and not mleft) or (a == right and not mright))",
+        "my == 0 and ((mx < 0 and mleft) or (mx > 0 and mright)) and ((a == up and not mup) or (a == down and not mdown))",
+        "(prev == left and a == right) or (prev == right and a == left) or (prev == up and a == down) or (prev == down and a == up)",
+        "faceM and a == do"
+      ],
+      "gate": "role == 2 and not win and not stone and not ms",
+      "name": "miner_route",
+      "purpose": "Reach the indispensable stone despite walls, turn toward it and mine immediately.",
+      "reward": "0.5*n_ms - 0.8*(not n_ms and (faceM or (n_dm == dm and not n_faceM)))",
+      "success": "n_ms and t <= 7"
+    },
+    {
+      "features": [
+        "a == askS and not stone and not reqS and (wood or (not reqW and (ms or not fw)) or (reqW and fw))",
+        "a == askW and not wood and not reqW and (stone or (not reqS and fw and not ms) or (reqS and ms))",
+        "(a == askS and ms) or (a == askW and fw)",
+        "(a == askW and reqS and ms and not stone) or (a == askS and reqW and fw and not wood)",
+        "(a == askS and reqW and not fw and not wood and not ms) or (a == askW and reqS and not ms and not stone and not fw)"
+      ],
+      "gate": "role == 0 and not win and (not wood or not stone)",
+      "name": "request_overlap",
+      "purpose": "Queue stone early, exploit stocked wood, and request the second missing material while the first is being delivered.",
+      "reward": "0.4*(not reqS and not reqW and (a == askS or (a == askW and fw))) + 0.9*((a == askW and reqS and not stone and n_stone) or (a == askS and reqW and not wood and n_wood))",
+      "success": "(a == askW and n_reqW and not stone and n_stone) or (a == askS and n_reqS and not wood and n_wood)"
+    },
+    {
+      "features": [
+        "(a == left and tx < -1 and not wleft) or (a == right and tx > 1 and not wright) or (a == up and ty < -1 and not wup) or (a == down and ty > 1 and not wdown)",
+        "a == do and faceL and not cut and not wood and not (reqW and fw)",
+        "near and ((a == left and tx == 1) or (a == right and tx == -1) or (a == up and ty == 1) or (a == down and ty == -1))",
+        "(a == left and wleft) or (a == right and wright) or (a == up and wup) or (a == down and wdown)"
+      ],
+      "gate": "role == 0 and not win and not (near and wood and stone)",
+      "name": "table_and_local_wood",
+      "purpose": "Use travel ticks to reach crafting range, take convenient local wood, and preserve table access while waiting for deliveries.",
+      "reward": "0.5*(not cut and n_cut and not wood) - 0.5*(near and not n_near)",
+      "success": "(not near and n_near) or (not cut and n_cut and not wood)"
+    },
+    {
+      "features": [
+        "a == give or a == craft"
+      ],
+      "gate": "not win and ((role == 0 and near and wood and stone) or (role == 1 and fw and reqW and not wood) or (role == 2 and ms and reqS and not stone))",
+      "name": "execute_ready",
+      "purpose": "Teach sampled actors to give immediately against the current request and craft at the first legal opportunity.",
+      "reward": "-0.9*(a != give and a != craft)",
+      "success": "(role == 0 and n_win) or (role == 1 and a == give and n_wood) or (role == 2 and a == give and n_stone)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy will craft at least 270 swords in 1024 fresh episodes, driven by more successful supplier harvests and earlier requests.",
+  "revise": []
+}

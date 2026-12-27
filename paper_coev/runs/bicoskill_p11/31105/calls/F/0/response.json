@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "ranged*(beside==0)",
+        "melee*min(1,0.5*beside)",
+        "atk*min(1,3*(td-close))*(allygap>0.24)",
+        "repeat*min(1,0.33*support)"
+      ],
+      "gate": "stalker and friends>=2 and shoot>=2 and weak>0.55 and (lead==0 or t>=8 or ax>=-0.38)",
+      "name": "Delegate",
+      "purpose": "When multiple shots open, Stalkers leave crowded melee to Zealots and hit uncovered Stalkers. Expect earlier ranged kills. Splitting risks delaying first blood.",
+      "reward": "where(atk,where(ranged and beside==0,0.16*(prev<6),where(melee and beside>0 and th+ts>1.20,-0.16*(repeat==0),0)),-0.32)",
+      "success": "atk and ranged and beside==0 and td>close+0.05"
+    },
+    {
+      "features": [
+        "dx*ax+dy*ay",
+        "(dx*ex+dy*ey)*min(1,2*shield)",
+        "atk*(weak<0.50)",
+        "atk*min(1,5*max(0,0.65-close))"
+      ],
+      "gate": "stalker and prev>=6 and shoot==1 and foes>=2 and friends>=2 and ax>0.02 and pressure==0 and close>0.42",
+      "name": "Stride",
+      "purpose": "After ordering a sole-target attack, screened Stalkers advance between volleys. Expect fewer shotless ticks after kills. Unobserved cooldown creates missed-shot risk.",
+      "reward": "where(atk,0,where(weak>0.50 and dx*ax+dy*ay>0 and dx*ex+dy*ey>=0.30,0.12,-0.30))",
+      "success": "weak>0.50 and dx*ax+dy*ay>0 and dx*ex+dy*ey>=0.30"
+    },
+    {
+      "features": [
+        "dx*min(1,4*(0.22-ex))",
+        "dx*min(1,0.5*(foes-pressure))",
+        "dy*sign(ey)*min(1,0.5*pressure)",
+        "(a==4)*(prev==4)"
+      ],
+      "gate": "zealot and shoot==0 and t<26 and backup>0 and ax<0 and pressure>0 and foes>pressure and abs(ex)<0.22",
+      "name": "Bypass",
+      "purpose": "When the nearest opponent falls abreast, forward Zealots pass east to intercept reinforcements. Expect earlier second-line contact. Opposite offsets can strand them.",
+      "reward": "where(a==4,0.14*(prev!=4),where(dx<0,-0.32,-0.16))",
+      "success": "a==4 and ex<0.12"
+    }
+  ],
+  "counterexample": "Layout 12 lost despite five aiming together, first kill slipping 13\u219214. Layout 2 won despite earlier loss 15\u219214. Proximity only suggests engagement. Test each addition through paired fresh-layout wins across all four strata.",
+  "dependency": "Shoulder flipped 44/405 active decisions, saving four games and losing two. Removing it yielded 15 wins, 27 shares, unchanged 12 intact first kills. Remaining +4 includes shared PPO. Predict fewer melee handoffs without Shoulder.",
+  "deploy": {
+    "gate": "lead==0 and zealot and t<16 and foes>0 and shoot==0 and backup>0 and ex>0.30 and abs(ay)>0.02 and (foes==1 or ax>0 or dist>0.55)",
+    "name": "Shoulder",
+    "reason": "Preserve spreading behind teammates and against lone enemies. Reduce exposed multi-enemy detours to protect contact timing, accepting renewed congestion risk.",
+    "scale": "where(foes>=2 and ax<=0,0.65,1)"
+  },
+  "diagnosis": "Both rounds reached rear intact 32/32, with zero prior kills. Sharing rose 23\u219226, intact first kills 10\u219212 (far 0/16), wins 11\u219217. Stalkers may waste their reach duplicating newly available melee attacks."
+}

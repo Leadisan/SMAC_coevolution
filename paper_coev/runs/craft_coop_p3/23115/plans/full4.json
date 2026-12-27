@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Greedy won 1017/1024. All seven failures received both materials, five only on tick ten. In 164 and 885 both suppliers approached diagonally and spent tick seven turning before harvesting. In 961 the forager harvested on tick seven, but the warrior waited until tick eight to request wood. Immediately align the final approach and request the supplier about to harvest. Preserve the overlapping delivery and switch seen in 14. Train these earlier decisions and remove the competing movement preference that repeatedly drove 396 into its tree.",
+  "invent": [
+    {
+      "features": [
+        "2*where(role==1,(a==1 and fx==-1) or (a==2 and fx==1) or (a==3 and fy==-1) or (a==4 and fy==1),(a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))-1"
+      ],
+      "gate": "not win and t<7 and ((role==1 and not fw and not wood and df==3 and min(abs(fx),abs(fy))==1 and not where(abs(fx)==1,where(fx<0,fleft,fright),where(fy<0,fup,fdown))) or (role==2 and not ms and not stone and dm==3 and min(abs(mx),abs(my))==1 and not where(abs(mx)==1,where(mx<0,mleft,mright),where(my<0,mup,mdown))))",
+      "name": "align_final_approach",
+      "purpose": "From offsets of one and two, clear the shorter axis first so the next move reaches adjacency facing the resource. Learn this across both suppliers.",
+      "reward": "-0.85*where(role==1,abs(n_fx)==1 and abs(n_fy)==1,abs(n_mx)==1 and abs(n_my)==1)",
+      "success": "where(role==1,n_df==2 and (n_fx==0 or n_fy==0),n_dm==2 and (n_mx==0 or n_my==0))"
+    },
+    {
+      "features": [
+        "2*where(faceF,where(reqW,a!=7,a==6),where(reqS,a!=6,a==7))-1",
+        "(faceF and reqS and a==6) or (faceM and reqW and a==7)"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and not fw and not ms and t<7 and (near or t==6) and faceF!=faceM",
+      "name": "request_during_harvest",
+      "purpose": "When exactly one empty supplier faces its resource, arrange its request during harvest so delivery can occur next tick. Preserve an already matching request.",
+      "reward": "-0.8*((n_fw and not n_reqW and not n_wood) or (n_ms and not n_reqS and not n_stone))",
+      "success": "(n_fw and n_reqW) or (n_ms and n_reqS)"
+    },
+    {
+      "features": [
+        "2*((a==1 and tx>0) or (a==2 and tx<0) or (a==3 and ty>0) or (a==4 and ty<0))-1"
+      ],
+      "gate": "role==0 and near and not win and t>=6 and t<9 and (not wood or not stone)",
+      "name": "stay_in_crafting_range",
+      "purpose": "Distinguish safe movement from leaving table range while awaiting late delivery, as happened in exploring 837.",
+      "reward": "-0.65*(not n_near)",
+      "success": "n_near and n_wood and n_stone"
+    }
+  ],
+  "prediction": "After three more PPO batches, fewer than five of 1024 fresh greedy plays will receive their second material only on tick ten.",
+  "revise": [
+    {
+      "gate": "role==0 and not wood and not stone and not win and t<8 and not (t<7 and (near or t==6) and not fw and not ms and faceF!=faceM)",
+      "name": "pipeline_requests",
+      "reward": "0.25*((a==6 or a==7) and not reqW and not reqS)+0.65*((a==7 and reqW and n_wood) or (a==6 and reqS and n_stone))-0.2*((reqW or reqS) and not fw and not ms and (a==6 or a==7))"
+    },
+    {
+      "gate": "role==0 and not win and t<9 and (not near or not wood or not stone) and not (not cut and dl==1 and (wood or fw) and (tx*lx>1 or ty*ly>1))",
+      "name": "table_position",
+      "reward": "-0.3*(near and not n_near)"
+    }
+  ]
+}

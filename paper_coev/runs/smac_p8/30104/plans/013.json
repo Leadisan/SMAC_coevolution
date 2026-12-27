@@ -1,0 +1,108 @@
+{
+ "diagnosis": "Round 2 reached 20/32 wins with a stark near-vs-far gap: 15/16 near (stalker_near 8/8, zealot_near 7/8) vs 5/16 far (stalker_far 5/8, zealot_far 0/8). skill_loo and skill_profiles expose severe far-stratum offsets across four harmful skills: (1) stalker_low_hp_kite (delta_far -3, delta_near 0; saved 0, lost 3) suppresses ready Stalker shots (atk -0.64 to -1.23, west +1.45 to +2.21); (2) rear_march_engage (delta_far -3, delta_near 0; saved 2, lost 5) fires during combat (foes > 0), pushing Stalkers east on weapon cooldown (east +0.48 to +0.63) and east-locking rear Zealots (zealot_far slot 2 pressed east through tick 17); (3) focus_fire_and_kite (delta_far -2, delta_near 0; saved 3, lost 5) learned a universal anti-attack bias (atk -0.51 to -0.62, plus west +0.20 to +0.29 on Zealots); (4) clean_focus_fire (delta_far -1, delta_near -1; saved 0, lost 2) added -0.33 anti-attack bias on Stalkers. Meanwhile vanguard_pullback (delta_near +5, delta_far 0) and zealot_vanguard_retreat (delta_near +5, delta_far 0) are core winners, but zealot_far still went 0/8 despite 8/8 link and 0.805 mean_lead_hp_at_link because the Zealot vanguard drifted south at x=0.42 instead of pulling west and stopped retreating once the 2 faster Stalkers satisfied friends >= 2 and ax >= -0.35, engaging 3v5 while slower rear Zealots arrived at ticks 12-28 (first_loss 16 before first kill at 17, mean_alive_at_first_kill 4.50). Round 3 turns off the 3 poisoned skills, restricts rear_march_engage strictly to pre-contact (foes == 0), extends Zealot pullback gates to wait for rear Zealots down to x > 0.28, adds three mutually exclusive soft priority rules (focus-fire arbitration, Zealot westward pull bias, and Zealot dominant-axis closing), and invents three clean non-suppressing skills (zealot_melee_closing, contrastive_focus_fire, stalker_cooldown_micro).",
+ "invent": [
+  {
+   "features": [
+    "where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))",
+    "dx * ex + dy * ey",
+    "where(friends > 0, dx * ax + dy * ay, 0)",
+    "where(a == 1, -1, 0)"
+   ],
+   "gate": "zealot == 1 and shoot == 0 and foes > 0 and (lead == 0 or t >= 12 or x <= 0.28 or (friends >= 4 and ax >= -0.22) or (friends >= 3 and ax >= -0.10))",
+   "name": "zealot_melee_closing",
+   "purpose": "Close rear and post-link Zealots into melee range along the dominant axis toward enemies and fighting allies without east-bias or Stalker interference.",
+   "reward": "0.35 * where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey)) + 0.15 * (dx * ex + dy * ey)"
+  },
+  {
+   "features": [
+    "atk * where(weak < 1.95, where(th + ts <= weak + 0.12, 1, -1), 0)",
+    "atk * where(weak < 0.8, where(th + ts <= weak + 0.12, 1, -0.5), 0)",
+    "atk * where(td <= close + 0.08, 1, -1)",
+    "atk * where(ranged == 1, 1, -1)"
+   ],
+   "gate": "shoot > 1 and (lead == 0 or t >= 16 or x <= 0.22 or (friends >= 2 and ax >= -0.35 and (zealot == 0 or t >= 12 or x <= 0.28 or (friends >= 4 and ax >= -0.22) or (friends >= 3 and ax >= -0.10))))",
+   "name": "contrastive_focus_fire",
+   "purpose": "Refine post-link multi-target focus fire and target-type priority using strictly contrastive attack features trained purely by native PPO reward so attack logits cannot be suppressed.",
+   "reward": "0"
+  },
+  {
+   "features": [
+    "where(dist < 0.42, -(where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))), 0)",
+    "where(dist > 0.62, dx * ex + dy * ey, 0)",
+    "where(dist < 0.42 and friends > 0, dx * ax + dy * ay, 0)",
+    "where(dist < 0.42, -dx, 0)"
+   ],
+   "gate": "stalker == 1 and shoot == 0 and foes > 0 and (lead == 0 or t >= 16 or x <= 0.22 or (friends >= 2 and ax >= -0.35))",
+   "name": "stalker_cooldown_micro",
+   "purpose": "Learn native-reward Stalker stutter-step spacing strictly during weapon cooldown (shoot == 0) so threatened Stalkers step back from close melee enemies without ever cancelling a shot.",
+   "reward": "0"
+  }
+ ],
+ "prediction": "Removing the -0.51 to -1.23 anti-attack drag and Stalker cooldown east-pushing while pulling the Zealot vanguard deeper west until rear Zealots arrive will raise total dev wins from 20/32 to >= 26/32: near strata hold at 15-16/16 (stalker_near 8/8, zealot_near 7-8/8), stalker_far rises from 5/8 to >= 7/8, and zealot_far improves from 0/8 to >= 4/8 with mean_first_kill_tick <= 15.0 and mean_alive_at_first_kill >= 4.75. All three newly invented skills will maintain zero shot-cancellation (atk = 0 on zealot_melee_closing and stalker_cooldown_micro; non-negative chosen-target contribution on contrastive_focus_fire).",
+ "priority": [
+  {
+   "score": "atk * where(weak < 1.95, where(th + ts <= weak + 0.12, 0.5, -0.25), max(-0.15, min(0.5, 0.4 - 0.75 * tx)))",
+   "when": "shoot > 1 and (lead == 0 or t >= 16 or x <= 0.22 or (friends >= 2 and ax >= -0.35 and (zealot == 0 or t >= 12 or x <= 0.28 or (friends >= 4 and ax >= -0.22) or (friends >= 3 and ax >= -0.10))))"
+  },
+  {
+   "score": "0.5 * (-dx) + 0.15 * where(friends > 0 and abs(ay) > 0.4, dy * sign(ay), 0) - 0.25 * atk",
+   "when": "lead == 1 and zealot == 1 and t < 10 and x > 0.33 and ((friends < 4 and ax < -0.10) or ax < -0.22)"
+  },
+  {
+   "score": "0.35 * where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey)) + 0.15 * (dx * ex + dy * ey) - 0.25 * (a == 1)",
+   "when": "zealot == 1 and shoot == 0 and foes > 0 and (lead == 0 or t >= 12 or x <= 0.28 or (friends >= 4 and ax >= -0.22) or (friends >= 3 and ax >= -0.10))"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "lead == 1 and t < 16 and x > 0.22 and (friends < 2 or ax < -0.35 or (zealot == 1 and t < 12 and x > 0.28 and ((friends < 4 and ax < -0.10) or ax < -0.22)))",
+   "name": "vanguard_pullback"
+  },
+  {
+   "gate": "lead == 1 and zealot == 1 and t < 16 and x > 0.22 and (friends < 2 or ax < -0.35 or (t < 12 and x > 0.28 and ((friends < 4 and ax < -0.10) or ax < -0.22)))",
+   "name": "zealot_vanguard_retreat"
+  },
+  {
+   "gate": "lead == 0 and shoot == 0 and foes == 0 and x < 0.65",
+   "name": "rear_march_engage"
+  },
+  {
+   "gate": "0",
+   "name": "focus_fire_and_kite"
+  },
+  {
+   "gate": "0",
+   "name": "clean_focus_fire"
+  },
+  {
+   "gate": "0",
+   "name": "stalker_low_hp_kite"
+  }
+ ],
+ "route": [
+  {
+   "name": "vanguard_pullback",
+   "scale": "1"
+  },
+  {
+   "name": "zealot_vanguard_retreat",
+   "scale": "1"
+  },
+  {
+   "name": "rear_march_engage",
+   "scale": "1"
+  },
+  {
+   "name": "focus_fire_and_kite",
+   "scale": "0"
+  },
+  {
+   "name": "clean_focus_fire",
+   "scale": "0"
+  },
+  {
+   "name": "stalker_low_hp_kite",
+   "scale": "0"
+  }
+ ]
+}

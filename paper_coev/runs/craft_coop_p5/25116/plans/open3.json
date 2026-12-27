@@ -1,0 +1,41 @@
+{
+  "diagnosis": "Prospectively, faster mining should increase the value of overlapping requests with transfers. Warm greedy already lost 64 after mining and 241 after delivery. Trace 511 reaches both stations one tick too late, while 1018 combines early forager supply with prompt delivery. Slow foragers make wood recovery urgent, and slow miners make preserving an active iron request valuable. Retain the navigation and supply skills while learning these timing interactions.",
+  "invent": [
+    {
+      "features": [
+        "a==7 and reqW and fw and not iron",
+        "a==6 and reqI and mi and not wood and (fw or not fc)",
+        "a==7 and not iron and (wood or (fc and not fw)) and (mi or (pick and (faceM or dm<=2)))",
+        "a==6 and not wood and (cut or reserve) and (fw or not fc) and not reqI",
+        "a==7 and reqW and not fw and not fc and not wood and not mi",
+        "a==8"
+      ],
+      "gate": "(role==0 and (mw or pick) and not win and (not wood or not iron)) or (role==2 and mi and reqI and not iron)",
+      "name": "Team_transfer_timing",
+      "purpose": "Request the next material during the current transfer, anticipate fast mining, protect pending wood recovery, and send mined iron at the first opportunity.",
+      "reward": "where(role==2,2*n_iron-1,0)",
+      "success": "(role==0 and ((not wood and n_wood and n_reqI) or (not iron and n_iron and n_reqW))) or (role==2 and mi and n_iron)"
+    },
+    {
+      "features": [
+        "a==5",
+        "(a==1 and where(role==0,lx,fx)==-1) or (a==2 and where(role==0,lx,fx)==1) or (a==3 and where(role==0,ly,fy)==-1) or (a==4 and where(role==0,ly,fy)==1)",
+        "(role==0 and lx!=0 and ly!=0)*(((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy))",
+        "role==0 and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut) or (role==1 and fReady and not fc))",
+      "name": "Team_tree_approach",
+      "purpose": "Save harvest ticks through straight final approaches and prompt harvesting. Favor warrior approaches that also shorten the subsequent forge trip when both tree axes offer progress.",
+      "reward": "0",
+      "success": "(role==0 and not cut and n_cut) or (role==1 and not fc and n_fc)"
+    }
+  ],
+  "prediction": "On matched fresh greedy layouts balanced across the eight flag combinations, round 3 will improve native sword completion by at least 2 percentage points over round 2.",
+  "revise": [
+    {
+      "gate": "(mw or pick) and not win and ((role==0 and (not wood or not iron)) or (role==1 and fw and reqW and not wood))",
+      "name": "B_late_delivery",
+      "reward": "where(role==1,2*n_wood-1,n_wood-wood+n_iron-iron+(not mi and n_mi and n_reqI)-(n_fw and not n_wood and not n_reqW and not (n_mi and n_reqI))-(n_mi and not n_reqI and not (n_reqW and n_fw and not n_wood)))"
+    }
+  ]
+}

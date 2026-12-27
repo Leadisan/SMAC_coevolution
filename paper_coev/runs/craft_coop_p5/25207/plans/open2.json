@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Warm greedy converts only 401 of 875 iron deliveries, yet forges in all 401 ready states. Trace 47 oscillates with both materials, while 240 reaches the stations before delivery. The first package targets wood allocation and navigation. Newly trainable miners can use the wait for wood to shorten their route, especially before slowM begins. Trace 617 shows the cost of abandoning the bench.",
+  "invent": [
+    {
+      "features": [
+        "(a==6)*(not mw and not reqM)",
+        "(a==11)*bench*mw",
+        "(a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))<=1)",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==0)*bench*(not mw)"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "C_stage",
+      "purpose": "Request immediately, approach iron within bench range while awaiting wood, then upgrade immediately. Exploit unrestricted movement before slowM starts.",
+      "reward": "where(bench and mw,2*n_pick-1,where(not mw and not reqM,where(a==6,t==0,-1),where(not bench,sign(db-n_db),where(not n_bench,-1,sign(dm-n_dm+n_faceM-faceM)))))",
+      "success": "n_pick and not pick and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "(a==1)*(mx<0 and not mleft)+(a==2)*(mx>0 and not mright)+(a==3)*(my<0 and not mup)+(a==4)*(my>0 and not mdown)",
+        "(a==5)*faceM",
+        "(a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "C_extract",
+      "purpose": "Use available movement ticks efficiently, turn into the deposit, and mine even on movement cooldown.",
+      "reward": "where(faceM,2*n_mi-1,where(n_faceM,1,where(dm==n_dm,-1,sign(dm-n_dm))))",
+      "success": "n_mi and not mi and t<=15"
+    },
+    {
+      "features": [
+        "(a==1)*(not wleft and (min(tx,ux)<-1 or tx==0 and ux==0))+(a==2)*(not wright and (max(tx,ux)>1 or tx==0 and ux==0))+(a==3)*(not wup and (min(ty,uy)<-1 or ty==0 and uy==0))+(a==4)*(not wdown and (max(ty,uy)>1 or ty==0 and uy==0))",
+        "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+        "(a>=1 and a<=4) and ((tx==ux and tx!=0 and tx==(a==2)-(a==1)) or (ty==uy and ty!=0 and ty==(a==4)-(a==3)))",
+        "(a==0)*near*(not iron or not wood)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick))) and abs(tx-ux)+abs(ty-uy)==1",
+      "name": "C_station_side",
+      "purpose": "Approach a usable side of the adjacent station pair. When aligned with both stations, sidestep before walking into their occupied tiles.",
+      "reward": "sign(dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))",
+      "success": "not near and n_near and t<=16"
+    }
+  ],
+  "prediction": "On 1024 fresh ordinary greedy plays, more than half of iron deliveries will become swords, compared with 401/875 initially.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "B_forge_path",
+      "reward": "where(not near and a>=1 and a<=4 and tx==n_tx and ty==n_ty,-1,where(abs(tx-ux)+abs(ty-uy)==1,0,sign(dt-n_dt)))"
+    }
+  ]
+}

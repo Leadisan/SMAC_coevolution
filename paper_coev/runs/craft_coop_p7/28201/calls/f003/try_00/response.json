@@ -1,0 +1,109 @@
+{
+  "diagnosis": "Greedy wins rose 356\u2192614\u2192808. All 1024 miners now upgrade and 1001 deliver iron, exposing wood allocation as the main bottleneck. Simultaneous donations lost all 133 greedy and 137 sampled cases. In 518 and 964 both suppliers donate, stranding the second wood. In 411 and 571 the warrior donates first and receives replacement wood. Preserve that sequence while letting the forager alone supply on ties. The remaining opportunities include blocked approaches in 753, 47 and 477. Reserve opens an immediate donation without a compulsory local harvest. Delayed foraging makes request continuity more valuable, while miner cooldown increases the value of positioning before upgrade. These capability effects are forecasts.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)< -1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)< -1))-(a==10)",
+        "near*((a==0)-(a==10))",
+        "(a==7 and dm<=4)-(a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick and not win",
+      "name": "KeepForgeWood",
+      "purpose": "Learn to spend a contested donation tick advancing toward the forge or preparing the iron request while the forager supplies the miner.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*where(role==0,wup or wdown or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1),mup or mdown or (bx==0 and abs(by)==1))",
+        "(a==3 or a==4)*where(role==0,wleft or wright or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1),mleft or mright or (by==0 and abs(bx)==1))",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "not win and ((role==0 and ((not wood and not cut and not reserve and not faceL) or ((wood or cut or reserve) and not near)) and (wleft or wright or wup or wdown or abs(ty)+abs(tx)==1 or abs(uy)+abs(ux)==1)) or (role==2 and pick and mMove and not mi and not iron and not faceM and (mleft or mright or mup or mdown or abs(by)+abs(bx)==1)))",
+      "name": "ObstacleBypass",
+      "purpose": "Learn lateral escapes around adjacent walls and stations and avoid immediately undoing a detour.",
+      "reward": "0-(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7) and where(role==2,not n_faceM,where(wood or cut or reserve,not n_near,not n_faceL)))",
+      "success": "a>=1 and a<=4 and where(role==2,n_dm<dm or n_faceM,where(wood or cut or reserve,n_dt<dt or n_near,n_dl<dl or n_faceL))"
+    },
+    {
+      "features": [
+        "(a==3 or a==4) and where(role==0,ly==(a==4)-(a==3) and ((ty==ly and tx*(lx-tx)>0) or (uy==ly and ux*(lx-ux)>0)),my==(a==4)-(a==3) and by==my and bx*(mx-bx)>0)",
+        "(a==1 or a==2) and where(role==0,lx==(a==2)-(a==1) and ((tx==lx and ty*(ly-ty)>0) or (ux==lx and uy*(ly-uy)>0)),mx==(a==2)-(a==1) and bx==mx and by*(my-by)>0)"
+      ],
+      "gate": "not win and ((role==0 and not cut and not wood and not reserve and dl>1) or (role==2 and pick and mMove and not mi and not iron and dm>1))",
+      "name": "StationDetour",
+      "purpose": "Choose the approach axis before a station cuts off the remaining straight path to the warrior tree or iron.",
+      "reward": "0",
+      "success": "where(role==0,n_dl==1 and dl>1,n_dm==1 and dm>1)"
+    },
+    {
+      "features": [
+        "(not faceM) and ((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "faceM*((a==0)-(a>=1 and a<=4))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm==1 and not win",
+      "name": "PreTurnIron",
+      "purpose": "Use spare supply ticks to face adjacent iron before upgrading, saving a potential cooldown-bound movement tick.",
+      "reward": "n_faceM-faceM",
+      "success": "not faceM and n_faceM and n_bench"
+    }
+  ],
+  "prediction": "With both interventions, predict at least 870 greedy swords per 1024 comparable fresh layouts and fewer than 60 double donations. Regression is plausible if suppressing warrior donations also delays uncontested supply, especially with slow mining.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)-2*(a==6)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "4*(a==10)-2",
+      "when": "role==1 and reqM and fw and wood and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and not reqM and not mw and not pick and (reserve or slowM)"
+    },
+    {
+      "score": "(a==6 and not reqW)-(a==7 and not fw)+(a==7 and reqW and fw and not iron)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)"
+    },
+    {
+      "score": "0-2*(a==6)",
+      "when": "role==0 and (wood or (fc and not fw)) and (mw or pick)"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and dm<=4 and t>=8)) and (wood or (reqW and fw) or (fc and not fw))"
+    },
+    {
+      "score": "0-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "0-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+      "when": "role==2 and pick and mMove and not mi and not iron"
+    }
+  ],
+  "route": [
+    {
+      "name": "ClearStep",
+      "scale": "where(role==0 or (role==2 and pick),2,1)"
+    },
+    {
+      "name": "ForgeAccess",
+      "scale": "where(reqM and wood and not mw and not pick,where(fw,2,where(reserve,0,1)),1)"
+    },
+    {
+      "name": "BenchPosition",
+      "scale": "where(slowM and bench and not mw,2,1)"
+    },
+    {
+      "name": "Replenish",
+      "scale": "where((slowF or reserve) and not reqW,2,1)"
+    }
+  ]
+}

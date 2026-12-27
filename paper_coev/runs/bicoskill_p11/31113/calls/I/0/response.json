@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "-dy*sign(ay)",
+        "where(dy*ey > 0 and dy*ay < 0,1,0)",
+        "dx*min(1,4*ax)",
+        "where(dy != 0 and a == prev,1,0)"
+      ],
+      "gate": "lead == 0 and zealot and t < 20 and foes > 0 and shoot == 0 and backup >= 1 and ex > 0.12 and dist <= 0.65",
+      "name": "Shoulder",
+      "purpose": "Rear Zealots approaching crowded contact take an outward, enemy-closing turn to open parallel melee lanes before the opposing reinforcements arrive.",
+      "reward": "where(prev == 4 and abs(ey) >= 0.12 and ay*ey < 0,where(dy*ey > 0,0.45,where(a == 4,0,-0.45)),0)",
+      "success": "dy*ey > 0 and dy*ay < 0 and abs(ey) >= 0.12"
+    },
+    {
+      "features": [
+        "where(dx*ex+dy*ey >= max(abs(ex),abs(ey)),min(1,5*(dist-0.42)),0)",
+        "dx*min(1,0.5*(foes-shoot))",
+        "atk*min(1,0.5*support)",
+        "atk*melee*(1-shield)"
+      ],
+      "gate": "stalker and t < 24 and prev >= 6 and shoot == 1 and foes >= 2 and backup >= 1 and pressure == 0 and ex > 0 and (lead == 0 or t >= 9)",
+      "name": "Stride",
+      "purpose": "Stalkers with one legal target after an attack command step into range of additional opponents while nearby allies cover their advance.",
+      "reward": "where(dist >= 0.50 and weak > 0.35,where(dx*ex+dy*ey >= max(abs(ex),abs(ey)),0.35,where(atk,0,-0.35)),0)",
+      "success": "dist >= 0.50 and dx*ex+dy*ey >= max(abs(ex),abs(ey))"
+    },
+    {
+      "features": [
+        "atk*(th+ts <= 0.35)*min(1,0.5*beside)",
+        "atk*(th+ts <= 0.35)*(beside == 0)",
+        "atk*(th+ts > 0.35)*min(1,2*allygap)",
+        "repeat*(beside >= 1)"
+      ],
+      "gate": "stalker and shoot >= 2 and friends >= 2 and weak <= 0.35 and (lead == 0 or t >= 9)",
+      "name": "Handoff",
+      "purpose": "Stalkers facing multiple targets leave nearly defeated enemies surrounded by allies to those allies and start damaging uncovered opponents.",
+      "reward": "where(atk == 0,-0.5,where(th+ts <= 0.35 and beside >= 2,-0.4,where(prev < 6 and beside == 0,where(th+ts <= 0.35,0.4,0.15),0)))",
+      "success": "atk and th+ts > 0.35 and beside == 0 and repeat == 0"
+    }
+  ],
+  "counterexample": "Layout 16 lost despite five legal attackers at rear and won disabled. Flanking can delay contact, advancing can expose Stalkers, and handing off can spare enemies. Geometry and previous commands cannot establish damage or cooldown.",
+  "dependency": "DrawBack buys assembly time and Reinforce closes distance. Test earlier melee access, additional ranged options and fewer redundant attacks. Compare paired fresh-layout wins across all four strata, keeping existing deployment fixed.",
+  "diagnosis": "Near won 15/16 versus far 8/16, including 2/8 far same-offset. Everyone survived until rear contact, yet only 7/16 far retained five at first-kill tick start. Congested melee approaches may squander the opening."
+}

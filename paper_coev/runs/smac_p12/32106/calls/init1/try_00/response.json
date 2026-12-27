@@ -1,0 +1,29 @@
+{
+  "diagnosis": "Far strata fail (2/16 wins, 3/16 w2_reach_4p) because isolated leads tank Wave 1 static while rear allies drift west with foes==0. Zealot strata split fire (first kill t=21.75 far) and drop half of Wave-2 4p conversions.",
+  "invent": [
+    {
+      "features": [
+        "where(lead == 1 and t < 14 and (friends <= 2 or ax < -0.25), -dx, dx)",
+        "where(lead == 1 and t < 14 and (friends <= 2 or ax < -0.25), -approach, where(fx > 0.15 and abs(fy) > 0.15, sign(fy) * dy, 0))",
+        "where(a == 1, -1, where(lead == 1 and t < 14 and (friends <= 2 or ax < -0.25), -atk, 0))"
+      ],
+      "gate": "(lead == 1 and t < 14 and (friends <= 2 or ax < -0.25)) or (foes == 0 and (t < 28 or fx > 0.1 or x < 0.55))",
+      "name": "split_regroup",
+      "purpose": "Pull isolated forward leads west to link up while marching unseen rear allies east into battle.",
+      "reward": "where(lead == 1 and t < 14 and (friends <= 2 or ax < -0.25), 0.5 * (-dx) + 0.3 * (-approach) - 0.2 * atk - where(a == 1, 0.2, 0), 0.6 * dx + 0.2 * where(fx > 0.15 and abs(fy) > 0.15, sign(fy) * dy, 0) - where(a == 1, 0.2, 0))"
+    },
+    {
+      "features": [
+        "where(atk == 1, min(1, max(-1, 1 - 2 * (th + ts - weak))), 0)",
+        "where(atk == 1, min(1, 0.25 * focus), 0)",
+        "where(atk == 1, tcol, 0)",
+        "where(atk == 1, max(0, 1 - 0.5 * (th + ts)), 0)"
+      ],
+      "gate": "shoot > 0 and not (lead == 1 and t < 14 and (friends <= 2 or ax < -0.25))",
+      "name": "focus_fire",
+      "purpose": "Coordinate fire onto weakest shared targets and Wave-2 Colossi once linked up with weapon ready.",
+      "reward": "where(atk == 1, 0.45 * min(1, max(-1, 1 - 2 * (th + ts - weak))) + 0.35 * min(1, 0.25 * focus) + 0.2 * tcol, -0.25)"
+    }
+  ],
+  "prediction": "Simultaneous lead pullback and rear east-march will cut link-up time in half, raising far w2_reach_4p and team HP into Wave 2; coordinated focus-fire will accelerate Wave-1 kills and lift Wave-2 conversion, especially in zealot strata."
+}

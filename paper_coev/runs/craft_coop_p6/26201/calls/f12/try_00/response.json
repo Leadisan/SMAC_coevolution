@@ -1,0 +1,64 @@
+{
+  "diagnosis": "Greedy wins rose from 427 to 708. Iron arrived in 997 games and all 708 timely assemblies converted. Faster supply now exposes simultaneous donations more often, up from 127 to 144 with zero wins. Trace 472 wastes both logs, while 547 succeeds by replacing the donated log during mining. Traces 317 and 86 repeat blocked moves toward stations and wood. Preserve both supply routes, give the forager priority on ties and use the mining interval for unobstructed forge entry.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,-1,1)",
+        "a==7",
+        "a>=1 and a<=4 and not near",
+        "a==0 and near"
+      ],
+      "gate": "role==0 and not win and wood and fw and reqM and not mw and not pick",
+      "name": "yield_on_tie",
+      "purpose": "Keep the warrior's log when the forager can supply the miner immediately. Use the freed tick for travel or an iron request.",
+      "reward": "where(a==10,-1,n_mw and n_wood)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "a==6 and (fw or iron or (reqI and mi))",
+        "a==7 and reqW and fw",
+        "a==7 and reqW and not fw",
+        "a==6 and slowF and not reqI"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "replacement_handoff",
+      "purpose": "Secure replacement wood after donating, including from a delayed forager. Switch requests on the transfer tick when possible.",
+      "reward": "where(n_wood,1,0-(fw and not n_reqW))",
+      "success": "n_wood and (n_reqI or n_iron)"
+    },
+    {
+      "features": [
+        "a==where(role==0,wdir,mdir)",
+        "a>=1 and a<=4 and ((a<=2)!=(where(role==0,wdir,mdir)<=2))",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "not win and ((role==0 and where(cut or (reserve and (wood or fw or not fc)),not near,not faceL) and (faceT or (ux==(wdir==2)-(wdir==1) and uy==(wdir==4)-(wdir==3)) or (wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((bx==(mdir==2)-(mdir==1) and by==(mdir==4)-(mdir==3)) or (mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown))))",
+      "name": "turn_at_obstacle",
+      "purpose": "Break repeated collisions with walls and stations during warrior travel and upgraded miner travel. Keep deliberate resource facing intact.",
+      "reward": "0-(a==where(role==0,wdir,mdir))",
+      "success": "a>=1 and a<=4 and where(role==0,tx!=n_tx or ty!=n_ty,mx!=n_mx or my!=n_my)"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and max(abs(tx-(a==2)+(a==1)),abs(ty-(a==4)+(a==3)))==1 and max(abs(ux-(a==2)+(a==1)),abs(uy-(a==4)+(a==3)))==1",
+        "tx==0 and ux==0 and min(abs(ty),abs(uy))==1 and ((a==1 and not wleft) or (a==2 and not wright))",
+        "ty==0 and uy==0 and min(abs(tx),abs(ux))==1 and ((a==3 and not wup) or (a==4 and not wdown))",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Recognize an open move directly into reach of both stations and sidestep when a station blocks the approach.",
+      "reward": "0",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "Next round, fewer than 80 of 1024 greedy games will have simultaneous donations, preserving more forge wood. The main risk is that both suppliers hesitate, delaying upgrades enough to lose a slow miner's movement window.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and wood and reqM and not mw and not pick) or (role==1 and fw))",
+      "name": "single_log",
+      "reward": "where(role==0,where(fw,where(a==10,-1,n_mw and n_wood),a==10 and n_mw),where(mw or pick,a==8 and not wood and n_wood,a==10 and n_mw))"
+    }
+  ]
+}

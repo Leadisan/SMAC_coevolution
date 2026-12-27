@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Only warm-start outcomes are available. Greedy teams upgraded 1007 times and delivered 818 irons, but won 266 times. All 266 teams ready at both stations converted. Trace 853 shows productive parallel travel, 149 loses forge position, 806 stalls after upgrading and 537 wastes both logs. Round one's direct supply and replacement skills should make the miner's waiting ticks valuable for approaching iron while retaining bench access.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a>=1 and a<=4)*where(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1,1,-1)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a==0 and bench and reqM and not mw"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_staging",
+      "purpose": "Request immediately, approach iron within upgrade range while awaiting wood and upgrade promptly. Save movement before slowM takes effect.",
+      "reward": "where(n_pick,1,where(not n_bench or mw,-1,where(not reqM,n_reqM,dm-n_dm)))",
+      "success": "n_pick and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==5)*faceM",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)",
+        "(a==1 or a==2)*(mx==0)+(a==3 or a==4)*(my==0)",
+        "(a==0)*mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "ore_route",
+      "purpose": "Use available movement ticks efficiently, turn toward adjacent iron and mine even on movement cooldown.",
+      "reward": "where(n_mi,1,where(n_dm==dm and not n_faceM,-1,dm-n_dm))",
+      "success": "n_mi and t<=15"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))"
+      ],
+      "gate": "(role==0 and not near and not win) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)",
+      "name": "avoid_retracing",
+      "purpose": "Break movement reversals seen in 887 and 149 while preserving necessary turns into harvest targets.",
+      "reward": "-((a>=1 and a<=4) and where(role==0,n_tx==tx and n_ty==ty and not (n_faceL and not cut),where(role==1,n_fx==fx and n_fy==fy and not n_faceF,n_mx==mx and n_my==my and not n_faceM)))",
+      "success": "where(role==0,where(cut or reserve,n_dt<dt,n_dl<dl),where(role==1,n_df<df,n_dm<dm))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4",
+        "a==0 and (reqI or (reqW and not fw))",
+        "a==9",
+        "a==7 and wood and not iron"
+      ],
+      "gate": "role==0 and near and (cut or reserve) and not win",
+      "name": "forge_hold",
+      "purpose": "Keep a valid forge tile throughout remote trades and forge immediately on receipt.",
+      "reward": "where(n_win,1,n_near-1)",
+      "success": "n_win"
+    }
+  ],
+  "prediction": "On 1024 fresh ordinary greedy plays, more than 550 teams will mine by tick 10, against 494 at warm start.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "retain_forge_wood",
+      "reward": "where(n_mwQty>1,-1,where(n_mw,1,where(role==0 and n_fw and not reqW and not slowM and dt>=3 and t+dm<=11,0,-1)))"
+    }
+  ]
+}

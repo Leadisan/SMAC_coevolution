@@ -1,0 +1,62 @@
+{
+  "diagnosis": "The miner usually waits at the bench, then struggles to reach iron. Greedy wood receipt is 1023, upgrades 1010, mining 515 and deliveries 453. Exploring mining falls to 396. Preserve fast first supply as in 254, eliminate simultaneous donations as in 745, and teach the warrior to reach both stations during mining. Only 208 of 453 deliveries convert. Earlier supply buys mining time but cannot cure the miner's navigation failures.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0,sign(lx),sign(fx))*((a==2)-(a==1))+where(role==0,sign(ly),sign(fy))*((a==4)-(a==3))",
+        "a==5 and where(role==0,faceL,faceF)",
+        "role==0 and a==6 and not mw and not pick",
+        "where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))"
+      ],
+      "gate": "(role!=2) and (not win and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc)))",
+      "name": "first_wood",
+      "purpose": "Accelerate the warrior's harvest before the waiting miner loses ticks. Preserve the forager's parallel harvest.",
+      "reward": "where(role==0,n_cut,n_fc)-((a==6 or a==7) and not mw and not pick)",
+      "success": "where(role==0,n_cut,n_fc)"
+    },
+    {
+      "features": [
+        "a==10 and (role==1 or not fw)",
+        "a==10 and role==0 and fw",
+        "a==8 and role==1",
+        "a==10 and bench and (slowM or dm>=5)"
+      ],
+      "gate": "(role!=2) and (reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw)))",
+      "name": "single_fast_supplier",
+      "purpose": "Send the first available wood immediately. Give the forager priority on ties so the warrior retains forge wood. A spare can fund the pick directly.",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1)",
+      "success": "n_mwQty==1"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (mw or pick) and (cut or reserve) and (fw or not fc)",
+        "a==8 and role==1 and not wood",
+        "a==7 and (wood or (fw and reqW and (mw or pick))) and (mi or (pick and (dm<=2 or t>=6)))",
+        "a==6 and (wood or (fc and not fw))",
+        "a==7 and reqW and not wood and not fw"
+      ],
+      "gate": "(role!=2) and (not win and ((role==0 and not iron) or (role==1 and fw and (mw or pick) and reqW)))",
+      "name": "replacement_and_iron",
+      "purpose": "After supplying the miner, request replacement wood from the forager. Switch to iron in time for delivery without repeatedly replacing a useful request.",
+      "reward": "where(role==1,n_wood and not wood,-1*(a==6 and (wood or (fc and not fw))))",
+      "success": "where(role==1,n_wood and not wood,n_iron and not iron)"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1)",
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "near and a==0 and reqI and not iron",
+        "near and wood and iron and a==9"
+      ],
+      "gate": "(role!=2) and (role==0 and not win and (cut or reserve or (wood and (mw or pick))))",
+      "name": "forge_approach",
+      "purpose": "Use mining time to position the warrior at the intersection of both station neighborhoods. Step sideways out of the station line and stay available for forging.",
+      "reward": "sign(dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "After three frozen-miner batches, I predict A's package beats B's by about 1 percentage point on fresh greedy sword success, with earlier upgrades and fewer duplicate donations than warm start. The advantage should concentrate on long mining routes and slowM layouts.",
+  "revise": []
+}

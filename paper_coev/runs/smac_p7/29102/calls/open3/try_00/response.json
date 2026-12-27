@@ -1,0 +1,153 @@
+{
+  "diagnosis": "Round 0 won 6/8 near and 0/8 far despite joint attacks in 6/8 far games. Both illustrated far losses lost the lead at tick 13 and secured their first kill at 20. Near wins show that an early sacrifice can work when reinforcements deal damage promptly. Preserve rear acceleration and focus fire. Improve the location of first contact, avoid reversing the withdrawal too soon, and give wounded units opportunities to transfer pressure. No later measurements establish which skills have learned effective coefficients.",
+  "invent": [
+    {
+      "features": [
+        "atk-(a==4)",
+        "(a==5)-(a==1)",
+        "where(friends>0,dy*sign(ay),0)",
+        "where(foes>0,dy*sign(ey),0)",
+        "where(5*ax>= -2,atk-(a==5),0)"
+      ],
+      "gate": "lead and t<9 and prev==5 and (friends>0 or 3*x<=1)",
+      "name": "withdrawal_turn",
+      "purpose": "Learn when to end a westward withdrawal with a shot, a lateral adjustment or another retreat step. Avoid immediately running back into the incoming pair.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "4*atk*(ex-tx)",
+        "3*atk*(ey-ty)",
+        "atk*(ts<1)",
+        "atk*where(10*(th+ts-weak)<=1,2*(ex-tx)+ey-ty,0)"
+      ],
+      "gate": "shoot>=2 and 5*weak>=8",
+      "name": "opening_target_order",
+      "purpose": "Give units with different viewing angles a consistent spatial ordering of similarly healthy opponents before a clear wounded target emerges. Learn whether to prioritize the western opponent or break close ties vertically.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "3*(dx*ax+dy*ay)",
+        "-3*(dx*ex+dy*ey)",
+        "3*(dx*ey-dy*ex)*sign(ay*ex-ax*ey)",
+        "where(prev>=6,atk-(a==5),0)",
+        "where(prev>=2 and prev<=5,atk-(a==prev),0)"
+      ],
+      "gate": "zealot and friends>=2 and foes>0 and shield==0 and 5*hp<3 and weak>1 and ax*ex+ay*ey<0",
+      "name": "wounded_zealot_relief",
+      "purpose": "Let a depleted frontline Zealot transfer pressure to arriving teammates or continue attacking when escape would waste damage. A lateral exit can avoid retreating directly through allies.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "where(prev>=6,-3*(dx*ex+dy*ey),0)",
+        "where(prev>=2 and prev<=5,atk-(a==prev),0)",
+        "where(3*dist<1,atk-(a==1),0)",
+        "melee*(3*td<1)",
+        "ranged*(2*td>=1)"
+      ],
+      "gate": "stalker and t>=9 and friends<=1 and foes>0 and shoot>0 and weak>1",
+      "name": "isolated_stalker_spacing",
+      "purpose": "Let a surviving or separated Stalker alternate firing and creating distance under close pressure. Learn to resume fire promptly and distinguish reachable melee threats from ranged duels.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "On 16 fresh balanced round-3 games I forecast 7 wins, including 2/8 far and 5/8 near. I expect at least five far leads to be west of their starting position at tick 4. The main downside is excessive withdrawal delaying allied damage and costing near wins. The small baseline makes both estimates uncertain.",
+  "priority": [
+    {
+      "score": "atk-(a==4)",
+      "when": "lead and stalker and t==0 and shoot>0"
+    },
+    {
+      "score": "-2*dx-atk*(zealot or prev>=6)",
+      "when": "lead and t<5 and 3*x>1 and weak>1 and (friends==0 or 5*ax< -2) and (zealot or shoot==0 or t>0)"
+    },
+    {
+      "score": "-dx+2*dy*ay",
+      "when": "lead and t>=5 and t<7 and 3*x>1 and shoot==0 and (friends==0 or 5*ax< -2)"
+    },
+    {
+      "score": "dx-(a==1)+where(ax>0,dy*ay,0)",
+      "when": "lead==0 and t<6 and foes==0"
+    },
+    {
+      "score": "2*(dx*ex+dy*ey)-(a==1)",
+      "when": "foes>0 and shoot==0 and (lead==0 or t>=7 or 3*x<=1 or (friends>0 and 5*ax>= -2))"
+    },
+    {
+      "score": "2*(dx*(ax-ex)+dy*(ay-ey))-atk",
+      "when": "stalker and shoot>0 and prev>=6 and weak>1 and friends>0 and 5*ax< -1 and ex>0 and (2*shield<1 or 3*dist<1)"
+    },
+    {
+      "score": "atk-(a==1)",
+      "when": "shoot>0 and friends>=2 and weak>1 and (lead==0 or t>=5 or 5*ax>= -2) and (zealot or prev<6) and 2*hp>1"
+    },
+    {
+      "score": "atk-(a==4)-(a==1)",
+      "when": "stalker and shoot>0 and weak>1 and friends>=2 and 10*(ax*ex+ay*ey)>1 and 3*dist>1"
+    },
+    {
+      "score": "atk*(4*(weak-th-ts)+where(t<18,2*(ex-tx),0))",
+      "when": "shoot>=2 and weak>1"
+    },
+    {
+      "score": "atk*(1-4*(th+ts-weak))-(a==1)",
+      "when": "shoot>0 and weak<=1"
+    },
+    {
+      "score": "2*(dx*max(0,ax)+dy*ay)-(a==1)",
+      "when": "t>=6 and foes==0 and friends>0 and (3*ax>1 or 3*abs(ay)>1)"
+    },
+    {
+      "score": "-3*(dx*ex+dy*ey)",
+      "when": "stalker and t>=9 and friends==0 and shoot>0 and weak>1 and prev>=6 and 3*dist<1"
+    },
+    {
+      "score": "atk-(a==1)",
+      "when": "t>=9 and friends<=1 and shoot>0 and weak>1 and (zealot or prev<6 or 3*dist>=1)"
+    }
+  ],
+  "route": [
+    {
+      "name": "draw_pair_west",
+      "scale": "where(stalker and t==0 and shoot>0,0,1)"
+    },
+    {
+      "name": "rear_launch",
+      "scale": "1"
+    },
+    {
+      "name": "contact_intercept",
+      "scale": "where(lead and t<7 and 3*x>1 and (friends==0 or 5*ax< -2),0,1)"
+    },
+    {
+      "name": "stalker_rotation",
+      "scale": "where(shoot>0 and friends>=2 and 10*(ax*ex+ay*ey)>1 and 3*dist>1,0,1)"
+    },
+    {
+      "name": "shared_target_choice",
+      "scale": "1"
+    },
+    {
+      "name": "secure_elimination",
+      "scale": "1"
+    },
+    {
+      "name": "rendezvous_depth",
+      "scale": "where((stalker and t==0 and shoot>0) or weak<=1,0,1)"
+    },
+    {
+      "name": "zealot_clearance",
+      "scale": "1"
+    },
+    {
+      "name": "covered_fire",
+      "scale": "1"
+    },
+    {
+      "name": "recover_contact",
+      "scale": "1"
+    }
+  ]
+}

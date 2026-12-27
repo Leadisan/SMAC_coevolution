@@ -1,0 +1,90 @@
+{
+  "diagnosis": "Greedy wins rose 345\u2192600\u2192800. Mining now succeeds in 1012/1024 and all 800 forge-ready teams win. Supply arbitration is the largest remaining loss. Both suppliers sent wood in 142 episodes with zero wins, and contested_delivery succeeded on only 2/266 sampled role-ticks. Trace 36 shows synchronized cuts preceding duplicate transfers. Trace 708 shows the better sequence, with the forager supplying while the warrior cuts. Earlier mining also leaves time to recover blocked approaches, yet 871 and 753 repeatedly push into walls, 339 into a station and 693 into a miner wall. Capability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "((a==5)-(a==0 or a==7))*(1-2*(faceF and fReady))",
+        "a==7 and faceF and fReady",
+        "a==0 and faceF and fReady"
+      ],
+      "gate": "role==0 and faceL and not cut and not wood and not fc and not mw and not pick",
+      "name": "staggered_harvest",
+      "purpose": "Learn to let the forager cut first on a tie while preserving immediate warrior harvests when the forager is behind.",
+      "reward": "where(n_fc,where(n_cut,-1,n_faceL),0)",
+      "success": "n_fc and not n_cut and n_faceL"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4 and (a<=2)!=(prev<=2))-(a==prev)",
+        "a>=1 and a<=4 and (a<=2)==(prev<=2) and a!=prev",
+        "(a==1 and not where(role==0,wleft,mleft)) or (a==2 and not where(role==0,wright,mright)) or (a==3 and not where(role==0,wup,mup)) or (a==4 and not where(role==0,wdown,mdown))"
+      ],
+      "gate": "prev>=1 and prev<=4 and ((role==0 and (not near or (not cut and not reserve)) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or (ty==(prev==4)-(prev==3) and tx==(prev==2)-(prev==1)) or (uy==(prev==4)-(prev==3) and ux==(prev==2)-(prev==1)))) or (role==2 and pick and mMove and not mi and not iron and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown) or (by==(prev==4)-(prev==3) and bx==(prev==2)-(prev==1)))))",
+      "name": "blocked_stride",
+      "purpose": "Learn a perpendicular escape when the preceding movement direction is obstructed, including approaches to the forge and ore.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and (a<=2)!=(prev<=2) and where(role==0,n_ty!=ty or n_tx!=tx,n_my!=my or n_mx!=mx)"
+    }
+  ],
+  "prediction": "With both interventions, predict at least 870/1024 greedy swords next round on comparable fresh layouts, with fewer than 80 overlapping deliveries. Regression is possible if early staggering causes iron requests to expire during slow mining or delays the warrior's approach.",
+  "priority": [
+    {
+      "score": "2*(2*(a==7 or a==0)-1)",
+      "when": "role==0 and faceL and faceF and fReady and not cut and not fc and not wood and not mw and not pick"
+    },
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "4*(a==10)-2",
+      "when": "role==1 and fw and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and wood and not fw and reqM and not mw and not pick and (reserve or slowF)"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))) )",
+      "when": "role==0 and (not near or (not cut and not reserve))"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+      "when": "role==2 and pick and mMove and not mi and not iron"
+    },
+    {
+      "score": "(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1 and abs(my+(a==3)-(a==4))+abs(mx+(a==1)-(a==2))<dm and not (by==(a==4)-(a==3) and bx==(a==2)-(a==1)) and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)))",
+      "when": "role==2 and slowM and bench and reqM and not mw and not pick"
+    }
+  ],
+  "route": [
+    {
+      "name": "local_timber",
+      "scale": "1-(faceL and faceF and fReady and not fc and not wood and not mw and not pick)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "1-(a==7 and faceL and faceF and fReady and not cut and not fc and not wood and not mw and not pick)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "1+(role==0 and fw)"
+    },
+    {
+      "name": "contested_delivery",
+      "scale": "role==0"
+    },
+    {
+      "name": "navigation_recovery",
+      "scale": "1+(a==prev)"
+    },
+    {
+      "name": "bench_preparation",
+      "scale": "1+(slowM and bench and reqM and not mw and a>=1 and a<=4)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "1+(reserve and not cut and not near)"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "diagnosis": "Greedy won 675/1024, but 155 teams had both materials by tick nine and still lost. In 210 and 688 the warrior repeatedly pushed into an upper wall. In 127 and 1018 the same failure occurred downward and leftward. Miner 7 also lost ticks pushing upward. Immediately sidestep these walls and resume the approach. Preserve the overlapping requests and deliveries demonstrated by 960. Train PPO to distinguish useful detours from collisions and immediate reversals.",
+  "invent": [
+    {
+      "features": [
+        "where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown),-1,(a==left and tx<=0) or (a==right and tx>=0) or (a==up and ty<=0) or (a==down and ty>=0))",
+        "((ty< -1 and wup) or (ty>1 and wdown)) and ((a==left and not wleft) or (a==right and not wright))",
+        "((tx< -1 and wleft) or (tx>1 and wright)) and ((a==up and not wup) or (a==down and not wdown))",
+        "not cut and dl==1 and ((a==left and lx<0) or (a==right and lx>0) or (a==up and ly<0) or (a==down and ly>0))",
+        "a==do and faceL and not cut and not wood"
+      ],
+      "gate": "role==0 and not win and ((ty< -1 and wup) or (ty>1 and wdown) or (tx< -1 and wleft) or (tx>1 and wright))",
+      "name": "TableDetour",
+      "purpose": "When a required table approach is blocked, move sideways through an open square, preferably preserving or reducing table distance. Retain local harvesting and request opportunities.",
+      "reward": "-0.8*((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown))-0.2*(a==wait)",
+      "success": "n_dt<dt or (n_dt==dt and ((n_tx!=tx and ((ty< -1 and not n_wup) or (ty>1 and not n_wdown))) or (n_ty!=ty and ((tx< -1 and not n_wleft) or (tx>1 and not n_wright)))))"
+    },
+    {
+      "features": [
+        "(prev==left and a==right) or (prev==right and a==left) or (prev==up and a==down) or (prev==down and a==up)",
+        "((prev==left or prev==right) and (a==up or a==down)) or ((prev==up or prev==down) and (a==left or a==right))",
+        "a==prev"
+      ],
+      "gate": "not win and prev>=left and prev<=down and ((role==0 and not near) or (role==1 and not wood and not fw and df>1) or (role==2 and not stone and not ms and dm>1))",
+      "name": "ContinueDetour",
+      "purpose": "After stepping around an obstacle, favor continuing toward the target over immediately returning to the previous square. Leave final facing turns and interactions available.",
+      "reward": "-0.2*((prev==left and a==right) or (prev==right and a==left) or (prev==up and a==down) or (prev==down and a==up))",
+      "success": "((role==0 and n_dt<dt) or (role==1 and n_df<df) or (role==2 and n_dm<dm)) and (((prev==left or prev==right) and (a==up or a==down)) or ((prev==up or prev==down) and (a==left or a==right)))"
+    }
+  ],
+  "prediction": "After three more batches, greedy wins will exceed 750/1024 on fresh layouts, with fewer than 110 failures after obtaining both materials by tick nine.",
+  "revise": [
+    {
+      "gate": "role==1 and not win and not wood and (not fw or reqW)",
+      "name": "ForagerService",
+      "reward": "0.35*(n_faceF-faceF)+0.5*(a==do and n_fw)+0.4*(a==give and n_wood)-0.7*((a==left and fleft) or (a==right and fright) or (a==up and fup) or (a==down and fdown))"
+    },
+    {
+      "gate": "role==2 and not win and not stone and (not ms or reqS)",
+      "name": "MinerService",
+      "reward": "0.35*(n_faceM-faceM)+0.5*(a==do and n_ms)+0.4*(a==give and n_stone)-0.7*((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown))"
+    }
+  ]
+}

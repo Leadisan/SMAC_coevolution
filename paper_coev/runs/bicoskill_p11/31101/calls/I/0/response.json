@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "dy * ey",
+        "dx * (ex - abs(ey))",
+        "dy * sign(ey) * (ay * ey > 0)",
+        "abs(dy) * (backup >= 2)"
+      ],
+      "gate": "zealot and lead == 0 and t < 16 and prev == 4 and foes > 0 and shoot == 0 and ex > abs(ey) and abs(ey) >= 0.16",
+      "name": "cut_in",
+      "purpose": "Rear Zealots advancing east correct lateral misalignment early when approaching enemies may close the larger horizontal gap themselves.",
+      "reward": "where(dy * ey > 0, 0.2, where(dx == 1, -0.04, -0.4))",
+      "success": "dy * ey > 0"
+    },
+    {
+      "features": [
+        "dy * sign(ax * ey - ay * ex)",
+        "abs(dy) * min(1, 0.33 * backup)",
+        "dy * ey * (close > 0.35)",
+        "atk * (pressure >= 2)"
+      ],
+      "gate": "stalker and t < 24 and prev >= 6 and shoot > 0 and backup > 0 and ax < 0 and ex > abs(ey) and close <= 0.48 and ax * ey != ay * ex and abs(ax * ey - ay * ex) < 0.08",
+      "name": "clear_lane",
+      "purpose": "After an attack order, crowded Stalkers sidestep away from the ally-to-enemy line to open a path for approaching Zealots.",
+      "reward": "where(dy * (ax * ey - ay * ex) > 0, 0.15, where(atk, 0, -0.25))",
+      "success": "dy * (ax * ey - ay * ex) > 0"
+    },
+    {
+      "features": [
+        "atk * (th + ts <= 0.24) * (beside >= 2)",
+        "atk * (th + ts <= 0.24) * (beside == 0)",
+        "atk * ranged * (th + ts > 0.24) * (beside == 0)",
+        "atk * (th + ts > 0.24) * min(1, 2 * allygap)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak <= 0.24",
+      "name": "handoff",
+      "purpose": "When an enemy nears death, Stalkers delegate crowded finishes to adjacent allies and redirect spare attacks toward unengaged enemy Stalkers.",
+      "reward": "where(atk, where(th + ts <= 0.24, where(beside >= 2, -0.25, 0.15), where(ranged and beside == 0, 0, -0.05)), -0.45)",
+      "success": "atk and ranged and th + ts > 0.24 and beside == 0"
+    }
+  ],
+  "counterexample": "Stationary enemies can punish early turns. Sidesteps may waste ready shots. Nearby allies on cooldown may leave a bypassed foe alive. Only four losses, all far, make this ranking uncertain.",
+  "dependency": "Rapid relief closes distance. Test for more legal attackers at rear, earlier melee access after sidesteps and preserved kills after diversions. Compare fresh paired wins toggling only the addition, weighting all four strata equally.",
+  "diagnosis": "All 32 reached rear intact. Far same-offset went 5/8 despite universal target sharing. Losses 22 and 7 had two and three legal attackers at rear versus five in wins 0 and 2, suggesting staggered engagement."
+}

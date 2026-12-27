@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Round 1 converted 769 of 997 iron deliveries, with every fully positioned warrior forging. Both supply routes succeeded in 495 and 766, while all 149 double donations failed. Round 2 targeted those collisions, but its results are unavailable. Preserve that coordination and exploit reliable mining to improve warrior access. Traces 355 and 872 stall before harvest, 234 reverses near the forge, and 426 alternates requests after losing both logs. Chaining requests can save a tick under delays, but switching before the supplier sends risks postponing wood receipt.",
+  "invent": [
+    {
+      "features": [
+        "((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))*(1-2*((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))))",
+        "((a==1 and not wleft) or (a==2 and not wright))*((ly<0 and (wup or (ty==-1 and tx==0) or (uy==-1 and ux==0))) or (ly>0 and (wdown or (ty==1 and tx==0) or (uy==1 and ux==0))))",
+        "((a==3 and not wup) or (a==4 and not wdown))*((lx<0 and (wleft or (tx==-1 and ty==0) or (ux==-1 and uy==0))) or (lx>0 and (wright or (tx==1 and ty==0) or (ux==1 and uy==0))))"
+      ],
+      "gate": "role==0 and not cut and dl>1 and (not reserve or (not wood and fc and not fw))",
+      "name": "open_tree_step",
+      "purpose": "Prefer unobstructed progress toward required warrior wood and escape blocked approaches.",
+      "reward": "-1*(a>=1 and a<=4 and n_lx==lx and n_ly==ly)",
+      "success": "n_dl<dl"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3))))",
+        "(a==1 and tx==1 and ux==1) or (a==2 and tx==-1 and ux==-1) or (a==3 and ty==1 and uy==1) or (a==4 and ty==-1 and uy==-1)",
+        "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+        "(not cut and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not win and not near and dt<=3 and (cut or reserve) and not (wood and reqM and not fw and not mw and not pick)",
+      "name": "forge_entry",
+      "purpose": "Recognize the final legal step into joint station range and avoid undoing a sidestep while waiting for supplies.",
+      "reward": "-1*((n_tx==0 and n_ux==0 and tx!=0) or (n_ty==0 and n_uy==0 and ty!=0))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "2*(a==where(reqW,7,6))-1",
+        "(a==7 and reqW and fw and mi) or (a==6 and reqI and mi and fw)"
+      ],
+      "gate": "role==0 and not wood and not iron and (cut or reserve) and (mw or pick) and ((reqW and fw and (mi or t>=7)) or (reqI and mi and (fw or not fc)))",
+      "name": "receipt_switch",
+      "purpose": "Use the current delivery tick to queue the other material, including when delayed foraging lets iron arrive first.",
+      "reward": "where(reqW,n_wood and n_reqI,n_iron and n_reqW)-1",
+      "success": "(reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW)"
+    },
+    {
+      "features": [
+        "a==6",
+        "reqI*(a==6)",
+        "(not reqI and (mi or t>=7))*(a==7)"
+      ],
+      "gate": "role==0 and fc and not fw and (mw or pick) and not iron and not win",
+      "name": "live_requests",
+      "purpose": "Suppress futile wood requests after the forager has supplied the miner and preserve pending iron delivery.",
+      "reward": "-1*(a==6)",
+      "success": "not reqI and n_reqI"
+    }
+  ],
+  "prediction": "After round 3, at least 85% of greedy iron deliveries on 1024 fresh layouts with the measured capability mix will convert to swords within 18 ticks.",
+  "revise": []
+}

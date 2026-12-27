@@ -1,0 +1,32 @@
+{
+ "diagnosis": "Baseline wins 1/32 with w2_reach_4p 4/32. Forward leads stand and die 2vN before linkup (far fwd_link_alive 5/16), rear units stall or drift west, and post-linkup squads split fire and let low-HP units die before Wave 2.",
+ "prediction": "Mutual rendezvous halves linkup time and lifts fwd_link_alive across far strata, while focus fire, out-of-range closing, and low-HP stepback raise w2_reach_4p, mean_hp_at_w2, and early Wave-1 kill speed, exposing Wave-2 Colossus conversion bottlenecks for Round 2.",
+ "invent": [
+  {
+   "features": [
+    "where(lead == 1, -dx, 0.0)",
+    "where(lead == 1, -approach, 0.0)",
+    "where(lead == 0, dx, 0.0)",
+    "where(lead == 1, -atk, where(friends >= 3 and abs(fy) > 0.22, sign(fy) * dy, 0.0))"
+   ],
+   "gate": "(lead == 1 and t < 18 and ecol == 0 and x > 0.25 and (friends <= 1 or ax < -0.48)) or (lead == 0 and foes == 0 and t < 24 and x < 0.78 and (friends <= 2 or fx > 0.05))",
+   "name": "split_rendezvous",
+   "purpose": "Pull isolated forward units west and march rear units east to merge before Wave 1 attrition.",
+   "reward": "where(lead == 1, where(dx < 0, 0.7, where(atk == 1, -0.6, -0.2)), where(dx > 0, 0.7, where(friends >= 3 and abs(fy) > 0.22 and sign(fy) * dy > 0, 0.3, -0.4)))"
+  },
+  {
+   "features": [
+    "where(atk == 1, where(th + ts <= weak + 0.15, 1.0, -0.4), 0.0)",
+    "where(atk == 1, 0.25 * focus, 0.0)",
+    "where((hp >= 0.42 or shield >= 0.08) and ((zealot == 1 and dist > 0.24) or (stalker == 1 and dist > 0.58) or (colossus == 1 and dist > 0.72)), approach, 0.0)",
+    "where(hp < 0.42 and shield < 0.08 and friends >= 1 and dist < where(zealot == 1, 0.34, 0.52), -approach, 0.0)"
+   ],
+   "gate": "foes > 0 and (lead == 0 or t >= 18 or ecol > 0 or x <= 0.25 or (friends >= 2 and ax >= -0.48))",
+   "name": "focus_fire_engage",
+   "purpose": "Concentrate squad fire on weakest shared target, close out-of-range units, and pull back critically wounded units.",
+   "reward": "where(hp < 0.42 and shield < 0.08 and friends >= 1 and dist < where(zealot == 1, 0.34, 0.52), where(atk == 1 and th + ts <= 0.35, 0.6, where(approach < -0.3, 0.4, -0.2)), where(atk == 1, where(th + ts <= weak + 0.15, 0.4 + 0.15 * focus, -0.3), where((zealot == 1 and dist > 0.24) or (stalker == 1 and dist > 0.58) or (colossus == 1 and dist > 0.72), 0.35 * approach, -0.15)))"
+  }
+ ],
+ "route": [],
+ "revise_gate": []
+}

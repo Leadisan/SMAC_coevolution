@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Stalkers won 13/13 and near Zealots 5/6. Far Zealots linked and shared targets 6/6 yet lost every battle. The losing example shows the lead advancing again before rear melee arrives, dying before the first enemy removal.",
+  "invent": [
+    {
+      "features": [
+        "atk",
+        "(a >= 2 and a <= 5) and (ex-0.2*dx)*(ex-0.2*dx)+(ey-0.2*dy)*(ey-0.2*dy) <= 0.049",
+        "4*(dx*ex+dy*ey-max(abs(ex),abs(ey)))",
+        "dy*sign(ey)*(abs(ey) >= abs(ex))"
+      ],
+      "gate": "lead == 0 and zealot and t < 16 and foes > 0 and (shoot == 0 or prev < 6)",
+      "name": "MeleeEntry",
+      "purpose": "Bring supporting Zealots into striking range quickly and exploit their first attack opportunity.",
+      "reward": "where(shoot > 0,0.7*(atk-1),where((ex-0.2*dx)*(ex-0.2*dx)+(ey-0.2*dy)*(ey-0.2*dy) <= 0.049,0,-0.15+2*(dx*ex+dy*ey-max(abs(ex),abs(ey)))))",
+      "success": "atk and prev < 6"
+    }
+  ],
+  "prediction": "Far Zealots should attack later individually but achieve more four-unit volleys by tick 12 and win more battles. Extended withdrawal may delay first kills on some near layouts. Stalker wins should remain high.",
+  "priority": [
+    {
+      "score": "where(a == 5,0.85,-0.85)",
+      "when": "lead and t < 9 and ((x > 0.28 and (friends == 0 or ax < -0.35 or (zealot and friends < 2))) or (zealot and t < 7 and x > 0.235 and x <= 0.35 and shoot == 0))"
+    },
+    {
+      "score": "0.85*dx",
+      "when": "lead == 0 and t < 12 and shoot == 0 and foes == 0 and x < 0.45"
+    },
+    {
+      "score": "1.8*(dx*ex+dy*ey)",
+      "when": "lead == 0 and t < 12 and shoot == 0 and foes > 0"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead and t < 9 and ((x > 0.28 and (friends == 0 or ax < -0.35 or (zealot and friends < 2))) or (zealot and t < 7 and x > 0.235 and x <= 0.35 and shoot == 0))",
+      "name": "DrawBack"
+    }
+  ],
+  "route": [
+    {
+      "name": "DrawBack",
+      "scale": "where(zealot,2,where(friends == 0,1.65,1.15))"
+    },
+    {
+      "name": "Reinforce",
+      "scale": "0.1"
+    }
+  ]
+}

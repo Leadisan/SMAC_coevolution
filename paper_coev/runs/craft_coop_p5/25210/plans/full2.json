@@ -1,0 +1,70 @@
+{
+  "diagnosis": "Greedy swords rose from 373 to 574, with 957 iron deliveries and 574/574 timely forge arrivals converted. Successful 991 and 696 hold position for delivery, while 117 oscillates and 546 stalls with both materials. All 123 double sends failed, including simultaneous transfers in sampled 195 and 878. Reliable early wood supply now gives the miner time to position before upgrading. Sampled 649 loses bench access and greedy 800 stalls after upgrade.",
+  "invent": [
+    {
+      "features": [
+        "where(a==giveM,-1,1)",
+        "a==askI and (t>=6 or (dm<=3 and not slowM))",
+        "a>=left and a<=down and not near"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "YieldToForager",
+      "purpose": "When both suppliers are ready, let the forager fund the pick and keep the warrior's forge wood.",
+      "reward": "where(a==giveM,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(a==left or a==right,where((tx==0 and ux==0) or (a==left and min(tx,ux)<-1) or (a==right and max(tx,ux)>1),1,-1),where(a==up or a==down,where((ty==0 and uy==0) or (a==up and min(ty,uy)<-1) or (a==down and max(ty,uy)>1),1,-1),0))",
+        "a>=left and a<=down and max(abs(tx+(a==left)-(a==right)),abs(ty+(a==up)-(a==down)))==1 and max(abs(ux+(a==left)-(a==right)),abs(uy+(a==up)-(a==down)))==1",
+        "(tx==0 and ux==0 and ((a==left and not wleft) or (a==right and not wright))) or (ty==0 and uy==0 and ((a==up and not wup) or (a==down and not wdown)))",
+        "(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "ForgeApproach",
+      "purpose": "Learn the distance to a usable forge tile, including the perpendicular step needed when aligned with both stations.",
+      "reward": "dt-n_dt+(ty==0 and uy==0 or tx==0 and ux==0)-(n_ty==0 and n_uy==0 or n_tx==0 and n_ux==0)",
+      "success": "n_near and t<=16"
+    },
+    {
+      "features": [
+        "sign(((a==right)-(a==left))*mx+((a==down)-(a==up))*my)",
+        "a>=left and a<=down and max(abs(bx+(a==left)-(a==right)),abs(by+(a==up)-(a==down)))==1",
+        "a>=left and a<=down and max(abs(bx+(a==left)-(a==right)),abs(by+(a==up)-(a==down)))>1",
+        "a==wait",
+        "slowM and ((a==left and mx<0 and bx<1) or (a==right and mx>0 and bx>-1) or (a==up and my<0 and by<1) or (a==down and my>0 and by>-1))"
+      ],
+      "gate": "role==2 and reqM and not mw and not pick and bench",
+      "name": "StageAtBench",
+      "purpose": "Use waiting ticks to approach the deposit within upgrade range, especially before miner movement cooldowns begin.",
+      "reward": "where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1)",
+      "success": "n_mw and n_bench and n_dm-n_faceM<i_dm-i_faceM"
+    },
+    {
+      "features": [
+        "sign(((a==right)-(a==left))*where(role==0,lx,where(role==1,fx,mx))+((a==down)-(a==up))*where(role==0,ly,where(role==1,fy,my)))",
+        "(a==left and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==right and where(role==0,wright,where(role==1,fright,mright))) or (a==up and where(role==0,wup,where(role==1,fup,mup))) or (a==down and where(role==0,wdown,where(role==1,fdown,mdown)))",
+        "a>=left and a<=down and ((role==0 and ((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)))) or (role==2 and bx==(a==right)-(a==left) and by==(a==down)-(a==up)))",
+        "where(where(role==0,faceL,where(role==1,faceF,faceM)),where(a==do,1,-1),0)"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "HarvestPath",
+      "purpose": "Avoid repeated blocked moves toward trees and ore. Preserve turns into the resource and mine during cooldown when already facing it.",
+      "reward": "where(role==2,where(n_mi,1,sign(dm-n_dm+n_faceM-faceM)),0)-(a>=left and a<=down and where(role==0,n_dl==dl and not n_faceL,where(role==1,n_df==df and not n_faceF,n_dm==dm and not n_faceM)))",
+      "success": "(role==0 and n_cut) or (role==1 and n_fc) or (role==2 and n_mi)"
+    }
+  ],
+  "prediction": "After three batches, greedy sword completion will reach at least 630/1024 on fresh layouts, with fewer than 75 double sends.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "AllocateFirstLog",
+      "reward": "where(role==1,a==giveM,where(not reserve and fReady and df<=2 and dt>dm and t+dm<=10 and not slowM,0,n_mw and a==giveM))"
+    },
+    {
+      "gate": "role==0 and not iron and (mw or pick) and (wood or (reqW and fw) or (not cut and not reserve))",
+      "name": "BookIron",
+      "reward": "0-(n_mi and not n_reqI and not n_iron)-(a==askW and (wood or (fc and not fw) or (not cut and not reserve)))"
+    }
+  ]
+}

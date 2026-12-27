@@ -1,0 +1,45 @@
+{
+ "diagnosis": "Round 0 baseline achieves 6/32 wins (18.8%) with a stark near-vs-far gap: 6/16 near (stalker_near 4/8, zealot_near 2/8) vs 0/16 far (stalker_far 0/8, zealot_far 0/8); library is empty so no skill_loo/skill_profiles exist yet. Traces reveal three primary failure modes: (1) Isolated vanguard suicide: in stalker_far the lead Stalker stands at x=0.45 trading 1v2 until dying by tick 12 (lead_dead_by_12=4/8, link=4/8, mean_lead_hp_at_link=0.45), while in zealot_far and zealot_near the lead Zealot immediately charges east (x=0.46->0.51/0.52) and dies around ticks 12-13 (zealot_far mean_lead_hp_at_link=0.199, lead_dead_by_12=3/8; zealot_near mean_lead_hp_at_link=0.684), whereas stalker_near wins when the lead retreats west to x=0.31-0.37 (mean_lead_hp_at_link=0.829). (2) Rear-squad advance stall: when foes==0, rear allies dither west/north/south (actions 5/3/2), shrinking stalker_far gap only from 12.08 to 11.14 in 9 ticks and leaving rear Zealots oscillating east-west out of contact for 15-20 ticks in both zealot_near traces. (3) Post-link split fire and attrition: despite 8/8 links and 8/8 joints in near strata, units split fire (e.g. stalker_near loss ticks 9, 20, 28) or stall attacking (zealot_near loss tick 20), delaying first kills (mean_first_kill_tick 16.0-16.6 near, 25.5-30.25 far). Three pairwise-disjoint Round-1 skills directly target these three phases.",
+ "invent": [
+  {
+   "features": [
+    "-dx",
+    "where(friends > 0, dy * max(-1, min(1, ay * 3)), dy * max(-1, min(1, (0.5 - y) * 3)))",
+    "atk",
+    "where(foes > 0, -(dx * max(-1, min(1, ex * 3)) + dy * max(-1, min(1, ey * 3))), 0)"
+   ],
+   "gate": "lead == 1 and t < 16 and x > 0.22 and (friends < 2 or ax < -0.35)",
+   "name": "vanguard_pullback",
+   "purpose": "Pull an isolated or far-ahead vanguard west toward rear allies and away from 1v2 focus fire until linked up.",
+   "reward": "0.8 * (-dx) + 0.2 * where(friends > 0 and abs(ay) > 0.2, dy * sign(ay), 0)"
+  },
+  {
+   "features": [
+    "where(foes == 0, dx, 0)",
+    "where(foes == 0, dy * where(friends > 0 and ax > 0.15, max(-1, min(1, ay * 3)), max(-1, min(1, (0.5 - y) * 4))), 0)",
+    "where(foes > 0, dx * max(-1, min(1, ex * 4)), 0)",
+    "where(foes > 0, dy * max(-1, min(1, ey * 4)), 0)"
+   ],
+   "gate": "shoot == 0 and ((lead == 0 and (foes > 0 or x < 0.65)) or (lead == 1 and foes > 0 and (t >= 16 or x <= 0.22 or (friends >= 2 and ax >= -0.35))))",
+   "name": "rear_march_engage",
+   "purpose": "Eliminate rear-unit dithering by marching east and vertically aligning toward the vanguard when out of contact, then closing into attack range once enemies are spotted.",
+   "reward": "where(foes == 0 and t < 16, 0.75 * dx + 0.25 * dy * where(friends > 0 and ax > 0.15, max(-1, min(1, ay * 3)), max(-1, min(1, (0.5 - y) * 3))), where(foes > 0 and t < 20 and (zealot == 1 or hp + shield > 1.0), 0.35 * (dx * max(-1, min(1, ex * 3)) + dy * max(-1, min(1, ey * 3))), 0))"
+  },
+  {
+   "features": [
+    "atk * min(1, max(0, 1 - (th + ts - weak) * 2.5))",
+    "atk * max(0, min(1, 0.65 - 0.5 * tx))",
+    "atk * ranged",
+    "where(atk == 0, -(dx * max(-1, min(1, ex * 3)) + dy * max(-1, min(1, ey * 3))), 0)"
+   ],
+   "gate": "shoot > 0 and (lead == 0 or t >= 16 or x <= 0.22 or (friends >= 2 and ax >= -0.35))",
+   "name": "focus_fire_and_kite",
+   "purpose": "Coordinate decentralized focus fire on the weakest or westernmost exposed enemy while enabling contextual kiting for wounded ranged units during combat.",
+   "reward": "where(shoot > 1 and weak < 1.95 and atk == 1, where(th + ts <= weak + 0.08, 0.4, -0.2), 0)"
+  }
+ ],
+ "prediction": "In Round 1 (32 dev games), vanguard_pullback + rear_march_engage will raise far link rate from 8/16 to >=13/16, reduce far lead_dead_by_12 from 7/16 to <=2/16, and raise mean_lead_hp_at_link above 0.65 in stalker_far (from 0.45) and above 0.55 in zealot_far (from 0.199). Far wins should rise from 0/16 to >=4/16 (stalker_far >=2/8, zealot_far >=2/8) and near wins from 6/16 to >=9/16 (zealot_near >=4/8 as rear Zealots stop oscillating, stalker_near >=5/8 via focus_fire_and_kite), lifting total dev wins from 6/32 to >=13/32 and lowering far mean_first_kill_tick below 20. If skill_loo reveals any negative delta_near on vanguard_pullback (over-retreat in stalker_near), we will tighten its gate to friends == 0 or ax < -0.50 in Round 2.",
+ "priority": [],
+ "revise_gate": [],
+ "route": []
+}

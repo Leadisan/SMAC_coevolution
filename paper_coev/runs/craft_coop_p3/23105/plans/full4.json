@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Greedy won 1012/1024. Ten failures acquired both materials too late. In 398 and 621 both suppliers reached diagonal adjacency, spent tick 7 turning and harvested on tick 8. In winner 449 the miner approached straight and harvested on tick 7. Immediately favor straight final approaches. In 579 preserve the wood request through harvest and switch on delivery. In 367 bypass the uncut tree blocking the table. Train these choices while retaining dispatch and crafting.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,(a==1 and fx==-1 and not fleft) or (a==2 and fx==1 and not fright) or (a==3 and fy==-1 and not fup) or (a==4 and fy==1 and not fdown),(a==1 and mx==-1 and not mleft) or (a==2 and mx==1 and not mright) or (a==3 and my==-1 and not mup) or (a==4 and my==1 and not mdown))",
+        "where(role==1,fx,mx)*((a==2)-(a==1))+where(role==1,fy,my)*((a==4)-(a==3))==2"
+      ],
+      "gate": "not win and ((role==1 and not fw and not wood and df==3 and fx!=0 and fy!=0) or (role==2 and not ms and not stone and dm==3 and mx!=0 and my!=0))",
+      "name": "straight_harvest_approach",
+      "purpose": "At distance three with offsets 1 and 2, clear the shorter axis first so the next move arrives facing the resource. Reinforce unobstructed alignment once per shortest approach.",
+      "reward": "0.8*where(role==1,t+df==i_df and n_df==2 and ((n_fx==-2 and not n_fleft) or (n_fx==2 and not n_fright) or (n_fy==-2 and not n_fup) or (n_fy==2 and not n_fdown)),t+dm==i_dm and n_dm==2 and ((n_mx==-2 and not n_mleft) or (n_mx==2 and not n_mright) or (n_my==-2 and not n_mup) or (n_my==2 and not n_mdown)))",
+      "success": "where(role==1,n_df==2 and (n_fx==0 or n_fy==0),n_dm==2 and (n_mx==0 or n_my==0))"
+    },
+    {
+      "features": [
+        "where(faceF,a==6,a==7)",
+        "where(faceF,a==7,a==6)",
+        "where(faceF,reqW,reqS) and a>=1 and a<=4",
+        "t==6 and where(faceF,a==7,a==6)"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and not fw and not ms and faceF!=faceM and not faceL and t<=6",
+      "name": "reserve_first_harvest",
+      "purpose": "When only one supplier can harvest now, establish or preserve that request so delivery can occur next tick. Leave the subsequent switch to the existing pipeline.",
+      "reward": "where((faceF and n_fw) or (faceM and n_ms),where(where(faceF,n_reqW,n_reqS),where(where(faceF,reqS,reqW),0.9,0.25),-0.65),0)",
+      "success": "(faceF and n_fw and n_reqW) or (faceM and n_ms and n_reqS)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play will craft by tick 10 on at least 1016 of 1024 fresh layouts.",
+  "revise": [
+    {
+      "gate": "not win and ((role==1 and not fw and not wood and fy==0 and abs(fx)>1 and ((fx<0 and fleft) or (fx>0 and fright))) or (role==2 and not ms and not stone and my==0 and abs(mx)>1 and ((mx<0 and mleft) or (mx>0 and mright))) or (role==0 and abs(ty)<=1 and ((tx< -1 and wleft) or (tx>1 and wright) or (wood and not cut and dl==1 and lx*tx>1))))",
+      "name": "horizontal_bypass",
+      "reward": "0.65*where(role==0,n_ty!=ty and t+dt==i_dt,where(role==1,n_fy!=fy and t+df==i_df,n_my!=my and t+dm==i_dm))"
+    },
+    {
+      "gate": "not win and ((role==1 and not fw and not wood and fx==0 and abs(fy)>1 and ((fy<0 and fup) or (fy>0 and fdown))) or (role==2 and not ms and not stone and mx==0 and abs(my)>1 and ((my<0 and mup) or (my>0 and mdown))) or (role==0 and abs(tx)<=1 and ((ty< -1 and wup) or (ty>1 and wdown) or (wood and not cut and dl==1 and ly*ty>1))))",
+      "name": "vertical_bypass",
+      "reward": "0.65*where(role==0,n_tx!=tx and t+dt==i_dt,where(role==1,n_fx!=fx and t+df==i_df,n_mx!=mx and t+dm==i_dm))"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "diagnosis": "Greedy improved from 203 to 682 wins. The clearest remaining failure is blocked warrior travel. In 133 and 522 both materials arrive, but the warrior repeatedly walks into a wall. In 823 the same happens from the opening tick. Meanwhile 1006 successfully overlaps the request switch with delivery and continues toward the table. Preserve that interaction and immediate crafting. Train explicit detours and earlier final requests, especially after exploring 816 waited until tick nine to request stone again.",
+  "invent": [
+    {
+      "features": [
+        "where(a == left,where(wleft,-1,tx < -1),where(a == right,where(wright,-1,tx > 1),where(a == up,where(wup,-1,ty < -1),where(a == down,where(wdown,-1,ty > 1),0))))",
+        "((ty < -1 and wup) or (ty > 1 and wdown)) and ((a == left and not wleft) or (a == right and not wright))",
+        "((tx < -1 and wleft) or (tx > 1 and wright)) and ((a == up and not wup) or (a == down and not wdown))",
+        "((ty < -1 and wup) or (ty > 1 and wdown)) and ((a == left and not wleft and (tx <= 0 or wright)) or (a == right and not wright and (tx > 0 or wleft)))",
+        "((tx < -1 and wleft) or (tx > 1 and wright)) and ((a == up and not wup and (ty <= 0 or wdown)) or (a == down and not wdown and (ty > 0 or wup)))",
+        "(prev == left and a == right) or (prev == right and a == left) or (prev == up and a == down) or (prev == down and a == up)",
+        "a == prev and ((a == left and wleft) or (a == right and wright) or (a == up and wup) or (a == down and wdown))"
+      ],
+      "gate": "role == 0 and not win and not near",
+      "name": "warrior_detour",
+      "purpose": "Teach the warrior to escape blocked approaches, favor open perpendicular steps and resume progress without immediately reversing.",
+      "reward": "-0.95*(a >= left and a <= down and n_tx == tx and n_ty == ty and not (not wood and not cut and not faceL and n_faceL))",
+      "success": "((ty < -1 and wup) or (ty > 1 and wdown) or (tx < -1 and wleft) or (tx > 1 and wright)) and (n_tx != tx or n_ty != ty) and n_dt <= dt"
+    },
+    {
+      "features": [
+        "(a == askS and not stone and not reqS and (faceM or ms)) or (a == askW and not wood and not reqW and (faceF or fw))",
+        "t >= 6 and ((a == askS and not stone and not reqS) or (a == askW and not wood and not reqW and not faceL))",
+        "(a == askS and reqW and fw and faceM) or (a == askW and reqS and ms and faceF)"
+      ],
+      "gate": "role == 0 and not win and ((not stone and not reqS and (wood or (reqW and fw))) or (not wood and not reqW and (stone or (reqS and ms))))",
+      "name": "final_request",
+      "purpose": "Learn to queue the remaining delivery while its supplier harvests or the other supplier gives, preserving tick ten for crafting.",
+      "reward": "-0.65*(t == 7 and ((not n_stone and not n_reqS and n_ms) or (not n_wood and not n_reqW and n_fw and not n_faceL)))",
+      "success": "t <= 7 and ((a == askS and n_reqS and n_wood and n_ms) or (a == askW and n_reqW and n_stone and n_fw))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy wins exceed 750/1024 and failures holding both materials fall from 168 to below 110.",
+  "revise": []
+}

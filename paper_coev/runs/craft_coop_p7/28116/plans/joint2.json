@@ -1,0 +1,141 @@
+{
+  "diagnosis": "Greedy wins rose from 223 to 614. All 1024 upgraded and 942 delivered iron, opening more opportunities to finish during mining. Yet 328 stopped after delivery. Traces 1019 and 55 oscillate with materials, while 817 successfully waits at both stations. All 133 overlapping donations failed. The warrior still gives on every single_donor activation despite its penalty. Preserve harvesting and upgrading, strengthen movement around obstacles and give the warrior productive alternatives during simultaneous supply.",
+  "invent": [
+    {
+      "features": [
+        "abs(abs(tx+ux)-1-(tx==ux))-abs(abs(tx+ux+2*(a==1)-2*(a==2))-1-(tx==ux))+abs(abs(ty+uy)-1-(ty==uy))-abs(abs(ty+uy+2*(a==3)-2*(a==4))-1-(ty==uy))",
+        "(tx==ux and abs(tx)==1 and (a==1 or a==2)) or (ty==uy and abs(ty)==1 and (a==3 or a==4))",
+        "(tx==ux and tx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==uy and ty==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "near and (a==0 or a==6 or a==7 or a==9)"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or i_dl>2+slowF)))",
+      "name": "forge_sides",
+      "purpose": "Approach a standable side of the station pair and avoid crossing the station line unnecessarily.",
+      "reward": "not iron and n_iron and n_near and n_wood",
+      "success": "not near and n_near and n_wood"
+    },
+    {
+      "features": [
+        "((wleft and where(cut or reserve,tx,lx)<0) or (wright and where(cut or reserve,tx,lx)>0)) and ((a==3 and not wup) or (a==4 and not wdown))",
+        "((wup and where(cut or reserve,ty,ly)<0) or (wdown and where(cut or reserve,ty,ly)>0)) and ((a==1 and not wleft) or (a==2 and not wright))",
+        "a>=1 and a<=4 and a==prev and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "a>=1 and a<=4 and abs(ty+(a==3)-(a==4))+abs(tx+(a==1)-(a==2))>0 and abs(uy+(a==3)-(a==4))+abs(ux+(a==1)-(a==2))>0 and ((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown))"
+      ],
+      "gate": "role==0 and not win and not near and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "warrior_detour",
+      "purpose": "Learn open perpendicular moves around blocked tree or forge approaches and escape short oscillations.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and (n_tx!=tx or n_ty!=ty) and (n_near or n_dt<dt or (not cut and n_dl<dl))"
+    },
+    {
+      "features": [
+        "a==0",
+        "a==7",
+        "a>=1 and a<=4 and ((tx*((a==2)-(a==1))+ty*((a==4)-(a==3)))>0)",
+        "a>=1 and a<=4 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "parallel_donation",
+      "purpose": "Use the forager's available delivery tick to depart for the forge, retain wood or open the iron request.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and mx*((a==2)-(a==1))+my*((a==4)-(a==3))>0 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "a==0 and dm<=i_dm",
+        "slowM and a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "bench_staging",
+      "purpose": "Spend supply latency positioning for extraction while preserving immediate upgrade access, especially for a slow miner.",
+      "reward": "where(n_mw,where(n_bench,sign(i_dm-n_dm),-1),0)",
+      "success": "n_mw and n_bench and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "((mx<0 and (mleft or (bx==-1 and by==0))) or (mx>0 and (mright or (bx==1 and by==0)))) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "((my<0 and (mup or (by==-1 and bx==0))) or (my>0 and (mdown or (by==1 and bx==0)))) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "a>=1 and a<=4 and mx*((a==2)-(a==1))+my*((a==4)-(a==3))>0 and abs(by+(a==3)-(a==4))+abs(bx+(a==1)-(a==2))>0 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1",
+      "name": "ore_detour",
+      "purpose": "Route around a blocking wall or bench without wasting scarce post-upgrade movement ticks.",
+      "reward": "0",
+      "success": "n_dm==1 and dm>1"
+    }
+  ],
+  "prediction": "Next-round greedy completion should exceed 700/1024, with fewer than 80 overlapping donations and fewer than 280 failures after iron delivery. Regression is plausible if stronger movement preferences obstruct necessary detours or donor arbitration delays upgrades under slowF.",
+  "priority": [
+    {
+      "score": "1-3*(a==10)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==10)*(1+slowF+reserve)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or (not fc and fReady and df<=3))"
+    },
+    {
+      "score": "2*(a==7)-(a==6)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and (dm<=3 or t>=8))) and (wood or (fc and not fw) or (reqW and fw))"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and min(abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4)),abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4)))==0))",
+      "when": "role==0 and not win and not near and (cut or reserve or dl>1)"
+    },
+    {
+      "score": "-(a>=1 and a<=4 and (a+prev==3 or a+prev==7))",
+      "when": "role==0 and not near and (cut or (reserve and (wood or fw))) and prev>=1 and prev<=4"
+    },
+    {
+      "score": "(a==9)-(a>=1 and a<=4)",
+      "when": "role==0 and near and wood and not win"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0))",
+      "when": "role==2 and pick and mMove and dm>1 and not mi and not iron"
+    }
+  ],
+  "route": [
+    {
+      "name": "pick_position",
+      "scale": "1"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "where(mMove and dm>1,2,1)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where(reserve and (fw or wood),0,1)"
+    },
+    {
+      "name": "forager_access",
+      "scale": "1"
+    },
+    {
+      "name": "single_donor",
+      "scale": "where(fw,2,1)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(mi and not reqI,2,1)"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "where(not near and (cut or dl>1),2,1)"
+    },
+    {
+      "name": "forge_arrival",
+      "scale": "where(near or (a>=1 and a<=4 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))),2,1)"
+    }
+  ]
+}

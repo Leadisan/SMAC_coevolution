@@ -1,0 +1,86 @@
+{
+  "diagnosis": "Greedy wins rose from 401 to 699. Mining now succeeds in 999 plays and delivery in 989, exposing wood allocation as the main bottleneck. All 138 double donations fail, including 228 and 374. B_keep_wood achieves zero successful holds in 802 activations. In contrast, 545 and 850 win through warrior donation and refill. Preserve that route when the forager lacks wood, but give the forager priority when both hold wood. Traces 194, 672 and 646 also expose repeated blocked moves across all three roles. Reliable upgrades make obstacle avoidance more valuable than further upgrade shaping.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*(1-2*fw)",
+        "((a==10)-(a>=1 and a<=4))*(1-2*fw)",
+        "(a==7)*fw",
+        "(a==0)*fw*near"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "D_donor_priority",
+      "purpose": "Transfer learning from frequent correct warrior donations to the opposite decision when the forager already holds wood. Use the saved action for travel or iron ordering.",
+      "reward": "where(fw,where(n_mwQty==1 and n_wood,1,-1),where(a==10 and n_mwQty==1,1,-1))",
+      "success": "fw and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(1-2*where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)))",
+        "(a>=1 and a<=4) and ((role==0 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))) or (role==2 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==prev)*(a>=1 and a<=4)"
+      ],
+      "gate": "not win and ((role==0 and ((not reserve and not cut and not wood and dl>1) or (not near and (cut or reserve or (wood and (mw or pick or fw)))))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and not mi and not iron and mMove and dm>1))",
+      "name": "D_clear_step",
+      "purpose": "Distinguish open moves from wall and station collisions throughout collection and forge travel. Discourage immediate reversals that undo detours.",
+      "reward": "-((a>=1 and a<=4) and (where(role==0,tx==n_tx and ty==n_ty,where(role==1,fx==n_fx and fy==n_fy,mx==n_mx and my==n_my)) or (a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+      "success": "(a>=1 and a<=4) and where(role==0,tx!=n_tx or ty!=n_ty,where(role==1,fx!=n_fx or fy!=n_fy,mx!=n_mx or my!=n_my))"
+    },
+    {
+      "features": [
+        "((a==1 or a==2)-(a==3 or a==4))*where(role==0,1-2*(lx!=0),where(role==1,1-2*(fx!=0),1-2*(mx!=0)))",
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "(role==0)*(((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not wood and dl>1 and (lx==0 or ly==0) and (where(lx!=0,where(lx<0,wleft,wright),where(ly<0,wup,wdown)) or (tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)))) or (role==1 and fReady and not fc and df>1 and (fx==0 or fy==0) and where(fx!=0,where(fx<0,fleft,fright),where(fy<0,fup,fdown))) or (role==2 and pick and not mi and not iron and mMove and dm>1 and (mx==0 or my==0) and (where(mx!=0,where(mx<0,mleft,mright),where(my<0,mup,mdown)) or (bx==sign(mx) and by==sign(my))))",
+      "name": "D_sidestep",
+      "purpose": "Learn perpendicular escapes when the only distance-reducing direction is blocked. Offset the existing distance penalty for the first successful detour step.",
+      "reward": "where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))",
+      "success": "where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "(a==6)*fw*(not reqW)",
+        "(a==6)*(not reqW)*(not fc)*fReady",
+        "(a==6)*iron",
+        "(a==7)*reqW*fw*(not iron)",
+        "(a==7)*reqW*(not fw)",
+        "(a==6)*reqI*mi"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick or mi or iron) and (fw or not fc)",
+      "name": "D_refill",
+      "purpose": "Recover missing forge wood even after iron arrives. Request available wood promptly and exploit simultaneous receipt and iron ordering.",
+      "reward": "where(n_wood,1,where(fw and not reqW and a!=6,-1,0))",
+      "success": "not wood and n_wood and t<=16"
+    }
+  ],
+  "prediction": "After three batches, greedy native sword completion will exceed 750 of 1024 fresh ordinary layouts, with fewer than 80 simultaneous double donations.",
+  "revise": [
+    {
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "B_keep_wood",
+      "reward": "0"
+    },
+    {
+      "gate": "role==1 and fw and (reqM or reqW)",
+      "name": "B_direct_supply",
+      "reward": "where(reqM and not mw and not pick,where(a==10,n_mwQty==1,-1),(a==8)*(n_wQty>wQty))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick or (fw and reqM))))",
+      "name": "B_forge_path",
+      "reward": "where(not near and a>=1 and a<=4 and tx==n_tx and ty==n_ty,-1,where(abs(tx-ux)+abs(ty-uy)==1,0,sign(dt-n_dt)))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick or (fw and reqM)))) and abs(tx-ux)+abs(ty-uy)==1",
+      "name": "C_station_side",
+      "reward": "sign(dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))"
+    },
+    {
+      "gate": "role==0 and not win and not iron and (mw or pick or mi)",
+      "name": "B_requests",
+      "reward": "where(a==6 and fc and not fw,-1,where(mi and not reqI and (wood or (fc and not fw)) and a!=7,-1,n_iron-iron))"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy delivered iron 880 times but forged 386 swords. All 386 forge-ready teams succeeded. Traces 116 and 581 show navigation stalls, while 830 shows productive travel during mining. All 139 overlapping donations failed. Round 1 targeted supply arbitration and positioning. If these improve, bench retention, efficient final approaches and simultaneous request replacement become more valuable. Preserve both supply routes. Prematurely suppressing warrior wood requests risks losing useful relays like 106.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 or a==2)*(where(role==0,lx,where(role==1,fx,mx))==(a==2)-(a==1))+(a==3 or a==4)*(where(role==0,ly,where(role==1,fy,my))==(a==4)-(a==3))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl>2) or (role==1 and fReady and not fc and df>2) or (role==2 and pick and not mi and not iron and mMove and dm>2)",
+      "name": "straight_approach",
+      "purpose": "Clear the shorter axis early so the final advance also faces the resource, saving a turn for delayed teammates.",
+      "reward": "0",
+      "success": "where(role==0,n_dl==2 and n_lx*n_ly==0,where(role==1,n_df==2 and n_fx*n_fy==0,n_dm==2 and n_mx*n_my==0))"
+    },
+    {
+      "features": [
+        "(a==prev)*where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==0 and not win and (not near or (not reserve and not cut))) or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and mMove)",
+      "name": "escape_stalls",
+      "purpose": "Break repeated wall collisions and learn when reversing a move wastes travel time.",
+      "reward": "-(a==prev and a>=1 and a<=4 and where(role==0,tx==n_tx and ty==n_ty,where(role==1,fx==n_fx and fy==n_fy,mx==n_mx and my==n_my)))",
+      "success": "a>=1 and a<=4 and where(role==0,tx!=n_tx or ty!=n_ty,where(role==1,fx!=n_fx or fy!=n_fy,mx!=n_mx or my!=n_my))"
+    },
+    {
+      "features": [
+        "a==0",
+        "(a==0)*(wood or fw or faceM)",
+        "(a>=1 and a<=4)*max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "(a>=1 and a<=4) and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_retention",
+      "purpose": "Keep the miner upgrade-ready on the transfer tick while preserving useful prepositioning before cooldowns begin.",
+      "reward": "-(n_mw and not n_bench)",
+      "success": "n_mw and n_bench"
+    },
+    {
+      "features": [
+        "(a==6)*(not mw and not pick and reqM and not wood)",
+        "(a==7)*(not mw and not pick)",
+        "(a==7)*reqW*fw*(mw or pick)",
+        "(a==7)*(mi or (pick and (faceM or dm<=2)))",
+        "(a==6)*reqI*mi*(not wood and (cut or reserve) and (fw or not fc))",
+        "(a==6)*(not wood and (cut or reserve) and (mw or pick) and fReady and not fc and df<=2)"
+      ],
+      "gate": "role==0 and not win",
+      "name": "request_handoff",
+      "purpose": "Let the forager supply an outstanding miner first, then exploit transfer-before-request ordering to arrange the next delivery without an idle tick.",
+      "reward": "0",
+      "success": "(a==7 and reqW and fw and not n_fw and n_wood and n_reqI) or (a==6 and reqI and mi and n_iron and n_reqW)"
+    },
+    {
+      "features": [
+        "(not near and a>=1 and a<=4) and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "near*(a==0)*(not wood or not iron)",
+        "near*(a==7)*(wood and not iron)",
+        "near*(a==6)*(not wood and (mw or pick) and (fw or not fc))",
+        "(not cut and a>=1 and a<=4) and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)",
+        "(a==5)*faceL*reserve*(not wood)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_entry",
+      "purpose": "Recognize a move directly onto a valid two-station forging tile and hold it through outstanding deliveries. Account for the uncut tree on reserve layouts.",
+      "reward": "-(near and not n_near and not n_win)",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After round 2, at least 60% of iron deliveries will become swords within 18 ticks on 1024 fresh greedy baseline layouts, compared with 386/880 at warm start.",
+  "revise": []
+}

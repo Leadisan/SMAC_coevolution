@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Warm-start greedy delivered iron 928 times but forged only 436/1024. All 436 teams reaching both stations with materials in time won. Traces 386 and 989 stall against obstacles, 658 leaves the forge, and 662 loses both logs. Successful 470 and 863 demonstrate complementary supply routes. Earlier routing and trade skills may now expose finer opportunities to bypass stations, avoid reversing detours and queue iron during extraction. Intermediate gains remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0)",
+        "(a==1 and tx==-1 and ux==-1) or (a==2 and tx==1 and ux==1) or (a==3 and ty==-1 and uy==-1) or (a==4 and ty==1 and uy==1)",
+        "(a==1 and not wleft and tx==0 and ux==0) or (a==2 and not wright and tx==0 and ux==0) or (a==3 and not wup and ty==0 and uy==0) or (a==4 and not wdown and ty==0 and uy==0)"
+      ],
+      "gate": "role==0 and not near and (cut or reserve or (wood and (mw or pick)))",
+      "name": "ForgeFlank",
+      "purpose": "Approach the accessible side of adjacent stations and avoid entering their occupied line.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and (a+prev==3 or a+prev==7)",
+        "(a==1 and prev!=2 and not where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and prev!=1 and not where(role==0,wright,where(role==1,fright,mright))) or (a==3 and prev!=4 and not where(role==0,wup,where(role==1,fup,mup))) or (a==4 and prev!=3 and not where(role==0,wdown,where(role==1,fdown,mdown)))",
+        "a>=1 and a<=4 and ((a<=2)!=(prev<=2))"
+      ],
+      "gate": "prev>=1 and prev<=4 and ((role==0 and (not near or (not cut and not reserve)) and not (faceL and not cut and not reserve)) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "DetourContinuity",
+      "purpose": "Distinguish open alternative moves from immediately undoing a sidestep around an obstacle.",
+      "reward": "0",
+      "success": "(role==0 and where(not cut and not reserve,n_dl<dl,n_dt<dt)) or (role==1 and n_df<df) or (role==2 and n_dm<dm)"
+    },
+    {
+      "features": [
+        "(a==7)*(faceM or mi)",
+        "(a==7)*(reqW and fw)",
+        "(a==7)*(not faceM and not mi and mMove)",
+        "(a==7)*(not wood and not cut and faceL)"
+      ],
+      "gate": "role==0 and pick and not iron and not reqI and (faceM or mi or dm<=2) and (wood or (reqW and fw) or (not cut and not reserve) or mi)",
+      "name": "IronQueue",
+      "purpose": "Have the warrior request iron during extraction or the outgoing wood transfer so the miner can deliver immediately.",
+      "reward": "(a==7 and n_reqI and n_mi)-(not mi and n_mi and not n_reqI and wood)",
+      "success": "not mi and n_mi and n_reqI"
+    }
+  ],
+  "prediction": "After round 3, fresh greedy evaluation will convert at least 65% of iron deliveries into swords, versus 47% initially. Earlier requests should save transfer ticks, although premature switching could strand replacement wood when the forager is delayed.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "SingleSupplier",
+      "reward": "where(n_mwQty==1,1-(wood and fw and n_fw),-1)"
+    },
+    {
+      "gate": "role==0 and reserve and not cut and not wood and not fw and (mw or pick) and (fc or faceL or (not near and dl<=2 and (not fReady or df>=3)))",
+      "name": "ReserveRecovery",
+      "reward": "n_cut and n_wood and not n_fw"
+    }
+  ]
+}

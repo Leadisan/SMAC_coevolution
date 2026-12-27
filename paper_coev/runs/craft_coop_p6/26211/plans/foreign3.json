@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Greedy wins rose to 809/1024 and iron deliveries to 1020. All 159 double donations failed, accounting for 74% of losses. Trace 545 shows the collision. Traces 407 and 575 demonstrate both successful supply routes. Reliable mining makes preserving forge wood the highest-value remaining improvement. Traces 754 and 797 also expose station-blocked tree routes that wall detection misses. Retain productive mining and trading skills. Extend warrior deference using actual forager possession, since waiting for a delayed forager risks losing mining time.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "(1-2*fw)*((a==10)-(a==7))",
+        "(1-2*fw)*((a==10)-(a>=1 and a<=4))",
+        "(1-2*fw)*((a==10)-(a==0))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "dispatch_by_possession",
+      "purpose": "Train opposite warrior choices on frequent solo supply and simultaneous possession, sharing the decision across reserve and delay conditions.",
+      "reward": "where(fw,0,0-(a!=10))",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "(a==7 and not reqI and not iron)-(a==6 or a==10)",
+        "(not near and a>=1 and a<=4)-(a==10 or (not near and a==0))",
+        "(near and (a==0 or a==9))-(a==10 or (near and a>=1 and a<=4))",
+        "where(a==10,-1,dt+2-max(1,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4))))-max(1,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))))"
+      ],
+      "gate": "role==0 and wood and not win and (mw or pick or (reqM and fw))",
+      "name": "protect_forge_wood",
+      "purpose": "Transfer successful iron ordering and forge travel choices to the tick when the forager can supply the miner.",
+      "reward": "0",
+      "success": "reqM and fw and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==3 or a==4) and ly==0 and ((ty==0 and tx*(lx-tx)>0) or (uy==0 and ux*(lx-ux)>0))",
+        "(a==1 or a==2) and lx==0 and ((tx==0 and ty*(ly-ty)>0) or (ux==0 and uy*(ly-uy)>0))",
+        "((a==3)-(a==4))*(ty+uy)*(ly==0 and tx==ux and tx*(lx-tx)>0)+((a==1)-(a==2))*(tx+ux)*(lx==0 and ty==uy and ty*(ly-ty)>0)",
+        "((a==3 or a==4) and (a==4)-(a==3)==ly and ((ty==ly and tx*(lx-tx)>0) or (uy==ly and ux*(lx-ux)>0))) or ((a==1 or a==2) and (a==2)-(a==1)==lx and ((tx==lx and ty*(ly-ty)>0) or (ux==lx and uy*(ly-uy)>0)))"
+      ],
+      "gate": "role==0 and not win and not cut and (not reserve or (fc and not fw and not wood))",
+      "name": "around_stations",
+      "purpose": "Route the warrior around a table or furnace between the warrior and the required tree, favoring the open side of paired stations.",
+      "reward": "2*((ly==0 and ((ty==0 and tx*(lx-tx)>0) or (uy==0 and ux*(lx-ux)>0)))+(lx==0 and ((tx==0 and ty*(ly-ty)>0) or (ux==0 and uy*(ly-uy)>0)))-(n_ly==0 and ((n_ty==0 and n_tx*(n_lx-n_tx)>0) or (n_uy==0 and n_ux*(n_lx-n_ux)>0)))-(n_lx==0 and ((n_tx==0 and n_ty*(n_ly-n_ty)>0) or (n_ux==0 and n_uy*(n_ly-n_uy)>0))))",
+      "success": "(ly==0 and n_ly!=0 and ((ty==0 and tx*(lx-tx)>0) or (uy==0 and ux*(lx-ux)>0))) or (lx==0 and n_lx!=0 and ((tx==0 and ty*(ly-ty)>0) or (ux==0 and uy*(ly-uy)>0)))"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright)) and ((max(ty,uy)>1 and wdown) or (min(ty,uy)<-1 and wup))",
+        "((a==3 and not wup) or (a==4 and not wdown)) and ((max(tx,ux)>1 and wright) or (min(tx,ux)<-1 and wleft))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "not cut and (a==2)-(a==1)==lx and (a==4)-(a==3)==ly"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_wall_detour",
+      "purpose": "Permit a temporary increase in forge distance when a wall blocks the direct approach, reducing late stalls with both materials.",
+      "reward": "2*((max(abs(tx),abs(ux))==1 and ((max(ty,uy)>1 and wdown) or (min(ty,uy)<-1 and wup)))+(max(abs(ty),abs(uy))==1 and ((max(tx,ux)>1 and wright) or (min(tx,ux)<-1 and wleft)))-(max(abs(n_tx),abs(n_ux))==1 and ((max(n_ty,n_uy)>1 and n_wdown) or (min(n_ty,n_uy)<-1 and n_wup)))-(max(abs(n_ty),abs(n_uy))==1 and ((max(n_tx,n_ux)>1 and n_wright) or (min(n_tx,n_ux)<-1 and n_wleft))))",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After round 3, greedy double donations will fall below 100 per 1024 fresh layouts with the round 2 capability mix.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not iron and ((reqW and fw and not wood and (mw or pick)) or (reqM and wood and fw and not mw and not pick and (t>=6 or (dm<=4 and not slowM))) or (pick and (wood or (fc and not fw) or (mi and not fw and not reqI)) and (mi or t>=7 or dm<=4)))",
+      "name": "queue_iron",
+      "reward": "where(reqW and fw and not wood,n_wood and n_reqI,(n_reqI or n_iron)-reqI)"
+    }
+  ]
+}

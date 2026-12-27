@@ -1,0 +1,36 @@
+{
+  "diagnosis": "Greedy wins reached 842/1024. Of 182 failures, 168 lacked materials. In 173, 177 and 957 the miner repeatedly pushed into a wall directly between it and the stone. The forager did the same in 85. Exploring 316 briefly sidestepped but immediately returned. Winning 110 shows the warrior successfully stepping around a wall. Execute the existing delivery and crafting sequence now. Train suppliers to sidestep, advance past the obstruction and then realign. Suspend conflicting approach preferences during the detour.",
+  "invent": [
+    {
+      "features": [
+        "2*where(role==1,where((fx<0 and (fleft or prev==2)) or (fx>0 and (fright or prev==1)),a==3 or a==4,where((fy<0 and (fup or prev==4)) or (fy>0 and (fdown or prev==3)),a==1 or a==2,(a==1 and fx<0) or (a==2 and fx>0) or (a==3 and fy<0) or (a==4 and fy>0))),where((mx<0 and (mleft or prev==2)) or (mx>0 and (mright or prev==1)),a==3 or a==4,where((my<0 and (mup or prev==4)) or (my>0 and (mdown or prev==3)),a==1 or a==2,(a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))))-1",
+        "2*where(role==1,(a==1 and fx<=0 and not fleft) or (a==2 and fx>=0 and not fright) or (a==3 and fy<=0 and not fup) or (a==4 and fy>=0 and not fdown),(a==1 and mx<=0 and not mleft) or (a==2 and mx>=0 and not mright) or (a==3 and my<=0 and not mup) or (a==4 and my>=0 and not mdown))-1",
+        "2*(a==0 or where(role==1,(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)))-1",
+        "2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))-1"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF) or (role==2 and not stone and not ms and not faceM))",
+      "name": "supplier_wall_bypass",
+      "purpose": "Learn from ordinary unobstructed approaches and blocked approaches together. When a desired direction is blocked, select the perpendicular axis. Avoid reversing the sidestep before advancing along the original axis.",
+      "reward": "where(role==1,where((fx==0 and where(fy<0,fup,fdown) and n_fx!=0) or (fy==0 and where(fx<0,fleft,fright) and n_fy!=0),t+df==i_df,0-(n_df>=df and not n_faceF)),where((mx==0 and where(my<0,mup,mdown) and n_mx!=0) or (my==0 and where(mx<0,mleft,mright) and n_my!=0),t+dm==i_dm,0-(n_dm>=dm and not n_faceM)))-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "where(role==1,(fx==0 and where(fy<0,fup,fdown) and n_fx!=0) or (fy==0 and where(fx<0,fleft,fright) and n_fy!=0),(mx==0 and where(my<0,mup,mdown) and n_mx!=0) or (my==0 and where(mx<0,mleft,mright) and n_my!=0))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy wins will reach at least 900/1024 on fresh layouts, primarily through increased supplier harvests.",
+  "revise": [
+    {
+      "gate": "role==1 and not win and not wood and (not fw or reqW) and (fw or faceF or not ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright))))",
+      "name": "forager_fulfil",
+      "reward": "where(a==8 and n_wood,1,0-((fw or faceF) and a<5))"
+    },
+    {
+      "gate": "role==2 and not win and not stone and (not ms or reqS) and (ms or faceM or not ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright))))",
+      "name": "miner_fulfil",
+      "reward": "where(a==8 and n_stone,1,0-((ms or faceM) and a<5))"
+    },
+    {
+      "gate": "not win and ((role==1 and not wood and not fw and df>=3 and ((fx==0-1 and not fleft and prev!=2) or (fx==1 and not fright and prev!=1) or (fy==0-1 and not fup and prev!=4) or (fy==1 and not fdown and prev!=3))) or (role==2 and not stone and not ms and dm>=3 and ((mx==0-1 and not mleft and prev!=2) or (mx==1 and not mright and prev!=1) or (my==0-1 and not mup and prev!=4) or (my==1 and not mdown and prev!=3))))",
+      "name": "straight_harvest_approach",
+      "reward": "0-where(role==1,n_df>=df or (n_df==2 and abs(n_fx)==1 and abs(n_fy)==1),n_dm>=dm or (n_dm==2 and abs(n_mx)==1 and abs(n_my)==1))"
+    }
+  ]
+}

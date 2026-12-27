@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Greedy improved from 352 to 551 wins, with 995 iron deliveries and perfect conversion on 551 timely arrivals. The overlap prediction failed. Double sends rose from 134 to 157, with zero wins. Trace 331 loses both woods together, while 728 succeeds through sequential transfers. Reliable mining makes warrior positioning the largest remaining opportunity. In 517 the warrior oscillates beside the forge because the old direction feature misses the final step along the station pair. Trace 268 also shows repeated movement into a wall. Preserve harvesting, mining and solo donations. Specialize simultaneous supply and learn the missing approach moves. Yielding risks delaying the upgrade if the forager hesitates.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "a>=1 and a<=4",
+        "near and a==0"
+      ],
+      "gate": "role==0 and not win and wood and fw and reqM and not mw and not pick",
+      "name": "yield_to_forager",
+      "purpose": "Keep warrior wood when both suppliers are ready, freeing the warrior to travel while the forager supplies the miner.",
+      "reward": "where(a==10,-1,0.8*(n_mwQty==1))",
+      "success": "a!=10 and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "2*(a==1 and min(tx,ux)<-1 and not wleft or a==2 and max(tx,ux)>1 and not wright or a==3 and min(ty,uy)<-1 and not wup or a==4 and max(ty,uy)>1 and not wdown)-(a>=1 and a<=4)",
+        "((a==2)-(a==1))*sign(tx+ux)*(abs(tx+ux)==3)+((a==4)-(a==3))*sign(ty+uy)*(abs(ty+uy)==3)",
+        "dt==1 and (a==1 and min(tx,ux)<-1 or a==2 and max(tx,ux)>1 or a==3 and min(ty,uy)<-1 or a==4 and max(ty,uy)>1)",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve and (wood or fw or not fc)) and not (tx==0 and ux==0 or ty==0 and uy==0) and (min(tx,ux)<-1 and not wleft or max(tx,ux)>1 and not wright or min(ty,uy)<-1 and not wup or max(ty,uy)>1 and not wdown)",
+      "name": "forge_stride",
+      "purpose": "Move toward the intersection of both station neighborhoods, including the missing final axis step. Leave obstructed approaches to the existing positioning skill.",
+      "reward": "-0.65*(a>=1 and a<=4 and n_dt>=dt)-0.3*(a==0)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "role==0 and (lx==0 and (a==1 and not wleft or a==2 and not wright) or ly==0 and (a==3 and not wup or a==4 and not wdown))",
+        "role==2 and (mx==0 and (a==1 and not mleft or a==2 and not mright) or my==0 and (a==3 and not mup or a==4 and not mdown))",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "not win and (role==0 and not cut and (not reserve or not wood and fc and not fw) and (lx==0 and (ly<0 and wup or ly>0 and wdown) or ly==0 and (lx<0 and wleft or lx>0 and wright)) or role==2 and pick and mMove and not mi and not iron and (mx==0 and (my<0 and mup or my>0 and mdown or bx==0 and by==sign(my)) or my==0 and (mx<0 and mleft or mx>0 and mright or by==0 and bx==sign(mx))))",
+      "name": "resource_detour",
+      "purpose": "Step sideways around a wall directly between the warrior and tree or between the upgraded miner and iron. Recognize the miner's bench as another obstruction.",
+      "reward": "-0.6*(a>=1 and a<=4 and where(role==0,n_lx==lx and n_ly==ly,n_mx==mx and n_my==my))",
+      "success": "where(role==0,lx==0 and n_lx!=0 or ly==0 and n_ly!=0,mx==0 and n_mx!=0 or my==0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "2*(a==6)-1",
+        "a==6 and fw",
+        "a==7"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or fReady and not fc and faceF) and (not reqI or mi)",
+      "name": "replacement_timing",
+      "purpose": "Request replacement wood as the forager becomes ready after a warrior donation, including delayed starts and reserve donations. Preserve pending iron requests until iron is available.",
+      "reward": "-0.45*(fw and a!=6)",
+      "success": "a==6 and n_reqW"
+    }
+  ],
+  "prediction": "After round 2, greedy sword completions will reach at least 630 per 1024 fresh plays, compared with 551 in round 1.",
+  "revise": [
+    {
+      "gate": "not win and (role==0 and wood and reqM and not mw and not pick or role==1 and fw and (reqM or reqW))",
+      "name": "single_supplier",
+      "reward": "where(role==0,where(fw,where(a==10,-1,n_mwQty==1),0.5*(a==10)),where(reqM and not mw and not pick,where(a==10,0.85,-0.45),0.5*(a==8 and (mw or pick))))"
+    },
+    {
+      "gate": "not win and (role==0 and (not near or not cut and not reserve) or role==1 and fReady and not fc or role==2 and pick and mMove and not mi and not iron)",
+      "name": "escape_obstacles",
+      "reward": "-0.6*(a>=1 and a<=4 and where(role==0,tx==n_tx and ty==n_ty and not (n_faceL and not faceL and not cut),where(role==1,fx==n_fx and fy==n_fy and not (n_faceF and not faceF),mx==n_mx and my==n_my and not (n_faceM and not faceM))))-0.35*(role!=1 and (a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3) and not where(role==0,n_near or n_faceL and not cut,n_faceM))"
+    }
+  ]
+}

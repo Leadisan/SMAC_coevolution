@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Greedy wins rose from 614 to 835/1024. All 1024 upgraded and 1005 received iron. Simultaneous wood gifts lost all 142 overlaps, accounting for 142/189 failures. Traces 307 and 503 show synchronized harvests immediately preceding double gifts. Trace 395 shows the opportunity to harvest locally while the forager supplies the miner. Warrior-only supply already wins 633/646. Trace 477 exposes repeated miner reversals. SpareDeparture has zero measured usage, so reserve tactics remain prospective.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,(a==5)-(a==0),(a==0)-(a==5))",
+        "(not fw)*((a==7)-(a==6))",
+        "fw*((a==5)-(a>=1 and a<=4))"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and not wood and not cut and faceL and (fw or (fReady and faceF and not fc))",
+      "name": "StaggerCut",
+      "purpose": "Let the warrior hold a synchronized harvest for one tick, then cut during the forager's transfer.",
+      "reward": "where(fw,n_cut and n_mwQty==1,where(n_fc,where(n_cut,-2,n_faceL),0))",
+      "success": "fw and n_cut and n_mwQty==1 and not n_fw"
+    },
+    {
+      "features": [
+        "where(role==2,((a==2)-(a==1))*sign(mx)*(abs(mx)>abs(my))+((a==4)-(a==3))*sign(my)*(abs(my)>abs(mx)),((a==2)-(a==1))*sign(lx)*(abs(lx)>abs(ly))+((a==4)-(a==3))*sign(ly)*(abs(ly)>abs(lx)))",
+        "(a==1 and where(role==2,mdir,wdir)==2) or (a==2 and where(role==2,mdir,wdir)==1) or (a==3 and where(role==2,mdir,wdir)==4) or (a==4 and where(role==2,mdir,wdir)==3)",
+        "where(role==2,(abs(mx)==1 and ((a==2)-(a==1))*mx==1) or (abs(my)==1 and ((a==4)-(a==3))*my==1),(abs(lx)==1 and ((a==2)-(a==1))*lx==1) or (abs(ly)==1 and ((a==4)-(a==3))*ly==1))"
+      ],
+      "gate": "not win and ((role==2 and pick and mMove and not mi and not iron and mx*my!=0 and dm>2) or (role==0 and not reserve and not cut and not wood and lx*ly!=0 and dl>2))",
+      "name": "DetourContinuation",
+      "purpose": "Keep the lateral offset around an obstacle while closing the longer distance to iron or the required warrior tree.",
+      "reward": "0-where(role==2,(n_mx-mx)*((mdir==2)-(mdir==1))+(n_my-my)*((mdir==4)-(mdir==3))>0,(n_lx-lx)*((wdir==2)-(wdir==1))+(n_ly-ly)*((wdir==4)-(wdir==3))>0)",
+      "success": "where(role==2,n_dm<dm and n_mx*n_my!=0,n_dl<dl and n_lx*n_ly!=0)"
+    }
+  ],
+  "prediction": "With both interventions, predict at least 900/1024 greedy wins and fewer than 70 overlaps on comparable fresh layouts. Excessive harvest delays or suppressing the warrior when the forager is unavailable could instead delay upgrades and reduce completion.",
+  "priority": [
+    {
+      "score": "2*((a==0)-(a==5))",
+      "when": "role==0 and reqM and not mw and not pick and not wood and not cut and faceL and faceF and fReady and not fc and not reserve"
+    },
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and fw and wood and not mw and not pick"
+    },
+    {
+      "score": "4*(a==10)-2",
+      "when": "role==1 and fw and reqM and not mw and not pick and (wood or (faceL and not cut))"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not iron and not mi and not (reqW and fw)"
+    },
+    {
+      "score": "0-2*(a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "0-2*((abs(mx)==1 and ((a==1 and mdir==2) or (a==2 and mdir==1))) or (abs(my)==1 and ((a==3 and mdir==4) or (a==4 and mdir==3))))",
+      "when": "role==2 and pick and mMove and not mi and not iron and mx*my!=0 and dm>2"
+    }
+  ],
+  "route": [
+    {
+      "name": "LocalTimber",
+      "scale": "where(reqM and not mw and not pick and faceL and faceF and fReady and not fc and not reserve,0,1)"
+    },
+    {
+      "name": "DirectWood",
+      "scale": "where(reqM and fw and wood,2,1)"
+    },
+    {
+      "name": "BenchPosition",
+      "scale": "where(slowM and bench and not mw,2,1)"
+    }
+  ]
+}

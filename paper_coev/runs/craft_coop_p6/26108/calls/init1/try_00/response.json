@@ -1,0 +1,108 @@
+{
+  "diagnosis": "Greedy upgrades reach 1016/1024, opening two larger bottlenecks. Only 556 mine, and only 150 of 520 iron deliveries become swords. Trace 68 mines too late, 277 oscillates with materials, and 827 wastes both wood units. All 124 overlapping donations lose. Wins 812 and 377 demonstrate both viable supply orders. Preserve early requests and upgrades, coordinate donations, and train both destination routes concurrently. Reserve enables skipping the warrior tree. No intermediate learning outcomes are available yet.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "not win and ((role==0 and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron))",
+      "name": "clear_path",
+      "purpose": "Learn to avoid blocked moves and immediate reversals across rooms.",
+      "reward": "0-(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not n_faceL,where(role==1,n_fx==fx and n_fy==fy and not n_faceF,n_mx==mx and n_my==my and not n_faceM)))",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)",
+        "a==5",
+        "dl==1 and not faceL and ((a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0))"
+      ],
+      "gate": "role==0 and not cut and not win and (not reserve or (not wood and fc and not fw))",
+      "name": "warrior_timber",
+      "purpose": "Secure the indispensable second wood unless reserve covers it.",
+      "reward": "where(n_cut,1,max(2,dl)-max(2,n_dl)+n_faceL-faceL)",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown)",
+        "a==5",
+        "df==1 and not faceF and ((a==1 and fx<0) or (a==2 and fx>0) or (a==3 and fy<0) or (a==4 and fy>0))"
+      ],
+      "gate": "role==1 and fReady and not fc and not win",
+      "name": "forager_timber",
+      "purpose": "Recover harvest time immediately after any delay.",
+      "reward": "where(n_fc,1,max(2,df)-max(2,n_df)+n_faceF-faceF)",
+      "success": "n_fc and not fc"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==1 or not fw,1,-1)",
+        "a==8"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "purpose": "Let the first available supplier serve the miner. Give the forager priority on ties so the warrior retains forge wood.",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1)",
+      "success": "mwQty==0 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "(a==1 and bx<-1) or (a==2 and bx>1) or (a==3 and by<-1) or (a==4 and by>1)",
+        "bench and ((a==1 and bx>=1) or (a==2 and bx<=-1) or (a==3 and by>=1) or (a==4 and by<=-1))",
+        "bench and reqM and not mw and ((a==1 and mx<0 and bx<=0 and not mleft) or (a==2 and mx>0 and bx>=0 and not mright) or (a==3 and my<0 and by<=0 and not mup) or (a==4 and my>0 and by>=0 and not mdown))"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_position",
+      "purpose": "Preserve prompt upgrades and use waiting time to approach iron within bench reach, especially before slow movement begins.",
+      "reward": "where(n_pick,1,where(bench and n_bench and reqM and not mw,dm-n_dm,0-(not n_bench and n_db>=db)))",
+      "success": "n_pick and not pick"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and not mleft and (by!=0 or bx!=-1)) or (a==2 and mx>0 and not mright and (by!=0 or bx!=1)) or (a==3 and my<0 and not mup and (bx!=0 or by!=-1)) or (a==4 and my>0 and not mdown and (bx!=0 or by!=1))",
+        "dm==1 and not faceM and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))",
+        "a==5",
+        "((a==1 or a==2) and abs(mx)==1 and abs(my)>1) or ((a==3 or a==4) and abs(my)==1 and abs(mx)>1)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "iron_route",
+      "purpose": "Convert upgrades into timely mining by learning clear approaches, final facing and extraction on available ticks.",
+      "reward": "where(n_mi,1,max(2,dm)-max(2,n_dm)+n_faceM-faceM)",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)",
+        "(ty==0 and uy==0 and (a==3 or a==4)) or (tx==0 and ux==0 and (a==1 or a==2))",
+        "near and a>=1 and a<=4",
+        "near and a==0",
+        "a==9"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_route",
+      "purpose": "Approach the intersection of both station neighborhoods while trades proceed, sidestep aligned stations and retain arrival.",
+      "reward": "where(n_win,1,dt-n_dt)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==6)*where(not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and (not reqI or mi),1,-1)",
+        "(a==7)*where((mi or (pick and (dm<=3 or t>=7))) and (wood or (reqW and fw) or (not cut and not reserve) or iron),1,-1)",
+        "a==7 and mi and not reqI",
+        "a==8",
+        "a==9"
+      ],
+      "gate": "not win and (role==0 or (role==1 and fw and (mw or pick)) or (role==2 and mi))",
+      "name": "trade_sequence",
+      "purpose": "Replenish donated wood, time iron requests to mining progress and exploit same-tick transfer before request replacement.",
+      "reward": "where(role==0,n_win or (n_iron and not iron) or (reqW and fw and not wood and n_wood),a==8)",
+      "success": "(role==0 and not iron and n_iron) or (role!=0 and a==8)"
+    }
+  ],
+  "prediction": "Next-round greedy completion will exceed 200/1024. Earlier parallel travel and single donations should improve conversion. The main risk is that directional preferences reinforce oscillations where walls require temporary detours.",
+  "revise": []
+}

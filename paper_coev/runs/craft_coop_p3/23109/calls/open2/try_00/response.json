@@ -1,0 +1,43 @@
+{
+  "diagnosis": "Greedy suppliers harvested 666 wood and 752 stone but delivered only 266 and 279. In failure 550 both harvested on tick 7. Asking for wood that tick, switching to stone on tick 8 and receiving stone on tick 9 would permit crafting on tick 10. Success 373 demonstrates this overlap. Both suppliers in 550 also wasted a turn approaching diagonally, whereas miner 454 aligned before the final approach. Failure 158 repeatedly walked into a wall. Execute the request overlap immediately and train these timing and routing decisions. Round 1 outcomes remain unavailable.",
+  "invent": [
+    {
+      "features": [
+        "where((a==askW and (fw or faceF)) or (a==askS and (ms or faceM)),1,-1)",
+        "(a==askW and faceF and not fw) or (a==askS and faceM and not ms)",
+        "(a==askW and reqS and ms) or (a==askS and reqW and fw)",
+        "(a==askW or a==askS) and t>=6 and not wood and not stone"
+      ],
+      "gate": "role==0 and not win and t<=7 and (not reqW or wood or fw) and (not reqS or stone or ms) and ((not wood and not reqW and (fw or faceF)) or (not stone and not reqS and (ms or faceM)))",
+      "name": "reserve_harvest",
+      "purpose": "Request a supplier's material while they harvest it, preserving an outstanding request until its delivery is possible.",
+      "reward": "0.25*((a==askW and not fw and n_fw) or (a==askS and not ms and n_ms))",
+      "success": "(a==askW and not fw and n_fw and n_reqW) or (a==askS and not ms and n_ms and n_reqS)"
+    },
+    {
+      "features": [
+        "(a==left and where(role==1,fx,mx)==-1 and not where(role==1,fleft,mleft)) or (a==right and where(role==1,fx,mx)==1 and not where(role==1,fright,mright))",
+        "(a==up and where(role==1,fy,my)==-1 and not where(role==1,fup,mup)) or (a==down and where(role==1,fy,my)==1 and not where(role==1,fdown,mdown))"
+      ],
+      "gate": "not win and t<=5 and ((role==1 and not fw and not wood and df==3 and abs(fy)*abs(fx)==2) or (role==2 and not ms and not stone and dm==3 and abs(my)*abs(mx)==2))",
+      "name": "align_before_harvest",
+      "purpose": "When three steps away with offsets of one and two, clear the shorter axis first so the final advance leaves the supplier facing the resource.",
+      "reward": "0.35*where(role==1,n_df==2 and (n_fy==0 or n_fx==0),n_dm==2 and (n_my==0 or n_mx==0))",
+      "success": "where(role==1,n_df==2 and (n_fy==0 or n_fx==0),n_dm==2 and (n_my==0 or n_mx==0))"
+    },
+    {
+      "features": [
+        "abs(tx)>1 and ((a==up and ty<=0 and not wup) or (a==down and ty>=0 and not wdown))",
+        "abs(ty)>1 and ((a==left and tx<=0 and not wleft) or (a==right and tx>=0 and not wright))",
+        "a==prev and ((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown))"
+      ],
+      "gate": "role==0 and not win and ((abs(ty)<=1 and ((tx>1 and wright) or (tx< -1 and wleft))) or (abs(tx)<=1 and ((ty>1 and wdown) or (ty< -1 and wup))))",
+      "name": "table_wall_detour",
+      "purpose": "Step sideways around a wall blocking the sole direction of table progress. Offset the existing penalty for a successful sideways move.",
+      "reward": "0.2*(n_dt==dt and (n_ty!=ty or n_tx!=tx))",
+      "success": "n_dt==dt and (n_ty!=ty or n_tx!=tx) and ((n_tx>1 and not n_wright) or (n_tx< -1 and not n_wleft) or (n_ty>1 and not n_wdown) or (n_ty< -1 and not n_wup))"
+    }
+  ],
+  "prediction": "After round 2, greedy wins will exceed 140 of 1024 fresh layouts, compared with 69 at round 0.",
+  "revise": []
+}

@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Only warm-start evidence is available. Greedy delivered iron 928 times but forged 335 times, converting every timely arrival with materials. Traces 629 and 558 show navigation stalls. Trace 606 demonstrates simultaneous wood receipt and iron requesting. Prior supply arbitration and routing should make precise forge entry, overlapping requests and early miner facing more valuable. Retain both supply routes. Reserve enables a nearby backup harvest when the forager is delayed. The main risk is switching requests before replacement wood arrives.",
+  "invent": [
+    {
+      "features": [
+        "(a>=1 and a<=4) and max(abs(ty-(a==4)+(a==3)),abs(tx-(a==2)+(a==1)))==1 and max(abs(uy-(a==4)+(a==3)),abs(ux-(a==2)+(a==1)))==1",
+        "near and a==0 and ((wood and reqI) or (not wood and reqW and not fw))",
+        "near and a==9"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_entry",
+      "purpose": "Recognize moves landing beside both stations and hold position while transfers are pending.",
+      "reward": "n_near-near",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and where(role==0,(wup and where(cut or reserve,min(ty,uy)<-1,ly<0)) or (wdown and where(cut or reserve,max(ty,uy)>1,ly>0)),where(role==1,(fup and fy<0) or (fdown and fy>0),(mup and my<0) or (mdown and my>0)))",
+        "(a==3 or a==4) and where(role==0,(wleft and where(cut or reserve,min(tx,ux)<-1,lx<0)) or (wright and where(cut or reserve,max(tx,ux)>1,lx>0)),where(role==1,(fleft and fx<0) or (fright and fx>0),(mleft and mx<0) or (mright and mx>0)))"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)",
+      "name": "wall_detour",
+      "purpose": "Learn perpendicular escape moves when a wall blocks progress toward the current objective.",
+      "reward": "0",
+      "success": "(a>=1 and a<=4) and where(role==0,n_ty!=ty or n_tx!=tx,where(role==1,n_fy!=fy or n_fx!=fx,n_my!=my or n_mx!=mx))"
+    },
+    {
+      "features": [
+        "a==7"
+      ],
+      "gate": "role==0 and reqW and fw and not wood and not iron and (mw or pick) and (t>=6 or mi)",
+      "name": "wood_to_iron",
+      "purpose": "Request iron during the forager's replacement transfer once the miner has wood and the request can cover the deadline.",
+      "reward": "where(a==7,where(n_wood and n_reqI,1,-1),0)",
+      "success": "a==7 and n_wood and not n_fw and n_reqI"
+    }
+  ],
+  "prediction": "After round 2, greedy sword completions will exceed 50% of iron deliveries on 1024 fresh warm-start-distribution layouts, versus 335/928 initially.",
+  "revise": [
+    {
+      "gate": "(role==0 and not cut and (not reserve or (not wood and (mw or pick) and not fc and dl==1 and (faceL or (slowF and df>=3 and t+dt<=13))))) or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and ((pick and (mMove or faceM)) or (not pick and bench and reqM and not mw and dm==1)))",
+      "name": "harvest_route",
+      "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL),where(role==1,where(n_fc,1,df-n_df+n_faceF-faceF),where(n_mi,1,dm-n_dm+n_faceM-faceM)))"
+    },
+    {
+      "gate": "(role==0 and not win and not (reqW and fw and not wood and not iron and (mw or pick) and (t>=6 or mi))) or (role==1 and fw and reqW and (mw or pick))",
+      "name": "request_sequence",
+      "reward": "where(role==1,where(n_wood and not n_fw,1,-1),0-(n_fw and not n_wood and (n_cut or reserve) and not n_reqW and not n_win)-(n_mi and n_wood and not n_reqI))"
+    }
+  ]
+}

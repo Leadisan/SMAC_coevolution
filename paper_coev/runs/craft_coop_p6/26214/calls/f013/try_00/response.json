@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Greedy iron deliveries rose to 1022/1024, but only 740 became swords. All 160 overlapping donations lost. Traces 111 and 52 waste both logs, while 118 and 822 successfully replace the warrior's donation. Reliable mining now makes conserving one log especially valuable. Give the forager priority in ties and let the warrior advance toward the forge. Trace 535 also exposes repeated wall collisions because the tree-distance reward penalizes sidesteps. The main risk is delayed supply if both donors defer, particularly with a slow miner.",
+  "invent": [
+    {
+      "features": [
+        "(a!=10)-(a==10)",
+        "(a>=1 and a<=4)-(a==10)",
+        "(a==7)-(a==10)",
+        "(a==0)*near-(a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "retain_wood",
+      "purpose": "When both suppliers are ready, preserve the warrior's log and use the transfer tick for positioning or an iron request.",
+      "reward": "where(a==10,-1,n_mw and n_wood and n_mwQty==1)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a!=wdir)-(a==wdir)",
+        "((a==1)*(1-wleft)+(a==2)*(1-wright))*(wdir>=3)+((a==3)*(1-wup)+(a==4)*(1-wdown))*(wdir<=2)",
+        "((a==2)-(a==1))*sign(where(cut or reserve,tx+ux,lx))*(wdir>=3)+((a==4)-(a==3))*sign(where(cut or reserve,ty+uy,ly))*(wdir<=2)"
+      ],
+      "gate": "role==0 and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near)) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown) or faceT or (uy==(wdir==4)-(wdir==3) and ux==(wdir==2)-(wdir==1)) or (reserve and not cut and faceL))",
+      "name": "leave_obstacle",
+      "purpose": "Turn away from a blocking wall or station on either warrior route, favoring open lateral steps.",
+      "reward": "-1*(a>=1 and a<=4 and n_ty==ty and n_tx==tx)",
+      "success": "n_ty!=ty or n_tx!=tx"
+    },
+    {
+      "features": [
+        "(a==6)-(a!=6)",
+        "(a==6)*(wood or fw)",
+        "(a==6)*(faceL or (fReady and faceF))"
+      ],
+      "gate": "role==2 and bench and not reqM and not mw and not pick and (wood or fw or faceL or (fReady and faceF) or dl<=2)",
+      "name": "early_wood_request",
+      "purpose": "Open the transfer window before harvest or immediately when spare wood is available, leaving more movement time for a slow miner.",
+      "reward": "-1*(not n_reqM)",
+      "success": "n_reqM and n_bench"
+    }
+  ],
+  "prediction": "After round 3, fewer than 100 of 1024 comparable fresh greedy episodes will contain overlapping wood donations, down from 160.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "where(role==1 or not fw,(a==10)*n_mw,where(a==10,-1,n_wood*n_mw))"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "resource_approach",
+      "reward": "where(role==0,dl-n_dl+((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright)))-((n_lx==0 and where(n_ly<0,n_wup,n_wdown)) or (n_ly==0 and where(n_lx<0,n_wleft,n_wright))),0)"
+    }
+  ]
+}

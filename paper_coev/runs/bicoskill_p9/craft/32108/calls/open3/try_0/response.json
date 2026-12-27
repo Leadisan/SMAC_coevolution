@@ -1,0 +1,81 @@
+{
+  "diagnosis": "Staggered transfers won 444, whereas simultaneous gifts stranded wood in 238. All 144 overlaps lost. Iron arrived in 625 failures, yet all 322 timely stocked arrivals forged. Repeated blocked moves and missed harvests also waste scarce ticks.",
+  "invent": [
+    {
+      "features": [
+        "(a==left or a==right)*(tx==0 and ux==0)+(a==up or a==down)*(ty==0 and uy==0)",
+        "(tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up))",
+        "(a==right)*(max(tx,ux)>1)+(a==left)*(min(tx,ux)<-1)+(a==down)*(max(ty,uy)>1)+(a==up)*(min(ty,uy)<-1)",
+        "(a==left)*(max(tx,ux)>=1)+(a==right)*(min(tx,ux)<=-1)+(a==up)*(max(ty,uy)>=1)+(a==down)*(min(ty,uy)<=-1)"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "ForgeLane",
+      "purpose": "Approach accessible forging squares and sidestep aligned stations.",
+      "reward": "0.2*(dt-n_dt)+0.45*((tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)",
+        "(a==left)*(bx==1)+(a==right)*(bx==-1)+(a==up)*(by==1)+(a==down)*(by==-1)",
+        "(a==left)*mleft+(a==right)*mright+(a==up)*mup+(a==down)*mdown",
+        "a==wait"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "BenchLead",
+      "purpose": "Use wood waiting time to approach iron while retaining upgrade access, especially before slow movement begins.",
+      "reward": "0.35*(dm-n_dm)-0.85*(not n_bench)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "a==do",
+        "((a==right)-(a==left))*where(role==0,lx,where(role==1,fx,mx))+((a==down)-(a==up))*where(role==0,ly,where(role==1,fy,my))",
+        "(a==do)*where(role==0,faceL,where(role==1,faceF,faceM))"
+      ],
+      "gate": "not win and ((role==0 and dl==1 and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and df==1 and not fc) or (role==2 and pick and dm==1 and not mi and not iron))",
+      "name": "HarvestTiming",
+      "purpose": "Turn toward adjacent resources and harvest immediately, including miner cooldown ticks.",
+      "reward": "0.65*where(role==0,n_cut,where(role==1,n_fc,n_mi))-0.2*(a!=do)*where(role==0,faceL,where(role==1,faceF,faceM))",
+      "success": "where(role==0,n_cut,where(role==1,n_fc,n_mi))"
+    }
+  ],
+  "prediction": "I expect fewer than 144 overlaps and more than 322 wins per 1,024 fresh episodes. Reserving requests for replacement wood may delay iron delivery. Prepositioning should shorten slow miners\u2019 post-upgrade routes, occasionally costing an immediate upgrade.",
+  "priority": [
+    {
+      "score": "0.85*where(role==0 and fw,-1,1)*(2*(a==giveM)-1)",
+      "when": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))"
+    },
+    {
+      "score": "0.85*where(reqW,-(a==askI),2*(a==askW)-1)",
+      "when": "role==0 and (mw or pick) and (cut or reserve) and not wood and (fw or not fc) and not (reqW and fw) and not win"
+    },
+    {
+      "score": "0.85*(2*(a==askI)-1)",
+      "when": "role==0 and not iron and not reqI and not win and (wood or (reqW and fw)) and (mi or (pick and dm<=3))"
+    },
+    {
+      "score": "0.85*(2*(a==where(mw,upgrade,askW))-1)",
+      "when": "role==2 and not pick and ((not reqM and not mw) or (mw and bench))"
+    },
+    {
+      "score": "0.85*(2*(a==do)-1)",
+      "when": "(role==0 and faceL and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and faceF and not fc) or (role==2 and pick and faceM and not mi and not iron)"
+    },
+    {
+      "score": "-0.85*((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "-0.85*where(role==0,(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown,where(role==1,(a==left)*fleft+(a==right)*fright+(a==up)*fup+(a==down)*fdown,(a==left)*mleft+(a==right)*mright+(a==up)*mup+(a==down)*mdown))",
+      "when": "not win"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "Approach",
+      "scale": "where(role==0 and reserve and not wood and fc and not fw and not cut,0,1)"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Greedy wins rose from 212 to 575. All 1024 upgraded, opening time for coordinated wood retention and forge travel. Yet 142 overlapping donations yielded zero wins, 162 stalled after upgrade and 280 stopped after iron delivery. Trace 32 repeatedly hits a wall, 149 runs into the table, and 551 shows successful replacement wood followed by forge arrival. Preserve the supply and request skills while separating simultaneous donors and improving obstacle navigation.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==giveM)"
+      ],
+      "gate": "role==0 and not win and wood and fw and reqM and not mw and not pick",
+      "name": "retain_second_wood",
+      "purpose": "When both donors are ready, let the forager supply the miner and keep the warrior's wood.",
+      "reward": "where(a==giveM,-1,n_mwQty==1 and n_wood and not n_fw)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "((a==left or a==right)-(a==up or a==down))*((tx==0 and ux==0)-(ty==0 and uy==0))",
+        "((a==right)*(1-wright)-(a==left)*(1-wleft))*sign(tx+ux)*(max(abs(tx),abs(ux))>1)+((a==down)*(1-wdown)-(a==up)*(1-wup))*sign(ty+uy)*(max(abs(ty),abs(uy))>1)",
+        "(a==left or a==right)*(tx==ux and abs(tx)==1)+(a==up or a==down)*(ty==uy and abs(ty)==1)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve) and not near",
+      "name": "forge_flank",
+      "purpose": "Approach the usable side of the station pair and step sideways when aligned with both stations. Apply immediately with reserve.",
+      "reward": "(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a==left or a==right)*where(role==0,ly*wdown>0 or ly*wup<0,where(role==1,fy*fdown>0 or fy*fup<0,my*mdown>0 or my*mup<0 or (bx==0 and abs(by)==1 and by*my>0)))+(a==up or a==down)*where(role==0,lx*wright>0 or lx*wleft<0,where(role==1,fx*fright>0 or fx*fleft<0,mx*mright>0 or mx*mleft<0 or (by==0 and abs(bx)==1 and bx*mx>0)))",
+        "where(role==0,((a==right)*(1-wright)-(a==left)*(1-wleft))*sign(lx)*(abs(lx)>=abs(ly))+((a==down)*(1-wdown)-(a==up)*(1-wup))*sign(ly)*(abs(ly)>=abs(lx)),where(role==1,((a==right)*(1-fright)-(a==left)*(1-fleft))*sign(fx)*(abs(fx)>=abs(fy))+((a==down)*(1-fdown)-(a==up)*(1-fup))*sign(fy)*(abs(fy)>=abs(fx)),((a==right)*(1-mright)-(a==left)*(1-mleft))*sign(mx)*(abs(mx)>=abs(my))+((a==down)*(1-mdown)-(a==up)*(1-mup))*sign(my)*(abs(my)>=abs(mx))))",
+        "(a==left and where(role==0,wdir,where(role==1,fdir,mdir))==right) or (a==right and where(role==0,wdir,where(role==1,fdir,mdir))==left) or (a==up and where(role==0,wdir,where(role==1,fdir,mdir))==down) or (a==down and where(role==0,wdir,where(role==1,fdir,mdir))==up)"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and not faceL) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "resource_detour",
+      "purpose": "Turn across an obstructed approach, then favor the longer open axis to avoid immediately reversing the detour. Save available moves after a slow miner upgrades.",
+      "reward": "0",
+      "success": "where(role==0,n_faceL,where(role==1,n_faceF,n_faceM))"
+    }
+  ],
+  "prediction": "The next matched 1024-play greedy evaluation will produce at least 640 swords. Coordinated donations should leave more warriors ready to forge when iron arrives. The main risk is that waiting for a delayed forager costs scarce mining ticks if the donor rule generalizes beyond simultaneous availability.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and wood and reqM and not mw and not pick) or (role==1 and fw and (reqM or reqW)))",
+      "name": "wood_allocation",
+      "reward": "where(role==0,where(fw,where(a==giveM,-1,n_mwQty==1),a==giveM),where(reqM and not mw and not pick,2*(a==giveM)-1,a==giveW and (mw or pick)))"
+    },
+    {
+      "gate": "not win and ((role==0 and not reserve and not cut) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM)))",
+      "name": "harvest_approach",
+      "reward": "where(a==do,1,where(role==0,where(n_faceL,1,dl-n_dl),where(role==1,where(n_faceF,1,df-n_df),where(n_faceM,1,dm-n_dm))))"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Round two reached 763/1024 greedy wins. All miners upgraded and every fully prepared warrior forged. Double donations account for 139 losses (416, sampled 718). Preserve both solo routes but teach explicit priority. Reliable supply also opens time for miner positioning and advance iron requests. Trace 669 coordinates these successfully, while 831 waits off-site, 1007 and 747 repeatedly hit walls, and sampled 855 requests iron too late. Capability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "where(a==giveM,1,-1)*(1-2*fw)",
+        "fw and not near and 1<=a<=4",
+        "fw and near and a==wait"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "wood_priority",
+      "purpose": "Warrior supplies immediately when alone, including from reserve against a delayed forager. When both hold wood, let the forager supply and continue toward the forge.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood==fw"
+    },
+    {
+      "features": [
+        "where(1<=a<=4,1-2*((a==left and where(role==0,wleft,mleft)) or (a==right and where(role==0,wright,mright)) or (a==up and where(role==0,wup,mup)) or (a==down and where(role==0,wdown,mdown))),0)",
+        "(a==left or a==right) and where(role==0,wup or wdown,mup or mdown)",
+        "(a==up or a==down) and where(role==0,wleft or wright,mleft or mright)",
+        "1<=a<=4 and 1<=prev<=4 and (a+prev==3 or a+prev==7)",
+        "a==wait"
+      ],
+      "gate": "(role==0 and not win and where(cut or reserve,not near,not faceL)) or (role==2 and pick and mMove and not faceM and not mi and not iron and not win)",
+      "name": "clear_step",
+      "purpose": "Learn unobstructed movement and lateral detours during warrior collection, forge approach and available miner movement ticks.",
+      "reward": "where(a==wait,-1,0)",
+      "success": "1<=a<=4 and where(role==0,n_ty!=ty or n_tx!=tx,n_my!=my or n_mx!=mx)"
+    },
+    {
+      "features": [
+        "1<=a<=4 and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))<=1 and abs(my+(a==up)-(a==down))+abs(mx+(a==left)-(a==right))<dm",
+        "1<=a<=4 and my==(a==down)-(a==up) and mx==(a==right)-(a==left)",
+        "a==wait and slowM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM",
+      "name": "bench_stride",
+      "purpose": "Exploit predictable wood arrivals to approach or face iron without losing upgrade access. Save movement ticks before slow miner cooldown begins.",
+      "reward": "0",
+      "success": "n_bench and n_dm-n_faceM<dm-faceM"
+    },
+    {
+      "features": [
+        "where(a==askI,1,-1)",
+        "a==askI and (mi or faceM)",
+        "a==wait and near"
+      ],
+      "gate": "role==0 and (mw or pick) and not reqI and not iron and t<=15 and (wood or (reqW and fw)) and (t>=6 or mi or faceM)",
+      "name": "iron_window",
+      "purpose": "Request iron while approaching or holding forge position, including the tick replacement wood arrives. Preserve pending wood requests during forager delay.",
+      "reward": "where(a!=askI and (mi or faceM or near),-1,0)",
+      "success": "n_reqI and n_wood"
+    }
+  ],
+  "prediction": "On 1024 matched fresh greedy layouts with all flags off, round three will complete at least 50 more swords than round two.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,where(a==giveM,-1,n_mwQty==1),where(a==giveM,n_mwQty==1,-1))"
+    }
+  ]
+}

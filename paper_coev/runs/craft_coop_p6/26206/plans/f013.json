@@ -1,0 +1,54 @@
+{
+  "diagnosis": "Greedy wins rose from 411 to 818, and every miner now mines. Yet 153 double deliveries produced zero swords. In 339 and 423 both suppliers send simultaneously, permanently exhausting forge wood. Successful 552 and 956 show that sequential supply and replacement already work. Reliable forager harvesting now lets the warrior retain wood on ties and start returning immediately. Trace 268 also exposes a persistent warrior wall stall. Preserve the established request sequence and exploit bench positioning to save miner turns under cooldown. The main risk is deferring supply when the forager unexpectedly waits.",
+  "invent": [
+    {
+      "features": [
+        "where(wood,(1-2*fw)*(2*(a==10)-1),2*(a==5)-1)",
+        "wood*fw*((a==0)*near+(a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1)-(a==10))",
+        "wood*fw*((a>=1 and a<=4)-(a==10))"
+      ],
+      "gate": "role==0 and not win and reqM and not mw and not pick and (wood or (faceL and not cut and not reserve))",
+      "name": "retain_on_tie",
+      "purpose": "Teach the warrior to harvest promptly, supply alone when first and retain forge wood when both suppliers are ready.",
+      "reward": "0.9*(wood and fw and n_wood and n_mwQty==1)-0.45*(wood and fw and not n_mw)",
+      "success": "wood and fw and n_wood and n_mwQty==1"
+    },
+    {
+      "features": [
+        "2*((a==1 or a==2)*(lx==0)+(a==3 or a==4)*(ly==0))-1",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "(a==1)*sign(tx+ux)-(a==2)*sign(tx+ux)+(a==3)*sign(ty+uy)-(a==4)*sign(ty+uy)"
+      ],
+      "gate": "role==0 and not win and not reserve and not cut and not (wood and (mw or pick)) and dl>1 and ((lx==0 and (where(ly>0,wdown,wup) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx>0,wright,wleft) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))",
+      "name": "warrior_detour",
+      "purpose": "Escape a blocked straight approach to the warrior tree before the return and trading window closes.",
+      "reward": "-0.8*(n_lx==0 or n_ly==0)",
+      "success": "n_lx!=0 and n_ly!=0"
+    },
+    {
+      "features": [
+        "(a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1)",
+        "((a==1 and mx<0) or (a==2 and mx>0))*sign(abs(my)-abs(mx))+((a==3 and my<0) or (a==4 and my>0))*sign(abs(mx)-abs(my))",
+        "(dm==3)*((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))"
+      ],
+      "gate": "role==2 and not win and not iron and not mi and dm>=3 and mx!=0 and my!=0 and ((pick and mMove) or (not pick and bench and reqM and not mw))",
+      "name": "mine_alignment",
+      "purpose": "Finish the short axis first so the final movement faces iron, saving a turn and potentially a cooldown. Reuse this choice while awaiting wood at the bench.",
+      "reward": "-0.32*(n_dm==2 and n_mx!=0 and n_my!=0)",
+      "success": "n_dm==2 and (n_mx==0 or n_my==0) and (pick or n_bench)"
+    }
+  ],
+  "prediction": "After round 3, simultaneous wood deliveries will fall below 65 per 1024 fresh greedy base-layout episodes, from 153.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and wood and reqM and not mw and not pick) or (role==1 and fReady and fw and (reqM or reqW)))",
+      "name": "exclusive_supply",
+      "reward": "where(role==0,where(fw,-1*(a==10),0.7*(a==10 and n_mwQty==1)-0.45*(a!=10)),where(mw or pick,0.5*(a==8 and not n_fw),0.65*(a==10 and not n_fw)-0.55*(reqM and a!=10)-0.45*(a==8)))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick))) and not (wood and reqM and not fw and not mw and not pick)",
+      "name": "joint_forge_return",
+      "reward": "0.45*(dt-n_dt)+0.4*((tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))+0.45*(n_near-near)-0.08*(not near and a<=4)-0.3*(near and not n_near)"
+    }
+  ]
+}

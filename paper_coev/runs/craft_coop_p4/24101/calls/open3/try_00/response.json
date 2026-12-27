@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Round 0 remains the only measurement. Greedy play reached 707 upgrades but zero mines. Trace 114 oscillates after upgrading, while 642 repeats blocked moves. Both exploratory iron deliveries arrived at tick 17 without warrior wood. Existing harvest and positioning skills make earlier mining plausible, but distance rewards still punish necessary detours. Reliable forager dispatch also lets the warrior order iron before finishing its own harvest when the forager's wood is already spent.",
+  "invent": [
+    {
+      "features": [
+        "2*where(where(role==0,lx==0,where(role==1,fx==0,mx==0)),a==1 or a==2,a==3 or a==4)-1",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==0 and not cut and not reserve and dl>1 and lx*ly==0 and (where(lx==0,where(ly<0,wup,wdown),where(lx<0,wleft,wright)) or (tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)))) or (role==1 and fReady and not fc and df>1 and fx*fy==0 and where(fx==0,where(fy<0,fup,fdown),where(fx<0,fleft,fright))) or (role==2 and pick and not mi and not iron and mMove and dm>1 and mx*my==0 and (where(mx==0,where(my<0,mup,mdown),where(mx<0,mleft,mright)) or (bx==sign(mx) and by==sign(my))))",
+      "name": "Blocked approach",
+      "purpose": "Teach perpendicular detours when a wall or station blocks the only distance-reducing direction.",
+      "reward": "where(where(role==0,n_dl>dl,where(role==1,n_df>df,n_dm>dm)),1,-1)",
+      "success": "where(role==0,n_lx*n_ly!=0,where(role==1,n_fx*n_fy!=0,n_mx*n_my!=0))"
+    },
+    {
+      "features": [
+        "2*where(pick,where(mi,a==8,a==5),where(mw,a==11,a==6))-1",
+        "(a==5 or a==8 or a==11)-(a==0)"
+      ],
+      "gate": "role==2 and ((not pick and ((not mw and not reqM) or (mw and bench))) or (pick and not iron and ((not mi and faceM) or (mi and reqI))))",
+      "name": "Miner immediate interactions",
+      "purpose": "Transfer the frequent request and upgrade training signal to mining and delivery, including movement cooldown ticks.",
+      "reward": "where(n_reqM>reqM or n_pick>pick or n_mi>mi or n_iron>iron,1,-1)",
+      "success": "mi and reqI and n_iron"
+    },
+    {
+      "features": [
+        "2*where(iron,a==9,a==7)-1",
+        "a==7 and not wood and fc and not fw",
+        "a==7 and reqW and fw"
+      ],
+      "gate": "role==0 and not win and ((near and wood and iron) or (not iron and not reqI and (mi or (pick and (t>=6 or dm<=2))) and (wood or (reqW and fw) or (fc and not fw and not cut and not faceL))))",
+      "name": "Advance iron order",
+      "purpose": "Order iron while collecting the remaining local wood, or simultaneously with replacement receipt. Reuse the same action preference for immediate forging.",
+      "reward": "where(n_win or (a==7 and n_reqI and (n_wood or (fc and not fw and not cut))),1,-1)",
+      "success": "a==7 and not wood and not cut and fc and not fw and n_reqI"
+    }
+  ],
+  "prediction": "After this round, at least 32 of 1024 fresh greedy episodes will receive iron by tick 16 with warrior wood available, against zero measured at round 0.",
+  "revise": [
+    {
+      "gate": "(role==0 and not cut and not reserve and dl>1) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and not mi and not iron and mMove and dm>1)",
+      "name": "Obstacle recovery",
+      "reward": "where(a>=1 and a<=4 and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3) or where(role==0,n_dl==dl,where(role==1,n_df==df,n_dm==dm))),-1,0)"
+    },
+    {
+      "gate": "role==0 and not win and not (reqW and fw and not wood and (mw or pick)) and not (pick and not cut and not wood and fc and not fw)",
+      "name": "Wood allocation and orders",
+      "reward": "where(n_win or (a==10 and not fw and not mw and not pick and n_mw) or (a==6 and not wood and (reserve or cut) and (mw or pick) and (fw or not fc) and n_reqW) or (a==7 and wood and (mi or ((mw or pick) and t>=6) or (pick and dm<=2)) and n_reqI),1,where(a==6 or a==7 or a==10,-1,0))"
+    }
+  ]
+}

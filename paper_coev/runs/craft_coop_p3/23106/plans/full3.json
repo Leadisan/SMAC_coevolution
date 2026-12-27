@@ -1,0 +1,30 @@
+{
+  "diagnosis": "Greedy won 979/1024. In 184, 158 and 115 the warrior switched away from wood exactly as the forager harvested it. Stone arrived on tick ten, leaving no crafting tick. Successful 930 switched during delivery instead. Immediately preserve a request through harvest and switch during transfer. For learning, reinforce matching requests to imminent harvests and teach adjacent local wood as insurance against stalls like 825.",
+  "invent": [
+    {
+      "features": [
+        "where((faceF and (a==6 or (reqW and a!=7))) or (faceM and (a==7 or (reqS and a!=6))),1,-1)",
+        "where(not faceF and not faceM,where(a==6 or a==7,-1,1),0)",
+        "where(near and ((reqW and (faceF or not faceM)) or (reqS and (faceM or not faceF))),where(a==0,1,-1),0)"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and not fw and not ms and (reqW or reqS)",
+      "name": "harvest_request_timing",
+      "purpose": "Keep the request aligned with the supplier about to harvest, then let delivery_handoff handle the transfer.",
+      "reward": "where((n_fw and n_reqW) or (n_ms and n_reqS),0.7,where(n_fw or n_ms,-0.5,where(a==6 or a==7,-0.12,0)))",
+      "success": "role==0 and ((not fw and n_fw and n_reqW) or (not ms and n_ms and n_reqS))"
+    },
+    {
+      "features": [
+        "where(not faceL,where(a==where(lx<0,1,where(lx>0,2,where(ly<0,3,4))),1,-1),0)",
+        "where(faceL,where(a==5,1,-1),0)"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and dl==1 and not fw and not faceF and df>=4 and t+dt+2-faceL+(not stone and not reqS)<=8",
+      "name": "adjacent_wood_backup",
+      "purpose": "Turn toward and harvest nearby local wood when the forager is distant and time remains to reach the table and request stone.",
+      "reward": "where(a==5 and n_cut and n_wood,0.7,0)",
+      "success": "role==0 and not cut and n_cut and n_wood"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy failures with both materials but no sword will fall from 18 to at most 10 per 1024 fresh layouts.",
+  "revise": []
+}

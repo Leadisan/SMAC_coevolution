@@ -1,0 +1,84 @@
+{
+  "diagnosis": "Greedy upgrades reached 1024/1024, opening mining as the main bottleneck. Only 339 mined, 308 delivered iron and 208 forged. Trace 960 oscillates after upgrading. Traces 574 and 724 repeatedly walk into a wall despite receiving iron. All 208 timely arrivals with materials forged. Preserve the interaction skills. Exploit the spare bench tick, distinguish unobstructed progress from blocked moves, and overlap requests as in win 358. Without reserve both trees are essential. With reserve, parallel foraging frees the warrior to position early.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==0 or (abs(bx-(a==2)+(a==1))<=1 and abs(by-(a==4)+(a==3))<=1))-1",
+        "2*(not faceM and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0 and abs(bx-(a==2)+(a==1))<=1 and abs(by-(a==4)+(a==3))<=1 and not ((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))-1",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not (mw or pick or win)",
+      "name": "bench_headstart",
+      "purpose": "Approach iron while awaiting wood without sacrificing immediate upgrade range.",
+      "reward": "n_mw and n_bench and (n_dm<dm or n_faceM>faceM)",
+      "success": "n_mw and n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "2*(((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0 and not ((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown) and ((a==2)-(a==1)!=bx or (a==4)-(a==3)!=by))-1",
+        "2*(((a==2)-(a==1))*mx+((a==4)-(a==3))*my==max(abs(mx),abs(my)) and not ((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown) and ((a==2)-(a==1)!=bx or (a==4)-(a==3)!=by))-1",
+        "2*(a>=1 and a<=4 and not ((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown) and ((a==2)-(a==1)!=bx or (a==4)-(a==3)!=by))-1",
+        "(dm==1)*(2*((a==2)-(a==1)==mx and (a==4)-(a==3)==my)-1)"
+      ],
+      "gate": "role==2 and pick and mMove and not (faceM or mi or iron or win)",
+      "name": "clear_ore_step",
+      "purpose": "Spend scarce miner movement ticks on clear approaches, favoring the longer remaining axis and turning toward adjacent iron.",
+      "reward": "0",
+      "success": "n_dm<dm or n_faceM>faceM"
+    },
+    {
+      "features": [
+        "2*((near and a==0) or (not near and ((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)) and ((a==2)-(a==1)!=tx or (a==4)-(a==3)!=ty) and ((a==2)-(a==1)!=ux or (a==4)-(a==3)!=uy) and (cut or (a==2)-(a==1)!=lx or (a==4)-(a==3)!=ly)))-1",
+        "2*((near and a==0) or (not near and a>=1 and a<=4 and not ((a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown) and ((a==2)-(a==1)!=tx or (a==4)-(a==3)!=ty) and ((a==2)-(a==1)!=ux or (a==4)-(a==3)!=uy) and (cut or (a==2)-(a==1)!=lx or (a==4)-(a==3)!=ly)))-1",
+        "near*(2*(a==0)-1)"
+      ],
+      "gate": "role==0 and not win and (mw or pick or not reqM) and ((wood and ((iron and not near) or (not iron and (reqI or not pick or (not mi and dm>3 and t<7))))) or (not wood and (cut or (reserve and not faceL)) and reqW and not (fw or mi)))",
+      "name": "clear_forge_step",
+      "purpose": "Reach the shared station neighborhood through open tiles and hold position between trades.",
+      "reward": "0",
+      "success": "n_near>near"
+    },
+    {
+      "features": [
+        "2*(((a==2)-(a==1))*where(role==0,lx,fx)+((a==4)-(a==3))*where(role==0,ly,fy)>0 and not where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown))-1",
+        "2*(a>=1 and a<=4 and not where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown))-1",
+        "(where(role==0,dl,df)==1)*(2*((a==2)-(a==1)==where(role==0,lx,fx) and (a==4)-(a==3)==where(role==0,ly,fy))-1)"
+      ],
+      "gate": "not win and ((role==1 and fReady and not (fc or faceF)) or (role==0 and not (wood or cut or faceL) and (not reserve or (fc and not fw))))",
+      "name": "clear_tree_step",
+      "purpose": "Strengthen unobstructed tree approaches for the forager and for the warrior when both harvests are needed.",
+      "reward": "0",
+      "success": "where(role==0,n_faceL>faceL,n_faceF>faceF)"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "(a==7)*fw",
+        "(a==7)*mi"
+      ],
+      "gate": "role==0 and reqW and (mw or pick) and not (wood or iron or win) and (fw or mi) and (cut or not faceL)",
+      "name": "iron_handoff",
+      "purpose": "Replace the wood request during its delivery tick or collect already mined iron while waiting for delayed wood.",
+      "reward": "a==7 and fw and n_wood and n_reqI",
+      "success": "a==7 and n_reqI and (n_wood or mi)"
+    }
+  ],
+  "prediction": "After four more batches, at least 600/1024 fresh greedy episodes will mine iron, up from 339, and at least 400 will forge, up from 208.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and mMove and not (faceM or mi or iron or win)",
+      "name": "ore_approach",
+      "reward": "where(n_faceM,1,-(n_dm==dm or (n_dm>dm and mx!=0 and my!=0)))"
+    },
+    {
+      "gate": "not win and ((role==1 and fReady and not (fc or faceF)) or (role==0 and not (wood or cut or faceL) and (not reserve or (fc and not fw))))",
+      "name": "tree_routes",
+      "reward": "where(a>=5,0,where(role==0,where(n_faceL,1,-(n_dl==dl or (n_dl>dl and lx!=0 and ly!=0))),where(n_faceF,1,-(n_df==df or (n_df>df and fx!=0 and fy!=0)))))"
+    },
+    {
+      "gate": "role==0 and not win and (wood or cut or (reserve and (fw or not fc)))",
+      "name": "forge_position",
+      "reward": "where(near,-(not n_near),where(a>=5,0,where(n_near,1,-(n_tx==tx and n_ty==ty))))"
+    }
+  ]
+}

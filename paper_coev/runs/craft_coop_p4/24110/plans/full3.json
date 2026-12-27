@@ -1,0 +1,58 @@
+{
+  "diagnosis": "Greedy mining rose from 50 to 929 and wins from 30 to 675. Only 782 mined by t=15, the last viable mining tick. Reliable wood delivery now makes pre-upgrade positioning valuable, but 319 and 416 repeatedly reverse near the bench. Slow miners cannot afford wasted moves. Trace 368 repeatedly hits a wall, and exploring 1003 misses the forge despite receiving iron. Preserve the donation, replacement and request sequence demonstrated by winners 140 and 888.",
+  "invent": [
+    {
+      "features": [
+        "where(a==0,1,-1)",
+        "(a==1 and mx>0) or (a==2 and mx<0) or (a==3 and my>0) or (a==4 and my<0)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and (faceM or (dm>1 and (mx==0 or mx*bx<0 or by==0 or where(mx>0,mright,mleft)) and (my==0 or my*by<0 or bx==0 or where(my>0,mdown,mup))))",
+      "name": "bench_hold",
+      "purpose": "Keep the miner ready for delivery when no closer bench-preserving step exists, especially before movement cooldowns.",
+      "reward": "-(not n_bench or n_dm>dm or n_faceM<faceM)",
+      "success": "n_bench and n_dm<=dm and n_faceM>=faceM"
+    },
+    {
+      "features": [
+        "where(((a==2)-(a==1))*where(role==0,lx,where(role==1,fx,mx))+((a==4)-(a==3))*where(role==0,ly,where(role==1,fy,my))==1,1,-1)"
+      ],
+      "gate": "(role==0 and not wood and not cut and dl==3 and lx!=0 and ly!=0 and not reserve) or (role==1 and fReady and not fc and df==3 and fx!=0 and fy!=0) or (role==2 and pick and mMove and not mi and not iron and dm==3 and mx!=0 and my!=0)",
+      "name": "align_for_harvest",
+      "purpose": "At a two-by-one offset, clear the shorter axis first so the next advance can also establish facing. Save scarce miner moves and accelerate either wood supplier.",
+      "reward": "-where(role==0,n_dl==2 and abs(n_lx)==1,where(role==1,n_df==2 and abs(n_fx)==1,n_dm==2 and abs(n_mx)==1))",
+      "success": "where(role==0,n_dl==2 and (n_lx==0 or n_ly==0),where(role==1,n_df==2 and (n_fx==0 or n_fy==0),n_dm==2 and (n_mx==0 or n_my==0)))"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4 and ((a<=2)==(where(role==0,lx,where(role==1,fx,mx))==0)),1,-1)",
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))"
+      ],
+      "gate": "(role==0 and not wood and not cut and dl>1 and ((lx==0 and (where(ly>0,wdown,wup) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx>0,wright,wleft) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))) or (role==1 and fReady and not fc and df>1 and ((fx==0 and where(fy>0,fdown,fup)) or (fy==0 and where(fx>0,fright,fleft)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx))))))",
+      "name": "blocked_line_detour",
+      "purpose": "Learn perpendicular escapes when a wall or station blocks the direct resource route.",
+      "reward": "where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))",
+      "success": "where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "where(ty==uy and ty==0,where(a==3 or a==4,1,-1),where(tx==ux and tx==0,where(a==1 or a==2,1,-1),0))",
+        "(ty==uy and abs(ty)==1 and ty==(a==4)-(a==3)) or (tx==ux and abs(tx)==1 and tx==(a==2)-(a==1))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a>=1 and a<=4 and abs(tx-(a==2)+(a==1))<=1 and abs(ux-(a==2)+(a==1))<=1 and abs(ty-(a==4)+(a==3))<=1 and abs(uy-(a==4)+(a==3))<=1"
+      ],
+      "gate": "role==0 and not near and not win and (wood or cut or (reserve and (dl>2 or reqW or fw))) and not (wood and reqM and not mw and not pick)",
+      "name": "forge_lane",
+      "purpose": "Approach a usable square beside both stations and avoid oscillating along their occupied row or column.",
+      "reward": "-(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "After four more batches, at least 825 of 1024 fresh greedy episodes will mine by t=15, up from 782.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick and bench and reqM and not mw and not faceM and (dm==1 or (mx!=0 and mx*bx>=0 and by!=0 and not where(mx>0,mright,mleft)) or (my!=0 and my*by>=0 and bx!=0 and not where(my>0,mdown,mup)))",
+      "name": "ore_preposition",
+      "reward": "where(n_bench,sign(dm-n_dm+n_faceM),-1)"
+    }
+  ]
+}

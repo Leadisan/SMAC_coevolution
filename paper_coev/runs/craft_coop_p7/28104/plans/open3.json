@@ -1,0 +1,137 @@
+{
+  "diagnosis": "Warm-start greedy reached 1010 upgrades but only 607 mines, 515 deliveries and 263 swords. Exploring reached 953 upgrades but only 422 mines. All 263 greedy forge-ready episodes won. Trace 75 lost both wood units to simultaneous supply, while 173 and 711 show successful direct and replacement routes. Earlier skills should open more opportunities to optimize the final approach, upgrade timing and forge access. Their effects remain unmeasured. Longer-axis ore guidance can now cost an extra facing tick, especially under slowM.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*where(role==2,mx,where(role==1,fx,lx))+((a==4)-(a==3))*where(role==2,my,where(role==1,fy,ly))==1",
+        "role==2 and ((abs(mx)==1 and bx==mx and by==sign(my) and (a==1 or a==2)) or (abs(my)==1 and by==my and bx==sign(mx) and (a==3 or a==4)))"
+      ],
+      "gate": "(role==2 and pick and mMove and not mi and not iron and dm==3 and mx*my!=0) or (role==1 and fReady and not fc and df==3 and fx*fy!=0) or (role==0 and not cut and not wood and not reserve and dl==3 and lx*ly!=0)",
+      "name": "straight_finish",
+      "purpose": "Reach a harvest target already facing it by eliminating the unit offset before the final straight approach.",
+      "reward": "0-where(role==2,n_dm==2 and n_mx*n_my!=0,where(role==1,n_df==2 and n_fx*n_fy!=0,n_dl==2 and n_lx*n_ly!=0))",
+      "success": "where(role==2,n_dm==2 and n_mx*n_my==0,where(role==1,n_df==2 and n_fx*n_fy==0,n_dl==2 and n_lx*n_ly==0))"
+    },
+    {
+      "features": [
+        "a==11",
+        "slowM and (t==1 or t==4 or t==7 or t==10 or t==13) and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))!=1"
+      ],
+      "gate": "role==2 and mw and bench and not pick",
+      "name": "upgrade_timing",
+      "purpose": "Upgrade promptly or spend the last free movement before a slow-miner cooldown improving the launch position.",
+      "reward": "0-(not n_pick and (not slowM or not (t==1 or t==4 or t==7 or t==10 or t==13) or not n_bench or n_dm>=dm))",
+      "success": "n_pick or (slowM and (t==1 or t==4 or t==7 or t==10 or t==13) and n_bench and n_dm<dm)"
+    },
+    {
+      "features": [
+        "where(max(abs(ty),abs(uy))<=1,(a==3 and not wup) or (a==4 and not wdown),(a==1 and not wleft) or (a==2 and not wright))",
+        "((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy)",
+        "(a==1 and lx==-1 and ly==0) or (a==2 and lx==1 and ly==0) or (a==3 and ly==-1 and lx==0) or (a==4 and ly==1 and lx==0)"
+      ],
+      "gate": "role==0 and not near and not win and (wood or cut or (reserve and (fw or not fc))) and ((max(abs(ty),abs(uy))<=1 and ((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright))) or (max(abs(tx),abs(ux))<=1 and ((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown))))",
+      "name": "forge_detour",
+      "purpose": "Escape a blocked forge approach by taking an open perpendicular step when the remaining direct axis is obstructed.",
+      "reward": "0-(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "(n_tx!=tx or n_ty!=ty) and (n_near or n_dt<=dt+1)"
+    }
+  ],
+  "prediction": "After round 3, greedy completion should exceed 263/1024 on comparable fresh layouts, with more than 607 mines. Regression is plausible if alignment preferences steer into obstacles or delayed upgrades consume usable movement ticks.",
+  "priority": [
+    {
+      "score": "(a==10)*(1-2*fw)-(a==6)",
+      "when": "role==0 and not mw and not pick"
+    },
+    {
+      "score": "(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not (fw and reqW)"
+    },
+    {
+      "score": "(a==7)-(a==6)",
+      "when": "role==0 and not iron and (mi or (pick and (t>=7 or dm<=2))) and (wood or (fc and not fw) or (fw and reqW))"
+    },
+    {
+      "score": "a==6",
+      "when": "role==2 and not pick and not mw and not reqM"
+    },
+    {
+      "score": "a==11",
+      "when": "role==2 and bench and mw and not pick and (not slowM or faceM or not (t==1 or t==4 or t==7 or t==10 or t==13))"
+    },
+    {
+      "score": "0-((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0))",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1"
+    },
+    {
+      "score": "((a==2)-(a==1))*mx+((a==4)-(a==3))*my==1 and not ((abs(mx)==1 and bx==mx and (by==0 or by==sign(my))) or (abs(my)==1 and by==my and (bx==0 or bx==sign(mx))))",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm==3 and mx*my!=0"
+    },
+    {
+      "score": "where(faceM,a==5,((a==2)-(a==1))*mx+((a==4)-(a==3))*my)",
+      "when": "role==2 and pick and not mi and not iron and dm==1"
+    },
+    {
+      "score": "0-(a>=1 and a<=4)",
+      "when": "role==0 and near and (wood or cut or (reserve and (fw or not fc))) and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "ore_approach",
+      "scale": "1+(dm==1 or slowM)"
+    },
+    {
+      "name": "forge_return",
+      "scale": "where(wood and not cut and not reserve and not mw and not pick,0,1+(near or iron or dt<=2))"
+    },
+    {
+      "name": "tree_access",
+      "scale": "1+where(role==0,dl==1,df==1 or slowF)"
+    },
+    {
+      "name": "break_oscillation",
+      "scale": "1+((role==2 and dm>1) or (role==0 and (cut or wood) and not near))"
+    },
+    {
+      "name": "bench_position",
+      "scale": "1+slowM"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "1+(wood and fw)"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "1+(reserve or slowF)"
+    },
+    {
+      "name": "iron_handover",
+      "scale": "1+(mi or faceM)"
+    },
+    {
+      "name": "ore_clearance",
+      "scale": "where(dm==3 and mx*my!=0,0,1)"
+    },
+    {
+      "name": "bench_recovery",
+      "scale": "1+mw"
+    },
+    {
+      "name": "home_side_cut",
+      "scale": "where(dl==3 and dt<=2,1,1+(dl>3))"
+    },
+    {
+      "name": "forge_entry",
+      "scale": "where(not wood and not cut and reserve and fc and not fw,0,1+(dt<=2 or iron))"
+    },
+    {
+      "name": "direct_allocation",
+      "scale": "1+(reqM and (fw or df<=2))"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "diagnosis": "All 32 leads linked, yet zealot_far lost all eight despite seven joint attacks. Zealot leads still charged east and died before the first kill. Stalker_far gained four wins, while stalker_near slipped to six. Reinforcement timing and survival through first contact now matter.",
+  "invent": [
+    {
+      "features": [
+        "where(dx * ex + dy * ey >= max(abs(ex),abs(ey)),1,-1)",
+        "dx * sign(ex) + dy * sign(ey)",
+        "3 * (dx * ax + dy * ay)"
+      ],
+      "gate": "zealot and lead == 0 and t < 18 and foes > 0 and shoot == 0",
+      "name": "melee_entry",
+      "purpose": "Bring rear Zealots into melee before the exposed ally falls.",
+      "reward": "where(dx * ex + dy * ey > 0,0,-0.4)",
+      "success": "dx * ex + dy * ey >= max(abs(ex),abs(ey))"
+    },
+    {
+      "features": [
+        "atk * where(th + ts <= weak + 0.03,1,-1)",
+        "atk * (1 - 2 * th)",
+        "atk * ranged",
+        "-2 * tx"
+      ],
+      "gate": "friends > 0 and shoot >= 2 and weak < 1.95",
+      "name": "finish_focus",
+      "purpose": "Concentrate overlapping attacks on wounded enemies to secure kills.",
+      "reward": "where(atk and th + ts > weak + 0.15,-0.25,0)",
+      "success": "atk and th + ts <= weak + 0.03"
+    },
+    {
+      "features": [
+        "-3 * (dx * ex + dy * ey)",
+        "3 * (dx * ax + dy * ay)",
+        "atk",
+        "-dx"
+      ],
+      "gate": "stalker and friends >= 2 and foes > 0 and shield < 0.45 and prev >= 6 and dist < 0.55",
+      "name": "stalker_spacing",
+      "purpose": "Learn when threatened Stalkers can reposition after an attack attempt while allies engage.",
+      "reward": "0",
+      "success": "dx * ex + dy * ey < 0 and dx * ax + dy * ay >= 0"
+    }
+  ],
+  "prediction": "Expect later opening attacks by Zealot leads, more first kills with five allies alive and improved zealot_far wins. Stalker repositioning may sacrifice attack opportunities and cost some stalker_near wins.",
+  "priority": [
+    {
+      "score": "where(a == 5,0.85,-0.85)",
+      "when": "lead and zealot and t < 9 and (friends == 0 or ax < -0.32)"
+    },
+    {
+      "score": "where(a == 4,0.85,-0.85)",
+      "when": "lead == 0 and t < 10 and foes == 0"
+    },
+    {
+      "score": "where(dx * ex + dy * ey >= max(abs(ex),abs(ey)),0.75,where(dx * ex + dy * ey > 0,0.25,-0.75))",
+      "when": "lead == 0 and t < 12 and foes > 0 and shoot == 0"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead and t < 9 and (friends == 0 or (zealot and ax < -0.32) or (stalker and t > 0 and ax < -0.4))",
+      "name": "lead_fallback"
+    }
+  ],
+  "route": [
+    {
+      "name": "lead_fallback",
+      "scale": "where(zealot,2,1)"
+    }
+  ]
+}

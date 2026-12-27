@@ -1,0 +1,88 @@
+{
+  "diagnosis": "Only Round 0 baseline feedback is present (latest_measured_round=0; no skill_loo or skill_profiles yet), revealing a stark near-vs-far offset: near strata achieve 6/16 wins (stalker_near 4/8, zealot_near 2/8), 16/16 link, 0/16 lead_dead_by_12, and first kills around t=16, whereas far strata go 0/16 wins (stalker_far 0/8, zealot_far 0/8) with only 8/16 link, 7/16 lead_dead_by_12, mean_lead_hp_at_link 0.45 (stalker_far) / 0.199 (zealot_far), and late first kills (t=25.5-30.25). Traces expose four root failures plus structural flaws in standing_tactics: (1) Isolated vanguards stay/shoot (stalker_far x=45) or charge east (zealot_far/near x=46->52) into 1v2 deaths by t=12-14, while standing_tactics' sharp ax threshold (-0.25/-0.45) on vanguard_pullback lacks hysteresis and risks east-west chattering right after link-up; (2) Rear allies wander/oscillate west (zealot_near rear Zealots oscillate 4/5 for 14+ ticks, spread 18-22), and standing_tactics compounds this for far strata because team_regroup_engage (t>=3 and ax<-0.05), rear_rally_advance's route (0.25 scale on ax<-0.05), and priority[1] (disabled when ax<-0.05) all stall any leading rear Stalker that pulls >0.45 tiles ahead of slower rear Zealots; (3) Midgame 2-2 split fire (stalker_near loss t=20/28, zealot_far t=20) occurs because focus_fire_combat's linear vitality slope (1-3*((th+ts)-weak)) can be overridden by local proximity (td-close) after one hit and lacks a globally consistent spatial tie-breaker across allies; (4) stalker_kite_survive omits hurt Stalkers focused at range 5.5-6 (dist<0.60 cap) and healthy Stalkers waste weapon-cooldown ticks (prev>=6) standing still against approaching enemies. We fix all standing_tactics gates/routes/priorities with prev-based pullback hysteresis, remove the ax<-0.05 rear-rally stall, tighten Zealot link threshold (-0.35/-0.50), broaden Stalker survival, and invent two zero-reward combat skills (focus_sync_execute and stalker_stutter_step).",
+  "invent": [
+    {
+      "features": [
+        "atk * where((th + ts) <= weak + 0.04, 1, -1)",
+        "atk * where((th + ts) <= weak + 0.04, 0.5 * (1 - tx), 0)",
+        "atk * where((th + ts) <= weak + 0.04, ty, 0)",
+        "atk * where(ts <= 0.05, max(0, 1 - th), 0)"
+      ],
+      "gate": "shoot > 1 and (lead == 0 or x <= 0.14 or (t >= 14 and (t >= 18 or friends > 0)) or (friends >= 2 and ((stalker == 1 and ax >= -0.35 and (prev != 5 or ax >= -0.18)) or (zealot == 1 and ax >= -0.50 and (prev != 5 or ax >= -0.30)))))",
+      "name": "focus_sync_execute",
+      "purpose": "Eliminate multi-target split fire via a sharp weakest-target lock, globally order-consistent westernmost and vertical tie-breakers across all allies, and execution priority on unshielded low-HP enemies.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "where((x > 0.10 or ex < 0) and (x < 0.90 or ex > 0), -dx * sign(ex), 0)",
+        "where((y > 0.10 or ey < 0) and (y < 0.90 or ey > 0), -dy * sign(ey), 0)",
+        "where(friends > 0, where(abs(ax) >= abs(ay), dx * sign(ax), dy * sign(ay)), 0)",
+        "atk * where((th + ts) <= weak + 0.05 and weak < 0.35, 1, -0.5)"
+      ],
+      "gate": "stalker == 1 and shoot > 0 and prev >= 6 and dist < 0.54 and (lead == 0 or x <= 0.14 or (t >= 14 and (t >= 18 or friends > 0)) or (friends >= 2 and ax >= -0.35))",
+      "name": "stalker_stutter_step",
+      "purpose": "Let Stalkers kite one step away from approaching enemies and toward allied screens strictly on weapon-cooldown ticks (prev >= 6) without interrupting lethal finishing shots or causing retreat loops.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "Across the 32 dev games after Round 3, overall win rate should rise from 6/32 (18.8%) to >=18/32 (>=56%), with near strata reaching >=11/16 (stalker_near >=6/8, zealot_near >=5/8) and far strata breaking through from 0/16 to >=7/16 (stalker_far >=4/8, zealot_far >=3/8). Removing the ax<-0.05 rear-rally stall and adding pullback hysteresis should raise far link rate from 8/16 to >=14/16, cut far lead_dead_by_12 from 7/16 to <=2/16, raise mean_lead_hp_at_link above 0.65 in far strata, and pull far mean_first_kill_tick below 21 with >=4.0 mean_alive_at_first_kill. In LOO analysis, vanguard_pullback and rear_rally_advance should show strongly positive delta_far without negative delta_near, team_regroup_engage should show non-negative delta_total after removing premature early-rally activation, and focus_sync_execute + stalker_stutter_step should show positive or non-negative delta_total across both near and far strata.",
+  "priority": [
+    {
+      "score": "where(dx < 0, 0.45, where(dx > 0, -0.45, where(friends == 0 and atk == 1, -0.30, 0)))",
+      "when": "lead == 1 and t < 12 and x > 0.16 and (friends < 2 or (stalker == 1 and ax < -0.35) or (zealot == 1 and ax < -0.50))"
+    },
+    {
+      "score": "0.35 * dx + where(friends > 0 and ax > 0.08 and abs(ay) > 0.25, 0.20 * dy * sign(ay), 0)",
+      "when": "lead == 0 and t < 12 and foes == 0 and x < 0.44 and (friends == 0 or ax >= -0.25)"
+    },
+    {
+      "score": "where(atk == 1, where((th + ts) <= weak + 0.05, 0.25 + 0.08 * (1 - tx), -0.20), 0)",
+      "when": "shoot > 1 and (lead == 0 or x <= 0.14 or (t >= 14 and (t >= 18 or friends > 0)) or (friends >= 2 and ((stalker == 1 and ax >= -0.35 and (prev != 5 or ax >= -0.18)) or (zealot == 1 and ax >= -0.50 and (prev != 5 or ax >= -0.30)))))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and x > 0.14 and (t < 14 or (t < 18 and friends == 0)) and (friends < 2 or (stalker == 1 and (ax < -0.35 or (prev == 5 and ax < -0.18))) or (zealot == 1 and (ax < -0.50 or (prev == 5 and ax < -0.30))))",
+      "name": "vanguard_pullback"
+    },
+    {
+      "gate": "shoot == 0 and (lead == 0 or x <= 0.14 or (t >= 14 and (t >= 18 or friends > 0)) or (friends >= 2 and ((stalker == 1 and ax >= -0.35 and (prev != 5 or ax >= -0.18)) or (zealot == 1 and ax >= -0.50 and (prev != 5 or ax >= -0.30)))))",
+      "name": "rear_rally_advance"
+    },
+    {
+      "gate": "shoot > 0 and (lead == 0 or x <= 0.14 or (t >= 14 and (t >= 18 or friends > 0)) or (friends >= 2 and ((stalker == 1 and ax >= -0.35 and (prev != 5 or ax >= -0.18)) or (zealot == 1 and ax >= -0.50 and (prev != 5 or ax >= -0.30)))))",
+      "name": "focus_fire_combat"
+    },
+    {
+      "gate": "stalker == 1 and shoot > 0 and friends > 0 and (dist < 0.45 or (shield < 0.25 and hp < 0.80)) and (lead == 0 or x <= 0.14 or (t >= 14 and (t >= 18 or friends > 0)) or (friends >= 2 and ax >= -0.35 and (prev != 5 or ax >= -0.18)))",
+      "name": "stalker_kite_survive"
+    },
+    {
+      "gate": "shoot == 0 and foes == 0 and friends > 0 and (abs(ay) > 0.25 or (ax < -0.35 and (t >= 12 or x > 0.45))) and (lead == 0 or x <= 0.14 or (t >= 14 and (t >= 18 or friends > 0)) or (friends >= 2 and ((stalker == 1 and ax >= -0.35 and (prev != 5 or ax >= -0.18)) or (zealot == 1 and ax >= -0.50 and (prev != 5 or ax >= -0.30)))))",
+      "name": "team_regroup_engage"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_pullback",
+      "scale": "where(friends < 2 or ax < -0.55, 1.4, 1.0)"
+    },
+    {
+      "name": "rear_rally_advance",
+      "scale": "where(foes == 0 and friends > 0 and ((ax < -0.35 and (t >= 12 or x > 0.45)) or (ax <= 0.10 and abs(ay) > 0.28)), 0.25, where(t < 15 and foes == 0, 1.3, where(foes > 0 and zealot == 1, 1.15, 1.0)))"
+    },
+    {
+      "name": "focus_fire_combat",
+      "scale": "where(stalker == 1 and friends > 0 and weak >= 0.35 and (dist < 0.40 or (shield < 0.25 and hp < 0.75)), 0.75, where(shoot > 1, 1.15, 1.0))"
+    },
+    {
+      "name": "stalker_kite_survive",
+      "scale": "where(shield < 0.20 and hp < 0.70 and weak >= 0.35, 1.25, 1.0)"
+    },
+    {
+      "name": "team_regroup_engage",
+      "scale": "where(abs(ay) > 0.28 or (ax < -0.35 and (t >= 12 or x > 0.45)), 1.15, 0.85)"
+    }
+  ]
+}

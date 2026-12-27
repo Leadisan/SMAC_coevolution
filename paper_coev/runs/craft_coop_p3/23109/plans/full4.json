@@ -1,0 +1,29 @@
+{
+  "diagnosis": "Greedy won 1011/1024. Nine failures were ready with both materials by tick nine. In 935, 617 and 124 the warrior repeatedly moves right into its standing tree after receiving wood. The table route still favors that blocked direction. Immediately step up in each case, then resume the approach. Preserve local harvesting as in 856 and delivery overlap as in 14. Train obstacle avoidance on ordinary approaches as well as these rare failures.",
+  "invent": [
+    {
+      "features": [
+        "(a<=down)*where(where(not cut and dl==1 and (lx*tx>1 or ly*ty>1),where(lx!=0,(a==up and ty<=0 and not wup) or (a==down and ty>=0 and not wdown),(a==left and tx<=0 and not wleft) or (a==right and tx>=0 and not wright)),(a==left and tx< -1 and not wleft) or (a==right and tx>1 and not wright) or (a==up and ty< -1 and not wup) or (a==down and ty>1 and not wdown)),1,-1)",
+        "(a==left and (wleft or (not cut and dl==1 and lx== -1))) or (a==right and (wright or (not cut and dl==1 and lx==1))) or (a==up and (wup or (not cut and dl==1 and ly== -1))) or (a==down and (wdown or (not cut and dl==1 and ly==1)))"
+      ],
+      "gate": "role==0 and not win and not near and t<=8 and (cut or dl>1 or wood or (reqW and fw)) and (((wood or reqW) and (stone or reqS)) or (reqS and not stone and not ms) or (reqW and not wood and not fw))",
+      "name": "clear_table_path",
+      "purpose": "Share a preference for open table approaches with perpendicular bypasses when the standing tree blocks progress and wood is secured.",
+      "reward": "where(not cut and dl==1 and (lx*tx>1 or ly*ty>1) and a>=left and a<=down and n_tx==tx and n_ty==ty,-0.8,0)",
+      "success": "not cut and dl==1 and (lx*tx>1 or ly*ty>1) and n_dl>1 and n_dt<=dt and (n_tx!=tx or n_ty!=ty)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy failures holding both materials by tick nine will fall from nine to at most five per 1024 fresh layouts.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (near and wood and stone) and not (not cut and dl==1 and (wood or (reqW and fw)) and (lx*tx>1 or ly*ty>1))",
+      "name": "table_route",
+      "reward": "where(a==do and not wood and n_wood,0.7,where(n_dt>dt,-0.5,where(dt>0 and n_dt==dt and a<=down and not (n_faceL and not faceL and not wood),-0.2,0)))"
+    },
+    {
+      "gate": "role==0 and not win and t<=8 and ((abs(ty)<=1 and ((tx< -1 and wleft) or (tx>1 and wright))) or (abs(tx)<=1 and ((ty< -1 and wup) or (ty>1 and wdown))) or (not cut and dl==1 and (wood or (reqW and fw)) and ((abs(ty)<=1 and lx*tx>1) or (abs(tx)<=1 and ly*ty>1))))",
+      "name": "table_sidestep",
+      "reward": "where(a>down,0,where(n_tx==tx and n_ty==ty,-0.8,where(n_dt==dt,where(t==0,0.7,0.2),0)))"
+    }
+  ]
+}

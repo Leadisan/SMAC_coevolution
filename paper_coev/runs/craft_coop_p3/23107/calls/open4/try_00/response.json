@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Greedy won 135/1024 and exploring won 9/1024. Trace 452 spent its first two ticks making no table progress and later left the table. In 289, keeping supplier harvest timing unchanged, 740 342 045 658 080 900 would craft on tick 6 instead of tick 8. Execute that overlapping handoff immediately. For learning, target avoidable lost ticks throughout travel and harvesting. Later-round measurements are unavailable.",
+  "invent": [
+    {
+      "features": [
+        "where(a<=down,2*((a==left and tx< -1 and not wleft and (cut or lx!= -1 or ly!=0)) or (a==right and tx>1 and not wright and (cut or lx!=1 or ly!=0)) or (a==up and ty< -1 and not wup and (cut or ly!= -1 or lx!=0)) or (a==down and ty>1 and not wdown and (cut or ly!=1 or lx!=0)))-1,0)",
+        "(reqW or reqS) and ((a==left and tx< -1) or (a==right and tx>1) or (a==up and ty< -1) or (a==down and ty>1))",
+        "a==wait",
+        "(a==askW and reqS and ms) or (a==askS and reqW and fw)"
+      ],
+      "gate": "role==0 and not win and not near and ((tx< -1 and not wleft and (cut or lx!= -1 or ly!=0)) or (tx>1 and not wright and (cut or lx!=1 or ly!=0)) or (ty< -1 and not wup and (cut or ly!= -1 or lx!=0)) or (ty>1 and not wdown and (cut or ly!=1 or lx!=0)))",
+      "name": "TravelDuringService",
+      "purpose": "Advance toward the table whenever a clear route exists, while allowing useful requests and local harvesting. Learn to spend supplier preparation time on travel.",
+      "reward": "-0.45*(a<=down and n_dt>=dt and not (n_faceL and not faceL and not wood and not cut))",
+      "success": "n_dt<dt and (reqW or reqS)"
+    },
+    {
+      "features": [
+        "2*((a==askS and reqW) or (a==askW and reqS))-1",
+        "(a==askS and reqW and (faceM or ms)) or (a==askW and reqS and (faceF or fw))",
+        "a==do and faceL and not cut",
+        "a<=down and near"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and t<=7 and ((reqW and fw) or (reqS and ms))",
+      "name": "ParallelHandoff",
+      "purpose": "Request the second resource as the first arrives, particularly when the second supplier can harvest simultaneously. Teach the three-agent interaction illustrated by the faster schedule for 289.",
+      "reward": "0.35*((a==askW and n_stone and n_fw) or (a==askS and n_wood and n_ms))",
+      "success": "(a==askW and n_stone and n_reqW and n_fw) or (a==askS and n_wood and n_reqS and n_ms)"
+    }
+  ],
+  "prediction": "After round 4, greedy play will craft at least 300 swords per 1024 fresh layouts.",
+  "revise": [
+    {
+      "gate": "role==1 and not win and not wood and (not fw or reqW)",
+      "name": "ForagerService",
+      "reward": "0.35*(n_faceF-faceF)+0.5*(a==do and n_fw)+0.4*(a==give and n_wood)-0.35*where(fw,a!=give,where(faceF,a!=do,n_df>=df and not n_faceF and ((fx<0 and not fleft) or (fx>0 and not fright) or (fy<0 and not fup) or (fy>0 and not fdown))))"
+    },
+    {
+      "gate": "role==2 and not win and not stone and (not ms or reqS)",
+      "name": "MinerService",
+      "reward": "0.35*(n_faceM-faceM)+0.5*(a==do and n_ms)+0.4*(a==give and n_stone)-0.35*where(ms,a!=give,where(faceM,a!=do,n_dm>=dm and not n_faceM and ((mx<0 and not mleft) or (mx>0 and not mright) or (my<0 and not mup) or (my>0 and not mdown))))"
+    },
+    {
+      "gate": "role==0 and not win and ((near and wood and stone) or (t<=7 and ((near and not reqW and not reqS and (not wood or not stone)) or (not wood and not reqW and (stone or (reqS and ms))) or (not stone and not reqS and (wood or (reqW and fw))))))",
+      "name": "FinishSequence",
+      "reward": "-0.35*(near and a<=down)+0.3*(a==craft and n_win)"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "diagnosis": "Warm-start greedy delivered iron in 922/1024 plays but forged only 288. All 288 plays reaching both stations with materials in time succeeded. Traces 508 and 294 oscillate on return, whereas 251 waits in range. Both suppliers sent wood in 126 plays with zero wins, including 512. Trace 212 exposes blocked straight approaches. Round 1 is unmeasured. Faster harvesting should open earlier iron requests and more time for positioning, while increasing simultaneous supply conflicts. Bench positioning also creates a need to recover upgrade access.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and ((tx==ux and abs(tx+(a==1)-(a==2))==1) or (ty==uy and abs(ty+(a==3)-(a==4))==1))",
+        "((a==4)-(a==3))*sign(ty+uy)*(tx==ux and abs(tx)==1)+((a==2)-(a==1))*sign(tx+ux)*(ty==uy and abs(ty)==1)",
+        "(a==1 or a==2) and tx==ux and abs(tx)==1 and tx==(a==2)-(a==1) or (a==3 or a==4) and ty==uy and abs(ty)==1 and ty==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and ((tx==ux and abs(tx)<=1) or (ty==uy and abs(ty)<=1))",
+      "name": "forge_flank",
+      "purpose": "Approach along a usable side of the station pair and avoid entering its occupied centerline.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and lx==0 and (where(ly>0,wdown,wup) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))",
+        "(a==3 or a==4) and ly==0 and (where(lx>0,wright,wleft) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))",
+        "((a==2)-(a==1))*sign(lx)*(abs(ly)==1 and abs(lx)>1)+((a==4)-(a==3))*sign(ly)*(abs(lx)==1 and abs(ly)>1)"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1 and min(abs(lx),abs(ly))<=1",
+      "name": "lumber_detour",
+      "purpose": "Pay for a necessary sideways step around a wall or station and discourage returning immediately to the blocked line.",
+      "reward": "2*(((lx==0 and (where(ly>0,wdown,wup) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx>0,wright,wleft) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))-((n_lx==0 and (where(n_ly>0,n_wdown,n_wup) or (n_tx==0 and n_ty==sign(n_ly)) or (n_ux==0 and n_uy==sign(n_ly)))) or (n_ly==0 and (where(n_lx>0,n_wright,n_wleft) or (n_ty==0 and n_tx==sign(n_lx)) or (n_uy==0 and n_ux==sign(n_lx))))))",
+      "success": "n_dl<dl and ((abs(lx)==1 and n_lx==lx) or (abs(ly)==1 and n_ly==ly))"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and fx==0 and where(fy>0,fdown,fup)",
+        "(a==3 or a==4) and fy==0 and where(fx>0,fright,fleft)",
+        "((a==2)-(a==1))*sign(fx)*(abs(fy)==1 and abs(fx)>1)+((a==4)-(a==3))*sign(fy)*(abs(fx)==1 and abs(fy)>1)"
+      ],
+      "gate": "role==1 and fReady and not fc and df>1 and min(abs(fx),abs(fy))<=1",
+      "name": "forager_detour",
+      "purpose": "Recover blocked tree approaches, particularly when the delayed forager holds the only remaining wood source.",
+      "reward": "2*(((fx==0 and where(fy>0,fdown,fup)) or (fy==0 and where(fx>0,fright,fleft)))-((n_fx==0 and where(n_fy>0,n_fdown,n_fup)) or (n_fy==0 and where(n_fx>0,n_fright,n_fleft))))",
+      "success": "n_df<df and ((abs(fx)==1 and n_fx==fx) or (abs(fy)==1 and n_fy==fy))"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my)))",
+        "(a==3 or a==4) and my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx)))",
+        "((a==2)-(a==1))*sign(mx)*(abs(my)==1 and abs(mx)>1)+((a==4)-(a==3))*sign(my)*(abs(mx)==1 and abs(my)>1)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1 and min(abs(mx),abs(my))<=1",
+      "name": "ore_detour",
+      "purpose": "Clear walls and the miner's table without spending successive available moves undoing a sidestep.",
+      "reward": "2*(((mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx)))))-((n_mx==0 and (where(n_my>0,n_mdown,n_mup) or (n_bx==0 and n_by==sign(n_my)))) or (n_my==0 and (where(n_mx>0,n_mright,n_mleft) or (n_by==0 and n_bx==sign(n_mx))))))",
+      "success": "n_dm<dm and ((abs(mx)==1 and n_mx==mx) or (abs(my)==1 and n_my==my))"
+    },
+    {
+      "features": [
+        "sign(db-max(0,abs(bx+(a==1)-(a==2))-1)-max(0,abs(by+(a==3)-(a==4))-1))",
+        "a==11 and mw and bench",
+        "a>=1 and a<=4 and not bench and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))<dm",
+        "slowM and bench and (t==1 or t==4 or t==7 or t==10 or t==13 or t==16) and a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))<dm"
+      ],
+      "gate": "role==2 and not pick and (not bench or mw)",
+      "name": "upgrade_recovery",
+      "purpose": "Restore bench access after positioning and use an impending movement cooldown for the upgrade when a free oreward step is available.",
+      "reward": "where(n_pick,1,sign(db-n_db))",
+      "success": "n_pick and not pick"
+    },
+    {
+      "features": [
+        "a==5 and faceL",
+        "a>=1 and a<=4 and abs(lx+(a==1)-(a==2))+abs(ly+(a==3)-(a==4))<dl and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=max(1,max(abs(tx),abs(ux))) and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=max(1,max(abs(ty),abs(uy)))",
+        "a==6 and fReady and df<=2"
+      ],
+      "gate": "role==0 and reserve and not cut and not wood and (mw or pick) and not fc and (dl==1 or (dl==2 and (not fReady or df>3)))",
+      "name": "reserve_backup",
+      "purpose": "Replace donated reserve wood locally when the forager is delayed or distant and the warrior tree is exceptionally accessible.",
+      "reward": "n_cut and not n_fc",
+      "success": "n_cut and n_wood and not n_fc"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 380 greedy completions per 1024 fresh plays after round 2. Regression is plausible if detour preferences override clear approaches or earlier iron requests expire during slow mining.",
+  "priority": [
+    {
+      "score": "(a==10 and wood and reqM)*(1-2*fw)-(a==6)-(a==7)",
+      "when": "role==0 and not mw and not pick"
+    },
+    {
+      "score": "(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==6 and not reqW)-(a==7 and not (reqW and fw))",
+      "when": "role==0 and not wood and (mw or pick) and (cut or reserve) and (fw or not fc)"
+    },
+    {
+      "score": "(a==7 and not reqI and (mi or faceM or dm<=3 or t>=7))-(a==6)",
+      "when": "role==0 and not iron and (mw or pick) and (wood or (fc and not fw) or (reqW and fw))"
+    },
+    {
+      "score": "((a==1 and not wleft) or (a==2 and not wright))*(tx==ux)*((tx==0)-(abs(tx)==1 and tx==(a==2)-(a==1)))+((a==3 and not wup) or (a==4 and not wdown))*(ty==uy)*((ty==0)-(abs(ty)==1 and ty==(a==4)-(a==3)))",
+      "when": "role==0 and not near and (cut or reserve)"
+    },
+    {
+      "score": "-(a>=1 and a<=4 and (max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))>1 or max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))>1))",
+      "when": "role==0 and near and wood and (cut or reserve) and not iron"
+    },
+    {
+      "score": "-(a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1)",
+      "when": "role==2 and bench and not pick and reqM and not mw"
+    },
+    {
+      "score": "a==6",
+      "when": "role==2 and not pick and not mw and not reqM and (reserve or fw or wood)"
+    }
+  ],
+  "route": [
+    {
+      "name": "warrior_lumber",
+      "scale": "where(dl==1,2,1)"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),2,1)"
+    },
+    {
+      "name": "forge_approach",
+      "scale": "where(dt==1,2,1)"
+    },
+    {
+      "name": "forge_stationing",
+      "scale": "where(wood,2,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,where(reserve,0,2),1)"
+    },
+    {
+      "name": "warrior_refill",
+      "scale": "where(reqW and fw and a==7,0,1)"
+    },
+    {
+      "name": "iron_window",
+      "scale": "where(mi or faceM,2,1)"
+    },
+    {
+      "name": "forager_access",
+      "scale": "where(df==1,2,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(slowM,2,1)"
+    },
+    {
+      "name": "ore_access",
+      "scale": "where(dm==1,2,1)"
+    }
+  ]
+}

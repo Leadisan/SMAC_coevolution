@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy upgraded 715/1024 times but never mined. Trace 111 stalled after upgrading. Exploring trace 97 mined after the iron request expired and warrior wood was spent. Earlier positioning and detour skills create opportunities to save cooldown ticks, continue around obstacles and overlap requests with mining. Their gains remain unverified. Retain supply and finishing skills.",
+  "invent": [
+    {
+      "features": [
+        "where(where(role==0,wdir,where(role==1,fdir,mdir))<=2,((a==4)-(a==3))*sign(where(role==0,ly,where(role==1,fy,my))),((a==2)-(a==1))*sign(where(role==0,lx,where(role==1,fx,mx))))",
+        "a>=1 and a<=4 and (a+where(role==0,wdir,where(role==1,fdir,mdir))==3 or a+where(role==0,wdir,where(role==1,fdir,mdir))==7)"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and lx!=0 and ly!=0 and ((wdir==1 and lx==1) or (wdir==2 and lx== -1) or (wdir==3 and ly==1) or (wdir==4 and ly== -1))) or (role==1 and fReady and not fc and fx!=0 and fy!=0 and ((fdir==1 and fx==1) or (fdir==2 and fx== -1) or (fdir==3 and fy==1) or (fdir==4 and fy== -1))) or (role==2 and pick and mMove and not mi and not iron and mx!=0 and my!=0 and ((mdir==1 and mx==1) or (mdir==2 and mx== -1) or (mdir==3 and my==1) or (mdir==4 and my== -1))))",
+      "name": "corner_followthrough",
+      "purpose": "Continue past an obstacle after sidestepping instead of immediately reversing toward the blocked route. Facing preserves this cue across miner cooldowns.",
+      "reward": "0",
+      "success": "where(role==0,where(wdir<=2,abs(n_ly)<abs(ly),abs(n_lx)<abs(lx)),where(role==1,where(fdir<=2,abs(n_fy)<abs(fy),abs(n_fx)<abs(fx)),where(mdir<=2,abs(n_my)<abs(my),abs(n_mx)<abs(mx))))"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and not mleft and (dm==1 or (bx<1 and (bx!= -1 or by!=0)))) or (a==2 and mx>0 and not mright and (dm==1 or (bx> -1 and (bx!=1 or by!=0)))) or (a==3 and my<0 and not mup and (dm==1 or (by<1 and (by!= -1 or bx!=0)))) or (a==4 and my>0 and not mdown and (dm==1 or (by> -1 and (by!=1 or bx!=0))))",
+        "dm==1 and (a==2)-(a==1)==mx and (a==4)-(a==3)==my"
+      ],
+      "gate": "role==2 and slowM and mw and bench and not pick and not faceM and not win and (t==1 or t==4 or t==7 or t==10 or t==13)",
+      "name": "upgrade_on_cooldown",
+      "purpose": "When wood arrives immediately before a slow-miner cooldown, take a useful bench-preserving step or face iron first. Upgrade on the following tick.",
+      "reward": "where(n_pick,0,where(n_bench and (n_dm<dm or n_faceM),1,-1))",
+      "success": "not n_pick and n_bench and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*(sign(tx)+sign(ux))+((a==4)-(a==3))*(sign(ty)+sign(uy))",
+        "((a==2)-(a==1)==lx and ((lx<0 and not wleft) or (lx>0 and not wright))) or ((a==4)-(a==3)==ly and ((ly<0 and not wup) or (ly>0 and not wdown)))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not win and abs(lx)==1 and abs(ly)==1",
+      "name": "tree_exit",
+      "purpose": "When either approach to the warrior tree is available, favor the harvesting square that shortens the return to both stations.",
+      "reward": "0",
+      "success": "n_dl==1 and n_dt<=dt"
+    }
+  ],
+  "prediction": "After round 4, at least 10% of fresh greedy episodes with slowF==1, slowM==1 and reserve==0 will forge by tick 17.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick) and ((not iron and not reqI and (wood or (reqW and (fw or (pick and faceM and not faceF))) or (mi and not fw))) or ((cut or reserve) and not wood and not reqW and (iron or fw or mi==reqI)))",
+      "name": "order_materials",
+      "reward": "(a==7 and n_reqI and (n_wood or (n_mi and not mi))) or (a==6 and n_reqW and (n_iron or (not reqI and not mi)))"
+    },
+    {
+      "gate": "role==0 and not win and not ((cut or reserve) and not wood and not iron and (mw or pick) and ((reqW and (fw or mi or (pick and faceM and not faceF))) or (not reqW and not reqI and mi and not fw)))",
+      "name": "warrior_sequence",
+      "reward": "where(n_win,1,where(a==10,where(n_mwQty==1,1,-1),where(not reserve and not cut,where(n_cut,1,dl-n_dl+n_faceL-faceL),dt-n_dt+(n_iron-iron)+(n_wood-wood))))"
+    }
+  ]
+}

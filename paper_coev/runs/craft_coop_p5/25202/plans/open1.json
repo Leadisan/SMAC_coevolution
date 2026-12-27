@@ -1,0 +1,71 @@
+{
+  "diagnosis": "The miner reliably converts wood into iron. Greedy upgrades reach 1023, mines 1012 and deliveries 931, yet only 314 swords finish. Every timely arrival with materials succeeds. Trace 95 oscillates after delivery while 262 reaches both stations and forges. All 136 double donations fail. The highest-value capability is warrior navigation to the joint forge position. The reliable miner also makes it worthwhile to let a nearly ready forager supply the pick, preserving warrior wood and movement ticks.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1))",
+        "(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)",
+        "((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))))"
+      ],
+      "gate": "(role!=2) and (role==0 and (cut or reserve) and not near and not win)",
+      "name": "A_forge_route",
+      "purpose": "Approach the intersection of both station neighborhoods immediately after securing the local tree or starting with a reserve. Learn to sidestep aligned stations.",
+      "reward": "where(a<=4,2*(n_near or n_dt<dt or (n_dt==dt and ((ty==0 and uy==0 and n_ty!=0) or (tx==0 and ux==0 and n_tx!=0))))-1,0)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4",
+        "a==0 and not (wood and iron)",
+        "a==9"
+      ],
+      "gate": "(role!=2) and (role==0 and near and (cut or reserve) and not win)",
+      "name": "A_hold_forge",
+      "purpose": "Keep the warrior in forging range during remote trades and finish immediately when equipped.",
+      "reward": "n_win-(not n_near)",
+      "success": "n_win and not win"
+    },
+    {
+      "features": [
+        "where(faceL,2*(a==5)-1,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))",
+        "(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)"
+      ],
+      "gate": "(role!=2) and (role==0 and not reserve and not cut and not win)",
+      "name": "A_local_wood",
+      "purpose": "Recover the indispensable second wood on zero-reserve layouts, including turns into the adjacent tree.",
+      "reward": "where(a<=5,2*(n_cut or n_dl<dl or (n_faceL and not faceL))-1,0)",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==1 or (not fw and (reserve or fc or slowM or not fReady or df>2 or t+dm>10)),1,-1)",
+        "a==6",
+        "a==8 and reqM",
+        "a==10 and role==0 and not fw and (reserve or slowM or not fReady)"
+      ],
+      "gate": "(role!=2) and (not pick and not mw and (role==0 or (role==1 and fReady and fw)))",
+      "name": "A_single_supplier",
+      "purpose": "Give the forager priority when both hold wood or its harvest is imminent with mining slack. Dispatch warrior wood immediately for a reserve, delayed forager or tight mining schedule. Avoid competing wood requests.",
+      "reward": "where(n_mwQty>1,-1,where(role==0 and wood and not reserve and not slowM and n_fw and t+dm<=10,0-(a==10),(n_mw and (a==10 or (wood and n_wood)))-(a==6 or a==8)))",
+      "success": "n_mwQty==1 and mwQty==0"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (fw or not fc) and not reqW",
+        "a==7 and not iron and not reqI and (mi or faceM or t>=6) and (wood or (not cut and not reserve) or (reqW and fw) or (mi and not fw))",
+        "a==7 and reqW and fw",
+        "a==6 and (wood or (fc and not fw))",
+        "a==7 and reqW and not fw and not wood and not mi"
+      ],
+      "gate": "(role!=2) and (role==0 and (mw or pick or mi or iron) and not win)",
+      "name": "A_order_materials",
+      "purpose": "Request replacement wood after supplying the pick. Switch to iron on the wood transfer tick or when wood is secured, allowing delivery during travel.",
+      "reward": "where((a==6 and (wood or (fc and not fw))) or (a==7 and reqW and not fw and not wood and not mi),-1,(n_iron and not iron) or (n_wood and not wood and fw))",
+      "success": "n_iron and not iron and n_wood"
+    }
+  ],
+  "prediction": "After three batches with the miner frozen, I predict A's package beats B's transferred package by about 2 percentage points on fresh greedy sword success. The advantage should concentrate in layouts where the forager can harvest within two ticks of warrior wood availability and mining has spare time.",
+  "revise": []
+}

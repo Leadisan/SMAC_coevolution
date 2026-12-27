@@ -1,0 +1,105 @@
+{
+  "diagnosis": "Greedy wins rose from 600 to 829. All 1024 now deliver iron, and every timely forge opportunity converts. Duplicate wood deliveries account for 155 of 195 losses despite the existing arbitration. Traces 536 and 514 show simultaneous harvest followed by double dispatch. The warrior can now defer harvest one tick and collect while the forager supplies the miner. Another 31 plays miss the warrior harvest. Trace 570 shows repeated reversals around a blocked approach. Preserve mining and forge positioning.",
+  "invent": [
+    {
+      "features": [
+        "((a==5)+(a==10)-(a==0))*(1-2*where(wood,fw,fReady and faceF and not fc))",
+        "((a==5)+(a==10)-(a==7))*(1-2*where(wood,fw,fReady and faceF and not fc))",
+        "wood*((a==10)-(a>=1 and a<=4))*(1-2*fw)",
+        "a==5 and not wood and fw"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and (wood or (faceL and not cut))",
+      "name": "stagger_supply",
+      "purpose": "Teach the warrior to defer a simultaneous harvest and retain wood during a dispatch conflict, transferring experience from uncontested supply.",
+      "reward": "(not wood and not fc and n_fc)*((n_faceL and not n_cut)-n_cut)",
+      "success": "(not wood and not fc and n_fc and n_faceL and not n_cut) or (wood and fw and n_mwQty==1 and n_wood)"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and ((ly<0 and (wup or (ty==-1 and tx==0) or (uy==-1 and ux==0))) or (ly>0 and (wdown or (ty==1 and tx==0) or (uy==1 and ux==0))))",
+        "(a==3 or a==4) and ((lx<0 and (wleft or (tx==-1 and ty==0) or (ux==-1 and uy==0))) or (lx>0 and (wright or (tx==1 and ty==0) or (ux==1 and uy==0))))",
+        "(a==1 or a==2) and lx==(a==2)-(a==1) and ((tx==lx and ty*ly>0 and abs(ty)<abs(ly)) or (ux==lx and uy*ly>0 and abs(uy)<abs(ly)))",
+        "(a==3 or a==4) and ly==(a==4)-(a==3) and ((ty==ly and tx*lx>0 and abs(tx)<abs(lx)) or (uy==ly and ux*lx>0 and abs(ux)<abs(lx)))",
+        "a==prev and a>=1 and a<=4 and dl>1"
+      ],
+      "gate": "role==0 and not cut and not wood and not faceL and (not reserve or (fc and not fw))",
+      "name": "tree_detour",
+      "purpose": "Teach the warrior to bypass blocked tree approaches and avoid returning prematurely to an obstructed lane.",
+      "reward": "0",
+      "success": "n_faceL or n_dl<dl"
+    }
+  ],
+  "prediction": "I predict over 900 greedy wins per 1024 fresh comparable layouts if duplicate deliveries fall below 60. Delaying harvest unnecessarily when the forager is unavailable could instead increase deadline misses, especially with slowM.",
+  "priority": [
+    {
+      "score": "2*(a==0)-2*(a==5)-(a==6)",
+      "when": "role==0 and not wood and not cut and faceL and fReady and faceF and not fc and reqM and not mw and not pick"
+    },
+    {
+      "score": "where(a==10,-2,2)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "where(a==10,2,-2)",
+      "when": "role==1 and reqM and fw and wood and not mw and not pick"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and not wood and (mw or pick) and (fw or not fc) and not reqW and (not mi or reqI)"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and ((fc and not fw) or (wood and (mw or pick)))"
+    },
+    {
+      "score": "-2*(a==7)",
+      "when": "role==0 and reqW and not wood and not fw and not fc and not mi and fReady and faceF"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and t>=7 and (wood or (reqW and fw))))"
+    },
+    {
+      "score": "(1+slowM)*(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1 and (by!=(a==4)-(a==3) or bx!=(a==2)-(a==1)))*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+      "when": "role==2 and bench and reqM and not mw and not pick and dm>1"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))))",
+      "when": "role==0 and (not near or (not cut and not wood))"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1"
+    }
+  ],
+  "route": [
+    {
+      "name": "navigation_recovery",
+      "scale": "where(a==prev or role==0 or (role==2 and pick),2,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near,2,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and a==10,2,1)"
+    },
+    {
+      "name": "contested_delivery",
+      "scale": "2"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where(faceL and fReady and faceF and not fc and reqM and not mw and not pick and not wood,0,where(fc and not fw and dl==1,2,1))"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(a==6 and fc and not fw,0,1)"
+    }
+  ]
+}

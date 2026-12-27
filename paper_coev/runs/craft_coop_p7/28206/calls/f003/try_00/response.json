@@ -1,0 +1,100 @@
+{
+  "diagnosis": "Greedy wins rose from 306 to 699 to 749. All 1024 miners upgraded, and all 749 warriors positioned with materials forged. Reliable harvesting now exposes simultaneous donations: all 124 overlaps lost, as in 615 and 714. Staggered collection worked in 107, and warrior-first supply with replacement worked in 122. Another 222 runs ended at delivery. Repeated blocked moves persist before cutting in 546 and 241 and on return in 35. Miner travel accounts for 38 failures after upgrade.",
+  "invent": [
+    {
+      "features": [
+        "(a==0 or a==6)-(a==5)",
+        "a==6 and not reqW"
+      ],
+      "gate": "role==0 and not reserve and not cut and not fc and fReady and faceL and faceF and not mw and not pick",
+      "name": "stagger_harvest",
+      "purpose": "Let the forager harvest first when both trees would fall together, then cut during the forager's donation.",
+      "reward": "where(n_cut and n_fw,-1,(a==0 or a==6) and n_fw and n_faceL)",
+      "success": "n_fw and not n_cut and n_faceL"
+    },
+    {
+      "features": [
+        "wdir>=3 and ((a==1 and not wleft) or (a==2 and not wright))",
+        "wdir<=2 and ((a==3 and not wup) or (a==4 and not wdown))",
+        "(a==1 and wdir==2) or (a==2 and wdir==1) or (a==3 and wdir==4) or (a==4 and wdir==3)",
+        "a==wdir"
+      ],
+      "gate": "role==0 and not win and ((not reserve and not cut and not faceL) or ((cut or reserve) and not near)) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown) or faceT or (ux==(wdir==2)-(wdir==1) and uy==(wdir==4)-(wdir==3)))",
+      "name": "warrior_bypass",
+      "purpose": "Learn a sideways exit when facing a wall or station on either warrior journey.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and (n_ty!=ty or n_tx!=tx) and ((a<=2)!=(wdir<=2))"
+    },
+    {
+      "features": [
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1 or a==2) and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and abs(by)==1 and by*my>0))",
+        "(a==3 or a==4) and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and abs(bx)==1 and bx*mx>0))",
+        "slowM and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and not faceM",
+      "name": "iron_bypass",
+      "purpose": "Spend available miner movement ticks escaping walls and the bench after upgrading.",
+      "reward": "0-(a>=1 and a<=4 and n_dm==dm and not n_faceM)",
+      "success": "n_faceM and not faceM"
+    }
+  ],
+  "prediction": "With both interventions I predict over 800 greedy swords per 1024 fresh layouts and fewer than 65 overlaps at the same capability mix. Regression is plausible if delaying a harvest wastes the last return tick or bench repositioning sends a slow miner into a longer route.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "2*(a==10)-2*(a!=10)",
+      "when": "role==1 and reqM and not mw and not pick and fw and wood"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))",
+      "when": "role==0 and not win and ((not reserve and not cut and not faceL) or ((cut or reserve) and not near))"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and not reqM and not mw and not pick and (reserve or wood or fw or faceL or (fReady and faceF))"
+    },
+    {
+      "score": "(1+slowM)*(((a==1 and mx<0 and bx<=0 and not mleft) or (a==2 and mx>0 and bx>=0 and not mright) or (a==3 and my<0 and by<=0 and not mup) or (a==4 and my>0 and by>=0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))",
+      "when": "role==2 and bench and reqM and not mw and not pick and dm>1"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+      "when": "role==2 and pick and mMove and not faceM and not mi and not iron"
+    },
+    {
+      "score": "2*(a==7)-2*(a==6)",
+      "when": "role==0 and not iron and (mi or (pick and faceM)) and (wood or (reqW and fw) or (not cut and not reserve))"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and fw and not reqW"
+    }
+  ],
+  "route": [
+    {
+      "name": "warrior_timber",
+      "scale": "1-((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))"
+    },
+    {
+      "name": "forge_position",
+      "scale": "1-((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))"
+    },
+    {
+      "name": "bench_position",
+      "scale": "1+slowM"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "1+reserve*(fw or slowF)"
+    },
+    {
+      "name": "iron_window",
+      "scale": "1+(mi or faceM)"
+    }
+  ]
+}

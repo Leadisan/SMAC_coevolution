@@ -1,0 +1,158 @@
+{
+  "diagnosis": "Greedy improved from 158 to 574 wins. Of 1018 upgrades, 171 still stalled before mining. Of 837 iron deliveries, 263 missed the sword. All 125 double donations failed, while every timely arrival with materials won. Traces 614 and 1016 expose bench abandonment and forge-side oscillation. Round 2 targeted donation ties, bypasses and request switching, but its outcomes are unmeasured. Faster transfers now make pre-upgrade positioning and the warrior's return route especially valuable.",
+  "invent": [
+    {
+      "features": [
+        "where(a>=1 and a<=4,2*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)))-1,0)",
+        "(not bench)*(((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1))",
+        "(a==11)-mw*bench*(a>=1 and a<=4)",
+        "(a==6)*(not mw and not reqM)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_access",
+      "purpose": "Keep upgrade access through wood arrival and recover promptly after leaving the bench.",
+      "reward": "where(n_pick,1,-1*((bench and not n_bench) or (mw and bench)))",
+      "success": "mw and n_pick"
+    },
+    {
+      "features": [
+        "(a==1 and mx==-1 and abs(my)>1 and not mleft) or (a==2 and mx==1 and abs(my)>1 and not mright) or (a==3 and my==-1 and abs(mx)>1 and not mup) or (a==4 and my==1 and abs(mx)>1 and not mdown)",
+        "(a==1 and mx==-1 and bx==-1 and by*my>0 and abs(by)<abs(my)) or (a==2 and mx==1 and bx==1 and by*my>0 and abs(by)<abs(my)) or (a==3 and my==-1 and by==-1 and bx*mx>0 and abs(bx)<abs(mx)) or (a==4 and my==1 and by==1 and bx*mx>0 and abs(bx)<abs(mx))",
+        "(not pick)*(dm==1)*((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "slowM*((a==1 or a==2)*(abs(mx)==1 and abs(my)>1)+(a==3 or a==4)*(abs(my)==1 and abs(mx)>1))"
+      ],
+      "gate": "role==2 and not mi and not iron and not faceM and ((pick and mMove) or (bench and reqM and not mw and not pick))",
+      "name": "iron_alignment",
+      "purpose": "Use safe staging and subsequent moves to leave a straight final approach, saving a facing move when movement is scarce.",
+      "reward": "0",
+      "success": "mx!=0 and my!=0 and n_dm<dm and (n_mx==0 or n_my==0) and (pick or n_bench)"
+    },
+    {
+      "features": [
+        "(lx!=0 and ly!=0)*(((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy))",
+        "(a==1 and lx==-1 and abs(ly)>1) or (a==2 and lx==1 and abs(ly)>1) or (a==3 and ly==-1 and abs(lx)>1) or (a==4 and ly==1 and abs(lx)>1)",
+        "(lx==0 and ((ly<0 and wup) or (ly>0 and wdown)) and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright)) and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL and not (wood and (mw or pick))",
+      "name": "timber_return",
+      "purpose": "Choose a harvest approach that shortens the subsequent forge journey and permits lateral escape from blocked tree routes.",
+      "reward": "-1*(not n_faceL and n_dl>=dl and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+      "success": "dl==2 and n_dl==1 and n_dt<dt"
+    },
+    {
+      "features": [
+        "a==prev and ((tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))))",
+        "tx==ux and abs(tx)==1 and ((max(ty,uy)<0 and wup) or (min(ty,uy)>0 and wdown)) and ((a==1 and tx<0 and not wleft) or (a==2 and tx>0 and not wright))",
+        "ty==uy and abs(ty)==1 and ((max(tx,ux)<0 and wleft) or (min(tx,ux)>0 and wright)) and ((a==3 and ty<0 and not wup) or (a==4 and ty>0 and not wdown))",
+        "(tx==0 and ux==0 and ((a==1 and prev==2) or (a==2 and prev==1))) or (ty==0 and uy==0 and ((a==3 and prev==4) or (a==4 and prev==3)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_crossing",
+      "purpose": "Cross the station axis when a wall blocks the current side, then continue toward the opposite entrance.",
+      "reward": "-1*(not n_near and ((tx==0 and ux==0 and ((a==1 and prev==2) or (a==2 and prev==1))) or (ty==0 and uy==0 and ((a==3 and prev==4) or (a==4 and prev==3)))))",
+      "success": "a==prev and ((tx==0 and ux==0 and abs(n_tx)==1) or (ty==0 and uy==0 and abs(n_ty)==1))"
+    }
+  ],
+  "prediction": "After round 3, fresh standard-layout greedy completion will exceed 650/1024. A plausible regression is excessive bench restraint sacrificing useful positioning before slowM cooldowns.",
+  "priority": [
+    {
+      "score": "where(role==0,2-4*(a==10),4*(a==10)-2)",
+      "when": "reqM and not mw and not pick and wood and fw and fReady and role!=2"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not mw and not pick and not fw and (reserve or not fReady or slowM)"
+    },
+    {
+      "score": "-2*((a==1 and bx>0) or (a==2 and bx<0) or (a==3 and by>0) or (a==4 and by<0))",
+      "when": "role==2 and bench and not pick and (reqM or mw)"
+    },
+    {
+      "score": "(a==1 and bx<=0 and mx<0 and not mleft and (bx!=-1 or by!=0)) or (a==2 and bx>=0 and mx>0 and not mright and (bx!=1 or by!=0)) or (a==3 and by<=0 and my<0 and not mup and (by!=-1 or bx!=0)) or (a==4 and by>=0 and my>0 and not mdown and (by!=1 or bx!=0))",
+      "when": "role==2 and bench and reqM and not pick and not mw and slowM"
+    },
+    {
+      "score": "2*(a==11)",
+      "when": "role==2 and mw and bench and not pick"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or (fReady and df<=2) or (reqI and mi and not fc)) and (not reqI or mi or iron or (fw and not faceM))"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and reqW and fw and (mw or pick) and not iron and (mi or (pick and dm<=3))"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and wood and not iron and not reqI and (mi or (pick and (dm<=3 or t>=7)))"
+    },
+    {
+      "score": "2*(a==5)",
+      "when": "role==0 and reserve and not wood and not cut and faceL and not fw and (mw or pick) and (not fReady or df>2)"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+      "when": "role==0 and not win and (not near or (not cut and not reserve))"
+    },
+    {
+      "score": "-2*((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))",
+      "when": "role==1 and fReady and not fc and not faceF"
+    },
+    {
+      "score": "-2*((a==1 and (mleft or (bx==-1 and by==0))) or (a==2 and (mright or (bx==1 and by==0))) or (a==3 and (mup or (by==-1 and bx==0))) or (a==4 and (mdown or (by==1 and bx==0))))",
+      "when": "role==2 and pick and not mi and not iron and mMove and not faceM"
+    },
+    {
+      "score": "-1*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "when": "prev>=1 and prev<=4 and ((role==0 and not near and (cut or reserve)) or (role==2 and pick and not mi and not iron and mMove and not faceM))"
+    },
+    {
+      "score": "2*(a==prev and ((tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))))",
+      "when": "role==0 and not near and (cut or reserve) and ((tx==0 and ux==0 and abs(ty)+abs(uy)==3) or (ty==0 and uy==0 and abs(tx)+abs(ux)==3))"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_donor",
+      "scale": "where(wood and fw and fReady,where(role==0,2,0),1)"
+    },
+    {
+      "name": "warrior_yield",
+      "scale": "2"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(wood and fw and reqM and not mw and not pick,2,where(not near and ((tx==0 and ux==0 and abs(ty)+abs(uy)==3) or (ty==0 and uy==0 and abs(tx)+abs(ux)==3)),0,1))"
+    },
+    {
+      "name": "forge_sides",
+      "scale": "where(dt<=2 and (tx==ux or ty==uy),2,1)"
+    },
+    {
+      "name": "warrior_clearance",
+      "scale": "where(wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1,2,1)"
+    },
+    {
+      "name": "warrior_timber",
+      "scale": "where(not faceL and ((lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright)))),0,1)"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where((a==1 and bx>0) or (a==2 and bx<0) or (a==3 and by>0) or (a==4 and by<0),0,1)"
+    },
+    {
+      "name": "iron_approach",
+      "scale": "where(not faceM and ((a==1 and bx==-1 and by==0) or (a==2 and bx==1 and by==0) or (a==3 and by==-1 and bx==0) or (a==4 and by==1 and bx==0)),0,1)"
+    },
+    {
+      "name": "miner_bypass",
+      "scale": "where((my==0 and ((mx<0 and mleft) or (mx>0 and mright))) or (mx==0 and ((my<0 and mup) or (my>0 and mdown))),2,1)"
+    },
+    {
+      "name": "transfer_switch",
+      "scale": "where(mi or (pick and dm<=3),2,1)"
+    }
+  ]
+}

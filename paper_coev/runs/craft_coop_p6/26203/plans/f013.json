@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Greedy improved from 276 to 768 swords. All 1024 miners upgraded and 1000 delivered iron, opening time for coordinated wood allocation. Overlap still lost all 167 cases, accounting for 65% of failures. Traces 486 and 876 show simultaneous harvests followed by double donations. Successful 504 shows that staggering harvests preserves both uses. Trace 852 stalls at a wall and 664 repeatedly reverses. Preserve reliable forging, separate competing donations and improve detours. Earlier iron requests can exploit delayed foraging, but premature replacement risks stranding wood.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-(a==5)",
+        "(a==0)-(a>=1 and a<=4)",
+        "1-2*(a==5)"
+      ],
+      "gate": "role==1 and fReady and not fc and faceF and faceL and not cut and not wood and reqM and not mw and not pick",
+      "name": "stagger_harvest",
+      "purpose": "Let the warrior harvest first on an exact tie. The forager can harvest during the warrior's donation and subsequently replenish the warrior.",
+      "reward": "where(n_cut,where(a==0,1,-1),-0.1)",
+      "success": "a==0 and n_cut and n_wood and not n_fc and n_faceF"
+    },
+    {
+      "features": [
+        "(1-2*fw)*((a==10)-(a>=1 and a<=4))",
+        "(1-2*fw)*((a==10)-(a==7))",
+        "fw*(1-2*(a==10))",
+        "fw*((a==0)-(a==10))"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "retain_wood",
+      "purpose": "If both suppliers already hold wood, let the forager fund the pick while the warrior travels or requests iron. Preserve immediate unilateral donation.",
+      "reward": "fw*(a!=10 and n_wood and n_mwQty==1)",
+      "success": "fw and a!=10 and n_wood and n_mwQty==1"
+    },
+    {
+      "features": [
+        "where(role==0,lx==0 and where(ly<0,wup,wdown),mx==0 and where(my<0,mup,mdown))*((a==1 or a==2)-(a==3 or a==4))",
+        "where(role==0,ly==0 and where(lx<0,wleft,wright),my==0 and where(mx<0,mleft,mright))*((a==3 or a==4)-(a==1 or a==2))",
+        "((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and where(role==0,min(abs(lx),abs(ly))==1,min(abs(mx),abs(my))==1)"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)",
+      "name": "wall_detour",
+      "purpose": "Step sideways when a wall blocks the only distance-reducing direction. Discourage returning to the same blocked line.",
+      "reward": "-0.95*where(role==0,n_dl>1 and ((n_lx==0 and where(n_ly<0,n_wup,n_wdown)) or (n_ly==0 and where(n_lx<0,n_wleft,n_wright))),n_dm>1 and ((n_mx==0 and where(n_my<0,n_mup,n_mdown)) or (n_my==0 and where(n_mx<0,n_mleft,n_mright))))",
+      "success": "where(role==0,n_dl>dl and (lx==0 or ly==0),n_dm>dm and (mx==0 or my==0))"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1)*sign(mx*((a==2)-(a==1))+my*((a==4)-(a==3)))",
+        "(bx==0 and by*my>0 and abs(my)>1 and (a==1 or a==2)) or (by==0 and bx*mx>0 and abs(mx)>1 and (a==3 or a==4))",
+        "a>=1 and a<=4 and (wood or fw) and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick and dm>1",
+      "name": "bench_corner",
+      "purpose": "Use the delivery interval to move around the solid bench toward iron while retaining upgrade access. This saves scarce moves after a slow miner upgrades.",
+      "reward": "n_mw*where(n_bench,0.22*(1+slowM)*max(-1,min(2,i_dm-n_dm+n_faceM)),-0.7)",
+      "success": "n_mw and n_bench and n_dm<i_dm"
+    }
+  ],
+  "prediction": "Round 3 greedy evaluation will produce fewer than 90 overlapping donations per 1024 plays.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not cut and (not reserve or (not wood and not fw and (fc or faceL)))) or (role==1 and fReady and not fc and not (faceF and faceL and not cut and not wood and reqM and not mw and not pick)) or (role==2 and pick and not mi and not iron and mMove))",
+      "name": "harvest_route",
+      "reward": "where(role==0,where(n_cut,0.8,0.35*(dl-n_dl+n_faceL-faceL)),where(role==1,where(n_fc,0.6,0.22*(df-n_df+n_faceF-faceF)),where(n_mi,0.6,0.22*(dm-n_dm+n_faceM-faceM))))-0.04"
+    },
+    {
+      "gate": "role==0 and not win and (not iron or not wood)",
+      "name": "request_order",
+      "reward": "0.4*(not iron and n_iron)+0.35*(fw and not n_fw and n_wQty>wQty)-0.32*(a==6 and (wood or (fc and not fw) or (not cut and not reserve)))-0.4*(a==7 and reqW and (cut or reserve) and not wood and not n_wood and (fw or not fc) and not (not fw and (mi or n_mi)))+0.25*(a==7 and not mi and n_mi and not n_fw and not n_fc and not wood and (cut or reserve))"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Greedy mining improved from 679 to 952 and 951 iron deliveries now expose the main coordination failure. All 147 double donations lost, accounting for 56% of losses. Traces 339 and 805 strand both logs on the miner. The previous forager hold failed to eliminate these collisions. Give the forager priority on ties and teach the warrior to retain wood while approaching the forge. Preserve the successful lone suppliers in 279 and 415. Trace 689 also motivates lateral miner escapes. The main risk is delaying upgrades when the designated supplier hesitates.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0 and fw,1-2*(a==10),2*(a==10)-1)",
+        "role==0 and fw and a==10",
+        "role==0 and fw and a>=1 and a<=4",
+        "role==1 and wood and a==10"
+      ],
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "supplier_priority",
+      "purpose": "Use observed possession to select one donor. Train warrior restraint on ties alongside immediate lone donations, including when the forager is delayed.",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_wood and n_mwQty==1),2*(a==10 and n_mw)-1)",
+      "success": "mwQty==0 and n_mwQty==1 and (not (wood and fw) or n_wood)"
+    },
+    {
+      "features": [
+        "where(tx==ux,abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1),abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1))",
+        "where(tx==ux,(sign(ty)+sign(uy))*((a==4)-(a==3)),(sign(tx)+sign(ux))*((a==2)-(a==1)))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve) and abs(tx-ux)+abs(ty-uy)==1 and not (wood and reqM and not mw and not pick and not fw)",
+      "name": "forge_flank",
+      "purpose": "Approach adjacent stations along a usable side, especially when their occupied tiles obstruct the direct route or a reserve permits skipping harvest.",
+      "reward": "where(n_near,1,-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty))",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "After round 3, greedy play will forge at least 840 native swords in 1024 fresh layouts from the round-2 evaluation distribution.",
+  "revise": [
+    {
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "2*(a==10 and n_mwQty==1)-1"
+    },
+    {
+      "gate": "0",
+      "name": "forager_hold",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve) and not (wood and reqM and not mw and not pick and not fw)",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(near and wood and iron,-1,dt-n_dt))"
+    },
+    {
+      "gate": "role==0 and not win and not (wood and reqM and not mw and not pick and not fw) and where(cut or reserve,not near,not faceL)",
+      "name": "warrior_detour",
+      "reward": "-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (not cut and n_faceL))"
+    }
+  ]
+}

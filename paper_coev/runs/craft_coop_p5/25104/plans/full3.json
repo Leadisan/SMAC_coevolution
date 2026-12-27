@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Greedy wins rose from 348 to 742. All 1024 miners upgrade, exposing 124 mining failures and 152 losses after delivery. All 129 double donations lose. In 506 and 564 both suppliers send, leaving no sword wood. retain_sword_wood never successfully intervenes. Broaden first_supplier so its learned donation coefficient reverses sign on ties. Keep the successful request and forge sequence seen in 801 and 957. Bench positioning never upgrades closer than the initial distance. Miner 553 repeatedly pushes into an obstruction, while warrior 275 reverses repeatedly after delivery. Preserve movement ticks before upgrade and learn lateral escapes, especially under slowM.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-(a>=1 and a<=4)"
+      ],
+      "gate": "role==2 and reqM and not mw and not pick and bench and bx*by!=0 and bx*mx<=0 and by*my<=0 and not (mx<0 and mleft or mx>0 and mright or my<0 and mup or my>0 and mdown)",
+      "name": "hold_bench",
+      "purpose": "Wait for supply when every bench-preserving move increases iron distance and the direct approach is clear. Avoid spending scarce post-upgrade moves recovering lost ground.",
+      "reward": "0-(n_dm>dm or not n_bench)",
+      "success": "n_mw and n_bench and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "(a==1 and not mleft and mx==0) or (a==2 and not mright and mx==0) or (a==3 and not mup and my==0) or (a==4 and not mdown and my==0)",
+        "(a==1 and not mleft and mx<0) or (a==2 and not mright and mx>0) or (a==3 and not mup and my<0) or (a==4 and not mdown and my>0)",
+        "a==mdir and prev!=11",
+        "a>=1 and a<=4 and prev!=11 and (a+mdir==3 or a+mdir==7)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1 and (mx<0 and mleft or mx>0 and mright or my<0 and mup or my>0 and mdown)",
+      "name": "miner_wall_escape",
+      "purpose": "Take an open lateral step around a blocking wall and continue along it without immediately retracing. Offset the existing distance penalty on necessary detours.",
+      "reward": "where(a>=1 and a<=4 and prev!=11 and (a+mdir==3 or a+mdir==7),-1,n_dm>dm and (mx==0 or my==0) and (a<=2 and mx==0 or a>=3 and a<=4 and my==0))",
+      "success": "n_dm<dm and (prev==11 or (a+mdir!=3 and a+mdir!=7))"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and (a+wdir!=3 and a+wdir!=7) and abs(ty+(a==3)-(a==4))+abs(tx+(a==1)-(a==2))>0 and abs(uy+(a==3)-(a==4))+abs(ux+(a==1)-(a==2))>0",
+        "a==wdir and a>=1 and a<=4",
+        "not cut and not reserve and dl==1 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not win and (not near or not cut and not reserve) and (wleft or wright or wup or wdown or abs(ty)+abs(tx)==1 or abs(uy)+abs(ux)==1)",
+      "name": "warrior_open_path",
+      "purpose": "Distinguish traversable nonreversing moves from repeated wall and station collisions during harvesting and forge return. Preserve deliberate tree-facing turns.",
+      "reward": "0",
+      "success": "(not near and n_near) or (not faceL and n_faceL and not cut)"
+    }
+  ],
+  "prediction": "After three more batches, greedy native sword completion reaches at least 820 of 1024 fresh episodes under the same layout and capability distribution.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and (role==0 and wood or role==1 and fw)",
+      "name": "first_supplier",
+      "reward": "where(role==0 and fw,0,where(a==10 and n_mw,1,0-bench))"
+    }
+  ]
+}

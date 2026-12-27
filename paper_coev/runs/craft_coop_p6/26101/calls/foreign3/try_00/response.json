@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Greedy mining and delivery reached 1023/1024, and all 830 timely forge-ready states converted. Wood allocation now dominates. All 165 overlapping supplies failed, including 686 and 431, while 672/681 warrior-first refills won. The existing supplier gate excludes the warrior precisely when both hold wood, preventing its signed feature from resolving ties. Reliable harvesting opens an earlier opportunity to stagger simultaneous collections. Station detours remain necessary in 754 and 51.",
+  "invent": [
+    {
+      "features": [
+        "where(faceF and fReady and not fc,-1,1)*where(a==5,1,-1)",
+        "faceF and fReady and not fc and a==7",
+        "faceF and fReady and not fc and a==0",
+        "fw and a==5"
+      ],
+      "gate": "role==0 and faceL and not cut and not reserve and not wood and reqM and not mw and not pick and not win",
+      "name": "stagger_harvest",
+      "purpose": "Let a ready forager harvest first on synchronized approaches, then collect warrior wood during delivery. Harvest immediately when the forager is delayed.",
+      "reward": "where(not fc and n_fw,where(n_cut,-1,n_faceL),n_cut)",
+      "success": "not fw and n_fw and n_faceL and not n_cut"
+    },
+    {
+      "features": [
+        "where(fw,-1,1)*where(a==10,1,-1)",
+        "where(fw,where(near,a==0,a>=1 and a<=4),a==10)",
+        "where(fw,a==7,a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick and not win",
+      "name": "supplier_choice",
+      "purpose": "Transfer learning from frequent successful warrior gifts to withholding on ties, with travel or an iron request as useful alternatives.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "a==6 and not reqW",
+        "a==7 and reqW and fw and not iron",
+        "a==7 and reqW and not fw",
+        "a==6 and reqI and mi",
+        "a==0 and near and reqW and not fw"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "protect_refill",
+      "purpose": "Keep replacement wood requested after warrior supply, including reserve starts. Switch to iron during the forager's transfer when possible.",
+      "reward": "where(n_wood,1,-(reqW and a==7 and not fw))",
+      "success": "fw and not n_fw and n_wood"
+    },
+    {
+      "features": [
+        "where(ly==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and not wleft) or (a==2 and not wright))",
+        "where(ly==0,((a==3)-(a==4))*sign(ty+uy),((a==1)-(a==2))*sign(tx+ux))",
+        "where(ly==0,a==3,a==1)"
+      ],
+      "gate": "role==0 and not cut and not reserve and not win and lx*ly==0 and ((abs(tx)+abs(ty)==1 and tx*lx+ty*ly>0) or (abs(ux)+abs(uy)==1 and ux*lx+uy*ly>0))",
+      "name": "station_detour",
+      "purpose": "Step sideways when a station directly blocks the warrior's tree route, favoring the side away from the other station.",
+      "reward": "-(n_ly==0 or n_lx==0)",
+      "success": "n_ly!=0 and n_lx!=0"
+    }
+  ],
+  "prediction": "I predict at least 885 swords within 18 ticks on 1024 comparable fresh greedy layouts. Preventing double supplies should preserve forging wood. The main risk is unnecessary harvest delays costing scarce movement opportunities for a slow miner.",
+  "revise": [
+    {
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mwQty==1 and n_wood),a==10 and n_mwQty==1)"
+    },
+    {
+      "gate": "not win and ((role==0 and not cut and not reserve and not (faceL and faceF and fReady and not fc and reqM and not mw and not pick) and not (lx*ly==0 and ((abs(tx)+abs(ty)==1 and tx*lx+ty*ly>0) or (abs(ux)+abs(uy)==1 and ux*lx+uy*ly>0)))) or (role==1 and fReady and not fc))",
+      "name": "tree_collection",
+      "reward": "0"
+    }
+  ]
+}

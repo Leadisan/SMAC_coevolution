@@ -1,0 +1,72 @@
+{
+  "diagnosis": "Round 2 reached 770 swords from 1000 iron deliveries. All 157 overlapping donations failed, accounting for 62% of losses. Traces 226 and 414 show simultaneous harvest followed by double supply. Traces 498 and 529 demonstrate both successful supply orders. Reliable mining now makes preserving forging wood especially valuable. Existing distance incentives still favor blocked moves in 754, 844 and 655. Stagger tied harvests, reinforce exclusive supply and teach lateral detours. Preserve successful trades and forging. The main risk is delaying miner supply when the forager starts late.",
+  "invent": [
+    {
+      "features": [
+        "where(fReady and faceF and not fc,1-2*(a==5),2*(a==5)-1)",
+        "(fReady and faceF and not fc)*(2*(a==0 or a==7)-1)",
+        "(not fReady or slowM and not faceF)*(2*(a==5)-1)"
+      ],
+      "gate": "role==0 and not win and not reserve and not cut and not wood and faceL and not mw and not pick",
+      "name": "Stagger harvests",
+      "purpose": "When both trees are ready simultaneously, let the forager harvest first and take local wood during its transfer. Harvest immediately otherwise.",
+      "reward": "where(fReady and faceF and not fc,where(n_fw and n_faceL and not n_cut,1,-1),n_cut-1)",
+      "success": "where(fReady and faceF and not fc,n_fw and n_faceL and not n_cut,n_cut)"
+    },
+    {
+      "features": [
+        "where(fw,1-2*(a==10),2*(a==10)-1)",
+        "fw*(1-2*(a==10))",
+        "2*where(fw,a==7 or (near and a==0) or (not near and a>=1 and a<=4),a==10)-1",
+        "(not fw and (reserve or not fReady or slowM))*(2*(a==10)-1)"
+      ],
+      "gate": "role==0 and not win and wood and reqM and not mw and not pick",
+      "name": "Protect forging wood",
+      "purpose": "Make the warrior yield to a ready forager while retaining immediate solo donation, especially with reserve or delayed foraging.",
+      "reward": "where(n_mwQty==1 and (not fw or n_wood),1,-1)",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "2*where((tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1),(a==1 and not wleft) or (a==2 and not wright),(a==3 and not wup) or (a==4 and not wdown))-1",
+        "1-2*((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "a>=1 and a<=4 and ((a<=2)!=(wdir<=2))"
+      ],
+      "gate": "role==0 and not win and min(abs(tx)+abs(ty),abs(ux)+abs(uy))==1 and ((not near and (cut or reserve or wood)) or (not cut and not reserve and not wood and dl>1 and (lx==0 or ly==0) and ((tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)))))",
+      "name": "Station sidestep",
+      "purpose": "Move around a station blocking the tree or the shared forge neighborhood. Learn a clear perpendicular step before resuming approach.",
+      "reward": "-1*(a>=1 and a<=4 and (n_dl==dl or ((cut or reserve or wood) and n_dt>dt)))",
+      "success": "n_dl!=dl and (n_dt<=dt or (not cut and not reserve and not wood))"
+    },
+    {
+      "features": [
+        "2*where(where(mx==0,where(my<0,mup,mdown),where(mx<0,mleft,mright)) or (bx==sign(mx) and by==sign(my)),where(mx==0,(a==1 and not mleft) or (a==2 and not mright),(a==3 and not mup) or (a==4 and not mdown)),(a==2)-(a==1)==sign(mx) and (a==4)-(a==3)==sign(my))-1",
+        "1-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+        "slowM*(2*(a>=1 and a<=4)-1)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove and dm>1 and (mx==0 or my==0)",
+      "name": "Ore bypass",
+      "purpose": "Spend scarce miner movement ticks bypassing a wall or bench directly between miner and ore. Continue straight when clear.",
+      "reward": "where(n_dm==dm,-1,0)",
+      "success": "n_dm<dm or (mx==0 and n_mx!=0) or (my==0 and n_my!=0)"
+    }
+  ],
+  "prediction": "After round 3, greedy play on 1024 fresh standard layouts will produce at least 830 swords and fewer than 100 overlapping donations.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not cut and not reserve and not (wood and (mw or pick or fw)) and not (faceL and fReady and faceF and not fc and not mw and not pick) and not (dl>1 and (lx==0 or ly==0) and ((tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly))))",
+      "name": "Local wood",
+      "reward": "where(n_cut,1,sign(dl-n_dl+n_faceL-faceL))"
+    },
+    {
+      "gate": "role==0 and not win and not (near and wood and iron) and (cut or reserve or (wood and (mw or pick or fw))) and (near or min(abs(tx)+abs(ty),abs(ux)+abs(uy))!=1)",
+      "name": "Forge positioning",
+      "reward": "dt-n_dt"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM) and not (dm>1 and (mx==0 or my==0) and (where(mx==0,where(my<0,mup,mdown),where(mx<0,mleft,mright)) or (bx==sign(mx) and by==sign(my))))",
+      "name": "Ore approach",
+      "reward": "where(n_mi,1,sign(dm-n_dm+n_faceM-faceM))"
+    }
+  ]
+}

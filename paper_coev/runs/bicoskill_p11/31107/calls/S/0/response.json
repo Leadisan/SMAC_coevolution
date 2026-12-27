@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk * (th + ts <= 0.14 * min(2, beside))",
+        "atk * (th + ts <= 0.28) * (beside == 0)",
+        "atk * (th + ts > 0.28) * min(1, 0.5 * support)",
+        "atk * (th + ts > 0.28) * (ts == 0) * (repeat == 0)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak <= 0.28",
+      "name": "PassTheKill",
+      "purpose": "When adjacent allies could finish a weakened opponent, Stalkers redirect their next volley toward another threat while retaining responsibility for uncovered finishes.",
+      "reward": "where(not atk, -0.85, where(th + ts <= 0.14 * min(2, beside), -0.55, where(repeat, 0, where(th + ts <= 0.28, 0.5, where(shoot == 2 and support > 0, 0.15, 0)))))",
+      "success": "atk and not repeat and th + ts > 0.28 and support > 0"
+    },
+    {
+      "features": [
+        "atk * (allygap <= 0.28)",
+        "atk * (prev < 6) * (td >= 0.5)",
+        "atk * (support >= 2) * (th + ts > 1)",
+        "max(0, dx * ex + dy * ey) * (backup >= 1)"
+      ],
+      "gate": "not lead and stalker and friends >= 1 and shoot == 1 and pressure == 0 and (backup > 0 or ax * ex + ay * ey > 0)",
+      "name": "SetFeet",
+      "purpose": "When approaching Stalkers gain a single screened shot, they fire immediately instead of marching into the melee cluster and risking exposure.",
+      "reward": "where(atk, where(prev < 6 and allygap <= 0.28, 0.35, 0), where(a == 1, -0.65, -0.4))",
+      "success": "atk and prev < 6 and allygap <= 0.28"
+    },
+    {
+      "features": [
+        "(dx * (ay - ey) - dy * (ax - ex)) * sign(ex * ay - ey * ax)",
+        "(dx * ex + dy * ey > 0) * (dx * ax + dy * ay > 0)",
+        "(dx * ex + dy * ey) * (pressure > 0)",
+        "abs(ex * ay - ey * ax) > abs(ex * ay - ey * ax - 0.2 * (dx * (ay - ey) - dy * (ax - ex)))"
+      ],
+      "gate": "zealot and prev >= 6 and shoot == 0 and foes > 0 and friends >= 1 and ex * ax + ey * ay <= 0",
+      "name": "CrossBlock",
+      "purpose": "After losing melee contact, Zealots intercept the next opponent along its approach toward teammates. Cutting across can delay their own next strike.",
+      "reward": "where(dx * ex + dy * ey > 0, max(-1, min(1, dx * ex + dy * ey + 5 * (abs(ex * ay - ey * ax) - abs(ex * ay - ey * ax - 0.2 * (dx * (ay - ey) - dy * (ax - ex)))))), -0.6)",
+      "success": "dx * ex + dy * ey > 0 and abs(ex * ay - ey * ax - 0.2 * (dx * (ay - ey) - dy * (ax - ex))) < abs(ex * ay - ey * ax)"
+    }
+  ],
+  "counterexample": "Win 1 killed before rear. Loss 3 issued five simultaneous attacks at first kill and lost someone next tick. Adjacent allies may be cooling down. Both Stalkers switching could leave a lethal opponent alive.",
+  "dependency": "OpenLane may advance melee contact. Removing it should reduce covered finishes and screened shots and postpone pivots. Check legal alternatives, feature novelty, attack allocation and paired fresh-layout wins within every stratum.",
+  "deploy": {
+    "gate": "not lead and t < 14 and shoot == 0 and not (zealot and foes > 0 and backup >= 2 and min(abs(ex), abs(ey)) >= 0.12)",
+    "name": "RearAdvance",
+    "reason": "Preserve blind and straight approaches while reducing competition with OpenLane on crowded diagonals. Fixed closing priority remains. Detours could delay contact.",
+    "scale": "where(foes == 0, 0.4, where(zealot and backup >= 1 and min(abs(ex), abs(ey)) >= 0.12, 0.5, 1))"
+  },
+  "diagnosis": "The library won 23/32 versus 18 disabled. All reached rear intact and 30 shared targets, yet 14 entered first-kill tick shorthanded. Zealot-far won 2/8 versus 8/8 near. Redundant ranged damage is plausible."
+}

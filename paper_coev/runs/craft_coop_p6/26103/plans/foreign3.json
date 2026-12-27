@@ -1,0 +1,78 @@
+{
+  "diagnosis": "Greedy mining improved from 785 to 959 and every mined iron was delivered. The largest remaining loss is simultaneous wood donation, with 161 overlaps and zero wins. Earlier warrior restraint left this failure common. Traces 894 and 772 show that warrior supply followed by forager replacement works, while 975 wastes both logs. Give the warrior priority on ties and train the forager to wait. Trace 284 also exposes blocked straight-line mining, and 333 reaches the forge too late. Preserve the 712/712 eligible forge conversions. The main risk is delayed supply if both donors hesitate.",
+  "invent": [
+    {
+      "features": [
+        "2*where(role==0,a==10,where(mw or pick,a==8,where(wood,a==0,a==10)))-1",
+        "2*where(role==1 and wood,a==0,a==8 or a==10)-1",
+        "where(role==1 and wood,1-2*(a==10),2*(a==10)-1)"
+      ],
+      "gate": "not win and ((role==0 and wood and reqM and not mw and not pick) or (role==1 and fw and ((reqM and not mw and not pick) or (reqW and not wood and (mw or pick)))))",
+      "name": "wood_priority",
+      "purpose": "Use warrior wood first when both donors are ready. Let the forager supply alone when earlier, otherwise retain wood for replacement.",
+      "reward": "where(role==0,where(a==10,n_mwQty==1,-0.2),where(mw or pick,where(n_wood,1,-0.2),where(n_mwQty>1,-1,where(wood,n_fw*n_mw,where(n_mw,1,-0.2)))))",
+      "success": "where(mw or pick,n_wood and not n_fw,n_mwQty==1)"
+    },
+    {
+      "features": [
+        "2*(a==6)-1",
+        "(wood or fw)*(2*(a==6)-1)"
+      ],
+      "gate": "role==2 and not pick and not mw and not reqM and (wood or fw or faceL or (fReady and faceF) or (slowM and bench))",
+      "name": "early_order",
+      "purpose": "Request wood before an imminent harvest or immediately available reserve, preserving movement time for a slow miner.",
+      "reward": "where(n_reqM,0.35,-0.15)",
+      "success": "n_reqM"
+    },
+    {
+      "features": [
+        "2*where(mx==0,where(where(my<0,mup,mdown) or (bx==0 and by==sign(my)),(a==1 and not mleft) or (a==2 and not mright),(a==3 and my<0) or (a==4 and my>0)),where(where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)),(a==3 and not mup) or (a==4 and not mdown),(a==1 and mx<0) or (a==2 and mx>0)))-1",
+        "2*((a>=1 and a<=4) and (bx+(a==1)!=(a==2) or by+(a==3)!=(a==4)) and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)))-1"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win and (mx==0 or my==0)",
+      "name": "ore_detour",
+      "purpose": "When aligned with iron, distinguish an open approach from a wall or bench requiring a sideways move.",
+      "reward": "-0.35*(n_dm==dm and not n_faceM)",
+      "success": "n_faceM or n_dm<dm or (n_dm>dm and n_mx!=0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "2*where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),where(ty==0 and uy==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)))-1",
+        "2*((a>=1 and a<=4) and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and (tx+(a==1)!=(a==2) or ty+(a==3)!=(a==4)) and (ux+(a==1)!=(a==2) or uy+(a==3)!=(a==4)))-1"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win and not near",
+      "name": "forge_flank",
+      "purpose": "Approach the usable side of aligned stations instead of repeatedly moving into a station occupying the apparent shortest route.",
+      "reward": "0.4*((tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy layouts with the round-two flag distribution, native sword completions will reach at least 770 within 18 ticks.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "where(a==10,n_mwQty==1,-0.2)"
+    },
+    {
+      "gate": "0",
+      "name": "keep_log",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve) and ((not wood and (fw or not fc)) or (wood and not iron and (mi or (pick and (near or dm<=2)))))",
+      "name": "request_sequence",
+      "reward": "where(wood,where(n_iron,1,-0.25*(not n_reqI)),where(n_wood,1,-0.25*(not n_reqW)))"
+    },
+    {
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win and not ((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))))",
+      "name": "clear_iron_route",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and (cut or reserve) and not win and (near or (dt==1 and (tx!=0 or ux!=0) and (ty!=0 or uy!=0)))",
+      "name": "forge_access",
+      "reward": "where(near,-0.6*(not n_near and not n_win),0.15*n_near)"
+    }
+  ]
+}

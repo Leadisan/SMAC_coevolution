@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "where(dx*ex+dy*ey > 0,sign((dx*ey-dy*ex)*(ex*ay-ey*ax)),0)",
+        "where(dx*ex+dy*ey > 0,2*(dx*ex+dy*ey)-abs(ex)-abs(ey),0)",
+        "where(a == prev,dx*ex+dy*ey,0)",
+        "where(backup >= 2,(dx*ey-dy*ex)*sign(ex*ay-ey*ax),0)"
+      ],
+      "gate": "zealot and lead == 0 and t < 18 and foes > 0 and shoot == 0 and backup > 0 and abs(ex) >= 0.12 and abs(ey) >= 0.12 and abs(ex*ay-ey*ax) > 0.01",
+      "name": "Fan",
+      "purpose": "When two approach directions close distance, clustered rear Zealots favor the less occupied side so more allies reach melee range together.",
+      "reward": "where(dx*ex+dy*ey <= 0,-0.5,where((dx*ey-dy*ex)*(ex*ay-ey*ax) > 0,0.6*(dx*ex+dy*ey),0))",
+      "success": "dx*ex+dy*ey > 0 and (dx*ey-dy*ex)*(ex*ay-ey*ax) > 0"
+    },
+    {
+      "features": [
+        "atk*ranged",
+        "ranged*min(1,2*allygap)",
+        "melee*(td < 0.32)",
+        "repeat*ranged"
+      ],
+      "gate": "stalker and t < 24 and shoot >= 2 and weak >= 1 and friends > 0",
+      "name": "Pierce",
+      "purpose": "When several durable targets become available, Stalkers exploit their armored damage bonus against enemy Stalkers to remove ranged fire earlier.",
+      "reward": "where(atk,where(prev < 6,0.4*ranged-0.1*melee,0),-0.4)",
+      "success": "atk and ranged and prev < 6"
+    },
+    {
+      "features": [
+        "where(dx*ex+dy*ey > 0,5*(close-0.42),0)",
+        "(dx*ex+dy*ey)*min(1,0.5*(foes-shoot))",
+        "repeat*(1-ts)",
+        "where(backup >= 2,dx*ex+dy*ey,0)"
+      ],
+      "gate": "stalker and t < 24 and shield >= 0.5 and backup > 0 and prev >= 6 and shoot > 0 and foes > shoot and close > 0.42",
+      "name": "Stride",
+      "purpose": "After an edge-of-range attack order, shielded Stalkers with nearby allies step inward to bring additional visible enemies into range.",
+      "reward": "where(dx*ex+dy*ey > 0,0.6*(dx*ex+dy*ey),where(atk,0,-0.35))",
+      "success": "dx*ex+dy*ey > 0 and (dx*ex+dy*ey) >= 0.8*max(abs(ex),abs(ey))"
+    }
+  ],
+  "counterexample": "Layout 20 lost despite earlier rear contact than its disabled win. Spreading can delay melee contact, armor preference can split damage, and stepping inward can interrupt attacks because cooldown is hidden.",
+  "dependency": "Reinforce enables arrival. Five could attack at rear in win 5 versus three in loss 20. Hold existing skills fixed and compare simultaneous attack access, first-kill timing and paired fresh-layout wins across all four strata.",
+  "diagnosis": "All 32 reached rear contact intact, 31 shared a target within six ticks, yet none killed beforehand. Far won 4/16 versus near 12/16. Restricted attack access and inefficient opening damage are plausible bottlenecks."
+}

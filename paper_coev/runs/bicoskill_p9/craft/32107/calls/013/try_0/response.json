@@ -1,0 +1,47 @@
+{
+  "diagnosis": "Iron reached 926 teams, yet only 661 forged. All 142 double donations failed, while 529 wins used warrior donation and forager replacement. The relay probe saved 80 and lost 8. Repeated blocked moves stranded the miner in 442 and warrior in 978.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "a==7",
+        "(a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "retain_wood",
+      "purpose": "Keep crafting wood when both suppliers can serve the miner.",
+      "reward": "0.55*(n_mwQty==1 and n_wood)-0.08*(n_mwQty==0)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)",
+        "where(role==0,wleft+wright,mleft+mright)*(a==3 or a==4)+where(role==0,wup+wdown,mup+mdown)*(a==1 or a==2)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(role==0)*((a==2)-(a==1))*sign(tx+ux)+(role==0)*((a==4)-(a==3))*sign(ty+uy)"
+      ],
+      "gate": "(role==0 and where(wood or cut or reserve,not near,dl>1)) or (role==2 and pick and not mi and mMove and dm>1)",
+      "name": "wall_detour",
+      "purpose": "Learn sideways escapes and avoid immediately reversing them during tree, forge and ore travel.",
+      "reward": "-0.85*(a>=1 and a<=4)*where(role==0,tx==n_tx and ty==n_ty,mx==n_mx and my==n_my)",
+      "success": "where(role==0,(wleft or wright or wup or wdown) and (tx!=n_tx or ty!=n_ty),(mleft or mright or mup or mdown) and (mx!=n_mx or my!=n_my))"
+    }
+  ],
+  "prediction": "Expect double donations below 7% and higher sword conversion after iron delivery. Warriors yielding to ready foragers may occasionally delay upgrades by one tick. More sideways moves should reduce repeated wall attempts, especially on longer routes.",
+  "priority": [
+    {
+      "score": "0.85-1.7*(a==10)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "1.7*(a==10)-0.85",
+      "when": "role==1 and fw and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "0.85*(a==7)",
+      "when": "role==0 and wood and not iron and not reqI and (mi or (pick and faceM))"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

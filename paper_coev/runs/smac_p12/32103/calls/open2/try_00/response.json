@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Baseline wins 11/32: far spawns lose forward units before Wave 2 (3/16 reach 4+), while near/Zealot squads suffer 5/16 Wave-2 losses from clumped Colossus splash and wounded units face-tanking without peeling back.",
+  "invent": [
+    {
+      "features": [
+        "-approach",
+        "where(clump == 0, max(-1, min(1, dx * ax * 3 + dy * ay * 3)), 0)",
+        "where(dx != 0 or dy != 0, 1 - abs(approach), 0)",
+        "atk"
+      ],
+      "gate": "not (lead == 1 and ecol == 0 and t < 14 and (friends < 3 or ax < -0.28)) and foes > 0 and friends > 0 and not (shoot > 0 and weak < 0.20) and ((zealot and hp + shield < 0.48 and dist < 0.48) or (stalker and hp + shield < 0.85 and dist < 0.58) or (colossus and hp + shield < 0.90 and dist < 0.82)) and (hp + shield <= whp + 0.08 or hp + shield < 0.40) and (ex * ax + ey * ay < 0.06 or dist < 0.32)",
+      "name": "wounded_peel_kite",
+      "purpose": "Peel exposed low-health units behind healthier allies to drop aggro and preserve Wave-2 firepower.",
+      "reward": "where(not (lead == 1 and ecol == 0 and t < 14 and (friends < 3 or ax < -0.28)) and foes > 0 and friends > 0 and not (shoot > 0 and weak < 0.20) and ((zealot and hp + shield < 0.48 and dist < 0.48) or (stalker and hp + shield < 0.85 and dist < 0.58) or (colossus and hp + shield < 0.90 and dist < 0.82)) and (hp + shield <= whp + 0.08 or hp + shield < 0.40) and (ex * ax + ey * ay < 0.06 or dist < 0.32), where(approach < -0.3, 0.55 + where(clump == 0 and dx * ax + dy * ay > 0.03, 0.25, 0), where(approach > 0.3, -0.8, where(atk, -0.45, where((dx != 0 or dy != 0) and 1 - abs(approach) > 0.5, 0.15, -0.3)))), 0)"
+    },
+    {
+      "features": [
+        "where(clump > 0, max(-1, min(1, -(dx * ax * 4 + dy * ay * 4))), 0)",
+        "where(clump > 0 and (dx != 0 or dy != 0), 1 - abs(approach), 0)",
+        "tcol",
+        "where(tcol, min(1, focus * 0.25), where(atk and th + ts <= weak + 0.08 and weak < 0.25, 0.7, 0))"
+      ],
+      "gate": "ecol > 0 and (clump > 0 or shoot > 0)",
+      "name": "colossus_spread_focus",
+      "purpose": "Spread clumped allies against Wave-2 Colossus splash and concentrate team fire on enemy Colossi.",
+      "reward": "where(ecol > 0 and (clump > 0 or shoot > 0), where(clump > 0, where(clump == 1 and shoot > 0 and weak < 0.18 and atk and th + ts <= weak + 0.08, 0.5, where((dx != 0 or dy != 0) and dx * ax + dy * ay < -0.02, 0.55 + 0.25 * (1 - abs(approach)), where((dx != 0 or dy != 0) and 1 - abs(approach) > 0.5 and dx * ax + dy * ay <= 0.02, 0.35, where((dx != 0 or dy != 0) and dx * ax + dy * ay > 0.02, -0.8, where(atk, where(clump >= 2, -0.55, where(tcol, -0.15, -0.35)), -0.45))))), where(atk, where(tcol, 0.65 + 0.25 * min(1, focus * 0.25), where(th + ts <= weak + 0.08 and weak < 0.25, 0.55, where(th + ts <= weak + 0.08, 0.15, -0.35))), where(hp + shield > 0.65, -0.25, 0))), 0)"
+    }
+  ],
+  "prediction": "With fwd_pull_link saving far opens, wounded_peel_kite should lift 4+/5-alive Wave-2 survival and HP, while colossus_spread_focus and engage_focus routing cut Wave-2 splash wipes, boosting wins especially in far and Zealot strata.",
+  "revise_gate": [
+    {
+      "gate": "not (lead == 1 and ecol == 0 and t < 14 and (friends < 3 or ax < -0.28)) and not (zealot and hp + shield < 0.48 and friends > 0 and foes > 0 and dist < 0.58 and not (shoot > 0 and weak < 0.20) and (hp + shield <= whp + 0.08 or hp + shield < 0.35)) and (shoot > 0 or foes == 0 or (zealot and dist > 0.22) or (stalker and dist > 0.60) or (colossus and dist > 0.85))",
+      "name": "engage_focus"
+    }
+  ],
+  "route": [
+    {
+      "name": "engage_focus",
+      "scale": "where(ecol > 0 and clump > 0 and not (clump == 1 and shoot > 0 and weak < 0.18), 0.35, where(foes > 0 and friends > 0 and not (shoot > 0 and weak < 0.20) and ((stalker and hp + shield < 0.85 and dist < 0.58) or (colossus and hp + shield < 0.90 and dist < 0.82)) and (hp + shield <= whp + 0.08 or hp + shield < 0.40) and (ex * ax + ey * ay < 0.06 or dist < 0.32), 0.3, 1))"
+    }
+  ]
+}

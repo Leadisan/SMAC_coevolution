@@ -1,0 +1,96 @@
+{
+  "diagnosis": "Greedy mining rose from 65 to 972 and wins from 18 to 663. Reliable upgrades and delivery now expose wood allocation and final positioning as the main losses. Both supply orders win in 782 and 589, but simultaneous gifts strand both logs in 171. All 121 overlaps lost. Of 961 deliveries, 298 failed to convert. Warrior 147 repeatedly hits a wall with both materials, and 990 never reaches the tree. All 663 teams positioned with materials forged. Preserve extraction and forging, specialize supplier arbitration, and improve obstacle avoidance and station retention.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==giveM)==(not fw))-1",
+        "fw*(1-2*(a==giveM))",
+        "fw and a==askI",
+        "fw and near and a==wait"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick and not win",
+      "name": "retain_second_log",
+      "purpose": "Have the warrior retain wood when the forager can satisfy the same miner request, while preserving immediate supply when the forager is delayed.",
+      "reward": "where(fw,where(a==giveM,-1,n_mwQty==1),0)",
+      "success": "fw and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "2*((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown))-1",
+        "2*(a>=left and a<=down and ((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up))))-1",
+        "a>=left and a<=down and prev>=left and prev<=down and (a+prev==3 or a+prev==7)",
+        "a>=left and a<=down and a==prev and ((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown))"
+      ],
+      "gate": "role==0 and not win and ((not wood and not cut and not reserve and not faceL) or ((wood or cut or reserve) and not near))",
+      "name": "warrior_clear_path",
+      "purpose": "Avoid wall and station collisions across both warrior routes and discourage immediate reversals on detours.",
+      "reward": "0-(a>=left and a<=down and n_tx==tx and n_ty==ty and not n_faceL)",
+      "success": "n_dt<dt or (not cut and n_dl<dl) or n_faceL>faceL"
+    },
+    {
+      "features": [
+        "2*((a==left and min(tx,ux)<-1 and not wleft) or (a==right and max(tx,ux)>1 and not wright) or (a==up and min(ty,uy)<-1 and not wup) or (a==down and max(ty,uy)>1 and not wdown))-1",
+        "((a==left and not wleft) or (a==right and not wright)) and ((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown))",
+        "((a==up and not wup) or (a==down and not wdown)) and ((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright))",
+        "a>=left and a<=down and not cut and lx==(a==right)-(a==left) and ly==(a==down)-(a==up)"
+      ],
+      "gate": "role==0 and not near and not win and (wood or cut or reserve)",
+      "name": "open_forge_approach",
+      "purpose": "Choose an unobstructed axis toward both stations and use lateral moves when a direct approach is blocked.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "2*(a>=left and a<=down)-1",
+        "a==wait and wood and reqI",
+        "a==wait and reqW and not fw and not mi",
+        "a==askI and not reqI and (wood or mi)",
+        "a==askW and not wood and not reqW and fw"
+      ],
+      "gate": "role==0 and near and not win and (wood or cut or reserve) and (not wood or not iron)",
+      "name": "hold_forge",
+      "purpose": "Stay ready for remote deliveries after reaching both stations, leaving request and transfer actions available.",
+      "reward": "0-(not n_near)",
+      "success": "n_near and n_wood and n_iron"
+    },
+    {
+      "features": [
+        "2*(a==askI)-1",
+        "a==askI and mi",
+        "a==askI and near"
+      ],
+      "gate": "role==0 and not win and not iron and not reqI and (mw or pick) and reqW and fw and not wood and (mi or t>=7 or (pick and dm<=4 and not slowM))",
+      "name": "pipeline_iron_order",
+      "purpose": "Use the forager's pending wood transfer tick to request iron, especially when mining is advanced or time is short.",
+      "reward": "where(n_wood and n_reqI,1,0)",
+      "success": "n_wood and n_reqI"
+    },
+    {
+      "features": [
+        "((a==left and not mleft) or (a==right and not mright)) and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))",
+        "((a==up and not mup) or (a==down and not mdown)) and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))",
+        "a>=left and a<=down and prev>=left and prev<=down and (a+prev==3 or a+prev==7)",
+        "dm>2 and ((abs(mx)==1 and (a==right)-(a==left)==mx) or (abs(my)==1 and (a==down)-(a==up)==my))"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win",
+      "name": "miner_detour",
+      "purpose": "Use available movement ticks to bypass blocked approaches and reduce reversals after upgrading, including under movement cooldowns.",
+      "reward": "0",
+      "success": "n_faceM>faceM or n_dm<dm"
+    }
+  ],
+  "prediction": "After four more batches, greedy sword completions will reach at least 780 of 1024 fresh layouts, up from 663.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==1 and fw) or (role==0 and wood and not fw))",
+      "name": "supply_pick",
+      "reward": "2*(a==giveM and n_mw)-1"
+    },
+    {
+      "gate": "role==0 and not win and (wood or cut or reserve)",
+      "name": "finish_sword",
+      "reward": "where(n_win,1,where(near,0-(wood and iron),where(a>=left and a<=down,where(n_tx==tx and n_ty==ty,-1,sign(dt-n_dt)),0)))"
+    }
+  ]
+}

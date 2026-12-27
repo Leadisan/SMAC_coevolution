@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Round 1 greedy reached 1024 upgrades, 862 mines, 855 deliveries and 575 swords. Traces 551 and 690 show that replacement wood and forge travel can overlap mining. Yet 142 simultaneous donations produced no wins, 32 and 318 repeatedly hit walls, and 149 repeatedly hit a station. Round 2 targeted donor conflicts and detours, but its results are unavailable. Preserve those skills and improve pre-upgrade positioning, detour rewards, final forge approach and request timing. The old harvest reward also pays repeatedly for remaining faced.",
+  "invent": [
+    {
+      "features": [
+        "(a>=left and a<=down and abs(bx+(a==left)-(a==right))<=1 and abs(by+(a==up)-(a==down))<=1)*(((a==right)*(1-mright)-(a==left)*(1-mleft))*sign(mx)+((a==down)*(1-mdown)-(a==up)*(1-mup))*sign(my))",
+        "(a==wait)*faceM",
+        "(a>=left and a<=down and mx==(a==right)-(a==left) and my==(a==down)-(a==up))"
+      ],
+      "gate": "role==2 and not win and not pick and bench and reqM and not mw",
+      "name": "ore_staging",
+      "purpose": "Use supply delays to approach and face iron without losing bench access, saving later cooldown ticks.",
+      "reward": "where(n_bench,n_faceM-faceM,-1)",
+      "success": "n_bench and n_faceM and not faceM"
+    },
+    {
+      "features": [
+        "where(role==0,((a==right)*(1-wright)-(a==left)*(1-wleft))*sign(lx)+((a==down)*(1-wdown)-(a==up)*(1-wup))*sign(ly),((a==right)*(1-mright)-(a==left)*(1-mleft))*sign(mx)+((a==down)*(1-mdown)-(a==up)*(1-mup))*sign(my))",
+        "where(role==0,((a==left)*(1-wleft)+(a==right)*(1-wright))*(lx==0 and (ly*wdown>0 or ly*wup<0))+((a==up)*(1-wup)+(a==down)*(1-wdown))*(ly==0 and (lx*wright>0 or lx*wleft<0)),((a==left)*(1-mleft)+(a==right)*(1-mright))*(mx==0 and (my*mdown>0 or my*mup<0))+((a==up)*(1-mup)+(a==down)*(1-mdown))*(my==0 and (mx*mright>0 or mx*mleft<0)))"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and not faceL) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "wall_bypass",
+      "purpose": "Make a necessary sideways step worthwhile when a straight approach is blocked and discourage reversing into the same obstruction.",
+      "reward": "2*where(role==0,((lx==0 and (ly*wdown>0 or ly*wup<0)) or (ly==0 and (lx*wright>0 or lx*wleft<0)))-((n_lx==0 and (n_ly*n_wdown>0 or n_ly*n_wup<0)) or (n_ly==0 and (n_lx*n_wright>0 or n_lx*n_wleft<0))),((mx==0 and (my*mdown>0 or my*mup<0)) or (my==0 and (mx*mright>0 or mx*mleft<0)))-((n_mx==0 and (n_my*n_mdown>0 or n_my*n_mup<0)) or (n_my==0 and (n_mx*n_mright>0 or n_mx*n_mleft<0))))",
+      "success": "where(role==0,n_faceL and not faceL,n_faceM and not faceM)"
+    },
+    {
+      "features": [
+        "(a>=left and a<=down)*((max(abs(tx+(a==left)-(a==right)),abs(ux+(a==left)-(a==right)))<=1 and max(abs(ty+(a==up)-(a==down)),abs(uy+(a==up)-(a==down)))<=1)-near)",
+        "(not near)*(((a==right)*(1-wright)-(a==left)*(1-wleft))*sign(tx+ux)*(ty==uy and abs(ty)==1)+((a==down)*(1-wdown)-(a==up)*(1-wup))*sign(ty+uy)*(tx==ux and abs(tx)==1))",
+        "(a==forge)*near*wood*iron"
+      ],
+      "gate": "role==0 and not win and (cut or reserve)",
+      "name": "forge_entry",
+      "purpose": "Recognize moves that reach both station neighborhoods and follow an open lane beside the station pair.",
+      "reward": "where(n_win,1,n_near-near)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==askW)*(not wood and (fw or (fReady and not fc and df<=2)) and (not reqI or mi))",
+        "(a==askI)*(not iron and (wood or (fc and not fw) or (reqW and fw)) and (mi or (pick and (dm<=3 or t>=7))))",
+        "(a==askI)*reqW*fw+(a==askW)*reqI*mi*(not wood)*(not fc or fw)",
+        "(a==askI)*reqW*(not fw)*(not fc)*(not wood)+(a==askW)*reqI*(not mi)"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (not wood or not iron)",
+      "name": "parallel_orders",
+      "purpose": "Request replacement wood when the forager is ready, then use the transfer tick to request iron. Preserve an incoming iron delivery when wood is delayed.",
+      "reward": "(a==askI and reqW and fw and n_wood and not wood)+(a==askW and reqI and mi and n_iron and not iron and not wood and (fw or not fc))",
+      "success": "(not wood and n_wood and n_reqI) or (not iron and n_iron and (n_wood or n_reqW))"
+    }
+  ],
+  "prediction": "Round 3 greedy will complete at least 680 swords in 1024 matched plays. Earlier miner positioning and overlapping requests should increase timely material arrivals. The main risk is that detours consume scarce movement opportunities after a slow miner upgrades.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not reserve and not cut) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM)))",
+      "name": "harvest_approach",
+      "reward": "where(a==do,1,where(role==0,dl-n_dl+n_faceL-faceL,where(role==1,df-n_df+n_faceF-faceF,dm-n_dm+n_faceM-faceM)))"
+    }
+  ]
+}

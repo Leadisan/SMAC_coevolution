@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Greedy mining rose from 819 to 993 and iron deliveries from 798 to 983. Wood allocation is now the largest identifiable loss. All 148 overlapping donations failed, including 170 and 421. Wins 542 and 658 demonstrate the warrior-first relay, while 185 stranded both materials and 565 repeated blocked moves. All 721 timely forge arrivals succeeded. Preserve extraction and forging, separate supplier ties from uncontested donations, and improve obstacle recovery. Yielding risks delaying the pick, so require visible forager stock.",
+  "invent": [
+    {
+      "features": [
+        "where(a==giveM,-1,1)",
+        "(near and a==wait) or (not near and a>=left and a<=down)",
+        "a==askI and (dm<=2 or t>=7)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "keep_forge_log",
+      "purpose": "Let the stocked forager fund the pick on ties while the warrior retains wood and starts forge preparation.",
+      "reward": "where(a==giveM,-1,where(n_mwQty==1 and n_wood,1,0))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "((a==left and not wleft) or (a==right and not wright) or (a==up and not wup) or (a==down and not wdown)) and max(abs(tx+(a==left)-(a==right)),abs(ty+(a==up)-(a==down)))==1 and max(abs(ux+(a==left)-(a==right)),abs(uy+(a==up)-(a==down)))==1 and (cut or lx!=(a==right)-(a==left) or ly!=(a==down)-(a==up))",
+        "(tx==ux)*(abs(abs(tx)-1)-abs(abs(tx+(a==left)-(a==right))-1))+(ty==uy)*(abs(abs(ty)-1)-abs(abs(ty+(a==up)-(a==down))-1))",
+        "((a==left and not wleft) or (a==right and not wright)) and ty==uy and abs(ty)==1 and ((a==right)-(a==left))*sign(tx+ux)>0",
+        "((a==up and not wup) or (a==down and not wdown)) and tx==ux and abs(tx)==1 and ((a==down)-(a==up))*sign(ty+uy)>0"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Recognize an immediately usable forge tile and approach along a free side of the station pair.",
+      "reward": "0",
+      "success": "n_near and not near and t<17"
+    },
+    {
+      "features": [
+        "where(a==prev,-1,1)",
+        "((prev<=right and (a==up or a==down)) or (prev>=up and (a==left or a==right))) and not where(role==0,(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown),where(role==1,(a==left and fleft) or (a==right and fright) or (a==up and fup) or (a==down and fdown),(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)))",
+        "a==wait"
+      ],
+      "gate": "prev>=left and prev<=down and ((role==0 and not win and (not near or (not cut and not reserve)) and ((prev==left and wleft) or (prev==right and wright) or (prev==up and wup) or (prev==down and wdown))) or (role==1 and fReady and not fc and not faceF and ((prev==left and fleft) or (prev==right and fright) or (prev==up and fup) or (prev==down and fdown))) or (role==2 and pick and mMove and not faceM and not mi and not iron and ((prev==left and mleft) or (prev==right and mright) or (prev==up and mup) or (prev==down and mdown))))",
+      "name": "turn_at_wall",
+      "purpose": "Break repeated wall collisions during harvesting, forge travel and mining, preserving scarce movement ticks for slow miners.",
+      "reward": "where(a==prev,-1,0)",
+      "success": "a>=left and a<=down and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+    },
+    {
+      "features": [
+        "(a==askW)*where(fReady and (fw or df<=5),1,-1)",
+        "a==askW and (fw or faceF)",
+        "a==askW and reqI and mi",
+        "a==askI and mi and not fw and not faceF and not reqI"
+      ],
+      "gate": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not reqW and not win",
+      "name": "replenish_wood",
+      "purpose": "Order replacement wood after spending a log or reserve, timing the request around forager readiness and incoming iron.",
+      "reward": "where(a==askW and n_reqW and n_iron>iron,1,where((fw or faceF) and not n_reqW,-1,0))",
+      "success": "a==askW and n_reqW and (n_fw or n_iron>iron)"
+    }
+  ],
+  "prediction": "After round 3, greedy play will produce at least 800 swords and fewer than 60 overlapping donations in 1024 fresh layouts.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(a==giveM and n_mw,1,-1)"
+    }
+  ]
+}

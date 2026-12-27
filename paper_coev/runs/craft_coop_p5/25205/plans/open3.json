@@ -1,0 +1,43 @@
+{
+  "diagnosis": "Prospectively, faster extraction should shift the bottleneck toward supply choices and request timing. All 116 greedy duplicate shipments lost. Trace 658 shows successful warrior supply and replacement, while 800 shows direct forager supply. Miner staging changes how long the warrior can afford to wait for the forager. Earlier mining also creates opportunities to request iron during an incoming wood transfer. Trace 507 exposes residual blocked tree approaches.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "(a==10)*where(2*(t+max(df,2-faceF)+dm)+slowM*(dm-1)<=24,-1,1)",
+        "a==10 and reserve",
+        "a==10 and not near"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick and fReady and not fc and df<=3",
+      "name": "D_dispatch",
+      "purpose": "Let the warrior preserve wood when nearby forager supply leaves sufficient mining time. Dispatch immediately when distance, cooldown or elapsed time threatens completion. The cutoff reserves roughly two ticks for detours.",
+      "reward": "where(2*(t+max(df,2-faceF)+dm)+slowM*(dm-1)<=24,0-(a==10),where(a==10 and n_mw,1,-1))",
+      "success": "a==10 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown)",
+        "role==0 and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "(role==1 and fReady and not fc and not faceF) or (role==0 and not cut and not faceL and (not reserve or (fc and not fw and not wood)))",
+      "name": "D_tree_clearance",
+      "purpose": "Help both harvesters escape wall and station collisions while preserving productive turns toward trees.",
+      "reward": "where(a>=1 and a<=4 and where(role==0,tx==n_tx and ty==n_ty and not n_faceL,fy==n_fy and fx==n_fx and not n_faceF),-1,0)",
+      "success": "where(role==0,n_faceL,n_faceF)"
+    }
+  ],
+  "prediction": "Across paired fresh layouts balanced over the eight capability combinations, round 3 will improve greedy sword completion by at least two percentage points over round 2.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==1 and fw) or (role==0 and wood and (fw or fc or not fReady or df>3)))",
+      "name": "B_preserve_fuel",
+      "reward": "where(n_mwQty>1,-1,where(role==0 and fw,0-(a==10),where(a==10 and n_mw,1,-1)))"
+    },
+    {
+      "gate": "role==0 and not win and not iron and (((mw or pick) and (wood or (not cut and not reserve) or (reqW and fw))) or (reqM and fw and wood)) and (t>=6 or mi or (pick and dm<=2) or (bench and dm==1))",
+      "name": "B_anticipate_iron",
+      "reward": "where(n_iron,1,where(reqW and fw and not wood and not n_wood and n_reqI,-1,where(n_reqI,0,-1)))"
+    }
+  ]
+}

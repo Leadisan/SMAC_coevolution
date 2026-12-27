@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Round 1 is unmeasured. Greedy won 279/1024, while exploration won 5/1024. In 296 all three repeatedly hit walls. In 470 the forager needed a sideways step that initially increases harvest distance. Conversely, 169 and 1009 successfully requested stone during wood delivery. Keep that timing for immediate execution. Train obstacle recovery by linking sideways escapes to ordinary successful approaches.",
+  "invent": [
+    {
+      "features": [
+        "role==0 and where(where(ty<0,wup,wdown), (a==left and not wleft) or (a==right and not wright),a==where(ty<0,up,down))",
+        "role==1 and where(where(fy<0,fup,fdown),(a==left and not fleft) or (a==right and not fright),a==where(fy<0,up,down))",
+        "role==2 and where(where(my<0,mup,mdown),(a==left and not mleft) or (a==right and not mright),a==where(my<0,up,down))",
+        "(a==left and prev==right) or (a==right and prev==left)"
+      ],
+      "gate": "not win and ((role==0 and abs(tx)<=1 and abs(ty)>1) or (role==1 and not wood and not fw and not faceF and fx==0) or (role==2 and not stone and not ms and not faceM and mx==0))",
+      "name": "vertical_route",
+      "purpose": "Learn one preference from clear vertical approaches and horizontal escapes when the vertical route is blocked.",
+      "reward": "0",
+      "success": "(a==left or a==right) and ((role==0 and where(ty<0,wup,wdown) and n_tx!=tx) or (role==1 and where(fy<0,fup,fdown) and n_fx!=fx) or (role==2 and where(my<0,mup,mdown) and n_mx!=mx))"
+    },
+    {
+      "features": [
+        "role==0 and where(where(tx<0,wleft,wright),(a==up and not wup) or (a==down and not wdown),a==where(tx<0,left,right))",
+        "role==1 and where(where(fx<0,fleft,fright),(a==up and not fup) or (a==down and not fdown),a==where(fx<0,left,right))",
+        "role==2 and where(where(mx<0,mleft,mright),(a==up and not mup) or (a==down and not mdown),a==where(mx<0,left,right))",
+        "(a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "not win and ((role==0 and abs(ty)<=1 and abs(tx)>1) or (role==1 and not wood and not fw and not faceF and fy==0) or (role==2 and not stone and not ms and not faceM and my==0))",
+      "name": "horizontal_route",
+      "purpose": "Transfer learning from clear horizontal approaches to vertical escapes around walls.",
+      "reward": "0",
+      "success": "(a==up or a==down) and ((role==0 and where(tx<0,wleft,wright) and n_ty!=ty) or (role==1 and where(fx<0,fleft,fright) and n_fy!=fy) or (role==2 and where(mx<0,mleft,mright) and n_my!=my))"
+    },
+    {
+      "features": [
+        "(a==askW and ((reqS and ms) or (not reqS and (fw or (faceF and not ms))))) or (a==askS and ((reqW and fw) or (not reqW and (ms or (faceM and not fw)))))",
+        "not reqW and not reqS and ((a==askW and df<dm) or (a==askS and dm<=df))",
+        "(a==askW and reqS and not ms and not fw and not faceF) or (a==askS and reqW and not fw and not ms and not faceM)",
+        "t>=5 and ((a==askW and reqS and ms) or (a==askS and reqW and fw))"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and t<=7",
+      "name": "delivery_window",
+      "purpose": "Learn a consistent request order from supplier readiness, including prebooking during harvest and switching during delivery.",
+      "reward": "0",
+      "success": "(a==askW and n_stone and n_reqW) or (a==askS and n_wood and n_reqS)"
+    }
+  ],
+  "prediction": "After round 2, greedy play will produce fewer than 300 failures missing both materials per 1024 fresh layouts, down from 358.",
+  "revise": [
+    {
+      "gate": "role==1 and not win and not wood and (not fw or reqW)",
+      "name": "forager_route",
+      "reward": "where(fw,where(a==give and n_wood,0.6,-0.4),where(n_fw,0.6,0.25*(df-n_df+n_faceF-faceF)-0.6*(df==n_df and n_faceF<=faceF)+0.25*(n_df>df and ((fx==0 and where(fy<0,fup,fdown) and n_fx!=fx) or (fy==0 and where(fx<0,fleft,fright) and n_fy!=fy)))-0.4*(n_df<df and ((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)))))"
+    },
+    {
+      "gate": "role==2 and not win and not stone and (not ms or reqS)",
+      "name": "miner_route",
+      "reward": "where(ms,where(a==give and n_stone,0.6,-0.4),where(n_ms,0.6,0.25*(dm-n_dm+n_faceM-faceM)-0.6*(dm==n_dm and n_faceM<=faceM)+0.25*(n_dm>dm and ((mx==0 and where(my<0,mup,mdown) and n_mx!=mx) or (my==0 and where(mx<0,mleft,mright) and n_my!=my)))-0.4*(n_dm<dm and ((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)))))"
+    }
+  ]
+}

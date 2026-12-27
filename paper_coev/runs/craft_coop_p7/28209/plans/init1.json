@@ -1,0 +1,85 @@
+{
+  "diagnosis": "Greedy wins 420/1024. Iron arrives in 881, yet only 564 ever reach both stations. All 420 timely assemblies forge. Traces 607 and 735 strand materials through oscillation or repeated movement, while 901 and 259 coordinate delivery with arrival. Both suppliers send in 130 episodes, losing every one, also 122/122 losses under exploration. Reliable upgrades (1014) open opportunities to position the miner during the wood wait and start the warrior's return before mining finishes. Reserve and delays change which supplier should commit first.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)",
+        "(tx==0 and ux==0 and abs(ty-uy)==1 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and abs(tx-ux)==1 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "near and a>=1 and a<=4",
+        "near and a==0 and (reqI or iron) and (reqW or wood) and not (iron and wood)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_return",
+      "purpose": "Warrior approaches the common station neighborhood as soon as local harvesting is dispensable, sidesteps aligned stations and holds position for delivery.",
+      "reward": "where(near or n_near,n_near-near,sign(dt-n_dt))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "a>=1 and a<=4 and ((role==0 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))) or (role==2 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+        "a==prev and a>=1 and a<=4 and where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))"
+      ],
+      "gate": "not win and ((role==0 and (not near or not (cut or reserve))) or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron))",
+      "name": "blocked_moves",
+      "purpose": "All mobile roles learn to avoid walls and occupied stations while preserving turns into harvest targets.",
+      "reward": "-1*(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and (cut or not n_faceL),where(role==1,n_df==df and not n_faceF,n_dm==dm and not n_faceM)))",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_df!=df,n_dm!=dm))"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 and fw,-1,1)",
+        "a==10 and wood and fw",
+        "a==10 and role==0 and (reserve or (slowF and not fReady))"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "purpose": "Send the first available wood promptly. When both hold wood, favor the forager supplying the miner so the warrior keeps forge stock.",
+      "reward": "where(n_mwQty>1,-1,where(n_mw,1,-1))",
+      "success": "n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a==6)*where(not wood and (cut or reserve) and (mw or pick) and (not reqI or mi or fw or iron),1,-1)",
+        "(a==7)*where(not iron and (mi or (pick and (dm<=3 or t>=8))) and (wood or (reqW and fw) or (not cut and not reserve)),1,-1)",
+        "a==7 and reqW and fw and not wood",
+        "a==6 and reqI and mi and not wood and (cut or reserve)",
+        "a==7 and mi and not reqI",
+        "a==6 and fw and not wood and (mw or pick)"
+      ],
+      "gate": "role==0 and not win and (not wood or not iron)",
+      "name": "request_handover",
+      "purpose": "Warrior obtains replacement wood after supplying the miner, then requests iron early enough for immediate delivery. Learn simultaneous receipt and request replacement.",
+      "reward": "-1*(mi and not n_iron and not n_reqI)",
+      "success": "(not iron and n_iron) or (not wood and n_wood and a!=5)"
+    },
+    {
+      "features": [
+        "((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1",
+        "max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "a==0 and (faceM or dm==1)"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Miner uses spare request ticks to approach the deposit without losing upgrade access, particularly before slowM movement restrictions begin.",
+      "reward": "where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1)",
+      "success": "n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+    },
+    {
+      "features": [
+        "(a==1)*(where(role==0,lx,where(role==1,fx,mx))<0)+(a==2)*(where(role==0,lx,where(role==1,fx,mx))>0)+(a==3)*(where(role==0,ly,where(role==1,fy,my))<0)+(a==4)*(where(role==0,ly,where(role==1,fy,my))>0)",
+        "a==5 and where(role==0,faceL,where(role==1,faceF,faceM))",
+        "a>=1 and a<=4 and where(role==0,faceL,where(role==1,faceF,faceM))"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and mMove)",
+      "name": "harvest_approach",
+      "purpose": "Give each active harvester an explicit directional preference toward its own resource, including the final facing turn. Preserve the reserve shortcut.",
+      "reward": "0",
+      "success": "where(role==0,n_cut,where(role==1,n_fc,n_mi))"
+    }
+  ],
+  "prediction": "After three batches, greedy completion on comparable fresh layouts will exceed 500/1024 through fewer double sends and earlier forge arrival. Premature iron requests displacing outstanding wood requests could instead regress completion, especially with slowF.",
+  "priority": [],
+  "route": []
+}

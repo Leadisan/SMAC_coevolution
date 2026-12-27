@@ -1,0 +1,97 @@
+{
+  "second": {
+    "diagnosis": "Warm-start greedy plays reach 1005 upgrades and 935 mines, but 204 stop at mining and 458 at delivery. Trace 581 loses bench access, 302 double-sends wood, and 449 stalls beside the forge. Wins 123 and 129 support both supply routes. Round-one wood protection and prebooking should increase the value of faster mining and reliable forge access. No subsequent outcomes are available.",
+    "invent": [
+      {
+        "features": [
+          "a==6",
+          "a==11",
+          "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1",
+          "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+          "bench*reqM*(a==0)",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+        ],
+        "gate": "role==2 and not pick and not win",
+        "name": "M_stage_pick",
+        "purpose": "Request promptly, approach the deposit while retaining bench access, and upgrade immediately on receipt. Reserve makes early readiness especially valuable.",
+        "reward": "where(n_pick,1,where((mw and bench) or (not n_mw and not n_reqM) or n_db>db,-1,where(mw,db-n_db,dm-n_dm)))",
+        "success": "n_pick and not pick"
+      },
+      {
+        "features": [
+          "where(mi,2*(a==8)-1,where(faceM,2*(a==5)-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)))",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "((a==2)-(a==1)==bx) and ((a==4)-(a==3)==by)",
+          "dm==1 and not faceM and ((a==2)-(a==1)==mx) and ((a==4)-(a==3)==my)",
+          "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+        ],
+        "gate": "role==2 and pick and not iron and not win and (not mi or reqI)",
+        "name": "M_extract",
+        "purpose": "Spend available moves approaching iron, turn into the deposit, mine even on movement cooldown, and fulfill a live iron request immediately.",
+        "reward": "where(mi,2*n_iron-1,where(n_mi,1,where(mMove or faceM,dm-n_dm+n_faceM-faceM-(dm==n_dm and n_faceM==faceM),0)))",
+        "success": "n_mi and not mi"
+      },
+      {
+        "features": [
+          "(ty==uy)*((ty==0)-(ty==(a==4)-(a==3)))+(tx==ux)*((tx==0)-(tx==(a==2)-(a==1)))",
+          "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)"
+        ],
+        "gate": "role==0 and (cut or reserve) and not near and not win and (ty==uy or tx==ux)",
+        "name": "W_pass_stations",
+        "purpose": "Approach aligned stations from the side. Moving along their shared axis can trap the warrior behind the nearer station despite apparent distance progress.",
+        "reward": "((ty==0 and uy==0) or (tx==0 and ux==0))-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0))",
+        "success": "n_near and not near"
+      }
+    ],
+    "prediction": "Round two will increase the fraction mining by t=12 over round one on paired fresh greedy layouts, including slowM=1.",
+    "revise": [
+      {
+        "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and fReady))",
+        "name": "B_keep_forge_stock",
+        "reward": "where(n_mwQty>1,-1,where(role==0 and (fw or (not fc and faceF and fReady and (dt>=4 or not bench))),0-(a==10),where(a==10 and n_mw,1,-1)))"
+      }
+    ]
+  },
+  "third": {
+    "diagnosis": "Faster extraction should expose cases where iron is ready before replacement wood, especially with slowF or an early reserve transfer. The existing replacement skill favors wood first. Trace 750 illustrates the cost of unfinished replenishment, while 745 illustrates repeated blocked movement. Preserve the successful harvesting and forge policies and train request sequencing and obstacle recovery.",
+    "invent": [
+      {
+        "features": [
+          "(fw and reqW)*(a==7)",
+          "mi*reqI*(a==6)",
+          "mi*(not fw and not reqI)*(a==7)",
+          "fw*(not reqW and not reqI)*(a==6)"
+        ],
+        "gate": "role==0 and not iron and not wood and (cut or reserve) and (fw or not fc) and (mi or (fw and reqW and pick and (dm<=2 or t>=6)))",
+        "name": "W_chain_orders",
+        "purpose": "Take available iron first when the forager is still gathering. Request the other material on the current delivery tick in either order, exploiting transfer-before-request timing.",
+        "reward": "where(n_wood,n_reqI,where(n_iron,n_reqW,0-where(mi and (reqI or not fw),not n_reqI,not n_reqW)))",
+        "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+      },
+      {
+        "features": [
+          "a==prev",
+          "a>=1 and a<=4 and ((a<=2)!=(prev<=2))"
+        ],
+        "gate": "not win and prev>=1 and prev<=4 and ((role==0 and ((not cut and not reserve) or not near) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown))) or (role==1 and fReady and not fc and ((prev==1 and fleft) or (prev==2 and fright) or (prev==3 and fup) or (prev==4 and fdown))) or (role==2 and mMove and not mi and not iron and (pick or not bench) and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown))))",
+        "name": "Clear_wall",
+        "purpose": "Break repeated movement into a wall during active travel. Learn when a perpendicular detour is worth taking across fresh layouts.",
+        "reward": "0-(a==prev)",
+        "success": "where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+      }
+    ],
+    "prediction": "Round three will improve 18-tick greedy sword completion over round two on paired fresh slowF=1 layouts, with fewer episodes ending with delivered iron and missing wood.",
+    "revise": [
+      {
+        "gate": "(mw or pick) and (cut or reserve) and not wood and (fw or not fc) and ((role==0 and not (mi and (reqI or not fw))) or (role==1 and fw and reqW and fReady))",
+        "name": "B_replace_wood",
+        "reward": "where(n_wood,1,0-(not n_reqW))"
+      },
+      {
+        "gate": "role==0 and not iron and (mi or (pick and (dm<=2 or t>=6))) and (wood or (fw and reqW) or (fc and not fw and not cut))",
+        "name": "B_prebook_iron",
+        "reward": "where(n_iron,1,0-((not n_reqI) or (fw and reqW and not n_wood)))"
+      }
+    ]
+  }
+}

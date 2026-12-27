@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Wins rose from 300 to 752. Iron arrived in 1008 episodes, yet all 132 double sends failed. Sequential transfers worked in 297. A wall stalled 644 and the table stalled 807. Forge positioning saved 158 versus 18 lost.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a==7)-(a==10)",
+        "(a>=1 and a<=4)-(a==10)",
+        "(a==0 and near)-(a==10)"
+      ],
+      "gate": "role==0 and not win and reqM and wood and fw and not mw and not pick",
+      "name": "yield_wood",
+      "purpose": "Let the forager supply the miner on ties while the warrior retains sword wood and advances.",
+      "reward": "(n_mwQty==1 and n_wood)-(n_mwQty>1)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "a==wdir",
+        "where(wdir<=2,a==3 or a==4,a==1 or a==2)",
+        "((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy)",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve,not near,dl>1) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown) or faceT or (uy==(wdir==4)-(wdir==3) and ux==(wdir==2)-(wdir==1)) or (reserve and not cut and faceL))",
+      "name": "warrior_bypass",
+      "purpose": "Find a lateral escape when facing a wall or station during necessary travel.",
+      "reward": "-0.25*(a==0 or (a>=1 and a<=4 and tx==n_tx and ty==n_ty))",
+      "success": "where(wdir<=2,ty!=n_ty,tx!=n_tx)"
+    }
+  ],
+  "prediction": "On 1024 fresh layouts, expect fewer than 100 double sends and over 752 swords. Warriors will make more temporarily distance-increasing sidesteps but repeat fewer blocked moves and reach both stations more often.",
+  "priority": [
+    {
+      "score": "where(a==10,0.85,-0.85)",
+      "when": "role==1 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "where((a==10 and fw and reqM) or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (reserve and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)),-0.85,0.85)",
+      "when": "role==0 and not win"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "forge_position",
+      "scale": "where((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),0,1)"
+    }
+  ]
+}

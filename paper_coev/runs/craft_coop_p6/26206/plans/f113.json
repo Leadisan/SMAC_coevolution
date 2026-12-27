@@ -1,0 +1,50 @@
+{
+  "diagnosis": "Greedy mining reached 1024/1024, but 154 of 192 losses involved simultaneous donations. Both suppliers now harvest reliably enough to collide, as in 774 and 286. In 983 the forager sends while the warrior harvests, preserving both allocations. Reuse the learned iron request to stagger simultaneous harvests, and reinforce retaining wood if both suppliers are already stocked. Trace 923 also exposes repeated blocked tree approaches. Preserve successful mining, replacement supply and forging. Early iron requests may expire on slow mining layouts.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,-1,1)",
+        "where(a==10,-1,(a>=1 and a<=4 and not near))",
+        "where(a==10,-1,(a==0 and near and not iron))",
+        "where(a==10,-1,(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1))",
+        "where(a==10,-1,(a==7 and not reqI and (mi or pick)))"
+      ],
+      "gate": "role==0 and not win and wood and (fw or mw or pick)",
+      "name": "retain_forge_wood",
+      "purpose": "Transfer learned return and waiting behavior to states where the forager can supply the miner independently.",
+      "reward": "-1*(a==10)+0.65*(fw and reqM and not mw and not pick and n_mwQty==1 and n_wood)-0.2*(near and not n_near)",
+      "success": "fw and reqM and not mw and not pick and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)) and (ty!=(a==4)-(a==3) or tx!=(a==2)-(a==1)) and (uy!=(a==4)-(a==3) or ux!=(a==2)-(a==1)),1,-1)",
+        "(ly==0)*((a==3 and not wup) or (a==4 and not wdown))+(lx==0)*((a==1 and not wleft) or (a==2 and not wright))",
+        "(a==1 and wleft and lx<0) or (a==2 and wright and lx>0) or (a==3 and wup and ly<0) or (a==4 and wdown and ly>0)",
+        "a==prev"
+      ],
+      "gate": "role==0 and not win and not reserve and not cut and not wood and dl>1 and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "clear_tree_path",
+      "purpose": "Teach the warrior to take a traversable lateral step when walls or stations obstruct the tree approach.",
+      "reward": "-0.75*(dl==n_dl and a<=4)-0.15*(a==prev and dl==n_dl)",
+      "success": "(ly==0 or lx==0) and n_dl>dl and a>=1 and a<=4"
+    }
+  ],
+  "prediction": "After round 3, fewer than 100 of 1024 fresh greedy base-layout plays will contain overlapping donations, down from 154.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not iron and not reqI and ((not reserve and not cut and faceL and fReady and not fc and faceF and reqM) or ((wood or (reqW and fw and (mw or pick))) and (mi or (pick and (dm<=3 or t>=8)))))",
+      "name": "incoming_wood_request",
+      "reward": "where(not reserve and not cut and faceL and fReady and not fc and faceF and reqM,0.85*(a==7 and n_reqI and n_fw)-0.9*(n_cut and n_fw),0.45*(a==7 and n_reqI and n_wood)-0.35*(mi and a!=7)-0.55*(a==7 and not n_wood))"
+    },
+    {
+      "gate": "not win and ((role==0 and not reserve and not cut and not (wood and (mw or pick)) and not (faceL and fReady and not fc and faceF and reqM and not reqI)) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM)))",
+      "name": "resource_approach",
+      "reward": "where(a==5,0.75,where(role==0,0.3*(dl-n_dl)+0.4*(n_faceL-faceL),where(role==1,0.3*(df-n_df)+0.4*(n_faceF-faceF),0.35*(dm-n_dm)+0.4*(n_faceM-faceM))))"
+    },
+    {
+      "gate": "role==0 and not win and not iron and not (not reserve and not cut and faceL and fReady and not fc and faceF and reqM and not reqI) and not (reqW and fw and (mw or pick) and (mi or (pick and (dm<=3 or t>=8))))",
+      "name": "request_sequence",
+      "reward": "-0.55*(a==6 and (wood or not (cut or reserve) or (fc and not fw)))-0.5*(a==7 and not wood)-0.35*(wood and not reqI and (mi or (pick and dm<=2)) and a!=7)-0.25*((cut or reserve) and (mw or pick) and not wood and (fw or not fc) and not reqW and a!=6)"
+    }
+  ]
+}

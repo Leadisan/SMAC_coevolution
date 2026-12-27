@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Prioritize getting the miner exactly one wood early. A upgrades 1014 times but mines only 563, versus B's 942. Exploring also loses 542 episodes after upgrade. Buy A more mining time through fast harvest and direct dispatch. Preserve the warrior's return route and delay iron requests until useful. Trace 142 succeeds through early warrior supply and replenishment. In 709 iron arrives but the warrior stalls outside forge range. All 136 overlapping donations fail.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and where(role==0,lx,fx)<0) or (a==2 and where(role==0,lx,fx)>0) or (a==3 and where(role==0,ly,fy)<0) or (a==4 and where(role==0,ly,fy)>0)",
+        "a==5",
+        "(a==1 and where(role==0,wleft,fleft)) or (a==2 and where(role==0,wright,fright)) or (a==3 and where(role==0,wup,fup)) or (a==4 and where(role==0,wdown,fdown))",
+        "a==6 and not mw and not pick"
+      ],
+      "gate": "(role!=2) and (not win and ((role==0 and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and not fc)))",
+      "name": "early_harvest_A",
+      "purpose": "Race both trees while wood is scarce. Skip an unnecessary warrior detour when reserve covers it.",
+      "reward": "where(role==0,where(n_cut,1,sign(dl-n_dl+n_faceL-faceL)),where(n_fc,1,sign(df-n_df+n_faceF-faceF)))",
+      "success": "(role==0 and n_cut) or (role==1 and n_fc)"
+    },
+    {
+      "features": [
+        "a==10 and (role==1 or not fw)",
+        "a==10 and role==0 and fw",
+        "a==8 and reqM",
+        "a==6",
+        "a==10 and (slowM or dm>=5)"
+      ],
+      "gate": "(role!=2) and (not win and not pick and not mw and (role==0 or (role==1 and fw)))",
+      "name": "first_available_supplier_A",
+      "purpose": "Send immediately from the first available holder. Give the forager priority on ties and discourage unnecessary relays.",
+      "reward": "where(role==0 and a==10 and fw,-1,where(a==10 and n_mw,1,0-(a==6 or (a==8 and reqM) or (reqM and (role==1 or (wood and not fw))))))",
+      "success": "n_mwQty==1 and a==10 and t<=4"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (fw or not fc)",
+        "a==8 and reqW",
+        "a==7 and (wood or (fc and not fw) or (reqW and fw))",
+        "a==7 and (mi or (pick and (dm<=2 or t>=8)))",
+        "a==7 and reqW and not wood and not fw and not fc",
+        "a==6 and fc and not fw"
+      ],
+      "gate": "(role!=2) and (not win and (mw or pick) and ((role==0 and (not wood or not iron)) or (role==1 and fw and not wood)))",
+      "name": "replenish_then_request_A",
+      "purpose": "Recover the warrior's spent wood and time the iron request for the miner's actual progress. Avoid expiring requests during long mining delays.",
+      "reward": "where((not wood and n_wood) or (role==0 and not iron and n_iron),1,0-((a==6 and fc and not fw) or (a==7 and reqW and not wood and not fw and not fc and (cut or reserve))))",
+      "success": "(role==0 and not iron and n_iron and n_wood) or (role==1 and a==8 and n_wood)"
+    },
+    {
+      "features": [
+        "(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "a>=1 and a<=4 and ((tx+(a==1)==(a==2) and ty+(a==3)==(a==4)) or (ux+(a==1)==(a==2) and uy+(a==3)==(a==4)))",
+        "near and a==0",
+        "near and a>=1 and a<=4"
+      ],
+      "gate": "(role!=2) and (role==0 and not win and (cut or (reserve and (wood or fw or not fc))) and not (near and wood and iron))",
+      "name": "forge_return_A",
+      "purpose": "Use mining time to reach both stations and remain there until the final delivery.",
+      "reward": "sign(dt-n_dt)-(not near and a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After three batches with A's miner frozen, I predict A's package beats transferring B's by about 2 percentage points in fresh native sword success, with more upgrades by tick 4. Persistent miner movement errors limit the gain.",
+  "revise": []
+}

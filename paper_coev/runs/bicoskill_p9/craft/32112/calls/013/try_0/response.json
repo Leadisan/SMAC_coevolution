@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Wins rose from 374 to 713. Forager-only supply succeeded in #327, but all 153 overlapping deliveries lost, and yield_to_forager changed zero choices. Station positioning saved 131 wins versus three losses. Remaining navigation failures include repeated blocked moves in #433.",
+  "invent": [
+    {
+      "features": [
+        "(ty==uy and ty==0 and (a==up or a==down)) or (tx==ux and tx==0 and (a==left or a==right))",
+        "(ty==uy and abs(ty)==1 and ty==(a==down)-(a==up)) or (tx==ux and abs(tx)==1 and tx==(a==right)-(a==left))",
+        "(a==left or a==right) and ty==uy and abs(ty)==1 or (a==up or a==down) and tx==ux and abs(tx)==1"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_lane",
+      "purpose": "Approach the forge beside the station line, avoiding obstructed approaches.",
+      "reward": "0",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "a==prev and ((a==left and where(role==0,wleft,mleft)) or (a==right and where(role==0,wright,mright)) or (a==up and where(role==0,wup,mup)) or (a==down and where(role==0,wdown,mdown)))",
+        "(a==up or a==down) and where(role==0,wleft or wright,mleft or mright)",
+        "(a==left or a==right) and where(role==0,wup or wdown,mup or mdown)",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "(role==0 and where(cut or reserve,not near,dl>1) and (wleft or wright or wup or wdown)) or (role==2 and pick and mMove and not mi and not iron and dm>1 and (mleft or mright or mup or mdown))",
+      "name": "wall_detour",
+      "purpose": "Learn lateral escapes and avoid repeating blocked warrior and miner moves.",
+      "reward": "0",
+      "success": "a>=left and a<=down and where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    }
+  ],
+  "prediction": "Expect fewer than 100 overlaps and more than 713 wins per 1024 comparable episodes. Warrior deliveries should decline. Detours should reduce repeated blocked moves at the cost of more temporarily distance-increasing steps. Expect smaller coordination gains with slowF.",
+  "priority": [
+    {
+      "score": "1-2*(a==giveM)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==giveM)-1",
+      "when": "role==1 and fw and wood and reqM and not mw and not pick"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "yield_to_forager",
+      "scale": "2"
+    }
+  ]
+}

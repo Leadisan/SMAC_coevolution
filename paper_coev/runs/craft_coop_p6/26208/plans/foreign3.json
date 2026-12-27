@@ -1,0 +1,72 @@
+{
+  "diagnosis": "Greedy wins reached 819/1024 with 1023 iron deliveries. All 162 overlapping donations failed, accounting for 79% of losses. Traces 286 and 720 exhaust both wood units, while 765 and 628 preserve one. Reliable forager delivery now makes forager priority attractive on simultaneous availability, freeing the warrior to travel immediately. Trace 754 also stalls behind a station and 26 misses the forge with both materials. The main risk is a stalled exchange if the forager hesitates after priority changes.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,1,-1)*where(a==10,1,-1)",
+        "where(role==1,(a==10)-(a==0),(a>=1 and a<=4)-(a==10))",
+        "where(role==1,(a==10)-(a==8),(a==7)-(a==10))",
+        "role==0 and near and a==0"
+      ],
+      "gate": "role<=1 and reqM and not mw and not pick and wood and fw",
+      "name": "forager_tiebreak",
+      "purpose": "When both donors are ready, have the forager supply the miner and the warrior retain forge wood. Preserve immediate warrior donation when the forager is delayed.",
+      "reward": "where(role==1,where(a==10,1,-1),where(a==10,-1,n_mwQty==1 and n_wood))",
+      "success": "n_mwQty==1 and n_wQty==wQty and not n_fw"
+    },
+    {
+      "features": [
+        "where(ly==0,a==3 or a==4,a==1 or a==2)",
+        "(a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)",
+        "where(ly==0,((a==3)-(a==4))*sign(ty+uy),((a==1)-(a==2))*sign(tx+ux))"
+      ],
+      "gate": "role==0 and not cut and (not reserve or (fc and not fw and not wood)) and dl>1 and ((ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))) or (lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))))",
+      "name": "tree_bypass",
+      "purpose": "Break straight-line approaches blocked by a station or wall when the warrior still needs its tree.",
+      "reward": "-1*(a<=4 and n_dl==dl)",
+      "success": "where(ly==0,n_ly!=0,n_lx!=0)"
+    },
+    {
+      "features": [
+        "where(tx==ux,a==1 or a==2,a==3 or a==4)",
+        "where(tx==ux,((a==1)-(a==2))*sign(tx),((a==3)-(a==4))*sign(ty))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc))) and ((tx==ux and abs(tx)==1 and where(ty+uy<0,wup,wdown)) or (ty==uy and abs(ty)==1 and where(tx+ux<0,wleft,wright)))",
+      "name": "forge_bypass",
+      "purpose": "Leave a blocked forge approach lane temporarily so the warrior can route around a wall.",
+      "reward": "-1*(a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "where(tx==ux,n_tx!=tx,n_ty!=ty)"
+    },
+    {
+      "features": [
+        "a==7",
+        "near and a==7",
+        "mi and a==7"
+      ],
+      "gate": "role==0 and not wood and not iron and reqW and fw and pick and (mi or faceM or dm<=2)",
+      "name": "request_handoff",
+      "purpose": "Request iron on the same tick as an impending wood receipt, especially when delayed foraging leaves the miner ready first.",
+      "reward": "where(a==7,where(n_wood and n_reqI,1,-1),0)",
+      "success": "a==7 and n_wood and n_reqI"
+    }
+  ],
+  "prediction": "Round 3 greedy play will complete at least 900 swords in 1024 fresh layouts under the measured capability settings.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_donor",
+      "reward": "where(a==10,n_mwQty==1,-1)"
+    },
+    {
+      "gate": "role==1 and fw and not wood and reqM and not mw and not pick",
+      "name": "donor_priority",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and not win and (mw or pick) and ((wood and not iron) or (not wood and (cut or reserve) and (fw or not fc))) and not (not wood and not iron and reqW and fw and pick and (mi or faceM or dm<=2))",
+      "name": "request_sequence",
+      "reward": "where(wood,0.55*(a==7 and not reqI and n_reqI and (mi or t>=7 or (pick and dm<=3)))-0.75*(a==6)-0.25*(not n_reqI and not n_iron and (mi or faceM)),0.55*(a==6 and not reqW and n_reqW)-0.75*(a==7 and not n_wood)-0.2*(not n_reqW and not n_wood))"
+    }
+  ]
+}

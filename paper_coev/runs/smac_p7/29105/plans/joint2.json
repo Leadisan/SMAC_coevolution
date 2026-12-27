@@ -1,0 +1,117 @@
+{
+ "diagnosis": "Round 1 won 5/16 versus 6/16 previously. Near fell from 6/8 to 4/8, while far improved from 0/8 to 1/8. All 14 joint engagements produced only five wins. Rear convergence and shared targeting still work, but the isolated Zealot charges east and the Stalker sometimes advances after firing. Sampled far losses traded the lead at tick 13 for a first kill at tick 20. Test a short withdrawal, faster reinforcement and better first-kill timing. Excessive retreat could sacrifice damage and spoil near layouts.",
+ "prediction": "For round 2 my forecast on 16 fresh, balanced layouts is 7 wins, with 5/8 near and 2/8 far. I expect fewer than six leads dead by tick 12. If survival improves without narrowing the first-loss versus first-kill gap, the withdrawal is probably costing too much damage. These are uncertain forecasts.",
+ "invent": [
+  {
+   "name": "zealot_rotation",
+   "purpose": "Let a depleted frontline Zealot yield space to approaching allies after attacking, then resume fighting once covered. Preserve opportunities to finish wounded enemies.",
+   "gate": "zealot and friends>=2 and foes>0 and prev>=6 and 4*shield<=1 and ax*ex+ay*ey<0 and weak>0.5",
+   "features": [
+    "3*(dx*ax+dy*ay)",
+    "-3*(dx*ex+dy*ey)",
+    "atk*(a==prev)",
+    "atk*(weak<=1)",
+    "dx*sign(ax-ex)+dy*sign(ay-ey)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "approach_lane",
+   "purpose": "Help arriving Zealots enter combat around teammates occupying the direct approach. Learn when a lateral move is worth delaying contact.",
+   "gate": "zealot and foes>0 and shoot==0 and friends>=2 and ax*ex+ay*ey>0",
+   "features": [
+    "2*sign(ay*ex-ax*ey)*(dx*ey-dy*ex)",
+    "3*(dx*(ex-ax)+dy*(ey-ay))",
+    "(a==prev)*(a>=2)*(a<=5)",
+    "2*(dx*ex+dy*ey)*(2*dist<1)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "front_target",
+   "purpose": "Give teammates a common west-to-east ordering of opponents and learn how much extra pursuit is justified by a more vulnerable target.",
+   "gate": "friends>0 and shoot>1",
+   "features": [
+    "-atk*tx",
+    "atk*min(1,4*(td-close))",
+    "atk*min(1,4*(th+ts-weak))",
+    "atk*(ts==0)*(1-th)",
+    "atk*(a==prev)*(td>close)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "duel_spacing",
+   "purpose": "Let surviving Stalkers alternate movement and engagement against close melee threats, while retaining shots against ranged or nearly defeated opponents. Previous attacks are an imperfect timing cue.",
+   "gate": "stalker and friends<=1 and foes>0 and shoot>0",
+   "features": [
+    "-3*(dx*ex+dy*ey)*(prev>=6)",
+    "atk*melee*(2*td<1)*(prev>=6)",
+    "atk*ranged",
+    "atk*(prev<6)",
+    "atk*(th+ts==weak)*(weak<=1)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "western_lure",
+   "scale": "where(t>=4 and friends>0,5e-1,1)"
+  },
+  {
+   "name": "stalker_relief",
+   "scale": "where(4*weak<=3,0,1)"
+  },
+  {
+   "name": "rear_advance",
+   "scale": "1"
+  },
+  {
+   "name": "intercept",
+   "scale": "1"
+  },
+  {
+   "name": "shared_reach",
+   "scale": "1"
+  },
+  {
+   "name": "finish_together",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and t==0 and stalker and shoot>0",
+   "score": "atk"
+  },
+  {
+   "when": "lead and t<4 and (zealot or t>0 or shoot==0) and (friends==0 or 2*ax< -1) and (foes==0 or ex>0) and weak>1",
+   "score": "-2*dx-8e-1*atk"
+  },
+  {
+   "when": "lead==0 and t<8 and foes==0 and shoot==0",
+   "score": "where(t<3,1,5e-1)*dx+3e-1*dy*sign(ay)*(3*abs(ay)>1)"
+  },
+  {
+   "when": "foes>0 and shoot==0 and (lead==0 or t>=4 or ex<=0 or (friends>0 and 2*ax>=-1))",
+   "score": "8e-1*(dx*ex+dy*ey)-4e-1*(a==1)"
+  },
+  {
+   "when": "stalker and shoot>0 and friends>0 and ax<0 and ex>0",
+   "score": "-max(0,dx)"
+  },
+  {
+   "when": "t<15 and friends>=2 and foes>0 and prev>=6 and 4*shield<=1 and 2*ax< -1 and ex>0 and weak>1",
+   "score": "-7e-1*dx+3e-1*dy*sign(ay)*(4*abs(ay)>1)"
+  },
+  {
+   "when": "shoot>0 and weak<2",
+   "score": "atk*(th+ts==weak)*where(weak<=1,9e-1,3e-1)"
+  },
+  {
+   "when": "shoot>1 and weak==2 and friends>0",
+   "score": "atk*(3e-1*(td==close)-4e-1*tx)"
+  }
+ ]
+}

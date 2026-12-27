@@ -1,0 +1,42 @@
+{
+ "diagnosis": "Round 0 wins are 9/12 compact and 5/12 wide. All games already show some early paired fire. Wide losses show prolonged separation and isolated engagements. The missing capability is converging vertically while the engaged subgroup buys time. This should make a five-unit engagement before the first casualty more reachable. The library is empty, so preserve the pretrained combat behavior through zero-initialized residuals.",
+ "prediction": "After three rounds, forecast at least 7/12 wide wins and 8/12 compact wins on the fixed greedy panels. Expect more wide games with four simultaneous attackers before the first allied death. Whole-battle wins determine success.",
+ "invent": [
+  {
+   "name": "early_rendezvous",
+   "purpose": "Move separated units toward the horizontal midline before committing to independent fights.",
+   "gate": "t<18 and friends<=2 and shoot==0 and abs(2*y-1)>0.12",
+   "features": [
+    "dy*sign(1-2*y)",
+    "dx",
+    "a==1"
+   ],
+   "reward": "0.6*(t<12)*dy*sign(1-2*y)"
+  },
+  {
+   "name": "stalker_cover",
+   "purpose": "Let exposed Stalkers learn when to keep firing, withdraw, or move inward while support approaches.",
+   "gate": "stalker and shoot>0 and friends<=2",
+   "features": [
+    "atk",
+    "dx*sign(ex)+dy*sign(ey)",
+    "dy*sign(1-2*y)",
+    "a==1"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "shared_finish",
+   "purpose": "Give units with overlapping attack options common cues for finishing damaged enemies and maintaining target continuity.",
+   "gate": "shoot>=2",
+   "features": [
+    "atk*(th+ts==weak)*(weak<2)",
+    "atk*(a==prev)",
+    "ranged",
+    "atk*(1-th-ts)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "revise": []
+}

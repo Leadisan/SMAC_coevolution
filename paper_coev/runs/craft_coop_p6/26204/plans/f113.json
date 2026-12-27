@@ -1,0 +1,80 @@
+{
+  "diagnosis": "Greedy wins rose to 810/1024, with perfect conversion once forge-ready. The previous overlap prediction failed: 167 simultaneous donations yielded zero wins. Traces 700 and 52 lost both woods despite reaching the forge with iron. The warrior-first route won 623/641 when the forager replenished wood, as in 566. Reliable harvesting now makes synchronized cuts hazardous. Reuse the learned supplier preference with its sign reversed when the forager is ready, and stagger imminent ties through iron requests. Improve miner positioning for cooldowns. Early iron requests risk expiring before delivery.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1-2*(a==10),2*(a==10)-1)",
+        "where(fw,a==7,a==10)",
+        "where(fw,a>=1 and a<=4,a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "supplier_switch",
+      "purpose": "Transfer the frequent successful warrior donation behavior to withholding wood when the forager can supply instead.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "where(a==7,1,-1)",
+        "(a==7)-(a==10)",
+        "(a==7)-(a==5)",
+        "(a==7)*(mi or faceM or near)"
+      ],
+      "gate": "role==0 and not win and not iron and not reqI and ((reqM and not mw and not pick and ((wood and fw) or (not wood and not reserve and not cut and faceL and faceF and fReady and not fc))) or ((wood or (reqW and fw)) and (mi or (pick and (dm<=3 or near)))))",
+      "name": "iron_request_window",
+      "purpose": "Use an iron request to stagger simultaneous harvests or preserve warrior wood during a forager donation. Reuse the same action near mining completion.",
+      "reward": "-0.55*(a!=7)*(reqM or mi or faceM)",
+      "success": "a==7 and n_reqI and n_mwQty<=1 and (n_wood or n_fw)"
+    },
+    {
+      "features": [
+        "where(a==6,1,-1)",
+        "(a==6)*fw",
+        "(a==6)*reqI*mi"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or (fReady and faceF and not fc)) and (not reqI or mi or fw)",
+      "name": "wood_replacement",
+      "purpose": "Time replacement requests to the forager's actual readiness after spending harvested or reserve wood.",
+      "reward": "-0.4*(a!=6 and n_fw and not n_wood)",
+      "success": "n_reqW and n_fw"
+    },
+    {
+      "features": [
+        "((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))",
+        "(not pick and a>=1 and a<=4)*(abs(by+(a==3)-(a==4))<=1)*(abs(bx+(a==1)-(a==2))<=1)",
+        "(a==0)*(not pick and (faceM or dm==1))",
+        "(a>=1 and a<=4)*(not pick)*(abs(by+(a==3)-(a==4))>1 or abs(bx+(a==1)-(a==2))>1)"
+      ],
+      "gate": "role==2 and not mi and not iron and not win and ((not pick and reqM and not mw and bench) or (pick and mMove and dm>1))",
+      "name": "miner_open_route",
+      "purpose": "Use free movement before upgrading to find a closer bench position and spend scarce upgraded movement ticks on unobstructed approaches.",
+      "reward": "-0.28*(not pick and (n_dm>dm or (faceM and not n_faceM)))-0.22*(pick and a==0)",
+      "success": "(n_dm<dm or (n_faceM and not faceM)) and (pick or n_bench)"
+    },
+    {
+      "features": [
+        "(mx==0 and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and ((a==3 and not mup) or (a==4 and not mdown)))",
+        "(a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "(a==prev)*(a>=1 and a<=4)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not win and dm>1 and ((mx==0 and (my*mup<0 or my*mdown>0 or (bx==0 and by==sign(my)))) or (my==0 and (mx*mleft<0 or mx*mright>0 or (by==0 and bx==sign(mx)))))",
+      "name": "miner_bypass",
+      "purpose": "Escape straight approaches blocked by walls or the miner's table, including the repeated upward stalls seen in 751.",
+      "reward": "-0.55*(n_mx==0 or n_my==0)",
+      "success": "n_mx!=0 and n_my!=0"
+    }
+  ],
+  "prediction": "On 1024 fresh baseline greedy layouts, simultaneous wood donations will fall below 100 episodes, from 167.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_wood_supplier",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mwQty==1),where(a==10,0.45,-0.2))"
+    },
+    {
+      "gate": "role==0 and not reserve and not cut and not (not wood and faceL and faceF and fReady and not fc and reqM and not mw and not pick and not reqI)",
+      "name": "warrior_harvest",
+      "reward": "0.24*(dl-n_dl+n_faceL-faceL+2*n_cut)"
+    }
+  ]
+}

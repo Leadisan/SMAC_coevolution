@@ -1,0 +1,75 @@
+{
+  "diagnosis": "Greedy wins rose from 637 to 824. All 989 mined irons were delivered and all 824 prepared warriors forged. The remaining bottleneck is wood allocation. All 124 overlapping transfers lost, accounting for 62% of failures. C_yield_to_forager succeeded 0/124 times. Traces 686 and 670 show simultaneous harvest followed by double payment. Trace 392 shows the efficient alternative, with the warrior harvesting while the forager pays. Intervene before the collision and retain both successful supply orders. Traces 657 and 833 also expose bench abandonment and repeated blocked movement. Capability benefits remain prospective because the supplied traces have no delays or reserves.",
+  "invent": [
+    {
+      "features": [
+        "(2*where(wood,a==10,a==5)-1)*(1-2*where(wood,fw,fReady and faceF and not fc))",
+        "(not wood and fReady and faceF and not fc)*((a==7)+(a==0)-(a==5))",
+        "(wood and fw)*((a==7)+(a==0)-(a==10))",
+        "(wood and not fReady)*(a==10)"
+      ],
+      "gate": "role==0 and not win and not mw and not pick and ((not wood and not cut and faceL) or (wood and reqM))",
+      "name": "D_stagger_supply",
+      "purpose": "Break simultaneous harvest before both suppliers commit. Prebook iron or wait while the ready forager harvests, then harvest locally during payment. Preserve immediate warrior funding when the forager is delayed.",
+      "reward": "where(wood,where(fw,where(a==10,-1,n_mw and n_wood),n_mw),where(fReady and faceF and not fc,where(n_cut,-1,n_fw),n_cut))",
+      "success": "not wood and not cut and faceF and not fc and n_fw and not n_cut"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(2*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)-1)",
+        "(not bench)*(((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(bench and mw)*(2*(a==11)-1)",
+        "(bench and not mw and not slowM)*(a==0)"
+      ],
+      "gate": "role==2 and not pick and (reqM or mw) and not win",
+      "name": "D_bench_recovery",
+      "purpose": "Keep the upgrade available during supply latency and recover immediately if staging leaves bench reach. Preserve useful staging for slow miners.",
+      "reward": "where(n_pick,1,0-(not n_bench))",
+      "success": "n_pick and not pick"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my) and my!=0))",
+        "(a==3 or a==4)*((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx) and mx!=0))",
+        "(a==prev)*((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)",
+        "(a==1)*(1-2*mleft)+(a==2)*(1-2*mright)+(a==3)*(1-2*mup)+(a==4)*(1-2*mdown)"
+      ],
+      "gate": "role==2 and pick and not mi and not faceM and mMove and not win",
+      "name": "D_ore_bypass",
+      "purpose": "Turn around a wall or bench obstructing the direct ore route. Avoid wasting scarce movement opportunities on repeated collisions.",
+      "reward": "0",
+      "success": "n_faceM and not faceM"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "(a==1 or a==2)*(tx==ux and abs(tx)<=1)*(1-2*abs(tx))+(a==3 or a==4)*(ty==uy and abs(ty)<=1)*(1-2*abs(ty))",
+        "(a==prev)*((a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown)"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "D_forge_entry",
+      "purpose": "Recognize a legal tile adjacent to both stations and approach along their open side. Reduce late oscillation after successful trades.",
+      "reward": "0",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "After three more batches, greedy native sword completion will reach at least 890/1024 on fresh standard layouts, with fewer than 65 overlapping transfers.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not cut and (not reserve or (not wood and fc and not fw)) and not (faceL and fReady and faceF and not fc and not mw and not pick)",
+      "name": "B_secure_wood",
+      "reward": "where(n_cut,1,where(a>=1 and a<=4 and n_dl==dl,2*n_faceL-1,dl-n_dl-(a==6)))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "B_meet_delivery",
+      "reward": "where(n_win,1,dt-n_dt-(not near and a>=1 and a<=4 and n_ty==ty and n_tx==tx))"
+    },
+    {
+      "gate": "role==0 and not win and where(cut or (reserve and (wood or fw or not fc)),not near,not faceL)",
+      "name": "C_warrior_detour",
+      "reward": "where(a>=1 and a<=4 and n_ty==ty and n_tx==tx,where(not cut and n_faceL,1,-1),where(cut or (reserve and (wood or fw or not fc)),((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0)),0))"
+    }
+  ]
+}

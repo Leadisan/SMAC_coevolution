@@ -1,0 +1,66 @@
+{
+  "diagnosis": "Round 1 greedy wins rose from 224 to 601. All miners upgraded and all 601 timely forge opportunities converted. Yet 158 double deliveries lost, 96 miners stalled after upgrading and 308 teams stopped after iron delivery. Traces 332 and 782 waste wood, 598 and 923 repeat blocked moves, while 916 and 796 coordinate successfully. Round 2's supplier priority and detours remain unmeasured. Preserve them and exploit reliable early supply for better bench positioning, earlier obstacle avoidance and concurrent orders.",
+  "invent": [
+    {
+      "features": [
+        "where(a>=1 and a<=4,where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)) or (not pick and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1),-1,1),0)",
+        "where((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))),where(mx==0,a==1 or a==2,a==3 or a==4),where(pick or max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),0))",
+        "pick and a==0"
+      ],
+      "gate": "role==2 and not faceM and not mi and not iron and ((pick and mMove) or (bench and reqM and not mw and not pick))",
+      "name": "ore_approach",
+      "purpose": "Choose an open approach before hitting a blocker, including sideways movement around the bench while awaiting wood. Save scarce upgraded moves under slowM.",
+      "reward": "0",
+      "success": "(pick or n_bench) and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-1,1),0)",
+        "where((lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))),where(lx==0,a==1 or a==2,a==3 or a==4),((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))"
+      ],
+      "gate": "role==0 and not cut and not reserve and not faceL and not win",
+      "name": "timber_approach",
+      "purpose": "Route around walls and stations before a failed tree approach consumes a tick. Preserve necessary facing moves.",
+      "reward": "0",
+      "success": "n_dl<dl or n_faceL"
+    },
+    {
+      "features": [
+        "where(not reqW,2*(a==6)-1,0)",
+        "(a==7)*where(reqW and fw and not iron and (mi or (pick and (dm<=2 or t>=6))),1,-1)",
+        "(a==6 and fw and not reqW)"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "replacement_order",
+      "purpose": "After supplying the miner, secure replacement wood even when the forager starts late. Switch orders on the actual transfer tick when iron is close.",
+      "reward": "where(reqW and fw and n_wood and not iron and (mi or (pick and (dm<=2 or t>=6))),2*n_reqI-1,0)",
+      "success": "not wood and n_wood and n_reqI"
+    },
+    {
+      "features": [
+        "(a==0)-(a>=1 and a<=4)",
+        "where(wood and not iron and not reqI and (mi or (pick and (dm<=2 or t>=6))),2*(a==7)-1,0)",
+        "where(wood and iron,2*(a==9)-1,0)",
+        "(a==10)*where(fw,-1,1)"
+      ],
+      "gate": "role==0 and near and (cut or reserve) and not win",
+      "name": "forge_wait",
+      "purpose": "Keep the warrior in forging range during remote trades, request imminent iron and finish immediately when supplied.",
+      "reward": "where(n_win,1,0-(not n_near))",
+      "success": "n_win and not win"
+    }
+  ],
+  "prediction": "I predict at least 710 swords in 1024 fresh greedy plays at the measured capability mix. Conserving wood and moving around obstacles before collisions should leave more finishing ticks. The main risk is that premature iron requests interrupt replacement wood delivery under forager delay.",
+  "revise": [
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM+2*((mx==0 and bx==0 and by==sign(my)) or (my==0 and by==0 and bx==sign(mx)))-2*((n_mx==0 and n_bx==0 and n_by==sign(n_my)) or (n_my==0 and n_by==0 and n_bx==sign(n_mx))),-1)"
+    },
+    {
+      "gate": "role==0 and not cut and not win and (not reserve or (not wood and faceL and not fReady and not fw))",
+      "name": "warrior_timber",
+      "reward": "where(n_cut,1,dl-n_dl+n_faceL-faceL)"
+    }
+  ]
+}

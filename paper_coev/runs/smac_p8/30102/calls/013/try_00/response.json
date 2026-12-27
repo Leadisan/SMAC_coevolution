@@ -1,0 +1,99 @@
+{
+  "diagnosis": "Round 2 reached 10/32 wins with a stark near-vs-far split (9/16 near: 5/8 stalker_near, 4/8 zealot_near; 1/16 far: 0/8 stalker_far, 1/8 zealot_far). LOO and skill_profiles reveal three concrete bottlenecks and near-vs-far offsets: (1) Three skills are net harmful and together account for -6 LOO wins: rear_rapid_rally (delta_total -3, delta_far -2, delta_near -1, lost 4, saved 1) slams +1.57..+1.85 east / -1.57..-1.85 west whenever shoot==0, overriding vertical alignment (22 flips in stalker_far) and driving rear Zealots/Stalkers east; finish_damaged_target (delta_total -2, delta_near -2, delta_far 0, saved 0, lost 2) penalizes non-weakest attacks by -1 relative to move/stop (mean atk -0.02..-0.15); focus_fire_micro (delta_total -1, delta_near -1, delta_far 0, saved 0, lost 1) adds flat +0.43..+0.50 attack bias with ~0 kiting. (2) vanguard_pullback (+2 near, 0 far, saved 2) and vanguard_regroup (+2 near, 0 far, saved 2) show a sharp near-vs-far offset: in zealot_far both have 0 flips (net +0.67 west cannot overcome the base east/attack logit, so lead Zealot charges to x=52 and links at 0.301 HP), while in stalker_far vanguard_regroup leaks +0.416 east (18 flips) and stays active after vanguard_pullback turns off (-0.40 <= ax < -0.25 and t >= 10), walking the lead Stalker east into melee to die at tick 12. (3) stalker_cooldown_kite has a dead gate (usage [4, 4]) because Stalker shoot range is 0.667, so shoot==0 with dist<=0.52 almost never occurs; meanwhile post-link fights still split targets 2v2 and lose pressured Stalkers. Fix: silence the four harmful/dead skills, align vanguard_regroup's gate with vanguard_pullback and throttle its isolated Stalker scale, boost vanguard_pullback to 2.0 + add a +/-0.85 isolated-vanguard priority to guarantee west retreat in far strata, and invent three zero-reward, tightly-gated skills for Stalker melee-peel/post-shot kiting, non-negative Zealot-safe focus-fire finishing, and 2D rear intercept.",
+  "invent": [
+    {
+      "features": [
+        "max(-1, min(1, -(dx * ex + dy * ey) * 2.0))",
+        "where(prev >= 6, max(-1, min(1, -(dx * ex + dy * ey) * 2.0)), 0)",
+        "where(friends > 0, max(-1, min(1, (dx * ax + dy * ay) * 2.0)), -dx)",
+        "where(a == 1, 1, 0)"
+      ],
+      "gate": "stalker == 1 and foes > 0 and (dist < 0.42 or (shield < 0.22 and dist < 0.58)) and (lead == 0 or t >= 10 or (friends >= 2 and ax >= -0.35 and abs(ay) <= 0.40))",
+      "name": "stalker_peel_kite",
+      "purpose": "Peel linked Stalkers away from close melee pressure and toward friendly Zealots, especially on post-shot cooldown ticks (prev >= 6) or when shields are broken, without requiring unreachable shoot == 0.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "where(atk and th + ts <= weak + 0.08 and (stalker == 1 or td <= close + 0.12), 1, 0)",
+        "where(atk and th + ts < 0.85 and th + ts <= weak + 0.12 and (stalker == 1 or td <= close + 0.15), 1, 0)",
+        "where(atk and ranged == 1 and th + ts <= weak + 0.20 and (stalker == 1 or td <= close + 0.12), 1, 0)",
+        "where(atk and td <= close + 0.06 and th + ts <= weak + 0.25, 1, 0)"
+      ],
+      "gate": "shoot >= 2 and weak < 1.85 and (lead == 0 or t >= 10 or (friends >= 2 and ax >= -0.35 and abs(ay) <= 0.40)) and not (stalker == 1 and shield < 0.15 and dist < 0.36)",
+      "name": "synchronized_focus_finish",
+      "purpose": "Tie-break focus fire onto damaged/killable targets using strictly non-negative attack features (never penalizing valid attacks vs movement) while restricting Zealots to melee-adjacent targets so they do not waste ticks chasing.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "where(foes > 0, max(-1, min(1, (dx * ex + dy * ey) * 2.0)), where(friends > 0 and ax > 0.10, max(-1, min(1, (dx * ax + dy * ay) * 2.0)), dx))",
+        "where(foes > 0 and abs(ey) > abs(ex), dy * sign(ey), where(foes == 0 and friends > 0 and ax > 0.10 and abs(ay) > 0.25, dy * sign(ay), 0))",
+        "where(a == 1, -1, 0)"
+      ],
+      "gate": "lead == 0 and shoot == 0 and ((foes == 0 and t < 10 and x < 0.55) or (foes > 0 and (zealot == 1 or dist > 0.68)))",
+      "name": "rear_diagonal_intercept",
+      "purpose": "Replace blind east-marching with direct 2D intercept for non-lead units without legal targets: align diagonally with the vanguard before contact and close directly onto visible enemies for Zealots and out-of-range Stalkers without ever pushing in-range Stalkers east.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "Disabling the three negative-LOO skills (-6 combined LOO) while boosting isolated vanguard pullback (+2.0 scale and +/-0.85 priority) and training the three zero-reward micro skills will lift Round 3 dev win rate from 10/32 to >=18/32: near strata >=11/16 (stalker_near >=6/8, zealot_near >=5/8) and far strata >=6/16 (stalker_far >=3/8 with lead_dead_by_12 <=1 and joint >=6/8; zealot_far >=3/8 with mean_lead_hp_at_link rising from 0.301 to >=0.60 and vanguard_pullback flips >0 in zealot_far). All three new skills will achieve >1000 distinguishable training steps with non-negative LOO.",
+  "priority": [
+    {
+      "score": "where(atk or a == 1, -0.85, where(friends > 0 and abs(ay) > 0.45 and abs(ay) > abs(ax), 0.75 * dy * sign(ay) - 0.35 * dx, -0.85 * dx + 0.35 * where(friends > 0 and abs(ay) > 0.25, dy * sign(ay), 0)))",
+      "when": "lead == 1 and t < 10 and x > 0.18 and (friends < 2 or ax < -0.45)"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and t < 11 and x > 0.18 and (friends < 2 or ax < -0.35 or abs(ay) > 0.40)",
+      "name": "vanguard_pullback"
+    },
+    {
+      "gate": "lead == 1 and t < 10 and x > 0.18 and (friends < 2 or ax < -0.35 or abs(ay) > 0.40)",
+      "name": "vanguard_regroup"
+    },
+    {
+      "gate": "0",
+      "name": "rear_rapid_rally"
+    },
+    {
+      "gate": "0",
+      "name": "focus_fire_micro"
+    },
+    {
+      "gate": "0",
+      "name": "finish_damaged_target"
+    },
+    {
+      "gate": "0",
+      "name": "stalker_cooldown_kite"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_pullback",
+      "scale": "where(friends < 2 or ax < -0.45, 2.0, 1.15)"
+    },
+    {
+      "name": "vanguard_regroup",
+      "scale": "where(friends < 2 or ax < -0.45, where(stalker, 0.45, 0.85), 1.0)"
+    },
+    {
+      "name": "rear_rapid_rally",
+      "scale": "0"
+    },
+    {
+      "name": "focus_fire_micro",
+      "scale": "0"
+    },
+    {
+      "name": "finish_damaged_target",
+      "scale": "0"
+    },
+    {
+      "name": "stalker_cooldown_kite",
+      "scale": "0"
+    }
+  ]
+}

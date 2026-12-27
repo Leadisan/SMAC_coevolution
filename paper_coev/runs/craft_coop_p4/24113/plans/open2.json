@@ -1,0 +1,48 @@
+{
+  "diagnosis": "No round-one measurements are available. Baseline greedy upgraded 773 times but never mined. Trace 499 shows unused time before upgrade, 921 shows stranded iron, and win 132 demonstrates the full exchange. Earlier wood supply opens an opportunity to approach iron while waiting, especially before slowM cooldowns begin. Warrior harvesting also introduces station collisions, and overlapping material orders can now save a tick. Preserve existing extraction and delivery skills.",
+  "invent": [
+    {
+      "features": [
+        "(a==left)*(mx<0)*(bx<=0)*(1-mleft)+(a==right)*(mx>0)*(bx>=0)*(1-mright)+(a==up)*(my<0)*(by<=0)*(1-mup)+(a==down)*(my>0)*(by>=0)*(1-mdown)",
+        "(a==right)-(a==left)==bx and (a==down)-(a==up)==by",
+        "dm==1 and (a==right)-(a==left)==mx and (a==down)-(a==up)==my",
+        "a==wait"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "bench_head_start",
+      "purpose": "Use wood-request latency to approach iron without sacrificing immediate upgrade access.",
+      "reward": "where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1)",
+      "success": "n_mw and n_bench and n_dm-n_faceM<i_dm-i_faceM"
+    },
+    {
+      "features": [
+        "(a==right)-(a==left)==tx and (a==down)-(a==up)==ty",
+        "(a==right)-(a==left)==ux and (a==down)-(a==up)==uy"
+      ],
+      "gate": "role==0 and not win and ((not reserve and not cut and not wood) or (not near and (wood or cut or reserve) and (mw or pick)))",
+      "name": "avoid_stations",
+      "purpose": "Distinguish impassable stations from ordinary approaches during warrior harvesting and forge travel.",
+      "reward": "0",
+      "success": "where(not reserve and not cut and not wood,n_dl<dl,n_dt<dt)"
+    },
+    {
+      "features": [
+        "a==askI",
+        "a==askI and mi"
+      ],
+      "gate": "role==0 and pick and reqW and fw and not wood and not iron and (mi or dm<=2)",
+      "name": "queue_iron",
+      "purpose": "Request iron on the same tick the forager fulfills an outstanding wood order when mining is imminent or complete.",
+      "reward": "where(n_wood,n_reqI-1,0-(a==askI))",
+      "success": "n_wood and n_reqI"
+    }
+  ],
+  "prediction": "After this round, at least 100 of 1024 fresh greedy plays will receive miner wood while on the bench and closer to iron than at spawn.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (wood or cut or reserve) and (mw or pick) and ((not wood and not reqW and (fw or iron or (not mi and not reqI))) or (pick and not iron and not reqI and (wood or (mi and not fw))))",
+      "name": "order_materials",
+      "reward": "where(wood or (mi and not fw),n_reqI-1,n_reqW-1)"
+    }
+  ]
+}

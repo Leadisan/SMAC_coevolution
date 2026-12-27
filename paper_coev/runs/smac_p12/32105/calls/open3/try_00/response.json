@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Round-0 baseline fails far rendezvous (0/16 w2_reach_4p) and Wave-2 conversion (1/4 wins). Standing ax<-0.25 risks mid-fight Zealot yank; unrevised shield_peel_kite retreats 75%-HP Zealots, dives friendly Colossi, and conflicts with colossus_counter_spread when clumped or ecol>0.",
+  "prediction": "Friend-tiered rendezvous gates prevent combat oscillation while keeping decisive far escapes. Role-calibrated shield_peel_kite stops premature Zealot retreats and Colossus dives. Boosting colossus_counter_spread while suppressing clumped peel and focus_fire_engage under ecol>0 should lift w2_reach_4p and Wave-2 wins.",
+  "revise_gate": [
+    {
+      "gate": "(lead == 1 and t < 18 and ecol == 0 and x > 0.25 and (friends <= 1 or (friends == 2 and ax < -0.28) or ax < -0.38)) or (lead == 0 and foes == 0 and t < 26 and x < 0.78)",
+      "name": "split_rendezvous"
+    },
+    {
+      "gate": "foes > 0 and (lead == 0 or t >= 18 or ecol > 0 or x <= 0.25 or (friends == 2 and ax >= -0.28) or (friends >= 3 and ax >= -0.38))",
+      "name": "focus_fire_engage"
+    },
+    {
+      "gate": "ecol > 0 and foes > 0",
+      "name": "colossus_counter_spread"
+    },
+    {
+      "gate": "foes > 0 and friends >= 1 and (ecol == 0 or clump == 0) and (lead == 0 or t >= 18 or ecol > 0 or x <= 0.25 or (friends == 2 and ax >= -0.28) or (friends >= 3 and ax >= -0.38)) and ((shield < 0.12 and ((zealot == 1 and hp < 0.48) or (zealot == 0 and hp < 0.68))) or (stalker == 1 and dist < 0.42) or (ecol == 0 and colossus == 0 and hp + shield >= 1.15 and whp < 0.65 and wdist < 0.75))",
+      "name": "shield_peel_kite"
+    }
+  ],
+  "route": [
+    {
+      "name": "split_rendezvous",
+      "scale": "where(lead == 1, where(friends <= 1, 1.45, 1.25), 1.2)"
+    },
+    {
+      "name": "focus_fire_engage",
+      "scale": "where(ecol > 0, where(clump >= 1, 0.35, 0.65), where(hp < 0.55 and shield < 0.12 and friends >= 1, 0.85, 1.15))"
+    },
+    {
+      "name": "colossus_counter_spread",
+      "scale": "where(clump >= 2, 1.55, where(clump == 1, 1.35, 1.25))"
+    },
+    {
+      "name": "shield_peel_kite",
+      "scale": "where(ecol > 0, 0.65, where(shield < 0.12 and ((zealot == 1 and hp < 0.48) or (zealot == 0 and hp < 0.68)), 1.05, where(stalker == 1 and dist < 0.42, 1.0, 0.85)))"
+    }
+  ]
+}

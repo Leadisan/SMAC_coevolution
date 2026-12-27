@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Greedy mining reached 1000/1024 and iron delivery reached 994, but only 700 swords followed. All 172 overlapping donations lost, including traces 312 and 486. Trace 552 shows successful replacement wood. The trained single_supplier feature already reverses its warrior preference when fw is true, but its gate excludes exactly that case. Enable it. Reliable deliveries also open simultaneous wood receipt and iron requesting. Trace 923 still repeats blocked moves. The main risk is switching requests before the forager actually transfers.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==7)-1",
+        "(a==7)*mi"
+      ],
+      "gate": "role==0 and reqW and fw and not wood and not iron and (mi or (pick and dm<=2 and near))",
+      "name": "delivery_handoff",
+      "purpose": "Request iron on the same tick the forager replaces spent wood, particularly when delayed foraging trails mining.",
+      "reward": "where(n_wood,n_reqI,-1*(a==7))",
+      "success": "n_wood and n_reqI"
+    },
+    {
+      "features": [
+        "2*((tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))))-1",
+        "2*((tx==ux and ((a==1 and tx==-1) or (a==2 and tx==1))) or (ty==uy and ((a==3 and ty==-1) or (a==4 and ty==1))))-1"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and ((tx==ux and abs(tx)<=1) or (ty==uy and abs(ty)<=1))",
+      "name": "forge_lane",
+      "purpose": "Approach an accessible side of the station pair and avoid entering their occupied center line.",
+      "reward": "0.45*((tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))+0.55*n_near",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "2*(a==wdir)-1",
+        "2*((wdir<=2 and ((a==3 and not wup) or (a==4 and not wdown))) or (wdir>=3 and ((a==1 and not wleft) or (a==2 and not wright))))-1",
+        "(a==1 and tx<0 and not wleft) or (a==2 and tx>0 and not wright) or (a==3 and ty<0 and not wup) or (a==4 and ty>0 and not wdown)"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near)) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))",
+      "name": "warrior_wall_exit",
+      "purpose": "Break repeated collisions while collecting the essential log or approaching the forge.",
+      "reward": "-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and (cut or not n_faceL))-0.15*(a==0)",
+      "success": "n_tx!=tx or n_ty!=ty or (not cut and n_faceL)"
+    }
+  ],
+  "prediction": "After round 3, greedy play will complete at least 780 native swords in 1024 fresh layouts drawn from the measured flag distribution.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==1,n_mw and not n_fw,where(fw and a==10,-1,n_mwQty==1))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve) and ((not wood and (fw or not fc) and not (reqW and fw and not iron and (mi or (pick and dm<=2 and near)))) or (wood and not iron and (mi or (pick and (near or dm<=2)))))",
+      "name": "request_sequence",
+      "reward": "where(wood,where(n_iron,1,-0.25*(not n_reqI)),where(n_wood,1,-0.25*(not n_reqW)))"
+    }
+  ]
+}

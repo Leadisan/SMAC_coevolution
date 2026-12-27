@@ -1,0 +1,39 @@
+{
+  "diagnosis": "Near Stalkers won 8/8. Near Zealots shared targets in all eight but won 3/8. Both far groups went 0/8 despite six joint engagements. Losing examples show delayed reinforcement and depleted vanguards. Only initial evidence is available.",
+  "invent": [
+    {
+      "features": [
+        "-5 * (dx * ex + dy * ey)",
+        "3 * (dx * ax + dy * ay)",
+        "where(atk,1,-1)",
+        "atk * (th + ts - weak) * 3"
+      ],
+      "gate": "stalker and prev >= 6 and friends > 0 and shoot > 0 and close < 0.36 and weak > 0.35 and (lead == 0 or t >= 9 or ax >= -0.4)",
+      "name": "stalker_spacing",
+      "purpose": "Learn when pressured Stalkers can step away after an attack attempt while allies engage.",
+      "reward": "0",
+      "success": "dx * ex + dy * ey < -0.05"
+    }
+  ],
+  "prediction": "Earlier coordinated attacks should improve far and near Zealot wins. Stalker spacing may preserve more ranged units through the second engagement at the cost of fewer consecutive attacks and occasional delayed kills. Near Stalker wins could regress.",
+  "priority": [
+    {
+      "score": "where(a == 5,0.85,where(dy * ay > 0.3,0,-0.85))",
+      "when": "lead and t < 9 and (friends == 0 or (ax < -0.4 and (zealot or t > 0)))"
+    },
+    {
+      "score": "where(a == 4,0.85,where(a == 5,-0.85,-0.45))",
+      "when": "lead == 0 and t < 12 and shoot == 0 and foes == 0"
+    },
+    {
+      "score": "1.5 * (dx * ex + dy * ey)",
+      "when": "lead == 0 and t < 12 and shoot == 0 and foes > 0"
+    },
+    {
+      "score": "where(atk,0.55 - min(1.1,2 * (th + ts - weak)) - 0.4 * tx,-0.25)",
+      "when": "t < 24 and friends > 0 and shoot > 0 and (lead == 0 or ax >= -0.4) and (prev < 6 or zealot)"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

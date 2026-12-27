@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Greedy won 100/1024. Suppliers harvested 675 wood and 711 stone, but delivered only 269 and 374. In 732 the forager kept moving down after reaching the tree's row. In 883 the warrior held both materials beside the table after tick 8 and never crafted. Successful runs 709 and 205 switched requests on the same tick as delivery. Execute that overlap immediately. Train directional corrections and timely interactions with frequent transition rewards so PPO can learn them even from unsuccessful episodes.",
+  "invent": [
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(where(role==1,fx,mx))+((a==down)-(a==up))*sign(where(role==1,fy,my))",
+        "where(role==1,(a==left)*fleft+(a==right)*fright+(a==up)*fup+(a==down)*fdown,(a==left)*mleft+(a==right)*mright+(a==up)*mup+(a==down)*mdown)",
+        "(where(role==1,df,dm)==1)*(((a==right)-(a==left))*where(role==1,fx,mx)+((a==down)-(a==up))*where(role==1,fy,my))"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF) or (role==2 and not stone and not ms and not faceM))",
+      "name": "supplier_approach",
+      "purpose": "Close either remaining axis, avoid walls and turn into an adjacent resource.",
+      "reward": "0.4*where(role==1,df-n_df+n_faceF,dm-n_dm+n_faceM)-0.1",
+      "success": "where(role==1,n_df<df or n_faceF,n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "a==where(role==0,where(wood and stone,craft,do),where((role==1 and fw) or (role==2 and ms),give,do))",
+        "a==craft",
+        "a==give"
+      ],
+      "gate": "not win and ((role==0 and ((near and wood and stone) or (faceL and not cut and not wood and not (reqW and fw)))) or (role==1 and not wood and ((faceF and not fw) or (fw and reqW))) or (role==2 and not stone and ((faceM and not ms) or (ms and reqS))))",
+      "name": "finish_in_reach",
+      "purpose": "Harvest when facing, give on the active request, take convenient local wood and craft immediately when ready.",
+      "reward": "where(role==0,n_win or (n_cut and not cut),where(role==1,n_fw!=fw,n_ms!=ms))",
+      "success": "(role==0 and (n_win or (not cut and n_cut))) or (role==1 and ((not fw and n_fw) or (fw and n_wood))) or (role==2 and ((not ms and n_ms) or (ms and n_stone)))"
+    },
+    {
+      "features": [
+        "a==where(stone or (not wood and (reqS or (not reqW and where(fw,0,where(faceF,1,max(df,2)))<where(ms,0,where(faceM,1,max(dm,2)))))),askW,askS)",
+        "a==askW or a==askS",
+        "(a==askW and reqS and ms) or (a==askS and reqW and fw)"
+      ],
+      "gate": "role==0 and not win and t<8 and (not wood or not stone) and (wood or fw or not reqW) and (stone or ms or not reqS) and (wood or cut or not faceL or (reqW and fw))",
+      "name": "overlap_requests",
+      "purpose": "Request the sooner supply first, breaking ties toward stone. Preserve an unfilled request until its supplier is stocked, then request the other resource during delivery.",
+      "reward": "where((a==askW and n_reqW) or (a==askS and n_reqS),where(n_wood or n_stone,1,0.45*(not reqW and not reqS)),0)",
+      "success": "(a==askW and reqS and not stone and n_stone and n_reqW) or (a==askS and reqW and not wood and n_wood and n_reqS)"
+    },
+    {
+      "features": [
+        "where(near,a==wait,((a==right)-(a==left))*sign(tx)*(abs(tx)>1)+((a==down)-(a==up))*sign(ty)*(abs(ty)>1))",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown",
+        "a==askW or a==askS"
+      ],
+      "gate": "role==0 and not win and (wood or cut or not faceL or (reqW and fw)) and ((wood and stone and not near) or (reqW and not wood and not fw) or (reqS and not stone and not ms) or (t==8 and (not wood or not stone)))",
+      "name": "table_during_wait",
+      "purpose": "Use supplier preparation time to approach table range, then remain there while waiting.",
+      "reward": "0.45*(dt-n_dt)-0.25*(a==askW or a==askS)-0.3*(near and not n_near)",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy sword completions will exceed 180/1024 on fresh layouts.",
+  "revise": []
+}

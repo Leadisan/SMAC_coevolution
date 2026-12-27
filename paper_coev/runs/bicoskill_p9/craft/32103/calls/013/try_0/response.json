@@ -1,0 +1,63 @@
+{
+  "diagnosis": "All miners upgraded, but 64 failed to mine and 191 teams stalled after delivery. Warrior supply with forager replacement won 605/722, simultaneous sends 0/85. Repeated blocked moves stranded both roles. Navigation saved 213 versus seven losses, supporting targeted detours.",
+  "invent": [
+    {
+      "features": [
+        "(ty==uy)*(abs(abs(ty)-1)-abs(abs(ty+(a==up)-(a==down))-1))+(tx==ux)*(abs(abs(tx)-1)-abs(abs(tx+(a==left)-(a==right))-1))",
+        "(ty==uy and abs(ty)==1)*sign(tx+ux)*((a==right)-(a==left))+(tx==ux and abs(tx)==1)*sign(ty+uy)*((a==down)-(a==up))",
+        "(ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left))",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown"
+      ],
+      "gate": "role==0 and (wood or cut) and not near and not win",
+      "name": "forge_lane",
+      "purpose": "Approach beside aligned stations and avoid walking directly into them.",
+      "reward": "0",
+      "success": "n_near and t<17"
+    },
+    {
+      "features": [
+        "(mx==bx and by*(my-by)>0)*((bx==0)-(bx+(a==left)-(a==right)==0))+(my==by and bx*(mx-bx)>0)*((by==0)-(by+(a==up)-(a==down)==0))",
+        "where((by==(a==down)-(a==up) and bx==(a==right)-(a==left)) or (a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown),-1,a>=left and a<=down)",
+        "((mx<0 and mleft) or (mx>0 and mright))*(a==up or a==down)+((my<0 and mup) or (my>0 and mdown))*(a==left or a==right)"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win",
+      "name": "bench_bypass",
+      "purpose": "Sidestep a bench blocking the iron route and avoid returning behind it.",
+      "reward": "0-(a>=left and a<=down and n_my==my and n_mx==mx and not n_faceM)",
+      "success": "n_faceM and t<16"
+    },
+    {
+      "features": [
+        "((lx<0 and wleft) or (lx>0 and wright))*(a==up or a==down)+((ly<0 and wup) or (ly>0 and wdown))*(a==left or a==right)",
+        "where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown),-1,a>=left and a<=down)",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "role==0 and not wood and not cut and not faceL and not win",
+      "name": "tree_detour",
+      "purpose": "Escape blocked warrior tree approaches while preserving turns toward harvest.",
+      "reward": "0-(a>=left and a<=down and n_ly==ly and n_lx==lx and not n_faceL)",
+      "success": "n_faceL and t<16"
+    }
+  ],
+  "prediction": "Expect fewer than 85 overlaps per 1024 fresh layouts and higher completion, at the cost of more loaded-forager waits and warrior replacement requests. Slow foragers should reduce coordination gains, while detours should particularly benefit miners with distant iron.",
+  "priority": [
+    {
+      "score": "2*(a==giveM)-1",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==wait)-1",
+      "when": "role==1 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==askW)-1",
+      "when": "role==0 and not wood and fw and (mw or pick) and not reqW and not win"
+    },
+    {
+      "score": "2*(a==giveW)-1",
+      "when": "role==1 and fw and reqW and not wood and (mw or pick)"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

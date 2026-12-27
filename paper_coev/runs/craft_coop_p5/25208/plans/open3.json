@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Prospectively, earlier mining makes the warrior's request timing more important. In 334 the final-tick iron request is too late. In 771 the warrior requests iron during the wood transfer and wins at t=9. Preserve both supply routes and learn when delayed foraging, miner cooldowns or spare wood justify an immediate warrior donation.",
+  "invent": [
+    {
+      "features": [
+        "a==7 and reqW and fw and not wood and not iron",
+        "a==6 and reqI and mi and not wood and not iron and (fw or not fc)",
+        "a==7 and not iron and (mi or (pick and (faceM or dm<=2))) and not fw and not wood",
+        "a==6 and reqI and not iron and not mi",
+        "a==7 and reqW and not fw and not wood and not mi and dm>2"
+      ],
+      "gate": "role==0 and not win and (mw or pick or mi) and (not iron or not wood)",
+      "name": "C_exchange",
+      "purpose": "Overlap receipt with the next request and collect early iron while replacement wood is still growing available.",
+      "reward": "3e-1*((a==7 and reqW and fw and not wood and n_wood and n_reqI) or (a==6 and reqI and mi and not iron and n_iron and n_reqW))",
+      "success": "(a==7 and reqW and fw and not wood and n_wood and n_reqI) or (a==6 and reqI and mi and not iron and n_iron and n_reqW)"
+    },
+    {
+      "features": [
+        "a==10 and reserve",
+        "a==10 and (not fReady or df>=3)",
+        "a==10 and slowM and not faceF",
+        "a==10 and not reserve and fReady and df<=2 and dt>=3",
+        "(fReady and df<=2 and not reserve)*(a==1 and min(tx,ux)<-1 or a==2 and max(tx,ux)>1 or a==3 and min(ty,uy)<-1 or a==4 and max(ty,uy)>1)"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick and not fw and not win",
+      "name": "C_supply",
+      "purpose": "Choose between immediate donation and continued travel using the forager's remaining work, miner speed and reserve.",
+      "reward": "0",
+      "success": "a==10 and n_mwQty==1 and (reserve or not fReady or slowM)"
+    }
+  ],
+  "prediction": "On matched fresh layouts, the fraction of episodes mined by t=14 that finish with a sword will exceed round 2.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick or mi) and (not iron or not wood)",
+      "name": "A_trade_order",
+      "reward": "(not mi and n_mi)*where(n_reqI,5e-1,-2e-1)+4e-1*(not wood and n_wood and fw and not n_fw)+5e-1*(not iron and n_iron)-1e-1*(a==6 or a==7)-2e-1*(mi and not n_iron and not n_reqI)"
+    },
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "A_split_wood",
+      "reward": "where(n_mwQty>1,-1,(n_mwQty==1)*where(n_wood,7e-1,where(reserve or not fReady or slowM,6e-1,3e-1)))"
+    }
+  ]
+}

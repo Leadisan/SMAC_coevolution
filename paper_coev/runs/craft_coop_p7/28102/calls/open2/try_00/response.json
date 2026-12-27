@@ -1,0 +1,124 @@
+{
+  "diagnosis": "Warm-start greedy won 345/1024. Of 1018 upgrades, 291 never reached mining. Another 290 deliveries missed forging, yet all 345 timely material-and-position combinations won. Traces 82 and 204 demonstrate both supply routes. Trace 55 shows irreversible double supply, 660 shows wasted forge travel, and 529 shows persistent wall collisions. Round-one effects remain unmeasured. Faster harvesting and exclusive supply should open time for pre-upgrade positioning, efficient final approaches and concurrent forge preparation.",
+  "invent": [
+    {
+      "features": [
+        "a==0 and not wood and not fw",
+        "(a==1 and mx<0 and bx>=0 and not mleft) or (a==2 and mx>0 and bx<=0 and not mright)",
+        "(a==3 and my<0 and by>=0 and not mup) or (a==4 and my>0 and by<=0 and not mdown)",
+        "slowM*(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1)"
+      ],
+      "gate": "role==2 and bench and not pick and not mw and reqM and dm>1",
+      "name": "bench_headstart",
+      "purpose": "Spend supply latency reducing the subsequent ore journey, especially before movement cooldowns apply.",
+      "reward": "where(n_bench,dm-n_dm,0)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "role==0 and ((abs(ly)>1 and (a==1 and lx==-1 or a==2 and lx==1)) or (abs(lx)>1 and (a==3 and ly==-1 or a==4 and ly==1)))",
+        "role==1 and ((abs(fy)>1 and (a==1 and fx==-1 or a==2 and fx==1)) or (abs(fx)>1 and (a==3 and fy==-1 or a==4 and fy==1)))",
+        "role==2 and ((abs(my)>1 and (a==1 and mx==-1 or a==2 and mx==1)) or (abs(mx)>1 and (a==3 and my==-1 or a==4 and my==1)))",
+        "role==0 and abs(ly)==1 and (ty+uy-2*ly)*ly<0 and (a==1 and lx<0 or a==2 and lx>0)",
+        "role==0 and abs(lx)==1 and (tx+ux-2*lx)*lx<0 and (a==3 and ly<0 or a==4 and ly>0)"
+      ],
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)",
+      "name": "straight_finish",
+      "purpose": "Resolve the shorter axis early to approach resources already facing them. Let the warrior also learn which harvest side shortens the return to both stations.",
+      "reward": "0",
+      "success": "where(role==0,dl==2 and n_faceL,where(role==1,df==2 and n_faceF,dm==2 and n_faceM))"
+    },
+    {
+      "features": [
+        "role==0 and (a==3 and not wup or a==4 and not wdown) and (wleft and where(cut or reserve,tx+ux,lx)<0 or wright and where(cut or reserve,tx+ux,lx)>0)",
+        "role==0 and (a==1 and not wleft or a==2 and not wright) and (wup and where(cut or reserve,ty+uy,ly)<0 or wdown and where(cut or reserve,ty+uy,ly)>0)",
+        "role==1 and (a==3 and not fup or a==4 and not fdown) and (fleft and fx<0 or fright and fx>0)",
+        "role==1 and (a==1 and not fleft or a==2 and not fright) and (fup and fy<0 or fdown and fy>0)",
+        "role==2 and (a==3 and not mup or a==4 and not mdown) and (mleft and mx<0 or mright and mx>0 or by==0 and abs(bx)==1 and bx*mx>0)",
+        "role==2 and (a==1 and not mleft or a==2 and not mright) and (mup and my<0 or mdown and my>0 or bx==0 and abs(by)==1 and by*my>0)"
+      ],
+      "gate": "(role==0 and not win and not (near and (cut or reserve))) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)",
+      "name": "obstacle_bypass",
+      "purpose": "Learn open perpendicular moves when direct pursuit meets a wall or the miner's table, including temporary moves away from the goal.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,n_ty!=ty or n_tx!=tx,where(role==1,n_fy!=fy or n_fx!=fx,n_my!=my or n_mx!=mx))"
+    }
+  ],
+  "prediction": "After round two, predict over 500/1024 greedy swords on fresh layouts, with fewer than 230 upgraded-but-unmined episodes. Regression is plausible if prepositioning delays upgrades or stronger movement preferences suppress replacement requests under combined delays.",
+  "priority": [
+    {
+      "score": "(a==6)*(1+reserve)",
+      "when": "role==2 and not pick and not mw and not reqM"
+    },
+    {
+      "score": "where(fw,-2,1)*(a==10)",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==8)",
+      "when": "role==1 and fw and reqW and (mw or pick) and not wood"
+    },
+    {
+      "score": "(a==6)*(1+fw)",
+      "when": "role==0 and not wood and (mw or pick) and (fw or not fc) and not reqW and (not reqI or mi)"
+    },
+    {
+      "score": "(a==7)*(1+mi)",
+      "when": "role==0 and not iron and not reqI and (wood or (fw and reqW and (mw or pick)) or (fc and not fw)) and (mi or (pick and (dm<=3 or (near and t>=6))))"
+    },
+    {
+      "score": "-1*(a==7)",
+      "when": "role==0 and reqW and not wood and not fw and not fc and not mi"
+    },
+    {
+      "score": "-1*(a>=1 and a<=4)+(a==9)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "2*(a==5)",
+      "when": "role==2 and pick and faceM and not mi and not iron"
+    },
+    {
+      "score": "2*(a==8)",
+      "when": "role==2 and mi and reqI"
+    }
+  ],
+  "route": [
+    {
+      "name": "bench_preparation",
+      "scale": "where(mw and bench and a==11,2,1)"
+    },
+    {
+      "name": "ore_pursuit",
+      "scale": "1+(slowM or dm<=2)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "1+(slowF and not reserve)"
+    },
+    {
+      "name": "forager_approach",
+      "scale": "1+slowF"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "1+(fw and wood and reqM and not mw and not pick)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "1+(mi or (fw and not wood and (mw or pick)))"
+    },
+    {
+      "name": "forge_position",
+      "scale": "1+(near or iron)"
+    },
+    {
+      "name": "navigation_recovery",
+      "scale": "where(a>=1 and a<=4 and ((role==0 and dl==1 and not cut and (a==1 and lx<0 or a==2 and lx>0 or a==3 and ly<0 or a==4 and ly>0)) or (role==1 and df==1 and (a==1 and fx<0 or a==2 and fx>0 or a==3 and fy<0 or a==4 and fy>0)) or (role==2 and pick and dm==1 and (a==1 and mx<0 or a==2 and mx>0 or a==3 and my<0 or a==4 and my>0))),0,1)"
+    }
+  ]
+}

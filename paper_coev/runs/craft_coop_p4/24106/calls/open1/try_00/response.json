@@ -1,0 +1,97 @@
+{
+  "diagnosis": "Greedy reaches 696 upgrades but only 2 mines, 1 delivery and 0 swords. Exploring reaches 345 upgrades and 0 mines. Upgrade competence has opened the opportunity to position for iron while awaiting wood. Trace 306 mines but requests wood instead of iron. Trace 496 delivers iron but leaves the warrior tree untouched. Prioritize early parallel harvesting, coordinated wood allocation and the entire post-upgrade sequence. No existing skills need revision.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))-1",
+        "(a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL",
+      "name": "warrior_tree",
+      "purpose": "Harvest the second required wood before traveling to the forge. Skip this trip with a reserve.",
+      "reward": "dl-n_dl+n_faceL-(n_dl==dl and not n_faceL)",
+      "success": "n_faceL"
+    },
+    {
+      "features": [
+        "2*((a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown))-1",
+        "(a==1 and not fleft and prev!=2) or (a==2 and not fright and prev!=1) or (a==3 and not fup and prev!=4) or (a==4 and not fdown and prev!=3)"
+      ],
+      "gate": "role==1 and fReady and not fc and not faceF",
+      "name": "forager_tree",
+      "purpose": "Reach and face the tree immediately when the forager becomes available.",
+      "reward": "df-n_df+n_faceF-(n_df==df and not n_faceF)",
+      "success": "n_faceF"
+    },
+    {
+      "features": [
+        "2*where(fw,where(mw or pick,where(reqW,a==8,a==0),where(reqM and not wood,a==10,a==0)),a==5)-1",
+        "(a==10 and wood) or (a==8 and not mw and not pick)"
+      ],
+      "gate": "role==1 and fReady and ((faceF and not fc) or fw)",
+      "name": "wood_allocation",
+      "purpose": "Harvest promptly. Supply the miner if the warrior lacks wood, otherwise let the warrior supply the miner and retain wood for the sword.",
+      "reward": "where(fw,where(mw or pick,where(reqW,2*(a==8 and n_wood)-1,-(a!=0)),where(reqM and not wood,2*(a==10 and n_mwQty==1)-1,-(a!=0))),2*n_fc-1)",
+      "success": "(a==10 and n_mwQty==1 and not wood) or (a==8 and n_wood and (mw or pick))"
+    },
+    {
+      "features": [
+        "2*where(cut or reserve,where(wood,where(iron,a==9,where(mw or pick,a==7,a==10)),a==6),a==5)-1",
+        "a==5 or a==9 or a==10"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve,where(wood,where(iron,near,where(mw or pick,not reqI,reqM)),not reqW),faceL)",
+      "name": "warrior_interactions",
+      "purpose": "Share learning across harvest, wood dispatch, replacement wood request, iron request and forging. Preserve each outstanding request until fulfilled or expired.",
+      "reward": "2*where(cut or reserve,where(wood,where(iron,n_win,where(mw or pick,n_reqI,a==10 and n_mwQty==1)),n_reqW),n_cut)-1",
+      "success": "n_win"
+    },
+    {
+      "features": [
+        "2*where(near,a==0,(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))-1",
+        "(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "not near and ((a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win and where(wood,where(iron,not near,where(mw or pick,reqI,not reqM)),reqW)",
+      "name": "forge_position",
+      "purpose": "Use trade waiting time to approach both stations and hold a valid forging position.",
+      "reward": "where(near,-(a!=0),dt-n_dt-(n_ty==ty and n_tx==tx))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "2*where(pick,where(mi,a==8,a==5),where(mw,a==11,a==6))-1",
+        "a>=5"
+      ],
+      "gate": "role==2 and not iron and not win and where(pick,where(mi,reqI,faceM),where(mw,bench,not reqM))",
+      "name": "miner_interactions",
+      "purpose": "Transfer the already frequent request and upgrade decisions to immediate mining and iron delivery, including movement cooldown ticks.",
+      "reward": "2*where(pick,where(mi,n_iron,n_mi),where(mw,n_pick,n_reqM))-1",
+      "success": "n_mi>mi or n_iron>iron"
+    },
+    {
+      "features": [
+        "2*(((a==1 and mx<0 and not mleft and (pick or bx<1)) or (a==2 and mx>0 and not mright and (pick or bx>-1)) or (a==3 and my<0 and not mup and (pick or by<1)) or (a==4 and my>0 and not mdown and (pick or by>-1))) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "not pick and a==0",
+        "not pick and ((a==1 and bx==1) or (a==2 and bx==-1) or (a==3 and by==1) or (a==4 and by==-1))",
+        "pick and ((a==1 and not mleft and prev!=2) or (a==2 and not mright and prev!=1) or (a==3 and not mup and prev!=4) or (a==4 and not mdown and prev!=3))"
+      ],
+      "gate": "role==2 and not mi and not iron and not win and ((pick and mMove and not faceM) or (not pick and bench and reqM and not mw))",
+      "name": "iron_approach",
+      "purpose": "Learn iron-directed movement during the common wood wait while preserving bench access. Reuse it on every available movement tick after upgrading.",
+      "reward": "where(not pick and not n_bench,-1,dm-n_dm+n_faceM-faceM-(pick and n_dm==dm and not n_faceM))",
+      "success": "n_faceM and not faceM and (pick or n_bench)"
+    },
+    {
+      "features": [
+        "2*((a==1 and bx<-1 and not mleft) or (a==2 and bx>1 and not mright) or (a==3 and by<-1 and not mup) or (a==4 and by>1 and not mdown))-1"
+      ],
+      "gate": "role==2 and not pick and not bench and (reqM or mw)",
+      "name": "bench_return",
+      "purpose": "Recover upgrade access when exploration takes the miner outside the bench area.",
+      "reward": "db-n_db-(n_db==db)",
+      "success": "n_bench"
+    }
+  ],
+  "prediction": "After four batches, at least 100 of 1024 fresh greedy plays will mine iron, up from 2.",
+  "revise": []
+}

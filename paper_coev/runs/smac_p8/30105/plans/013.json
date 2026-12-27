@@ -1,0 +1,86 @@
+{
+ "diagnosis": "Round 2 dropped to 10/32 (near 9/16, far 1/16) despite stalker_far reaching 8/8 links, 0/8 lead_dead_by_12, and mean_lead_hp_at_link rising 0.424->0.775, because three combat skills severely hurt win rate while Zealot pullback remained underpowered. Specifically, skill_loo reveals: (1) focus_fire_combat (delta_total=-6: delta_far=-4, delta_near=-2; lost=7, saved=1) injects a massive +1.22..+1.79 blanket attack logit bias across all strata (395 flips), overriding kiting and repositioning; (2) stalker_kite_peel (delta_total=-4: delta_far=-2, delta_near=-2; lost=6, saved=2) stays active when shoot>0, suppressing atk (-0.088..-0.172) and chosen (-0.198..-0.228) across all strata (and even pushing east=+0.087 on zealot_far); (3) clean_focus_select exhibits a near-vs-far offset (delta_far=-2, delta_near=0; saved=0, lost=2; chosen=-0.066 on zealot_far) after co-training under focus_fire_combat. (4) rear_reinforce shows a sharp near-vs-far offset (delta_near=+3 vs delta_far=-1; west=-0.627/-0.552 on near vs +0.038/+0.199 on far) because its shoot==0 and foes>0 gate fires on in-range Stalkers during weapon cooldown (434-484 steps/stratum), marching Stalkers east into enemy melee (lead Stalker walking to x=50-51 in stalker_far/stalker_near losses). (5) vanguard_pullback (+3: +2 near/+1 far, 0 lost) and vanguard_regroup (+3: +2 near/+1 far, 0 lost) are purely beneficial, but at scale 1.0 their combined west/east swing (+4.2) flipped only 5/88 steps on zealot_far and 0/70 on zealot_near (chosen -0.57..-0.86), leaving the lead Zealot walking east to x=51-52 (zealot_far mean_lead_hp_at_link=0.334, 0/8 wins). Traces also show mid-fight split fire (maxSameTarget=1 at t=28-40) and injured Stalkers idling (a=1) despite legal shots.",
+ "invent": [
+  {
+   "features": [
+    "(-dx * sign(ex)) * (abs(ex) >= abs(ey)) + (-dy * sign(ey)) * (abs(ey) > abs(ex))",
+    "(dx == -1) * (ex >= -0.15) - (dx == 1) * (ex >= -0.15)",
+    "a == 1"
+   ],
+   "gate": "stalker == 1 and shoot == 0 and foes > 0 and x > 0.14 and (dist < 0.46 or (shield < 0.35 and dist < 0.55)) and (lead == 0 or t >= 9 or (friends >= 2 and ax >= -0.35 and abs(ay) <= 0.35))",
+   "name": "stalker_cooldown_kite",
+   "purpose": "During Stalker weapon cooldown when already inside firing range of close threats, stutter-step away from the nearest enemy and peel west without idling or ever suppressing legal attacks.",
+   "reward": "0.25 * ((-dx * sign(ex) > 0 and abs(ex) >= abs(ey)) or (-dy * sign(ey) > 0 and abs(ey) > abs(ex))) - 0.25 * (((dx * sign(ex) > 0 and abs(ex) >= abs(ey)) or (dy * sign(ey) > 0 and abs(ey) > abs(ex))) + (a == 1))"
+  },
+  {
+   "features": [
+    "atk * ((th + ts <= weak + 0.05) - (th + ts > weak + 0.20))",
+    "atk * ((th + ts <= weak + 0.05) - (th + ts > weak + 0.05)) * (weak < 0.70)",
+    "atk * ((td <= close + 0.08) - (td > close + 0.25)) * (th + ts <= weak + 0.20)"
+   ],
+   "gate": "shoot >= 2 and weak < 1.80 and (zealot == 1 or shield >= 0.15 or weak < 0.55) and (lead == 0 or t >= 9 or (friends >= 2 and ax >= -0.35 and abs(ay) <= 0.35))",
+   "name": "focus_finish_target",
+   "purpose": "Coordinate multi-target focus fire onto the weakest wounded legal enemy (tie-broken by closest threat) using strictly contrastive target features without adding blanket attack bias or overriding low-shield Stalker peel.",
+   "reward": "atk * where(weak < 0.70, 0.25 * ((th + ts <= weak + 0.05) - (th + ts > weak + 0.05)), 0.15 * ((th + ts <= weak + 0.05) - (th + ts > weak + 0.20)))"
+  }
+ ],
+ "prediction": "In Round 3, silencing focus_fire_combat (-6 LOO), stalker_kite_peel (-4 LOO), and clean_focus_select (-2 LOO), gating rear_reinforce off in-range Stalker cooldowns (dist <= 0.62), routing vanguard_pullback/vanguard_regroup up to 1.85-2.0 with an isolated-Zealot pullback priority, and adding zero-DPS-cost stalker_cooldown_kite + contrastive focus_finish_target will: (1) flip the zealot_far vanguard west from t=0, lifting zealot_far mean_lead_hp_at_link from 0.334 to >=0.60, cutting zealot_far lead_dead_by_12 to <=1/8, and raising zealot_far wins from 0/8 to >=3/8; (2) lift stalker_far wins from 1/8 to >=4/8 while keeping link=8/8 and lead_dead_by_12<=1/8; (3) eliminate rear_reinforce's far-stratum penalty (delta_far >= 0 while preserving delta_near >= +2); and (4) raise near wins from 9/16 to >=12/16 and overall dev wins from 10/32 to >=19/32, with stalker_cooldown_kite showing atk==0 and non-negative LOO.",
+ "priority": [
+  {
+   "score": "0.85 * (dx == -1) - 0.85 * ((dx == 1) + atk + (a == 1))",
+   "when": "lead == 1 and zealot == 1 and t < 8 and x > 0.22 and (friends == 0 or ax < -0.38)"
+  },
+  {
+   "score": "0.30 * atk * (th + ts <= weak + 0.05) + 0.20 * atk * (th + ts <= weak + 0.05) * (weak < 0.65) - 0.30 * atk * (th + ts > weak + 0.20)",
+   "when": "shoot >= 2 and weak < 1.80 and (zealot == 1 or shield >= 0.15 or weak < 0.55) and (lead == 0 or t >= 8 or (friends >= 2 and ax >= -0.35))"
+  },
+  {
+   "score": "-0.60 * (a == 1)",
+   "when": "foes > 0 and (lead == 0 or t >= 8 or (friends >= 2 and ax >= -0.35))"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "0",
+   "name": "focus_fire_combat"
+  },
+  {
+   "gate": "0",
+   "name": "stalker_kite_peel"
+  },
+  {
+   "gate": "0",
+   "name": "clean_focus_select"
+  },
+  {
+   "gate": "shoot == 0 and (foes == 0 or zealot == 1 or dist > 0.62) and (foes > 0 or (lead == 0 and t < 12)) and (lead == 0 or t >= 11 or (friends >= 2 and ax >= -0.38 and abs(ay) <= 0.35))",
+   "name": "rear_reinforce"
+  }
+ ],
+ "route": [
+  {
+   "name": "vanguard_pullback",
+   "scale": "where(friends == 0 or ax < -0.45, 2.0, where(zealot == 1 and (friends < 2 or ax < -0.32), 1.85, 1.0))"
+  },
+  {
+   "name": "vanguard_regroup",
+   "scale": "where(friends == 0 or ax < -0.45, 2.0, where(zealot == 1 and (friends < 2 or ax < -0.32), 1.85, 1.0))"
+  },
+  {
+   "name": "rear_reinforce",
+   "scale": "where(foes == 0, 1.15, where(zealot == 1, 0.90, 0.70))"
+  },
+  {
+   "name": "focus_fire_combat",
+   "scale": "0"
+  },
+  {
+   "name": "stalker_kite_peel",
+   "scale": "0"
+  },
+  {
+   "name": "clean_focus_select",
+   "scale": "0"
+  }
+ ]
+}

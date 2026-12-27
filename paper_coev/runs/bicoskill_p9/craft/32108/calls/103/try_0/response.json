@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Iron delivery reached 1,023 episodes, yet 280 stalled afterward. All 120 duplicate wood transfers lost. Successful teams preserved forge wood. Episodes 852 and 991 expose station collisions and oscillation. Approach saved 195 wins against five losses, so retain it.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==giveM)",
+        "(a==askI)-(a==giveM)",
+        "(a>=left and a<=down and not near)-(a==giveM)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick and not win",
+      "name": "SingleSupplier",
+      "purpose": "Let the stocked forager supply the miner while the warrior retains forge wood.",
+      "reward": "where(a==giveM,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "min(abs(tx-(a==right)+(a==left))+abs(ty-(a==down)+(a==up)),abs(ux-(a==right)+(a==left))+abs(uy-(a==down)+(a==up)))==0",
+        "(cut or reserve)*(max(abs(tx-(a==right)+(a==left)),abs(ux-(a==right)+(a==left)))<=1 and max(abs(ty-(a==down)+(a==up)),abs(uy-(a==down)+(a==up)))<=1)",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)",
+        "(cut or reserve)*((a==left)*(max(tx,ux)>=1)+(a==right)*(min(tx,ux)<=-1)+(a==up)*(max(ty,uy)>=1)+(a==down)*(min(ty,uy)<=-1))"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+      "name": "ForgeAlignment",
+      "purpose": "Recognize blocked station tiles, avoid oscillation and enter the shared forging area.",
+      "reward": "-0.4*(a>=left and a<=down and n_dl==dl and not (not cut and not faceL and n_faceL))",
+      "success": "(cut or reserve) and not near and n_near"
+    }
+  ],
+  "prediction": "Expect fewer than 90 duplicate transfers and over 770 swords per 1,024 comparable layouts. Warrior handoffs should decline, with more repeat iron requests on slowM layouts when early requests expire.",
+  "priority": [
+    {
+      "score": "0.85*(1-2*(a==giveM))",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "0.85*(2*(a==giveM)-1)",
+      "when": "role==1 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "0.65*((a==right)*(max(tx,ux)>1)+(a==left)*(min(tx,ux)<-1)+(a==down)*(max(ty,uy)>1)+(a==up)*(min(ty,uy)<-1))",
+      "when": "role==0 and not win and not near and (cut or reserve)"
+    },
+    {
+      "score": "-0.85*(min(abs(tx-(a==right)+(a==left))+abs(ty-(a==down)+(a==up)),abs(ux-(a==right)+(a==left))+abs(uy-(a==down)+(a==up)))==0)",
+      "when": "role==0 and not win"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

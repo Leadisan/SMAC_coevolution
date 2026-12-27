@@ -1,0 +1,45 @@
+{
+  "diagnosis": "Far teams linked 16/16 and shared targets 15/16 yet won 2/16 versus 12/16 near. Far wins showed three attackers by tick 14, failures fewer at comparable samples. DrawBack saved two far games in the probe. Reinforcement timing remains critical.",
+  "invent": [
+    {
+      "features": [
+        "where(abs(ex) >= abs(ey),dx * sign(ex),dy * sign(ey))",
+        "dy * sign(ay)",
+        "a == prev",
+        "atk"
+      ],
+      "gate": "not lead and zealot and t < 19 and foes > 0 and (shoot == 0 or (prev >= 2 and prev <= 5))",
+      "name": "CloseContact",
+      "purpose": "Bring rear Zealots into striking distance promptly while learning when to sidestep congestion.",
+      "reward": "where(shoot > 0,atk - 1,max(-1,dx * ex + dy * ey - max(abs(ex),abs(ey)) - 0.15))",
+      "success": "shoot > 0 and atk"
+    }
+  ],
+  "prediction": "Expect more far battles with three simultaneous attackers by tick 12 and improved far wins. Longer withdrawals may sacrifice early lead attacks and delay some near kills, risking a small near win-rate decline.",
+  "priority": [
+    {
+      "score": "where(a == 5,0.85,-0.85)",
+      "when": "lead and t < 5 and (friends == 0 or (friends == 1 and ax < -0.75)) and (shoot == 0 or t > 0)"
+    },
+    {
+      "score": "where(a == 4,-0.85,where(a == 5,where(prev >= 6 or shoot == 0,0.85,0.35),0.65 * atk))",
+      "when": "lead and t >= 5 and t < 12 and friends > 0 and foes > 0 and ax < -0.2 and shield <= 0.55"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead and t < 9 and (t > 0 or shoot == 0) and (friends == 0 or ax < -0.55 or (stalker and (ax < -0.32 or abs(ay) > 0.38))) and (stalker or shoot == 0 or (t < 5 and (friends == 0 or (friends == 1 and ax < -0.75))))",
+      "name": "DrawBack"
+    }
+  ],
+  "route": [
+    {
+      "name": "DrawBack",
+      "scale": "where(t < 5 and (friends == 0 or ax < -0.7),2,1)"
+    },
+    {
+      "name": "RapidSupport",
+      "scale": "where(foes > 0 and abs(ey) > abs(ex),0.45,1)"
+    }
+  ]
+}

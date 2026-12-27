@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Greedy wins rose from 466 to 848. All 1024 miners upgrade and 994 deliver iron, exposing 146 failures after delivery. Warriors in 19 and 526 repeatedly walk into walls before harvesting, while 668 misses the forge despite holding both materials. Miner 750 retreats while awaiting wood and later stalls against a wall. Preserve both successful supply routes (17 and 673), iron handoff and forging, which converts every timely arrival. Learn detours and productive bench waiting, especially when movement or supply is delayed.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),-1,a==5 or ((a==1 or a==2) and (ly*wup<0 or ly*wdown>0)) or ((a==3 or a==4) and (lx*wleft<0 or lx*wright>0)))",
+        "where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,a==5 or lx*((a==2)-(a==1))+ly*((a==4)-(a==3))==max(abs(lx),abs(ly)))"
+      ],
+      "gate": "role==0 and not wood and not cut and (not reserve or (fc and not fw))",
+      "name": "tree_detour",
+      "purpose": "Step sideways around an obstructed tree approach, then continue along the longer displacement before returning to the original line.",
+      "reward": "-0.55*(a>=1 and a<=4 and tx==n_tx and ty==n_ty and not n_faceL)",
+      "success": "n_faceL>faceL or n_cut>cut"
+    },
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)),-1,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1)",
+        "((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0)",
+        "where((a==1 and (wleft or prev==2)) or (a==2 and (wright or prev==1)) or (a==3 and (wup or prev==4)) or (a==4 and (wdown or prev==3)),-1,((a==1 or a==2) and ((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))) or ((a==3 or a==4) and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1))))"
+      ],
+      "gate": "role==0 and not near and not win and (wood or cut or (reserve and (not fc or fw)))",
+      "name": "forge_approach",
+      "purpose": "Recognize an immediately reachable forge position, approach beside aligned stations and sidestep walls. Include the uncut tree as an obstacle when reserve allows skipping harvest.",
+      "reward": "0",
+      "success": "n_near>near"
+    },
+    {
+      "features": [
+        "where(a==11,1,where(a==0,0,where(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)),1,-1)))",
+        "(a==11 or a==0)-((bx==(a==2)-(a==1) and by==(a==4)-(a==3)) or (a>=1 and a<=4 and faceM))",
+        "a==0 and (mx*bx<=0 and my*by<=0 and abs(bx)==1 and abs(by)==1)"
+      ],
+      "gate": "role==2 and bench and not pick and (reqM or mw)",
+      "name": "bench_staging",
+      "purpose": "Use the supply wait to shorten the mining route without leaving upgrade range. Hold when no improving bench step exists, saving scarce moves under slowM.",
+      "reward": "-0.35*(n_dm>dm)-0.25*(a>=1 and a<=4 and n_dm==dm and not n_faceM)",
+      "success": "n_pick>pick or (n_bench and n_dm<dm)"
+    },
+    {
+      "features": [
+        "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)),-1,a==5 or ((a==1 or a==2) and (my*mup<0 or my*mdown>0)) or ((a==3 or a==4) and (mx*mleft<0 or mx*mright>0)))",
+        "where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,a==5 or mx*((a==2)-(a==1))+my*((a==4)-(a==3))==max(abs(mx),abs(my)))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "ore_detour",
+      "purpose": "Spend available movement ticks bypassing blocked ore approaches and avoid immediately undoing a sidestep.",
+      "reward": "-0.5*(mMove and a>=1 and a<=4 and n_dm==dm and not n_faceM)",
+      "success": "n_faceM>faceM or n_mi>mi"
+    }
+  ],
+  "prediction": "Round 3 will reduce greedy failures after iron delivery from 146 to fewer than 100 per 1024 fresh plays with the same capability mix.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (wood or cut or (reserve and (not fc or fw)))",
+      "name": "forge_position",
+      "reward": "0.25*(dt-n_dt)+0.7*(n_near-near)+n_win-0.85*(not near and a>=1 and a<=4 and tx==n_tx and ty==n_ty)-0.25*(not near and a==0)"
+    }
+  ]
+}

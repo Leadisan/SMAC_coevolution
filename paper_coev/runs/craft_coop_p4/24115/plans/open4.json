@@ -1,0 +1,36 @@
+{
+  "diagnosis": "Rounds 1\u20133 remain unmeasured. Baseline greedy upgraded 1023 times but mined only four. Trace 14 shows repeated reversals, and 397 delivered iron too late. Both sampled wins used replacement wood. Earlier mining and transfer skills make the warrior's return trip increasingly important. Without a reserve, both trees are essential. With a reserve, avoid unnecessary local harvesting when the forager is closer. Preserve pick preparation, supplier allocation and both transfer orders.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)",
+        "(a==1 and lx<0 and min(tx,ux)<-1) or (a==2 and lx>0 and max(tx,ux)>1) or (a==3 and ly<0 and min(ty,uy)<-1) or (a==4 and ly>0 and max(ty,uy)>1)",
+        "(lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown)))"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and dl>1 and (not reserve or (fc and not fw))",
+      "name": "warrior_tree_route",
+      "purpose": "Reach mandatory wood around obstacles, favoring approaches that shorten the subsequent forge trip.",
+      "reward": "where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,0)",
+      "success": "n_dl<dl and n_dt<dt"
+    }
+  ],
+  "prediction": "After round 4, at least 64 of 1024 greedy dev episodes will forge by tick 17, compared with zero at baseline.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not wood and not cut and (not reserve or (fc and not fw) or (not reqW and not fw and dl<=2+slowF and (mi or faceL or dl<df+slowF*max(0,4-t))))",
+      "name": "warrior_harvest",
+      "reward": "where(n_cut or n_faceL>faceL or (dl>2 and n_dl<dl),1,where(n_dl<dl,0,-1))"
+    },
+    {
+      "gate": "role==0 and not win and where(wood,(reqM and not mw and not pick) or ((mw or pick) and not iron and not reqI),(mw or pick) and not reqW and (fw or not fc) and (cut or (reserve and (fw or dl>2+slowF or (not faceL and dl>=df+slowF*max(0,4-t))))) and (not mi or (fw and not reqI)))",
+      "name": "warrior_orders",
+      "reward": "where((a==10 and n_mwQty==1) or (a==6 and not wood and n_reqW) or (a==7 and wood and n_reqI),1,-1)"
+    },
+    {
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1",
+      "name": "miner_detour",
+      "reward": "where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,0)"
+    }
+  ]
+}

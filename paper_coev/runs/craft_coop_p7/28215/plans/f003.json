@@ -1,0 +1,98 @@
+{
+  "diagnosis": "Greedy wins rose from 420 to 691 to 796. All 1024 miners upgraded and 994 delivered iron, opening room to optimize wood retention and travel. Both donors still sent together in 132 episodes, losing every one. Warrior-only donations won 617/659. Traces 967, 965 and 759 show repeated blocked tree approaches, while 439 shows a miner oscillating behind its bench. Preserve replacement trades and forging, which converted every timely arrival.",
+  "invent": [
+    {
+      "features": [
+        "(a>=1 and a<=4)*(not near)",
+        "(a==0)*near",
+        "(a==7)*(dm<=4)",
+        "(a==6)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "retain_and_advance",
+      "purpose": "Learn productive warrior actions while the simultaneously ready forager supplies the miner.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and a!=10"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*(lx==0)*(where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))",
+        "(a==3 or a==4)*(ly==0)*(where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))",
+        "((a==2)-(a==1))*sign(lx)*(abs(lx)>abs(ly))+((a==4)-(a==3))*sign(ly)*(abs(ly)>abs(lx))",
+        "(a>=1 and a<=4 and prev>=1 and prev<=4)*(a+prev==3 or a+prev==7)"
+      ],
+      "gate": "role==0 and not cut and not reserve and dl>1",
+      "name": "tree_bypass",
+      "purpose": "Learn lateral detours around walls and stations blocking the indispensable tree, then continue along the longer axis.",
+      "reward": "-(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7) and n_dl>=dl)",
+      "success": "dl>1 and n_dl==1"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*(mx==0)*(where(my<0,mup,mdown) or (bx==0 and by==sign(my)))",
+        "(a==3 or a==4)*(my==0)*(where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))",
+        "((a==2)-(a==1))*sign(mx)*(abs(mx)>abs(my))+((a==4)-(a==3))*sign(my)*(abs(my)>abs(mx))",
+        "(a>=1 and a<=4 and prev>=1 and prev<=4)*(a+prev==3 or a+prev==7)",
+        "(a>=1 and a<=4)*slowM*(not pick)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1)"
+      ],
+      "gate": "role==2 and not mi and not iron and dm>1 and ((pick and mMove) or (not pick and bench and reqM and not mw))",
+      "name": "ore_bypass",
+      "purpose": "Learn to step around the bench or a wall before wasting scarce upgraded moves, including during supply latency.",
+      "reward": "-(pick and a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7) and n_dm>=dm)",
+      "success": "dm>1 and n_dm==1"
+    }
+  ],
+  "prediction": "With arbitration active, I predict over 850 greedy swords per 1024 comparable fresh layouts, primarily from fewer double donations. Regression is possible if both donors defer or early positioning delays upgrades under slowM.",
+  "priority": [
+    {
+      "score": "where(a==10 or a==6,-2,2)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "where(a==10,2,-2)",
+      "when": "role==1 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a==6 and fc and not fw))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "a==6",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not reqW and (not reqI or mi or iron)"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and mi and (wood or (fc and not fw) or (reqW and fw))"
+    },
+    {
+      "score": "(a>=1 and a<=4)*where(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1,-2,slowM*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)))",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+      "when": "role==2 and pick and mMove and not mi and not iron"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_donor",
+      "scale": "where(role==0 and fw,0,1)"
+    },
+    {
+      "name": "obstacle_clearance",
+      "scale": "where(role==1,1,2)"
+    },
+    {
+      "name": "essential_tree",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),0,1)"
+    },
+    {
+      "name": "iron_finish",
+      "scale": "where(a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1),0,1)"
+    }
+  ]
+}

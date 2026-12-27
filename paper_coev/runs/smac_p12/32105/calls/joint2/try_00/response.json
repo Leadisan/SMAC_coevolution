@@ -1,0 +1,50 @@
+{
+  "diagnosis": "R1 reached 16/32 via split_rendezvous (+13 LOO), but stalker_far stays 0/8 (0/8 w2_4p, 2/8 fwd_link) as forward Stalkers lack westward pull and trade 2v5; 5/21 w2_4p games also lose as focus_fire_engage under-targets Wave-2 Colossus (col_atk<atk).",
+  "invent": [
+    {
+      "features": [
+        "-dx",
+        "where(foes > 0, -approach, 0.0)",
+        "where(atk == 1, where(th + ts <= 0.22, 0.3, -1.0), 0.0)",
+        "where(friends >= 2 and abs(ay) > 0.20, sign(ay) * dy, where(foes > 0 and dist < 0.68, where(dx < 0, 1.0, -0.5), where(a == 1, -1.0, 0.0)))"
+      ],
+      "gate": "lead == 1 and ecol == 0 and t < 20 and x > 0.22 and (friends <= 1 or ax < -0.38)",
+      "name": "vanguard_extract",
+      "purpose": "Pull isolated forward units west away from Wave 1 fire and align vertically with arriving rear allies.",
+      "reward": "where(dx < 0, where(foes > 0 and approach < -0.3, 0.9, 0.65), where(friends >= 2 and abs(ay) > 0.20 and sign(ay) * dy > 0, 0.45, where(atk == 1 and th + ts <= 0.22, 0.3, where(atk == 1, -0.8, -0.45))))"
+    },
+    {
+      "features": [
+        "where(atk == 1, where(tcol == 1, 0.8 + 0.05 * focus, where(th + ts <= 0.30, 0.65, -0.35)), 0.0)",
+        "where(clump >= 1, where(clump >= 2, 1.0, 0.6) * where(wdist <= 0.30, -(dx * sign(wx) + dy * sign(wy)), -(dx * sign(ax) + dy * sign(ay))), 0.0)",
+        "where((hp >= 0.35 or shield >= 0.08) and ((zealot == 1 and dist > 0.24) or (stalker == 1 and dist > 0.58) or (colossus == 1 and dist > 0.72)), approach, 0.0)",
+        "where(hp < 0.35 and shield < 0.08 and friends >= 1 and dist < where(zealot == 1, 0.36, 0.56), -approach, 0.0)"
+      ],
+      "gate": "ecol > 0",
+      "name": "colossus_counter",
+      "purpose": "Focus Wave-2 Colossus or near-dead foes, spread clumped allies from splash, close range, and peel wounded.",
+      "reward": "where(hp < 0.35 and shield < 0.08 and friends >= 1 and dist < where(zealot == 1, 0.36, 0.56), where(atk == 1 and th + ts <= 0.30, 0.6, where(approach < -0.3, 0.45, -0.25)), where(atk == 1, where(tcol == 1, 0.55 + 0.1 * focus, where(th + ts <= 0.30, 0.5, -0.25)), where(clump >= 2 and where(wdist <= 0.30, -(dx * sign(wx) + dy * sign(wy)), -(dx * sign(ax) + dy * sign(ay))) > 0, 0.5, where((zealot == 1 and dist > 0.24) or (stalker == 1 and dist > 0.58) or (colossus == 1 and dist > 0.72), 0.45 * approach, where(clump >= 1, 0.35 * where(wdist <= 0.30, -(dx * sign(wx) + dy * sign(wy)), -(dx * sign(ax) + dy * sign(ay))), -0.15)))))"
+    }
+  ],
+  "prediction": "Dedicated vanguard_extract plus aligned gates should push stalker_far and zealot_far fwd_link_alive and w2_reach_4p to 5-7/8 with higher HP, while colossus_counter (replacing focus_fire_engage when ecol>0) cuts Wave-2 splash and Colossus uptime, lifting total dev wins to 23-27/32.",
+  "revise_gate": [
+    {
+      "gate": "(lead == 1 and t < 20 and ecol == 0 and x > 0.22 and (friends <= 1 or ax < -0.38)) or (lead == 0 and foes == 0 and t < 24 and x < 0.78 and (friends <= 2 or fx > 0.05))",
+      "name": "split_rendezvous"
+    },
+    {
+      "gate": "foes > 0 and ecol == 0 and (lead == 0 or t >= 20 or x <= 0.22 or (friends >= 2 and ax >= -0.38))",
+      "name": "focus_fire_engage"
+    }
+  ],
+  "route": [
+    {
+      "name": "split_rendezvous",
+      "scale": "where(lead == 1, where(atk == 1, 1.35, 0.8), 1.15)"
+    },
+    {
+      "name": "focus_fire_engage",
+      "scale": "1.4"
+    }
+  ]
+}

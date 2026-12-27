@@ -1,0 +1,91 @@
+{
+  "diagnosis": "Greedy wins rose from 0 to 360/1024. Reliable upgrades now expose the main bottleneck, with 431 upgraded miners failing to mine. Trace 900 oscillates after upgrading. Of 592 mined irons, 132 never reach the warrior, as in 229. Another 100 deliveries fail to convert, including station collisions in 27 and 995. All 360 teams reaching both stations with materials in time forge successfully. Preserve forging and early donations. Exploit the overlapping requests in wins 39 and 866, and the local wood route in 94. The sampled layouts show reserve and delayed foraging, so allocation without reserve remains uncertain.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and bx<=0 and mx<0 and not mleft and (by!=0 or bx!=-1)) or (a==2 and bx>=0 and mx>0 and not mright and (by!=0 or bx!=1)) or (a==3 and by<=0 and my<0 and not mup and (bx!=0 or by!=-1)) or (a==4 and by>=0 and my>0 and not mdown and (bx!=0 or by!=1))",
+        "(a==1 and bx>0) or (a==2 and bx<0) or (a==3 and by>0) or (a==4 and by<0)",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "Bench staging",
+      "purpose": "Use the wait for wood to approach iron without losing upgrade adjacency, especially before miner cooldowns begin.",
+      "reward": "where(n_bench,dm-n_dm,-1)",
+      "success": "n_mw and n_bench"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==5)-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)-(a==0))",
+        "dm>1 and ((a==1 and mx<0 and prev!=2 and not mleft and (by!=0 or bx!=-1)) or (a==2 and mx>0 and prev!=1 and not mright and (by!=0 or bx!=1)) or (a==3 and my<0 and prev!=4 and not mup and (bx!=0 or by!=-1)) or (a==4 and my>0 and prev!=3 and not mdown and (bx!=0 or by!=1)))",
+        "dm==1 and not faceM and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my==1",
+        "(a==1 or a==2) and mx==0 and my!=0",
+        "(a==3 or a==4) and my==0 and mx!=0"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "Directed iron movement",
+      "purpose": "Strengthen direct progress, break reversals and distinguish the final turn from extraction.",
+      "reward": "0",
+      "success": "n_mi>mi"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "(a==7 and reqW and fw)",
+        "(a==7 and mi)-(mi and a>=1 and a<=4)"
+      ],
+      "gate": "role==0 and pick and not iron and not reqI and (wood or mi or faceM or (reqW and fw))",
+      "name": "Timely iron request",
+      "purpose": "Order iron when ready or approaching extraction, including the tick a pending wood transfer can complete.",
+      "reward": "(a==7)-1",
+      "success": "n_reqI>reqI"
+    },
+    {
+      "features": [
+        "abs(tx)+abs(ty)==1 and ((a==2)-(a==1))*tx+((a==4)-(a==3))*ty==1",
+        "abs(ux)+abs(uy)==1 and ((a==2)-(a==1))*ux+((a==4)-(a==3))*uy==1",
+        "((a==2)-(a==1))*sign(tx+ux)*(min(abs(tx),abs(ux))==0)+((a==4)-(a==3))*sign(ty+uy)*(min(abs(ty),abs(uy))==0)",
+        "((a==1 or a==2) and ((tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))) or ((a==3 or a==4) and ((ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not near and (reserve or cut)",
+      "name": "Station bypass",
+      "purpose": "Recognize blocked approaches and step around the nearer station into the shared forge area.",
+      "reward": "-(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (n_faceL>faceL))",
+      "success": "n_near>near"
+    },
+    {
+      "features": [
+        "(2*(a==10)-1)*(1-2*wood)",
+        "a==8 and not wood and not cut"
+      ],
+      "gate": "role==1 and fw and reqM and not mw and not pick",
+      "name": "First available wood",
+      "purpose": "Let the forager fund an unfed miner when the warrior lacks wood. Give the warrior priority when both suppliers are ready.",
+      "reward": "where(n_mwQty>1,-1,where(wood,-(a==10),where(n_mw,1,-1)))",
+      "success": "n_mwQty==1 and not mw"
+    }
+  ],
+  "prediction": "After four more batches, greedy sword completions will reach at least 500/1024 fresh layouts, up from 360.",
+  "revise": [
+    {
+      "gate": "role==0 and not cut and not (wood and reqM and not mw and not pick) and (not reserve or (not fc and (not wood or (not mw and not pick)) and (faceL or (dl<=2 and not fReady))))",
+      "name": "Warrior local timber",
+      "reward": "where(n_cut or n_faceL>faceL,1,where(a==7 and (mi or faceM),0,where(n_dl<dl,n_dl>1,-1)))"
+    },
+    {
+      "gate": "role==0 and not wood and not reqW and (reserve or cut) and (not fc or fw) and (mw or pick) and (cut or not faceL) and (iron or (mi and reqI) or (not mi and not reqI and not (pick and faceM)))",
+      "name": "Replacement wood order",
+      "reward": "(a==6)-1"
+    },
+    {
+      "gate": "role==0 and not win and (reserve or cut) and (cut or fc or (wood and (mw or pick)) or (not faceL and (dl>2 or fReady)))",
+      "name": "Forge positioning and finish",
+      "reward": "where(n_win,1,dt-n_dt)"
+    },
+    {
+      "gate": "role==1 and fReady and (not fc or fw)",
+      "name": "Forager harvest and allocation",
+      "reward": "where(fw,where(a==10,1-2*(wood or n_mwQty>1),a==8),where(n_fc or n_faceF>faceF,1,where(n_df<df,n_df>1,-1)))"
+    }
+  ]
+}

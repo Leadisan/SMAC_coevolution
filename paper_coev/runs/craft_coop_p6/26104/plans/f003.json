@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy upgraded 1018 times but mined 577, and 313 iron deliveries expired without forging. Wins 154 and 43 demonstrate warrior supply followed by replacement. All 138 double sends failed. Earlier coordination should now make waiting at the bench productive and allow requests to anticipate harvests. Trace 754 also exposes a station blocking the warrior's tree route. Preserve supplier priority and forge positioning. The main risk is spending scarce movement ticks on unnecessary detours or premature requests.",
+  "invent": [
+    {
+      "features": [
+        "faceM*(2*(a==0)-1)",
+        "(not faceM and dm==1)*(2*((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))-1)",
+        "(slowM and not faceM and dm>1 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1)*(dm-abs(mx+(a==1)-(a==2))-abs(my+(a==3)-(a==4)))"
+      ],
+      "gate": "role==2 and not win and bench and reqM and not mw and not pick",
+      "name": "bench_facing",
+      "purpose": "Preserve a ready mining stance while awaiting wood, especially when upgraded movement will be slow.",
+      "reward": "0",
+      "success": "n_mw and n_bench and n_faceM"
+    },
+    {
+      "features": [
+        "where(not wood and not reqW and (fw or not fc),2*(a==6)-1,2*(a==7)-1)",
+        "reqW and fw and a==7",
+        "reqI and mi and a==6"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and ((not wood and not reqW and (fw or (fReady and not fc and faceF)) and (not reqI or mi or iron)) or (not iron and not reqI and (mi or (pick and faceM)) and (wood or (fc and not fw) or (reqW and fw))))",
+      "name": "harvest_requests",
+      "purpose": "Request the next material on its supplier's harvest tick and exploit same-tick wood receipt to switch to iron.",
+      "reward": "0-((n_fw and not n_wood and not n_reqW) or (n_mi and not n_reqI and (n_wood or (n_fc and not n_fw))))",
+      "success": "(not reqW and n_reqW and n_fw) or (not reqI and n_reqI and n_mi)"
+    },
+    {
+      "features": [
+        "(lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))))*((a==1 and not wleft) or (a==2 and not wright))",
+        "(ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))))*((a==3 and not wup) or (a==4 and not wdown))",
+        "abs(lx)==1 and ((tx==lx and abs(ty)<=1) or (ux==lx and abs(uy)<=1)) and ((a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))",
+        "abs(ly)==1 and ((ty==ly and abs(tx)<=1) or (uy==ly and abs(ux)<=1)) and ((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright))"
+      ],
+      "gate": "role==0 and not win and not cut and not reserve and dl>1",
+      "name": "tree_detour",
+      "purpose": "Step around a blocking station or wall when the warrior needs the local tree, then resume the existing harvest route.",
+      "reward": "((lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))-((n_lx==0 and (where(n_ly<0,n_wup,n_wdown) or (n_tx==0 and n_ty==sign(n_ly)) or (n_ux==0 and n_uy==sign(n_ly)))) or (n_ly==0 and (where(n_lx<0,n_wleft,n_wright) or (n_ty==0 and n_tx==sign(n_lx)) or (n_uy==0 and n_ux==sign(n_lx)))))",
+      "success": "(lx==0 and n_lx!=0 and n_dl>dl) or (ly==0 and n_ly!=0 and n_dl>dl)"
+    }
+  ],
+  "prediction": "After round 3, at least 450 of 1024 fresh greedy plays will forge within 18 ticks, compared with 226 at warm start.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick and not win",
+      "name": "miner_setup",
+      "reward": "where(n_pick or (not reqM and n_reqM),1,where(bench and n_bench,max(2,dm)-max(2,n_dm)+n_faceM-faceM,db-n_db))"
+    },
+    {
+      "gate": "role==2 and not win and not mi and not iron and not faceM and ((bench and reqM and not mw and not pick) or (pick and mMove))",
+      "name": "ore_alignment",
+      "reward": "where(not pick and n_mw and n_bench,n_faceM or n_dm==max(1,max(0,abs(mx-bx)-1)+max(0,abs(my-by)-1)),0)"
+    },
+    {
+      "gate": "not win and ((role==0 and wood and reqM and not mw and not pick) or (role==1 and fw and (reqM or reqW)))",
+      "name": "single_wood_transfer",
+      "reward": "where(n_mwQty>1,-1,where(reqM and not mw and not pick,2*n_mw-1,fw-n_fw))"
+    },
+    {
+      "gate": "role==0 and not win and not (not wood and not iron and reqW and fw and (mi or (pick and (dm<=4 or t>=7))))",
+      "name": "warrior_requests",
+      "reward": "where(a==6,2*((mw or pick) and not wood and (fw or not fc) and (not reqI or n_iron))-1,where(a==7,2*((mi or (pick and (dm<=4 or t>=7))) and (n_wood or (fc and not fw)))-1,0))"
+    }
+  ]
+}

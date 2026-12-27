@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Greedy wins rose from 575 to 767. All 1024 upgraded and 976 delivered iron, making wood preservation the largest opportunity. Simultaneous donations rose to 156 and won zero, accounting for 61% of failures. Traces 112 and 811 lose both logs together. Trace 737 succeeds by staggering harvests one tick. Earlier donor arbitration has not resolved these ties. Traces 86 and 133 also repeat blocked moves, where sideways escape initially loses distance reward. Preserve forging and ordinary transfers.",
+  "invent": [
+    {
+      "features": [
+        "where(faceL and not cut and not wood and not reserve and reqM and not mw and not pick and (prev!=wait or t==0),2*(a==wait)-1,2*(a==do)-1)",
+        "(a==wait)*(faceL and not cut and not wood and not reserve and reqM and not mw and not pick and prev!=wait)"
+      ],
+      "gate": "role==1 and fReady and faceF and not fc and not win",
+      "name": "stagger_harvest",
+      "purpose": "Let the warrior cut first on predicted ties. Harvest during its donation, then supply replacement wood. Limit voluntary delay to one tick.",
+      "reward": "where(faceL and not cut and not wood and not reserve and reqM and not mw and not pick and n_cut,where(a==wait,1,-1),2*n_fc-1)",
+      "success": "a==wait and not cut and n_cut and n_wood and n_faceF and not n_fc"
+    },
+    {
+      "features": [
+        "(2*(a==giveM)-1)*(1-2*fw)",
+        "where(fw,(a==askI or (near and a==wait) or (not near and a>=left and a<=down))-(a==giveM),(a==giveM)-(a==askI or a==wait))",
+        "(a==giveM)*(not fw and (reserve or not fReady or slowM))"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick and not win",
+      "name": "single_dispatch",
+      "purpose": "Reinforce immediate solo donation, including reserve and delayed-forager starts. On residual ties, give the warrior useful alternatives while the forager supplies the miner.",
+      "reward": "where(n_mwQty==1 and (not fw or n_wood),1,-1)",
+      "success": "n_mwQty==1 and (not fw or (n_wood and not n_fw))"
+    },
+    {
+      "features": [
+        "((a==left or a==right)-(a==up or a==down))*where(role==0,(ly==0)*(1-2*(lx*wright>0 or lx*wleft<0))-(lx==0)*(1-2*(ly*wdown>0 or ly*wup<0)),(my==0)*(1-2*(mx*mright>0 or mx*mleft<0))-(mx==0)*(1-2*(my*mdown>0 or my*mup<0)))",
+        "where(role==0,(a==left)*(1-wleft)+(a==right)*(1-wright)+(a==up)*(1-wup)+(a==down)*(1-wdown),(a==left)*(1-mleft)+(a==right)*(1-mright)+(a==up)*(1-mup)+(a==down)*(1-mdown))"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and not faceL) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "wall_bypass",
+      "purpose": "Learn the open perpendicular axis when a wall blocks an aligned resource. Offset the existing distance penalty on escape and charge the reverse transition to discourage loops.",
+      "reward": "2*where(role==0,((ly==0 and (lx*wright>0 or lx*wleft<0)) or (lx==0 and (ly*wdown>0 or ly*wup<0)))-((n_ly==0 and (n_lx*n_wright>0 or n_lx*n_wleft<0)) or (n_lx==0 and (n_ly*n_wdown>0 or n_ly*n_wup<0))),((my==0 and (mx*mright>0 or mx*mleft<0)) or (mx==0 and (my*mdown>0 or my*mup<0)))-((n_my==0 and (n_mx*n_mright>0 or n_mx*n_mleft<0)) or (n_mx==0 and (n_my*n_mdown>0 or n_my*n_mup<0))))",
+      "success": "where(role==0,(ly==0 and (lx*wright>0 or lx*wleft<0) and n_ly!=0) or (lx==0 and (ly*wdown>0 or ly*wup<0) and n_lx!=0),(my==0 and (mx*mright>0 or mx*mleft<0) and n_my!=0) or (mx==0 and (my*mdown>0 or my*mup<0) and n_mx!=0))"
+    },
+    {
+      "features": [
+        "(a>=left and a<=down and abs(bx+(a==left)-(a==right))<=1 and abs(by+(a==up)-(a==down))<=1)*(((a==right)*(1-mright)-(a==left)*(1-mleft))*sign(mx)+((a==down)*(1-mdown)-(a==up)*(1-mup))*sign(my))",
+        "(a==wait)*faceM",
+        "(dm==1 and not faceM)*((a==right)*mx-(a==left)*mx+(a==down)*my-(a==up)*my)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "prepare_pick",
+      "purpose": "Use supply latency to approach or face iron within bench reach, saving movement opportunities when the upgraded miner is slow.",
+      "reward": "where(n_bench,n_faceM-faceM,-1)",
+      "success": "n_bench and n_mw and (n_faceM or n_dm<dm)"
+    }
+  ],
+  "prediction": "Round 3 greedy evaluation will reach at least 820 swords per 1024 fresh plays. Staggering simultaneous harvests should preserve replacement wood without delaying the upgrade. The main risk is unnecessary forager waiting when the warrior fails to harvest as anticipated.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not reserve and not cut) or (role==1 and fReady and not fc and not (faceF and faceL and not cut and not wood and not reserve and reqM and not mw and not pick and (prev!=wait or t==0))) or (role==2 and pick and not mi and not iron and (mMove or faceM)))",
+      "name": "harvest_approach",
+      "reward": "where(a==do,1,where(role==0,where(n_faceL,1,dl-n_dl),where(role==1,where(n_faceF,1,df-n_df),where(n_faceM,1,dm-n_dm))))"
+    }
+  ]
+}

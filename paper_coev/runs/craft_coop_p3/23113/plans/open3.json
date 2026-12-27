@@ -1,0 +1,36 @@
+{
+  "diagnosis": "Round 0 remains the only measured evidence. In 14 the warrior spent an extra tick moving left and received wood on tick 10. In 167 switching requests during delivery preserved the crafting tick. In 54 and 95 the warrior harvested local wood en route. Execute those shortcuts immediately. For PPO, teach the warrior to recognize shrinking time reserves and approach useful local trees without wasting movement. New features start at zero.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and tx< -1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty< -1 and not wup) or (a==4 and ty>1 and not wdown)",
+        "((a==1 or a==2) and abs(tx)<=1) or ((a==3 or a==4) and abs(ty)<=1)",
+        "t<=7 and ((a==7 and not stone and not reqS and (wood or not reqW or fw)) or (a==6 and not wood and not reqW and (stone or not reqS or ms)))",
+        "t>=6 and ((a==7 and not stone and not reqS and (ms or faceM)) or (a==6 and not wood and not reqW and (fw or faceF)))",
+        "a==5 and faceL and not wood and not cut",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and t<=8 and (not near or not wood or not stone) and (t+dt+(not wood and not reqW)+(not stone and not reqS)>=7 or t>=6)",
+      "name": "Warrior time budget",
+      "purpose": "Recognize when travel and outstanding material needs leave little time for unnecessary moves. Combine productive travel with timely requests.",
+      "reward": "0.3*(dt-n_dt)+0.35*((not wood and not reqW)+(not stone and not reqS)-(not n_wood and not n_reqW)-(not n_stone and not n_reqS))-0.4*(t==8 and (a==6 or a==7))",
+      "success": "n_near and n_wood and n_stone and (not near or not wood or not stone)"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0 and tx< -1 and not wleft) or (a==2 and lx>0 and tx>1 and not wright) or (a==3 and ly<0 and ty< -1 and not wup) or (a==4 and ly>0 and ty>1 and not wdown)",
+        "((a==1 and lx==-1 and not wleft) or (a==2 and lx==1 and not wright)) and abs(ly)>=2 or ((a==3 and ly==-1 and not wup) or (a==4 and ly==1 and not wdown)) and abs(lx)>=2",
+        "(a==1 and lx==-2 and ly==0) or (a==2 and lx==2 and ly==0) or (a==3 and ly==-2 and lx==0) or (a==4 and ly==2 and lx==0)",
+        "a==5 and faceL",
+        "a==7 and not stone and not reqS"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not (reqW and fw) and t<=8 and (faceL or (dl<=dt+1 and abs(ty-ly)<=2 and abs(tx-lx)<=2))",
+      "name": "Wood on the way",
+      "purpose": "When the local tree lies along a short table route, align the final approach to arrive facing it and harvest while stone is pending.",
+      "reward": "0.25*(not faceL and n_faceL and n_dt<dt)+0.25*(a==5 and n_cut and n_wood)",
+      "success": "a==5 and n_cut and n_wood and (stone or reqS) and t+1+n_dt<=9"
+    }
+  ],
+  "prediction": "After the next three PPO batches, greedy plays obtaining both materials by tick nine will exceed 250 per 1024 fresh layouts, versus 194 at round 0.",
+  "revise": []
+}

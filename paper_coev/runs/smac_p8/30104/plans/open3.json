@@ -1,0 +1,80 @@
+{
+ "diagnosis": "Evidence packet covers only round 0 baseline (latest_measured_round=0; no skill_loo, skill_profiles, usage, or weights exist yet for the 5 library skills, so no measured near-vs-far LOO offset is observable yet). Round 0 wins are 6/32 (stalker_near 4/8, zealot_near 2/8, stalker_far 0/8, zealot_far 0/8) due to four failures: (1) Far vanguard collapse: 7/16 lead_dead_by_12, only 8/16 link and 5/16 joint, mean_lead_hp_at_link 0.45 (stalker_far) / 0.199 (zealot_far), and first kill delayed to tick 25.5-30.25 as lead Stalkers stand still trading 1v2 at x~0.45 and lead Zealots charge east to x~0.52. (2) Rear-ally dithering: in zealot_near and stalker_far traces, rear units oscillate west/east (actions 4/5) out of sight for 10-17 ticks (spread 19-25), leaving the vanguard and early arrivals outnumbered. (3) Post-link split fire & late kills (t=16 near, t=25-30 far). (4) Structural micro defect in current standing_tactics/library: because SMACv2 makes attacks illegal during weapon cooldown (shoot==0), rear_march_engage activates on cooling-down Stalkers already inside 6-tile firing range (dist<=0.56) and walks them into enemy Zealots; meanwhile wounded_peel_and_kite misses healthy Stalker cooldown kiting and endgame lone-Stalker kiting (friends==0), vanguard_pullback route attenuates to 0.75 prematurely at friends==1, and priority[2] adds +0.35 attack bias even when a wounded unit should peel from a non-killable target.",
+ "invent": [
+  {
+   "features": [
+    "where(dist < 0.54, -(dx * max(-1, min(1, ex * 3)) + dy * max(-1, min(1, ey * 3))), 0)",
+    "where(dist >= 0.58, dx * max(-1, min(1, ex * 3)) + dy * max(-1, min(1, ey * 3)), 0)",
+    "where(friends > 0, dx * max(-1, min(1, ax * 3)) + dy * max(-1, min(1, ay * 3)), 0)",
+    "max(-1, min(1, where(x < 0.14, dx, where(x > 0.86, -dx, 0)) + where(y < 0.14, dy, where(y > 0.86, -dy, 0))))"
+   ],
+   "gate": "stalker == 1 and shoot == 0 and foes > 0 and (lead == 0 or t >= 13 or x <= 0.20 or (friends >= 2 and ax >= -0.48) or (friends == 1 and ax >= -0.25))",
+   "name": "stalker_cooldown_kite",
+   "purpose": "Stutter-step post-link Stalkers during weapon cooldown (shoot==0) to hold optimal 5-6 tile range, pull enemy Zealots into friendly Zealots, and avoid map-border pinning without farmable reward.",
+   "reward": "0"
+  }
+ ],
+ "prediction": "In round 3 greedy dev eval (32 games): total wins rise from 6/32 to >=18/32 with balanced near/far gains (stalker_near >=6/8, zealot_near >=5/8, stalker_far >=4/8, zealot_far >=3/8); far-strata lead_dead_by_12 drops from 7/16 to <=1/16, far link reaches >=14/16 with mean_lead_hp_at_link >=0.75 (near >=0.85), mean_first_kill_tick drops to <=13 (near) and <=19 (far), vanguard_pullback exhibits non-negative delta_near alongside positive delta_far, and stalker_cooldown_kite yields positive LOO win delta (especially in stalker_near/stalker_far and late-game Stalker endgames).",
+ "priority": [
+  {
+   "score": "0.45 * (-dx) + 0.15 * where(friends > 0, where(abs(ay) > 0.25, dy * sign(ay), 0), where(abs(0.5 - y) > 0.18, dy * sign(0.5 - y), 0))",
+   "when": "lead == 1 and t < 12 and x > 0.20 and (friends == 0 or ax < -0.55)"
+  },
+  {
+   "score": "0.45 * dx + 0.15 * where(friends > 0 and ax > 0.10, dy * max(-1, min(1, ay * 3)), dy * max(-1, min(1, (0.5 - y) * 3)))",
+   "when": "lead == 0 and foes == 0 and t < 16 and x < 0.72"
+  },
+  {
+   "score": "0.35 * atk * min(1, max(0, 1 - (th + ts - weak) * 3))",
+   "when": "shoot > 1 and weak < 1.90 and (lead == 0 or t >= 13 or x <= 0.20 or (friends >= 2 and ax >= -0.48) or (friends == 1 and ax >= -0.25)) and (weak <= 0.45 or not (friends > 0 and ((stalker == 1 and (dist < 0.35 or (shield == 0 and hp < 0.50 and dist < 0.60))) or (zealot == 1 and shield == 0 and hp < 0.30 and dist < 0.40))))"
+  },
+  {
+   "score": "0.30 * (-(dx * max(-1, min(1, ex * 3)) + dy * max(-1, min(1, ey * 3))))",
+   "when": "stalker == 1 and shoot == 0 and foes > 0 and dist < 0.46 and (lead == 0 or t >= 13 or x <= 0.20 or (friends >= 2 and ax >= -0.48) or (friends == 1 and ax >= -0.25))"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "lead == 1 and t < 13 and x > 0.20 and (friends == 0 or (friends == 1 and ax < -0.25) or ax < -0.48)",
+   "name": "vanguard_pullback"
+  },
+  {
+   "gate": "shoot == 0 and not (stalker == 1 and foes > 0 and dist <= 0.56) and not (zealot == 1 and foes > 0 and friends > 0 and shield == 0 and hp < 0.35 and dist < 0.55) and ((lead == 0 and (foes > 0 or x < 0.80)) or (lead == 1 and (foes > 0 or x < 0.80) and (t >= 13 or x <= 0.20 or (friends >= 2 and ax >= -0.48) or (friends == 1 and ax >= -0.25))))",
+   "name": "rear_march_engage"
+  },
+  {
+   "gate": "shoot > 0 and (lead == 0 or t >= 13 or x <= 0.20 or (friends >= 2 and ax >= -0.48) or (friends == 1 and ax >= -0.25))",
+   "name": "focus_fire_and_kite"
+  },
+  {
+   "gate": "foes > 0 and (lead == 0 or t >= 13 or x <= 0.20 or (friends >= 2 and ax >= -0.48) or (friends == 1 and ax >= -0.25)) and ((stalker == 1 and (dist < 0.44 or (shoot == 0 and dist < 0.52) or (shield == 0 and hp < 0.55 and dist < 0.68))) or (zealot == 1 and friends > 0 and shield == 0 and hp < 0.32 and dist < 0.48))",
+   "name": "wounded_peel_and_kite"
+  },
+  {
+   "gate": "shoot > 1 and (lead == 0 or t >= 13 or x <= 0.20 or (friends >= 2 and ax >= -0.48) or (friends == 1 and ax >= -0.25))",
+   "name": "joint_focus_finish"
+  }
+ ],
+ "route": [
+  {
+   "name": "vanguard_pullback",
+   "scale": "where(friends == 0 or ax < -0.58, 1.35, where(stalker == 1 and shoot > 0 and friends >= 2 and shield > 0.20, 0.80, 1.05))"
+  },
+  {
+   "name": "rear_march_engage",
+   "scale": "where(foes == 0 and t < 16, 1.35, where(zealot == 1 and foes > 0, 1.25, 1.0))"
+  },
+  {
+   "name": "focus_fire_and_kite",
+   "scale": "where(shoot > 1, 1.25, 1.0)"
+  },
+  {
+   "name": "wounded_peel_and_kite",
+   "scale": "where(stalker == 1 and dist < 0.36, 1.20, where(stalker == 1 and shoot == 0 and dist < 0.52, 1.05, 1.0))"
+  },
+  {
+   "name": "joint_focus_finish",
+   "scale": "where(friends >= 2 and weak < 1.60, 1.15, 1.0)"
+  }
+ ]
+}

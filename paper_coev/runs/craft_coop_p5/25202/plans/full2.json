@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Greedy wins rose from 314 to 687. All 687 timely arrivals with materials succeeded, but 311 deliveries still failed. All 134 double donations lost, including 1019. Simultaneous harvest now makes explicit supplier coordination valuable. Warriors 163 and 371 repeat blocked moves despite holding both materials, while 759 completes the route. Reliable early wood delivery also opens time for miner positioning before upgrade, especially valuable under slowM. Retain forge holding and material ordering. Capability-specific gains remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==10)-1",
+        "(a==7)-(a==10)",
+        "where(near,a==0,a>=1 and a<=4)-(a==10)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "B_keep_second_wood",
+      "purpose": "When both suppliers have wood, let the forager supply the miner while the warrior travels or requests iron.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(tx==0 and ux==0,((a==1 and not wleft) or (a==2 and not wright))-(a==3 or a==4),((a==3 and not wup) or (a==4 and not wdown))-(a==1 or a==2))",
+        "(a==1 and not wleft and tx==0 and ux==0) or (a==3 and not wup and ty==0 and uy==0)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and ((tx==0 and ux==0) or (ty==0 and uy==0))",
+      "name": "B_station_sidestep",
+      "purpose": "Leave the line through both stations before approaching the forging position.",
+      "reward": "0",
+      "success": "(tx==0 and ux==0 and n_tx!=0) or (ty==0 and uy==0 and n_ty!=0)"
+    },
+    {
+      "features": [
+        "a==wdir",
+        "where(wdir<=2,(a==3 and not wup) or (a==4 and not wdown),(a==1 and not wleft) or (a==2 and not wright))",
+        "a==prev and a==wdir"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve,not near,not faceL) and (faceT or (uy==(wdir==4)-(wdir==3) and ux==(wdir==2)-(wdir==1)) or (wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))",
+      "name": "B_escape_blocker",
+      "purpose": "Break repeated collisions with stations and walls on either warrior route while preserving turns toward harvestable trees.",
+      "reward": "0-(a==wdir)",
+      "success": "(n_tx!=tx or n_ty!=ty) and a!=wdir"
+    },
+    {
+      "features": [
+        "where(pick and faceM,2*(a==5)-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "not pick and a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "a==0 and not pick and (faceM or dm==1)",
+        "a==5 and faceM"
+      ],
+      "gate": "role==2 and not mi and not iron and not win and ((reqM and not mw and not pick and bench) or (pick and (mMove or faceM)))",
+      "name": "B_miner_position",
+      "purpose": "Use wood transit time to approach iron without leaving upgrade range. Exploit available movement ticks after upgrade and mine even during cooldown.",
+      "reward": "where(pick,0,where(n_bench,dm-n_dm+n_faceM-faceM,-1))",
+      "success": "where(pick,n_mi,n_bench and (n_dm<dm or (n_faceM and not faceM)))"
+    }
+  ],
+  "prediction": "After three batches, greedy double donations will fall below 70 per 1024 fresh layouts with the measured capability mix.",
+  "revise": [
+    {
+      "gate": "not pick and not mw and (role==0 or (role==1 and fReady and fw))",
+      "name": "A_single_supplier",
+      "reward": "where(role==1,(a==10 and n_mw)-(a==8 and reqM),where(fw,0,where(wood and reqM and (reserve or slowM or not fReady or df>2 or t+dm>10),2*(a==10)-1,0-(a==6))))"
+    },
+    {
+      "gate": "role==0 and not reserve and not cut and not win",
+      "name": "A_local_wood",
+      "reward": "where(a<=5,where(n_cut or (n_faceL and not faceL),1,where(n_lx==lx and n_ly==ly,-1,dl-n_dl)),0)"
+    }
+  ]
+}

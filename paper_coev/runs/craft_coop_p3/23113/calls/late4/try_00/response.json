@@ -1,0 +1,41 @@
+{
+  "diagnosis": "Greedy won 938/1024. Of 86 failures, 66 obtained both materials. In 379 the warrior pushed right into a wall four times before sidestepping, reaching the table on tick 10. In 483 the forager repeatedly undid its sidestep. In 115 both suppliers harvested on tick 8, leaving insufficient time for two deliveries and crafting. Immediately execute the early detour and preserve the successful delivery-time request switch from 450. For PPO, teach wall clearance, avoidance of reversals and faster final approaches. New coefficients start at zero.",
+  "invent": [
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),-1,(a==1 and tx<=0) or (a==2 and tx>=0) or (a==3 and ty<=0) or (a==4 and ty>=0))",
+        "(a==1 and not wleft and abs(tx)<=1) or (a==2 and not wright and abs(tx)<=1) or (a==3 and not wup and abs(ty)<=1) or (a==4 and not wdown and abs(ty)<=1)",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not win and not near and t<=8 and (abs(tx)<=1 or (tx<0 and wleft) or (tx>0 and wright)) and (abs(ty)<=1 or (ty<0 and wup) or (ty>0 and wdown))",
+      "name": "Warrior wall bypass",
+      "purpose": "When every table-progress direction is blocked, take an open sidestep that preserves table distance and exposes a route forward.",
+      "reward": "-0.9*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+      "success": "n_dt<=dt and (n_tx!=tx or n_ty!=ty) and ((tx>1 and not n_wright) or (tx< -1 and not n_wleft) or (ty>1 and not n_wdown) or (ty< -1 and not n_wup))"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "where(prev==3 or prev==4,a==where(where(role==1,fx,mx)>0,2,1),a==where(where(role==1,fy,my)>0,4,3))"
+      ],
+      "gate": "(role==1 and not wood and not fw and (((prev==3 and fy>0) or (prev==4 and fy<0)) and ((fx<0 and not fleft) or (fx>0 and not fright)) or ((prev==1 and fx>0) or (prev==2 and fx<0)) and ((fy<0 and not fup) or (fy>0 and not fdown)))) or (role==2 and not stone and not ms and (((prev==3 and my>0) or (prev==4 and my<0)) and ((mx<0 and not mleft) or (mx>0 and not mright)) or ((prev==1 and mx>0) or (prev==2 and mx<0)) and ((my<0 and not mup) or (my>0 and not mdown))))",
+      "name": "Continue around the wall",
+      "purpose": "After stepping away from a supplier's target axis, advance along the other open axis before returning to the original line.",
+      "reward": "-0.85*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "where(role==1,n_df<df,n_dm<dm) and (((prev==3 or prev==4) and (a==1 or a==2)) or ((prev==1 or prev==2) and (a==3 or a==4)))"
+    },
+    {
+      "features": [
+        "where(role==1,(a==1 and fx==-1 and not fleft and prev!=2) or (a==2 and fx==1 and not fright and prev!=1) or (a==3 and fy==-1 and not fup and prev!=4) or (a==4 and fy==1 and not fdown and prev!=3),(a==1 and mx==-1 and not mleft and prev!=2) or (a==2 and mx==1 and not mright and prev!=1) or (a==3 and my==-1 and not mup and prev!=4) or (a==4 and my==1 and not mdown and prev!=3))",
+        "where(role==1,(a==1 and fx==-2) or (a==2 and fx==2) or (a==3 and fy==-2) or (a==4 and fy==2),(a==1 and mx==-2) or (a==2 and mx==2) or (a==3 and my==-2) or (a==4 and my==2))"
+      ],
+      "gate": "(role==1 and not wood and not fw and df==3 and fx!=0 and fy!=0) or (role==2 and not stone and not ms and dm==3 and mx!=0 and my!=0)",
+      "name": "Straight harvest finish",
+      "purpose": "At a two-by-one offset, clear the short axis first so the final approach arrives facing the resource without an extra turn.",
+      "reward": "0.25*where(role==1,n_df==2 and ((n_fx==-2 and not n_fleft) or (n_fx==2 and not n_fright) or (n_fy==-2 and not n_fup) or (n_fy==2 and not n_fdown)),n_dm==2 and ((n_mx==-2 and not n_mleft) or (n_mx==2 and not n_mright) or (n_my==-2 and not n_mup) or (n_my==2 and not n_mdown)))",
+      "success": "where(role==1,n_df==2 and (n_fx==0 or n_fy==0),n_dm==2 and (n_mx==0 or n_my==0))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy sword completions will reach at least 952/1024 fresh layouts.",
+  "revise": []
+}

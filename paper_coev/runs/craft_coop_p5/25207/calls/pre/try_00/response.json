@@ -1,0 +1,103 @@
+{
+  "second": {
+    "diagnosis": "Warm greedy converts only 401 of 875 iron deliveries, yet forges in all 401 ready states. Trace 47 oscillates with both materials, while 240 reaches the stations before delivery. The first package targets wood allocation and navigation. Newly trainable miners can use the wait for wood to shorten their route, especially before slowM begins. Trace 617 shows the cost of abandoning the bench.",
+    "invent": [
+      {
+        "features": [
+          "(a==6)*(not mw and not reqM)",
+          "(a==11)*bench*mw",
+          "(a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))<=1)",
+          "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+          "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "(a==0)*bench*(not mw)"
+        ],
+        "gate": "role==2 and not pick and not win",
+        "name": "C_stage",
+        "purpose": "Request immediately, approach iron within bench range while awaiting wood, then upgrade immediately. Exploit unrestricted movement before slowM starts.",
+        "reward": "where(bench and mw,2*n_pick-1,where(not mw and not reqM,where(a==6,t==0,-1),where(not bench,sign(db-n_db),where(not n_bench,-1,sign(dm-n_dm+n_faceM-faceM)))))",
+        "success": "n_pick and not pick and n_dm<=i_dm"
+      },
+      {
+        "features": [
+          "(a==1)*(mx<0 and not mleft)+(a==2)*(mx>0 and not mright)+(a==3)*(my<0 and not mup)+(a==4)*(my>0 and not mdown)",
+          "(a==5)*faceM",
+          "(a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+        ],
+        "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+        "name": "C_extract",
+        "purpose": "Use available movement ticks efficiently, turn into the deposit, and mine even on movement cooldown.",
+        "reward": "where(faceM,2*n_mi-1,where(n_faceM,1,where(dm==n_dm,-1,sign(dm-n_dm))))",
+        "success": "n_mi and not mi and t<=15"
+      },
+      {
+        "features": [
+          "(a==1)*(not wleft and (min(tx,ux)<-1 or tx==0 and ux==0))+(a==2)*(not wright and (max(tx,ux)>1 or tx==0 and ux==0))+(a==3)*(not wup and (min(ty,uy)<-1 or ty==0 and uy==0))+(a==4)*(not wdown and (max(ty,uy)>1 or ty==0 and uy==0))",
+          "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+          "(a>=1 and a<=4) and ((tx==ux and tx!=0 and tx==(a==2)-(a==1)) or (ty==uy and ty!=0 and ty==(a==4)-(a==3)))",
+          "(a==0)*near*(not iron or not wood)"
+        ],
+        "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick))) and abs(tx-ux)+abs(ty-uy)==1",
+        "name": "C_station_side",
+        "purpose": "Approach a usable side of the adjacent station pair. When aligned with both stations, sidestep before walking into their occupied tiles.",
+        "reward": "sign(dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))",
+        "success": "not near and n_near and t<=16"
+      }
+    ],
+    "prediction": "On 1024 fresh ordinary greedy plays, more than half of iron deliveries will become swords, compared with 401/875 initially.",
+    "revise": [
+      {
+        "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+        "name": "B_forge_path",
+        "reward": "where(not near and a>=1 and a<=4 and tx==n_tx and ty==n_ty,-1,where(abs(tx-ux)+abs(ty-uy)==1,0,sign(dt-n_dt)))"
+      }
+    ]
+  },
+  "third": {
+    "diagnosis": "Faster mining should expose request timing as the next constraint. Initially 107 greedy episodes ended with mined iron undelivered. Trace 377 asks too late, while 375 combines a refill with an iron request. Preserve the supplier split because all 128 greedy double deliveries failed. Earlier miner positioning should also make waiting for an imminent forager cheaper, even under some movement cooldowns.",
+    "invent": [
+      {
+        "features": [
+          "(a==6)*(not wood and not reqW and (cut or reserve) and (fw or not fc))",
+          "(a==7)*(not iron and not reqI and (wood or (reqW and fw) or (fc and not fw)) and (mi or (pick and faceM) or t>=6))",
+          "(a==7)*reqW*fw",
+          "(a==7)*reqW*(not fw and not fc and not wood)",
+          "(a==6)*reqI*(not wood and (cut or reserve) and (fw or not fc))"
+        ],
+        "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+        "name": "D_orders",
+        "purpose": "Order replacement wood after donating, then reserve the iron request window through the deadline. Switch on the same tick as an available refill. Support recovery after early iron receipt.",
+        "reward": "where(not wood and (cut or reserve) and (fw or not fc) and not reqW,-(a!=6),where(not iron and not reqI and (wood or (reqW and fw) or (fc and not fw)) and (mi or (pick and faceM) or t>=6),-(a!=7),0))",
+        "success": "(n_iron and not iron and t<=16) or (reqW and fw and n_wQty>wQty and n_reqI)"
+      },
+      {
+        "features": [
+          "where(role==0,(a==1)*(lx<0 and not wleft)+(a==2)*(lx>0 and not wright)+(a==3)*(ly<0 and not wup)+(a==4)*(ly>0 and not wdown),(a==1)*(fx<0 and not fleft)+(a==2)*(fx>0 and not fright)+(a==3)*(fy<0 and not fup)+(a==4)*(fy>0 and not fdown))",
+          "role==0 and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+          "a>=1 and a<=4 and where(role==0,lx,fx)==(a==2)-(a==1) and where(role==0,ly,fy)==(a==4)-(a==3)",
+          "(a==6)*(role==0 and not cut and not reserve and not mw and not pick)"
+        ],
+        "gate": "not win and ((role==0 and not reserve and not cut and not (wood and (mw or pick))) or (role==1 and fReady and not fc))",
+        "name": "D_tree_route",
+        "purpose": "Finish local wood collection on unfamiliar layouts. Couple direction with open movement and distinguish a productive turn from a station collision.",
+        "reward": "where(a>=1 and a<=4 and where(role==0,lx==n_lx and ly==n_ly and not n_faceL,fx==n_fx and fy==n_fy and not n_faceF),-1,0)",
+        "success": "where(role==0,n_cut and not cut,n_fc and not fc)"
+      }
+    ],
+    "prediction": "On fresh ordinary greedy layouts, fewer than 8% of episodes reaching mined iron will end without delivery, down from 107/982 initially.",
+    "revise": [
+      {
+        "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+        "name": "B_requests",
+        "reward": "where(a==6 and (wood or (fc and not fw)),-1,where(a==7 and reqW and not wood and not fw and not fc,-1,(n_iron>iron) or (reqW and fw and n_wQty>wQty and a!=5)))"
+      },
+      {
+        "gate": "role==0 and wood and reqM and not mw and not pick and not win",
+        "name": "B_keep_wood",
+        "reward": "where(fw, -(a==10),where(not reserve and not near and fReady and not fc and df<=2 and t+df+dm<=10 and (not slowM or (bench and dm<=2)),-(a==10),n_mw))"
+      }
+    ]
+  }
+}

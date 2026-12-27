@@ -1,0 +1,75 @@
+{
+ "diagnosis": "Round 2 regressed from 19/32 to 17/32 (stalker_near 8/8, stalker_far 6/8, zealot_near 3/8, zealot_far 0/8) for four clear reasons in skill_loo, skill_profiles, and traces: (1) Zealot vanguard pullback under-amplitude: mean_lead_hp_at_link stayed frozen across all rounds (zealot_far 0.326, zealot_near 0.684; lead_dead_by_12 3 and 1) and traces show the lead Zealot still walking east at tick 0 (leadX 46->51) and melee-suiciding 1v2. Both vanguard_regroup (west +1.48/+0.96, east -1.48/-0.96) and zealot_vanguard_pullback (west +0.98/+1.07, east -0.98/-1.07, atk -1.14/-1.06) learned the exact right signs, but their combined scale-1 swing (+4.92 west-east in far, +4.05 in near) only flipped 0-1/80 steps against the pretrained Zealot base logit bias. Routing both Zealot-only pullback skills to scale=2 plus an 0.85 pullback priority raises the immediate west-east swing to +11.54 (far) / +9.80 (near) and west-atk to +9.61 / +8.09 so the Zealot vanguard actually retreats at tick 0 and PPO locks in the win reward; relaxing the release threshold from ax>=-0.20 to ax>=-0.32 prevents over-retreating behind rear Stalkers once 3+ allies arrive. (2) Near-vs-far offset in zealot_melee_engage (skill_loo delta_near=+1, delta_far=-1, saved=1, lost=1): strong grouped closing helps in near (east +0.59/+0.63), but early staggered eastward pushes before vertical alignment hurt in far; gating early (t<13) activation on cohesion (friends>=3, dist<=0.62, abs(ay)<=0.35) and routing 1.15 vs 0.5 fixes the far regression while preserving near gains. (3) Near-vs-far offset in vanguard_regroup (skill_loo delta_far=-1, delta_near=0, lost=1): on stalker_far it fired 35 steps with atk=-0.58 and west=+2.01 (3 flips), suppressing free Stalker shots when Stalker vanguard already links at 0.87-0.90 HP with 0 early deaths; restricting vanguard_regroup to zealot==1 removes Stalker interference. (4) stalker_kite_preserve learned inverted movement (east +0.19..+0.36, west -0.19..-0.36) and heavy attack suppression (atk -0.89..-1.07) with LOO=0, so we silence it and replace it with strictly cooldown-only stalker_cooldown_kite (shoot==0, dist<0.52) so Stalkers kite away at zero DPS cost while staying inside 6-tile range. Finally, rear_fast_rally (LOO saved=1, lost=1) is narrowed to abs(0.5-y)>0.14 and t<9 (scale 0.85) so it cuts large vertical offsets without adding noise inside the central lane, and focus_fire_finish (LOO=0, strong target separation) is aligned with Zealot pullback release so it never fights Zealot disengage.",
+ "invent": [
+  {
+   "features": [
+    "-(dx * ex + dy * ey)",
+    "where(abs(ex) >= abs(ey), -dx * sign(ex), -dy * sign(ey))",
+    "where(friends > 0, dx * ax + dy * ay, -dx)"
+   ],
+   "gate": "stalker == 1 and foes > 0 and shoot == 0 and dist < 0.52 and x > 0.12",
+   "name": "stalker_cooldown_kite",
+   "purpose": "Kite away from close enemies strictly during Stalker weapon cooldown (shoot == 0, dist < 0.52) so Stalkers preserve HP and drop aggro with zero lost shots while staying inside 6-tile firing range.",
+   "reward": "0.12 * where(abs(ex) >= abs(ey), -dx * sign(ex), -dy * sign(ey))"
+  }
+ ],
+ "prediction": "In Round 3, amplifying Zealot vanguard pullback immediately flips lead Zealot tick-0..5 actions from east/atk to west/ally-align (flips rising sharply in both zealot_far and zealot_near), lifting zealot_far mean_lead_hp_at_link from 0.326 to >=0.65, cutting zealot_far lead_dead_by_12 from 3 to <=1, and raising zealot_far wins from 0/8 to >=4/8; zealot_near mean_lead_hp_at_link rises from 0.684 to >=0.85 with lead_dead_by_12=0 and wins >=6/8. Removing Stalkers from vanguard_regroup, gating zealot_melee_engage on early cohesion, and replacing inverted stalker_kite_preserve with cooldown-only stalker_cooldown_kite restores stalker_far from 6/8 to >=7/8 while holding stalker_near at 8/8, for >=25/32 total dev wins.",
+ "priority": [
+  {
+   "score": "0.85 * where(friends > 0 and abs(ay) > abs(ax), where(dy * sign(ay) > 0, 1, where(a == 5, 0.3, -1)), where(a == 5, 1, where(a == 4 or atk == 1, -1, -0.3)))",
+   "when": "lead == 1 and zealot == 1 and t < 10 and x > 0.16 and (friends < 3 or ax < -0.32 or abs(ay) > 0.35)"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "lead == 1 and zealot == 1 and t < 10 and x > 0.16 and (friends < 3 or ax < -0.32 or abs(ay) > 0.35)",
+   "name": "vanguard_regroup"
+  },
+  {
+   "gate": "lead == 1 and zealot == 1 and t < 10 and x > 0.16 and (friends < 3 or ax < -0.32 or abs(ay) > 0.35)",
+   "name": "zealot_vanguard_pullback"
+  },
+  {
+   "gate": "shoot >= 2 and (lead == 0 or (stalker == 1 and friends >= 2 and ax >= -0.2) or (zealot == 1 and friends >= 3 and ax >= -0.32 and abs(ay) <= 0.35) or t >= 10)",
+   "name": "focus_fire_finish"
+  },
+  {
+   "gate": "zealot == 1 and foes > 0 and shoot == 0 and (t >= 13 or (lead == 0 and friends >= 3 and dist <= 0.62 and abs(ay) <= 0.35) or (lead == 1 and friends >= 3 and ax >= -0.32 and abs(ay) <= 0.35))",
+   "name": "zealot_melee_engage"
+  },
+  {
+   "gate": "0",
+   "name": "stalker_kite_preserve"
+  },
+  {
+   "gate": "lead == 0 and foes == 0 and t < 9 and abs(0.5 - y) > 0.14",
+   "name": "rear_fast_rally"
+  }
+ ],
+ "route": [
+  {
+   "name": "vanguard_regroup",
+   "scale": "2"
+  },
+  {
+   "name": "zealot_vanguard_pullback",
+   "scale": "2"
+  },
+  {
+   "name": "focus_fire_finish",
+   "scale": "1"
+  },
+  {
+   "name": "zealot_melee_engage",
+   "scale": "where(friends >= 3 and abs(ay) <= 0.35 and dist <= 0.62, 1.15, 0.5)"
+  },
+  {
+   "name": "stalker_kite_preserve",
+   "scale": "0"
+  },
+  {
+   "name": "rear_fast_rally",
+   "scale": "0.85"
+  }
+ ]
+}

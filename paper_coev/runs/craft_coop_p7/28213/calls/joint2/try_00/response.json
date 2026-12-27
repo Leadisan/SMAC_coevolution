@@ -1,0 +1,108 @@
+{
+  "diagnosis": "Greedy wins rose from 258 to 672. All 1024 miners upgraded and 980 delivered iron, opening a much larger opportunity to finish the sword. Of 308 losses after delivery, wood conservation and forge access are the main targets. All 123 double supplies lost. Trace 1014 repeatedly walked into a station, 42 stopped short and 685 oscillated, while 495 and 623 held the forge successfully. Traces 238 and 968 also missed faced harvests. Preserve the productive relay and mining skills, but separate competing suppliers and teach the warrior to approach from an accessible side.",
+  "invent": [
+    {
+      "features": [
+        "tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))",
+        "ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))",
+        "(a==1 and tx==-1 and ux==-1) or (a==2 and tx==1 and ux==1) or (a==3 and ty==-1 and uy==-1) or (a==4 and ty==1 and uy==1)",
+        "dt==1 and (tx!=0 or ux!=0) and (ty!=0 or uy!=0) and ((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))",
+        "a==0 and dt>0"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_clearance",
+      "purpose": "Learn to leave the line occupied by both stations, avoid entering it and recognize unobstructed final approaches.",
+      "reward": "where(n_near,1,where(a<=4 and ty==n_ty and tx==n_tx,-1,(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "a==10 and wQty==1 and fw",
+        "a==10 and wQty==1 and not fw and not fc",
+        "a==10 and wQty>1",
+        "a==6 and not wood and (fw or faceF)",
+        "a==7 and reqW and not fw and not fc",
+        "a==0 and near and reqW and not fw"
+      ],
+      "gate": "role==0 and not win and (cut or reserve) and ((wood and reqM and not mw and not pick) or (not wood and (mw or pick) and (fw or not fc)))",
+      "name": "wood_balance",
+      "purpose": "Learn the handover from funding the pick to securing the warrior's final wood, including reserve starts and delayed replacement deliveries.",
+      "reward": "where(n_mwQty>1 and mwQty<2,-1,where(n_wood and (n_mw or n_pick),1,0))",
+      "success": "n_wood and (n_mw or n_pick) and not (wood and (mw or pick))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and a==where(role==0,wdir,mdir)",
+        "a>=1 and a<=4 and a==prev",
+        "a==5 and prev>=1 and prev<=4",
+        "a==5 and role==2 and not mMove"
+      ],
+      "gate": "(role==0 and faceL and not cut and not reserve) or (role==2 and pick and faceM and not mi and not iron)",
+      "name": "contact_completion",
+      "purpose": "Learn to stop repeating a movement into an already faced resource, including iron harvest on miner cooldown ticks.",
+      "reward": "0",
+      "success": "(role==0 and n_cut) or (role==2 and n_mi)"
+    }
+  ],
+  "prediction": "With both interventions I predict more than 720 greedy swords per 1024 next round. Regression is plausible if forced lateral preferences lead into walls or the warrior yields before the forager can supply.",
+  "priority": [
+    {
+      "score": "2-5*(a==10)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-2*(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick and wood"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and reserve and not reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reserve and wood and reqM and not fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and (fw or not fc) and not reqW and not (reqI and mi)"
+    },
+    {
+      "score": "3*((a==1 and not wleft) or (a==2 and not wright))-(a<=4)",
+      "when": "role==0 and (cut or reserve) and not near and tx==0 and ux==0"
+    },
+    {
+      "score": "3*((a==3 and not wup) or (a==4 and not wdown))-(a<=4)",
+      "when": "role==0 and (cut or reserve) and not near and ty==0 and uy==0"
+    },
+    {
+      "score": "2*((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))-(a==0)",
+      "when": "role==0 and (cut or reserve) and not near and (tx!=0 or ux!=0) and (ty!=0 or uy!=0)"
+    },
+    {
+      "score": "0-2*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "2*(a==5)-(a>=1 and a<=4)",
+      "when": "(role==0 and faceL and not cut and not reserve) or (role==2 and pick and faceM and not mi and not iron)"
+    }
+  ],
+  "route": [
+    {
+      "name": "local_timber",
+      "scale": "where(faceL and a>=1 and a<=4,0,1)"
+    },
+    {
+      "name": "resource_approach",
+      "scale": "where(((role==1 and faceF) or (role==2 and faceM)) and a>=1 and a<=4,0,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(not near and (tx!=0 or ux!=0) and (ty!=0 or uy!=0),2,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and a==10,0,1)"
+    }
+  ]
+}

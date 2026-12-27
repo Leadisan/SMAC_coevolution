@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Earlier mining should expose warrior travel and request timing more often. Initially 369 greedy plays delivered iron without finishing, while all 299 reaching both stations with materials in time won. Trace 173 delays its iron request and 422 loses both logs to simultaneous donation. Retain first-supply arbitration and miner skills. Exploit predictable deliveries to overlap requests and shorten the warrior's return.",
+  "invent": [
+    {
+      "features": [
+        "not cut and not reserve and (a==1 and lx<0 and min(tx,ux)< -1 or a==2 and lx>0 and max(tx,ux)>1 or a==3 and ly<0 and min(ty,uy)< -1 or a==4 and ly>0 and max(ty,uy)>1)",
+        "not cut and not reserve and dl==1 and where(faceL,a==5,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))",
+        "(cut or reserve) and (ty==0 and uy==0 and (a==3 or a==4) or tx==0 and ux==0 and (a==1 or a==2))",
+        "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3",
+        "reserve and slowF and not wood and not cut and not fw and faceL and a==5"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+      "name": "W_return",
+      "purpose": "Choose tree approaches that shorten the return, sidestep aligned stations and escape movement oscillations. Preserve the reserve shortcut.",
+      "reward": "2e-1*(not cut and not reserve)*(dt-n_dt)",
+      "success": "not near and n_near and (n_cut or reserve)"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw and not iron and (mi or pick and (faceM or t>=8))",
+        "a==6 and reqI and mi and not wood and (cut or reserve) and (fw or not fc)",
+        "a==7 and not iron and (mi or pick and faceM) and (wood or not fw or reqW)",
+        "a==6 and not wood and (cut or reserve) and fw and (not reqI or mi)",
+        "a==7 and reqW and not fw and not mi and not faceM",
+        "a==6 and reqI and not mi and faceM"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+      "name": "W_request_handoff",
+      "purpose": "Replace a request on the same tick its supplier transfers. Ask for imminent iron while delayed wood is unavailable, then recover the missing log.",
+      "reward": "3e-1*(a==7 and reqW and fw and not n_fw and n_wood and n_reqI or a==6 and reqI and mi and n_iron and n_reqW)",
+      "success": "reqW and fw and not n_fw and n_wood and n_reqI or reqI and mi and n_iron and n_reqW"
+    }
+  ],
+  "prediction": "On paired fresh layouts with slowF==1 and slowM==1 and reserve==0, round 3 greedy sword completion will exceed round 2 by at least 3 percentage points.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+      "name": "B_trade_order",
+      "reward": "3e-1*(not mi and n_mi and n_reqI)+3e-1*(not fw and n_fw and n_reqW and not n_wood and (cut or reserve))+4e-1*(not wood and n_wood and fw)+4e-1*(not iron and n_iron)-1e-1*(a==6 or a==7)"
+    }
+  ]
+}

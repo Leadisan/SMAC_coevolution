@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "(dx * ex + dy * ey > 0) * sign(dy * ex - dx * ey) * sign(ey * ax - ex * ay)",
+        "(dx * ax + dy * ay < 0) * (dx * ex + dy * ey > 0)",
+        "(a == prev) * (dx * ex + dy * ey > 0)",
+        "abs(dy * ex - dx * ey) * (pressure > 0)"
+      ],
+      "gate": "zealot and not lead and shoot == 0 and foes > 0 and friends >= 2 and backup > 0 and dist <= 0.9 and min(abs(ex),abs(ey)) >= 0.12",
+      "name": "ForkEntry",
+      "purpose": "When grouped Zealots approach diagonally, each takes the productive approach lane opposite the allied centroid to open simultaneous melee access.",
+      "reward": "where(dx * ex + dy * ey <= 0,-0.5,where(dx * ex + dy * ey < 0.45 * max(abs(ex),abs(ey)),-0.15,where((dy * ex - dx * ey) * (ey * ax - ex * ay) > 0,0.35,0)))",
+      "success": "dx * ex + dy * ey >= 0.45 * max(abs(ex),abs(ey)) and (dy * ex - dx * ey) * (ey * ax - ex * ay) > 0"
+    },
+    {
+      "features": [
+        "dx * min(1,4 * ax)",
+        "dy * sign(ay) * (abs(ay) > ax)",
+        "repeat * (weak <= 0.5)",
+        "(dx * ex + dy * ey) * (close < 0.5)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot == 1 and foes >= 2 and friends >= 2 and ax > 0 and pressure == 0",
+      "name": "SecondAngle",
+      "purpose": "After an attack order leaves one reachable target and others visible, screened Stalkers step toward advancing allies to unlock another firing option.",
+      "reward": "where(close >= 0.5 and weak > 0.5,where(dx * ax + dy * ay == max(ax,abs(ay)),0.3,where(atk,0,-0.3)),where(atk,0,-0.3))",
+      "success": "close >= 0.5 and weak > 0.5 and dx * ax + dy * ay == max(ax,abs(ay))"
+    },
+    {
+      "features": [
+        "atk * (th + ts <= weak + 0.05) * (beside > 0)",
+        "repeat * (beside > 0)",
+        "atk * (th + ts > weak + 0.05) * (support == 0)",
+        "atk * min(1,4 * allygap) * (ts == 0)"
+      ],
+      "gate": "stalker and shoot >= 2 and friends >= 2 and weak <= 0.45",
+      "name": "SpareVolley",
+      "purpose": "When a wounded enemy has nearby allies poised to finish it, Stalkers redirect their next shot toward an uncovered opponent.",
+      "reward": "where(not atk,-0.35,where(th + ts <= weak + 0.05,where(beside > 0,-0.3,0.25 * (not repeat)),0))",
+      "success": "atk and not repeat and beside == 0 and th + ts > weak + 0.05"
+    }
+  ],
+  "counterexample": "Layouts 17 and 1 split despite identical opening event times. Outside entry can expose Zealots to reinforcements, advancing can interrupt fire, and nearby allies may fail to finish a wounded enemy.",
+  "dependency": "RangeClaim may anchor shooters. Removing it should reduce early damage and the value of stagger-free melee entry. Measure simultaneous melee legality within six rear ticks and paired fresh-layout wins, weighting strata equally.",
+  "deploy": {
+    "gate": "stalker and not lead and friends > 0 and shoot > 0 and pressure == 0 and t < 18 and (prev < 6 or shoot > 1 or ax <= 0 or weak <= 0.5 or foes < 2)",
+    "name": "RangeClaim",
+    "reason": "Preserve opening attacks and finishing opportunities. Relax subsequent movement constraints behind advancing allies, accepting possible exposure because attack orders cannot confirm weapon discharge.",
+    "scale": "where(prev >= 6 and ax > 0 and weak > 0.5,0.5,1)"
+  },
+  "diagnosis": "Near won 12/16 versus far 2/16. All 32 reached rear contact intact without a kill. Ten far teams shared targets. Bunched Zealots may squander opening damage by entering melee sequentially."
+}

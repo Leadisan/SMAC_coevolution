@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Greedy iron delivery reached 1023/1024, and all 817 timely arrivals with materials forged. Duplicate supply now dominates failure, losing 165/165 greedy and 106/106 sampled episodes. Traces 885 and 750 strand both logs on the miner. Trace 810 shows the forager supplying while the warrior secures forge wood. Reliable mining makes preserving that wood and traveling immediately valuable. Trace 923 exposes a remaining wall trap, while 562 shows unnecessary request switching. Retain solo supply, reserve routing and miner positioning. The main risk is delaying upgrades if the designated forager hesitates.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "(role==0) and ((a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1))",
+        "role==0 and a==0 and near",
+        "role==1 and a==8"
+      ],
+      "gate": "role<2 and reqM and not mw and not pick and wood and fw",
+      "name": "forager_priority",
+      "purpose": "When both donors are ready, send only the forager's log and let the warrior start returning with wood.",
+      "reward": "where(role==1,where(a==10,1,-1),where(a==10,-1,n_mwQty==1))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a==6 or a==7",
+        "near and a==0"
+      ],
+      "gate": "role==0 and (mw or pick) and not iron and ((reqI and wood) or (reqW and not wood and (cut or reserve) and not fc and not mi))",
+      "name": "keep_request",
+      "purpose": "Preserve useful requests during transit, including delayed forager harvests. Leave simultaneous replacement and iron requests available.",
+      "reward": "0-(a==6 or a==7)",
+      "success": "(reqI and n_iron) or (reqW and n_fw and n_reqW)"
+    },
+    {
+      "features": [
+        "ly==0 and where(lx<0,wleft,wright) and ((a==3 and not wup) or (a==4 and not wdown))",
+        "lx==0 and where(ly<0,wup,wdown) and ((a==1 and not wleft) or (a==2 and not wright))",
+        "(a==prev) and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not cut and not reserve",
+      "name": "tree_escape",
+      "purpose": "Teach the warrior to leave a blocked straight approach to the necessary tree. Offset the temporary distance increase without rewarding repeated escapes.",
+      "reward": "((ly==0 and where(lx<0,wleft,wright)) or (lx==0 and where(ly<0,wup,wdown)))-((n_ly==0 and where(n_lx<0,n_wleft,n_wright)) or (n_lx==0 and where(n_ly<0,n_wup,n_wdown)))",
+      "success": "((ly==0 and where(lx<0,wleft,wright)) or (lx==0 and where(ly<0,wup,wdown))) and n_lx!=0 and n_ly!=0"
+    }
+  ],
+  "prediction": "After round 3, greedy sword completions will exceed 880/1024 on fresh layouts from the measured distribution.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty==1,1,-1)"
+    }
+  ]
+}

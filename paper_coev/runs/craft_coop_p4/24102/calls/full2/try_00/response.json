@@ -1,0 +1,72 @@
+{
+  "diagnosis": "Greedy upgrades rose from 747 to 954, opening extensive mining practice, yet 930 upgrades stalled before mining. Exploring also stalled on 938 of 976 upgrades. Trace 14 reverses direction after upgrading, and 105 delivers on the final tick. Use the timber wait to shorten the miner's route before cooldowns begin. Warrior logging remains essential in all nine greedy wins. Trace 310 requests unavailable wood after forager supply went to the miner, while 727 successfully switches to iron during replenishment. Preserve interaction execution and both supply routes. All nine greedy teams ready to forge succeeded.",
+  "invent": [
+    {
+      "features": [
+        "2*(((a==left and mx<0 and not mleft and (pick or bx<=0)) or (a==right and mx>0 and not mright and (pick or bx>=0)) or (a==up and my<0 and not mup and (pick or by<=0)) or (a==down and my>0 and not mdown and (pick or by>=0))) and (bx!=(a==right)-(a==left) or by!=(a==down)-(a==up)))-1",
+        "where(a==wait,-pick,where((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or (bx==(a==right)-(a==left) and by==(a==down)-(a==up)) or (not pick and max(abs(bx+(a==left)-(a==right)),abs(by+(a==up)-(a==down)))>1),-1,1))",
+        "where(dm==1,2*((a==right)-(a==left)==mx and (a==down)-(a==up)==my)-1,0)"
+      ],
+      "gate": "role==2 and not mi and not iron and not faceM and ((pick and mMove) or (not pick and bench and reqM and not mw))",
+      "name": "iron_route",
+      "purpose": "Learn unobstructed iron-directed steps across both pick phases, retaining bench access before upgrade and turning into adjacent ore.",
+      "reward": "0",
+      "success": "n_faceM and not faceM"
+    },
+    {
+      "features": [
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)",
+        "where(role==0,(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown),where(role==1,(a==left and fleft) or (a==right and fright) or (a==up and fup) or (a==down and fdown),(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)))",
+        "role==0 and ((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)))",
+        "role==2 and bx==(a==right)-(a==left) and by==(a==down)-(a==up)"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not faceM and not mi and not iron)",
+      "name": "avoid_stalls",
+      "purpose": "Discourage wall and station collisions and immediate reversals while allowing detours and productive turns into resources.",
+      "reward": "-0.75*(a>=left and a<=down and where(role==0,n_tx==tx and n_ty==ty and not (n_faceL and not faceL),where(role==1,n_fx==fx and n_fy==fy and not n_faceF,n_mx==mx and n_my==my and not n_faceM)))",
+      "success": "where(role==0,(n_near and not near) or (n_faceL and not faceL),where(role==1,n_faceF,n_faceM))"
+    },
+    {
+      "features": [
+        "2*(((a==left and lx<0 and not wleft) or (a==right and lx>0 and not wright) or (a==up and ly<0 and not wup) or (a==down and ly>0 and not wdown)) and (tx!=(a==right)-(a==left) or ty!=(a==down)-(a==up)) and (ux!=(a==right)-(a==left) or uy!=(a==down)-(a==up)))-1",
+        "where(dl==1,2*((a==right)-(a==left)==lx and (a==down)-(a==up)==ly)-1,0)",
+        "a==askW and ((fc and not fw) or (not mw and not pick and reqM))"
+      ],
+      "gate": "role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw)) and not (wood and reqM and not mw and not pick)",
+      "name": "warrior_tree_route",
+      "purpose": "Strengthen direct logging on layouts without spare wood, especially when the forager is delayed or has already supplied the miner.",
+      "reward": "0.25*(dl-n_dl+n_faceL-faceL)",
+      "success": "n_faceL and not faceL"
+    },
+    {
+      "features": [
+        "where(a==askI,1,where(a==askW,-1,0))",
+        "a==askI and (mi or faceM or (fw and reqW))",
+        "a==askW and (reqI or (fc and not fw))"
+      ],
+      "gate": "role==0 and not iron and (mw or pick) and (wood or (fc and not fw) or (fw and reqW) or (not reserve and not cut))",
+      "name": "iron_request_timing",
+      "purpose": "Open the iron request while collecting the local log after direct forager supply, or simultaneously with incoming replenishment. Protect the request until delivery.",
+      "reward": "where(n_iron,1,-0.45*(not wood and not n_reqI and (n_wood or (fc and not fw))))",
+      "success": "not reqI and n_reqI and (n_wood or (n_fc and not n_fw))"
+    }
+  ],
+  "prediction": "After four more batches, at least 100 of 1024 fresh greedy episodes will mine iron by the end of t=15, up from 20.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick and not (mw and bench)",
+      "name": "bench_start",
+      "reward": "where(not reqM and not mw,0.5*(t==0 and a==askW)-0.5*(a!=askW),0.6*(db-n_db)+0.4*(dm-n_dm+n_faceM-faceM))"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "iron_approach",
+      "reward": "where(n_mi,1,where(a==wait and not faceM,-0.85,0.7*(dm-n_dm+n_faceM-faceM)-0.08))"
+    },
+    {
+      "gate": "(role==0 and wood and reqM and not mw and not pick) or (role==1 and fw and (reqM or reqW))",
+      "name": "wood_dispatch",
+      "reward": "where(n_mwQty>1,-1,where(a==giveM and n_mw,0.8,where(a==giveW and n_wood,where(n_mw or n_pick,0.8,-0.3),-0.15*(reqM and (role==0 or not wood)))))"
+    }
+  ]
+}

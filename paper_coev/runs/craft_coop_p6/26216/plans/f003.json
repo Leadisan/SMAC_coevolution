@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy delivered iron 928 times but forged 335 times, converting every timely arrival with materials. Traces 629 and 558 show costly movement loops. Successful traces 221 and 328 support retaining both supply routes. Earlier routing and supplier training should make the warrior's harvest position and uninterrupted forge travel more valuable. Fast mining with delayed foraging also opens an iron-first exchange. Its main risk is replacing a wood request just before supply.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy)",
+        "(dl==2)*((a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1))"
+      ],
+      "gate": "role==0 and not reserve and not cut and lx!=0 and ly!=0",
+      "name": "tree_exit",
+      "purpose": "Approach the warrior tree from the side that shortens subsequent forge travel without delaying harvest.",
+      "reward": "where(a>=1 and a<=4,where(n_dl<dl,sign(dt-n_dt),-1),0)",
+      "success": "dl==2 and n_dl==1 and n_dt<dt"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft and min(tx,ux)<-1 and (ty!=0 or uy!=0)) or (a==2 and not wright and max(tx,ux)>1 and (ty!=0 or uy!=0)) or (a==3 and not wup and min(ty,uy)<-1 and (tx!=0 or ux!=0)) or (a==4 and not wdown and max(ty,uy)>1 and (tx!=0 or ux!=0))",
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "(a>=1 and a<=4) and ((wood and reqI) or (not wood and reqW and not fw) or iron)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_stride",
+      "purpose": "Combine wall clearance and station geometry into immediately useful movement choices during mining and delivery.",
+      "reward": "0-(a==0)-(a==6 and wood and (mw or pick))",
+      "success": "n_dt<dt and (n_iron or n_reqI or n_reqW or n_pick)"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*where(role==0,sign(lx)*(abs(lx)>1),where(role==1,sign(fx)*(abs(fx)>1),sign(mx)*(abs(mx)>1)))",
+        "((a==4)-(a==3))*where(role==0,sign(ly)*(abs(ly)>1),where(role==1,sign(fy)*(abs(fy)>1),sign(my)*(abs(my)>1)))"
+      ],
+      "gate": "(role==0 and not cut and not reserve and dl>1) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)",
+      "name": "pass_obstacle",
+      "purpose": "Continue along the longer resource axis after sidestepping an obstacle, preserving scarce miner movement ticks.",
+      "reward": "0",
+      "success": "(prev==1 or prev==2) and (a==3 or a==4) and where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm))"
+    },
+    {
+      "features": [
+        "(a==7)*(not reqI)",
+        "(a==6)*where(reqI and mi,1,-1)",
+        "(a>=1 and a<=4)*reqI*(not mi)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not wood and not iron and (mi or (pick and faceM)) and ((not fc and not faceF) or (reqI and (fw or not fc)))",
+      "name": "iron_first",
+      "purpose": "Accept early iron while replacement wood is still being harvested, requesting wood on the iron transfer tick.",
+      "reward": "where(reqI and mi,where(n_iron and n_reqW,1,-1),n_reqI-1)",
+      "success": "reqI and mi and a==6 and n_iron and n_reqW"
+    }
+  ],
+  "prediction": "After round 3, greedy swords will exceed 55% of iron deliveries across 1024 fresh warm-start-distribution layouts, versus 335/928 initially.",
+  "revise": [
+    {
+      "gate": "(role==0 and not win and not (reqW and fw and not wood and not iron and (mw or pick) and (t>=6 or mi)) and not ((cut or reserve) and not wood and not iron and (mi or (pick and faceM)) and ((not fc and not faceF) or (reqI and (fw or not fc))))) or (role==1 and fw and reqW and (mw or pick))",
+      "name": "request_sequence",
+      "reward": "where(role==1,where(n_wood and not n_fw,1,-1),0-(n_fw and not n_wood and (n_cut or reserve) and not n_reqW and not n_win)-(n_mi and n_wood and not n_reqI))"
+    }
+  ]
+}

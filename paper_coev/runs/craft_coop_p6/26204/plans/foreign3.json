@@ -1,0 +1,77 @@
+{
+  "diagnosis": "Greedy reached 1006 iron deliveries and 799 swords. All 159 overlapping donations failed, including 155 and sampled 935. Warrior-only donations won 652/673, while 678 shows the forager can supply first during warrior harvest. Reliable upgrades now make staggering equal-time harvests valuable. Repeated blocked moves in 979 and 355 also cost recoverable games. Early iron requests can separate harvests but risk expiring before delivery.",
+  "invent": [
+    {
+      "features": [
+        "a==7",
+        "(a==7)-(a==5)",
+        "(a==7)-(a>=1 and a<=4)",
+        "faceL*(a==0)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not fc and fReady and dl==df and faceL==faceF and not reqI and not reqW and t<8",
+      "name": "stagger_harvest",
+      "purpose": "Let the forager finish first on matched approaches by spending one warrior tick requesting iron.",
+      "reward": "0.65*(a==7 and (n_df<df or n_faceF>faceF or n_fc))-0.7*(n_cut and n_fc)",
+      "success": "n_reqI and not n_cut and (n_fc or n_df<df or n_faceF>faceF)"
+    },
+    {
+      "features": [
+        "(a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1)-(a==10)",
+        "(a==7)*(not reqI and not iron)-(a==10)",
+        "near*reqI*(a==0)-(a==10)",
+        "(a==10) or (a==6) or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)"
+      ],
+      "gate": "role==0 and (cut or reserve) and wood and not win and (fw or mw or pick or not reqM)",
+      "name": "travel_during_supply",
+      "purpose": "Transfer ordinary forge travel and request preferences to simultaneous supply opportunities while preserving immediate solo donations.",
+      "reward": "-0.9*(a==10 and fw)-0.25*(a==6)+0.15*(dt-n_dt)",
+      "success": "reqM and fw and not mw and not pick and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a==prev",
+        "(prev<=2 and (a==3 and not wup or a==4 and not wdown)) or (prev>=3 and (a==1 and not wleft or a==2 and not wright))",
+        "where(cut or reserve,(a==1)*(tx+ux<0)+(a==2)*(tx+ux>0)+(a==3)*(ty+uy<0)+(a==4)*(ty+uy>0),(a==1)*(lx<0)+(a==2)*(lx>0)+(a==3)*(ly<0)+(a==4)*(ly>0))"
+      ],
+      "gate": "role==0 and not win and prev>=1 and prev<=4 and where(cut or reserve,not near,not faceL) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or (tx==(prev==2)-(prev==1) and ty==(prev==4)-(prev==3)) or (ux==(prev==2)-(prev==1) and uy==(prev==4)-(prev==3)) or (reserve and not cut and faceL))",
+      "name": "warrior_detour",
+      "purpose": "Turn around walls, stations and an unneeded reserve tree when direct progress is blocked.",
+      "reward": "-0.4*(a>=1 and a<=4 and tx==n_tx and ty==n_ty and not n_faceL)",
+      "success": "(tx!=n_tx or ty!=n_ty) and ((prev<=2 and a>=3 and a<=4) or (prev>=3 and a>=1 and a<=2))"
+    },
+    {
+      "features": [
+        "(a==6)*(fw or (fReady and (faceF or df<=2)))",
+        "(a==7)*reqW*fw*(not iron)",
+        "(a==6)*reqI*mi",
+        "(a==7)*reqW*(not fw and not mi)"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "replacement_window",
+      "purpose": "Time replacement wood requests around delayed forager readiness and switch requests during an incoming transfer.",
+      "reward": "0.45*(n_wood and fw and not n_fw)-0.3*(fw and not reqW and not n_reqW and not n_wood)",
+      "success": "n_wood and fw and not n_fw"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and not mleft or a==2 and mx>0 and not mright or a==3 and my<0 and not mup or a==4 and my>0 and not mdown) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))",
+        "faceM*(a==5)",
+        "(a>=1 and a<=4)*faceM",
+        "(a==0)*mMove*(not faceM)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "miner_clear_step",
+      "purpose": "Use scarce post-upgrade movement opportunities on open routes and mine even during movement cooldown.",
+      "reward": "-0.28*(mMove and not n_mi and my==n_my and mx==n_mx and n_faceM<=faceM)",
+      "success": "n_mi or (mMove and (n_dm<dm or n_faceM>faceM))"
+    }
+  ],
+  "prediction": "After round 3, greedy play will complete at least 870 swords within 18 ticks on 1024 fresh baseline layouts, up from 799.",
+  "revise": [
+    {
+      "gate": "role==0 and not reserve and not cut and not (not fc and fReady and dl==df and faceL==faceF and not reqI and not reqW and t<8)",
+      "name": "warrior_harvest",
+      "reward": "0.24*(dl-n_dl+n_faceL-faceL+2*n_cut)"
+    }
+  ]
+}

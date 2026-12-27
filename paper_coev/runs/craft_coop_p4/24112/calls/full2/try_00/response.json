@@ -1,0 +1,81 @@
+{
+  "diagnosis": "Learning raised greedy mining from 2 to 686 and unlocked 669 deliveries. Forging succeeds in all 377 ready states, but 292 deliveries go unfinished. Warriors 959 and 774 repeatedly walk into obstacles. forge_position also misses moves needed to reach the farther station. Miner 832 oscillates after upgrading, while 97 abandons the bench before upgrading. Wins 42 and 101 switch requests during wood delivery, whereas 303 repeatedly cancels unfulfilled requests. Preserve donation, harvesting and immediate interactions.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1))",
+        "2*((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))-1",
+        "(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "(tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4))",
+        "not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not win and not near and not (wood and reqM) and (cut or wQty+mw+pick+fw>=2 or (reserve and dl>2+slowF))",
+      "name": "forge_intersection",
+      "purpose": "Approach the farther station on each axis and sidestep stations blocking the direct route.",
+      "reward": "0.35*(dt-n_dt)+0.5*n_near-0.4*(a>=1 and a<=4 and tx==n_tx and ty==n_ty)",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "2*(((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "((a==2)-(a==1))*sign(mx)*(abs(mx)>abs(my))+((a==4)-(a==3))*sign(my)*(abs(my)>abs(mx))",
+        "(a==1 and not mleft and mx==0) or (a==2 and not mright and mx==0) or (a==3 and not mup and my==0) or (a==4 and not mdown and my==0)",
+        "bx==(a==2)-(a==1) and by==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win",
+      "name": "ore_route",
+      "purpose": "Favor unobstructed progress toward iron and continue past obstacles after stepping sideways, especially when miner moves are scarce.",
+      "reward": "0.25*(dm-n_dm)+0.35*n_faceM-0.4*(a>=1 and a<=4 and mx==n_mx and my==n_my and not n_faceM)",
+      "success": "n_faceM and not faceM"
+    },
+    {
+      "features": [
+        "2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))-1",
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "(a==1 or a==2)*(prev==3 or prev==4)+(a==3 or a==4)*(prev==1 or prev==2)"
+      ],
+      "gate": "not win and ((role==0 and not near and not (faceL and not cut)) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not faceM and not mi and not iron))",
+      "name": "break_cycles",
+      "purpose": "Teach all three travelers to avoid immediate reversals and repeated wall collisions while preserving turns toward harvest sites.",
+      "reward": "-0.18*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))-0.25*(role==1 and a>=1 and a<=4 and df==n_df and not n_faceF)",
+      "success": "where(role==0,n_dt<dt or n_near,where(role==1,n_df<df or n_faceF,n_dm<dm or n_faceM))"
+    },
+    {
+      "features": [
+        "2*((a==6 and not reqM) or (a==0 and reqM))-1",
+        "a>=1 and a<=4 and (abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1)",
+        "a==6"
+      ],
+      "gate": "role==2 and bench and not pick and not mw and not win",
+      "name": "bench_wait",
+      "purpose": "Keep the miner ready to upgrade while waiting for either supplier, including delayed wood starts.",
+      "reward": "-0.65*(not n_bench)-0.2*(not reqM and not n_reqM and not n_mw)+0.4*(n_mw and n_bench)",
+      "success": "n_mw and n_bench"
+    },
+    {
+      "features": [
+        "2*((a==7 and reqW and not fw and not mi) or (a==6 and reqI and not mi and not fw))-1",
+        "2*((a==7 and reqW and fw) or (a==6 and reqI and mi and (reserve or cut)))-1",
+        "(a==7 and reqW and mi and not fw) or (a==6 and reqI and fw and not mi)"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (reqW or reqI)",
+      "name": "request_handoff",
+      "purpose": "Keep outstanding requests stable and switch resources on the tick the current supplier can deliver.",
+      "reward": "where((a==7 and reqW) or (a==6 and reqI),where(n_wood or n_iron,0.5,where(fw or mi,0,-0.55)),0)",
+      "success": "(a==7 and reqW and n_wood and n_reqI) or (a==6 and reqI and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After four more batches, at least 70% of greedy iron deliveries will become swords, up from 377/669 (56%).",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick) and ((not wood and (reserve or cut) and (fw or not fc) and not reqW and (not reqI or fw or mi)) or (pick and not iron and not reqI and (wood or (fc and not fw))))",
+      "name": "material_requests",
+      "reward": "where((a==6 and n_reqW and not wood and (fw or not fc)) or (a==7 and n_reqI and (wood or (fc and not fw))),0.15+0.5*((a==6 and fw) or (a==7 and mi)),-0.08)"
+    },
+    {
+      "gate": "role==0 and not win and not (wood and reqM) and not (near and wood and iron) and (cut or wQty+mw+pick+fw>=2 or (reserve and dl>2+slowF))",
+      "name": "forge_position",
+      "reward": "0.25*(dt-n_dt)+0.3*(n_near-near)-0.08*(a>=1 and a<=4 and dt==n_dt)"
+    }
+  ]
+}

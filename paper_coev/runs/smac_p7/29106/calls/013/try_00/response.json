@@ -1,0 +1,66 @@
+{
+  "diagnosis": "Round 2 won 8/16. Stalker leads improved to 8/8, while Zealot leads fell to 0/8 despite eight links and seven joint attacks. Both sampled Zealot leads charged east, exhausted shields by tick 6 and died at tick 13 before the first kill. The opening withdrawal remains unrealized. Preserve Stalker withdrawal and concentrated fire. Give melee leads a stronger initial retreat preference, then release them to fight. Excessive retreat could surrender damage or split the formation.",
+  "invent": [
+    {
+      "features": [
+        "(prev==-1)*where(a==5,1,-1)",
+        "(prev==4)*where(a==5,1,-1)",
+        "(prev>=6)*where(a==5,1,-1)",
+        "(prev>=6)*atk*(shield<0.5)",
+        "(prev==5)*(-dx)*(friends==0 or ax< -0.45)",
+        "dy*sign(ay)*(friends>0)*(abs(ay)>abs(ax))"
+      ],
+      "gate": "lead and zealot and t<9 and x>0.30 and (friends==0 or ax< -0.23) and weak>0.55",
+      "name": "CheckCharge",
+      "purpose": "Learn separate responses to the opening decision, an unsuccessful eastward advance and premature melee commitment while support remains distant.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(th+ts<=weak+0.18)*(-tx)",
+        "atk*(th+ts<=weak+0.18)*(tx<=ex+0.05)",
+        "atk*(th+ts<=weak+0.18)*(1-2*abs(ty-ay))",
+        "atk*(ts<0.08)*(th+ts<=weak+0.25)",
+        "atk*(tx>ex+0.2)*(th+ts>weak+0.12)",
+        "atk*(a!=prev)*(prev>=6)*(th+ts<=weak+0.04)"
+      ],
+      "gate": "shoot>=2 and friends>=1 and foes>=2",
+      "name": "FrontEdgeFocus",
+      "purpose": "Give arriving fighters a shared geographic tie-break among similarly vulnerable targets. Learn when to finish the westernmost exposed opponent instead of reaching deeper into the incoming formation.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 on a comparable fresh 16-game panel, I forecast 10/16 wins, with seven Stalker-led and three Zealot-led wins. I expect at least four Zealot leads to open west and fewer than two far Zealot leads to die by tick 12. If the eastward opening persists, gains are unlikely.",
+  "priority": [
+    {
+      "score": "where(a==5,1.25,-1.25)",
+      "when": "lead and zealot and t<8 and x>0.30 and (t<2 or friends==0 or ax< -0.23) and weak>0.55"
+    },
+    {
+      "score": "0.75*dy*sign(ay)",
+      "when": "lead and zealot and t>=2 and t<10 and friends>0 and shoot==0 and (x<=0.30 or ax>= -0.23) and abs(ay)>0.25"
+    },
+    {
+      "score": "0.55*atk*(th+ts<=weak+0.08)",
+      "when": "lead and zealot and t<13 and friends>=2 and ax>= -0.23 and shoot>0 and (shield>0.15 or hp>0.65 or weak<0.55)"
+    },
+    {
+      "score": "0.95*(a==5)-0.65*atk",
+      "when": "lead and zealot and t>=8 and t<13 and friends>=2 and ax< -0.28 and shield<0.1 and hp<0.75 and prev>=6 and weak>0.65 and x>0.30"
+    },
+    {
+      "score": "0.45*dx",
+      "when": "lead==0 and zealot and t<14 and friends>0 and foes>0 and shoot==0 and ex>abs(ey)+0.12"
+    }
+  ],
+  "route": [
+    {
+      "name": "SingleTargetSupport",
+      "scale": "where(lead and zealot and t<8 and x>0.30 and ax< -0.23 and weak>0.55,0,1)"
+    },
+    {
+      "name": "MeleeIntercept",
+      "scale": "where(lead and t<8 and x>0.30 and ax< -0.23,0,1)"
+    }
+  ]
+}

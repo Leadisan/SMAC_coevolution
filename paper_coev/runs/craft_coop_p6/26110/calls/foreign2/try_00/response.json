@@ -1,0 +1,83 @@
+{
+  "diagnosis": "Greedy improved from 303 to 575 swords. All 1024 miners upgrade, opening opportunities to optimize their starting position and route to iron. Mining still fails 162 times. Traces 32, 318 and 766 repeat blocked moves, while 149 stalls against a station. Successful traces 551 and 690 combine wood replacement with forge travel. All 142 overlapping supplies lose despite the earlier coordination skill. Preserve reliable delivery and forging, strengthen exclusive supply and teach obstacle detours. Capability shifts remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a==7)-(a==10)",
+        "(a>=1 and a<=4)-(a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "yield_to_forager",
+      "purpose": "When both suppliers are ready, let the forager supply the miner while the warrior keeps wood and prepares for iron.",
+      "reward": "where(a==10,0-1,n_mw and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(a==3,1-2*where(role==0,wup,where(role==1,fup,mup)),where(a==4,1-2*where(role==0,wdown,where(role==1,fdown,mdown)),0-(a==1 or a==2)))",
+        "sign(where(role==0,where(cut or reserve,ty,ly),where(role==1,fy,my)))*((a==4)-(a==3))",
+        "a==prev and (a==1 or a==2)"
+      ],
+      "gate": "(role==0 and not win and where(cut or reserve,not near and ((wleft and min(tx,ux)<0-1) or (wright and max(tx,ux)>1)),dl>1 and ((wleft and lx<0) or (wright and lx>0)))) or (role==1 and fReady and not fc and df>1 and ((fleft and fx<0) or (fright and fx>0))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mleft and mx<0) or (mright and mx>0)))",
+      "name": "bypass_horizontal",
+      "purpose": "Take an open vertical step when a wall blocks horizontal progress toward the current objective.",
+      "reward": "0-(a==0)",
+      "success": "(a==3 or a==4) and where(role==0,n_ty!=ty,where(role==1,n_fy!=fy,n_my!=my))"
+    },
+    {
+      "features": [
+        "where(a==1,1-2*where(role==0,wleft,where(role==1,fleft,mleft)),where(a==2,1-2*where(role==0,wright,where(role==1,fright,mright)),0-(a==3 or a==4)))",
+        "sign(where(role==0,where(cut or reserve,tx,lx),where(role==1,fx,mx)))*((a==2)-(a==1))",
+        "a==prev and (a==3 or a==4)"
+      ],
+      "gate": "(role==0 and not win and where(cut or reserve,not near and ((wup and min(ty,uy)<0-1) or (wdown and max(ty,uy)>1)),dl>1 and ((wup and ly<0) or (wdown and ly>0)))) or (role==1 and fReady and not fc and df>1 and ((fup and fy<0) or (fdown and fy>0))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mup and my<0) or (mdown and my>0)))",
+      "name": "bypass_vertical",
+      "purpose": "Take an open horizontal step when a wall blocks vertical progress, preserving productive turns at adjacent resources.",
+      "reward": "0-(a==0)",
+      "success": "(a==1 or a==2) and where(role==0,n_tx!=tx,where(role==1,n_fx!=fx,n_mx!=mx))"
+    },
+    {
+      "features": [
+        "(ty==0 and uy==0 or tx==0 and ux==0)-((ty==uy and ty==(a==4)-(a==3)) or (tx==ux and tx==(a==2)-(a==1)))",
+        "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+        "(a>=1 and a<=4) and (abs(ty-(a==4)+(a==3))+abs(tx-(a==2)+(a==1))==0 or abs(uy-(a==4)+(a==3))+abs(ux-(a==2)+(a==1))==0)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick))) and abs(ty-uy)+abs(tx-ux)==1",
+      "name": "forge_flank",
+      "purpose": "Approach adjacent stations from an accessible side and avoid steering directly into their occupied tiles.",
+      "reward": "(ty==0 and uy==0 or tx==0 and ux==0)-(n_ty==0 and n_uy==0 or n_tx==0 and n_ux==0)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4) and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)) and abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))<dm",
+        "slowM*((a==0)-(a>=1 and a<=4))",
+        "(a==1 and bx==0-1 and by==0) or (a==2 and bx==1 and by==0) or (a==3 and by==0-1 and bx==0) or (a==4 and by==1 and bx==0)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm>1",
+      "name": "prepare_iron_route",
+      "purpose": "Use wood transit time to gain unobstructed iron progress within upgrade range, especially before slow miner cooldowns.",
+      "reward": "0",
+      "success": "n_mw and n_bench and n_dm<i_dm"
+    }
+  ],
+  "prediction": "Round 2 greedy play on 1024 comparable fresh layouts will exceed 640 swords. Exclusive supply should preserve forge wood, though detours can consume scarce movement ticks for slow miners.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(wood and fw,where(role==1,2*(a==10)-1,0),n_mwQty==1)"
+    },
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "reward": "where(n_bench,dm-n_dm,0-1)"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick or (reqM and fw))))",
+      "name": "forge_position",
+      "reward": "n_win-(near and not n_near and not n_win)"
+    }
+  ]
+}

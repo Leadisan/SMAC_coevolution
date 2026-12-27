@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Greedy wins rose from 435 to 688. All 1024 upgrade, but 87 never mine and 240 receive iron without forging. All 140 simultaneous donations lose, including 228. The existing single_donor skill succeeds zero times, and immediate_miner_supply excludes the warrior precisely when its signed donation feature should reverse. Preserve both successful supply routes seen in 121 and 485. Repeated blocked moves in 377, 646 and 974 expose another bottleneck. Current distance rewards penalize the necessary sideways escape. Faster mining makes preserving the forge log and reaching both stations increasingly valuable.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,1-2*fw,where(near,-(a>=1 and a<=4),((a==2)-(a==1))*sign(tx+ux)*(abs(tx+ux)>2)+((a==4)-(a==3))*sign(ty+uy)*(abs(ty+uy)>2)))",
+        "(a==10 and fw) or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (near and a>=1 and a<=4)",
+        "where(a==10 and fw,-1,((a==1 and not wleft) or (a==2 and not wright))*(tx==0 and ux==0)+((a==3 and not wup) or (a==4 and not wdown))*(ty==0 and uy==0))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "preserve_forge_log",
+      "purpose": "Train the warrior to treat duplicate donation like other wasted actions, using frequent staging decisions to reinforce the distinction. Keep immediate donation when the forager is unavailable.",
+      "reward": "0",
+      "success": "wood and fw and reqM and not mw and not pick and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "((a==1 or a==2)-(a==3 or a==4))*((lx==0 and (ly*wup<0 or ly*wdown>0))-(ly==0 and (lx*wleft<0 or lx*wright>0)))",
+        "a==wdir and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "((a==2)-(a==1))*sign(tx+ux)*(lx==0)+((a==4)-(a==3))*sign(ty+uy)*(ly==0)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not win",
+      "name": "tree_wall_bypass",
+      "purpose": "Teach the warrior to sidestep a wall directly between the player and tree. A reversible distance correction removes the penalty for escaping and discourages returning to the obstruction.",
+      "reward": "2*((((lx==0 and (ly*wup<0 or ly*wdown>0)) or (ly==0 and (lx*wleft<0 or lx*wright>0))))-((n_lx==0 and (n_ly*n_wup<0 or n_ly*n_wdown>0)) or (n_ly==0 and (n_lx*n_wleft<0 or n_lx*n_wright>0))))",
+      "success": "n_dl==dl+1 and ((lx==0 and (ly*wup<0 or ly*wdown>0)) or (ly==0 and (lx*wleft<0 or lx*wright>0)))"
+    },
+    {
+      "features": [
+        "((a==1 or a==2)-(a==3 or a==4))*((mx==0 and (my*mup<0 or my*mdown>0 or (bx==0 and abs(by)==1 and my*by>0)))-(my==0 and (mx*mleft<0 or mx*mright>0 or (by==0 and abs(bx)==1 and mx*bx>0))))",
+        "a==mdir and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "(a==1 and not mleft and mx==0) or (a==2 and not mright and mx==0) or (a==3 and not mup and my==0) or (a==4 and not mdown and my==0)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and not faceM",
+      "name": "ore_wall_bypass",
+      "purpose": "Use available miner moves to escape aligned walls or the bench. Preserve mining on cooldown and the learned direct approach.",
+      "reward": "2*(((mx==0 and (my*mup<0 or my*mdown>0 or (bx==0 and abs(by)==1 and my*by>0))) or (my==0 and (mx*mleft<0 or mx*mright>0 or (by==0 and abs(bx)==1 and mx*bx>0))))-((n_mx==0 and (n_my*n_mup<0 or n_my*n_mdown>0 or (n_bx==0 and abs(n_by)==1 and n_my*n_by>0))) or (n_my==0 and (n_mx*n_mleft<0 or n_mx*n_mright>0 or (n_by==0 and abs(n_bx)==1 and n_mx*n_bx>0)))))",
+      "success": "n_dm==dm+1 and ((mx==0 and (my*mup<0 or my*mdown>0 or (bx==0 and abs(by)==1 and my*by>0))) or (my==0 and (mx*mleft<0 or mx*mright>0 or (by==0 and abs(bx)==1 and mx*bx>0))))"
+    }
+  ],
+  "prediction": "Round 3 greedy sword completion will exceed 750 of 1024 fresh layouts under the same evaluation conditions.",
+  "revise": [
+    {
+      "gate": "not mw and not pick and ((role==0 and wood and reqM) or (role==1 and fw))",
+      "name": "immediate_miner_supply",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mwQty==1 and n_wood),where(not reqM,-(a==8),where(n_mwQty>1,-1,2*n_mw-1)))"
+    }
+  ]
+}

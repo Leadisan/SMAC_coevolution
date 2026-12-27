@@ -1,0 +1,81 @@
+{
+  "diagnosis": "Observed evidence is from stage 0 only (latest_measured_round=0; Round 1 outcomes are forecasted, not measured). At stage 0 greedy (160/1024 wins; exploring 105/1024), three bottlenecks dominated: (1) Miner mining stall (551/1024 ended at stage 2 after upgrading), (2) wood-handoff overlap (136/1024, 0 wins) and missing wood at iron delivery (102/1024, 5 wins), and (3) post-iron forge failure (272/1024 ended at stage 4; ~170 had both wood and iron but failed to reach near==1, e.g., greedy traces 124, 39, 306 and exploring trace 271, whereas 160/160 won once at_both_with_materials_before_deadline). Forecasting Round 1 practice, its six skills should largely resolve mining, harvesting, and wood overlap, making three remaining gaps the primary bottlenecks for Round 2: (a) NO library skill handles Warrior forge navigation around walls/stations/uncut tree, holding near==1, or forging (a==9); (b) because requests persist for 10 ticks after fulfillment (confirmed in traces 124, 39, 302, 921 where reqW stays 1 after F gives wood), iron_delivery_and_requests F2 (a==7 and (pick==0 or reqW==1)) directly penalizes askI right after Forager delivers wood; (c) warrior_harvest_tree reactivates under reserve==1 as soon as fc==1 even when fw==1 is ready for Warrior, and miner_prep_upgrade F2 suppresses all moves at bench==1, wasting free pre-upgrade ticks where Miner could preposition along bench-adjacent tiles toward iron (high leverage under slowM==1).",
+  "invent": [
+    {
+      "features": [
+        "a == 9 and near == 1 and wood == 1 and iron == 1",
+        "where(near == 0, (a == 1 and (tx < -1 or ux < -1) and wleft == 0 and (ty != 0 or tx != -1) and (uy != 0 or ux != -1) and (cut == 1 or ly != 0 or lx != -1)) or (a == 2 and (tx > 1 or ux > 1) and wright == 0 and (ty != 0 or tx != 1) and (uy != 0 or ux != 1) and (cut == 1 or ly != 0 or lx != 1)) or (a == 3 and (ty < -1 or uy < -1) and wup == 0 and (ty != -1 or tx != 0) and (uy != -1 or ux != 0) and (cut == 1 or ly != -1 or lx != 0)) or (a == 4 and (ty > 1 or uy > 1) and wdown == 0 and (ty != 1 or tx != 0) and (uy != 1 or ux != 0) and (cut == 1 or ly != 1 or lx != 0)), 0)",
+        "where(near == 0 and not (((tx < -1 or ux < -1) and wleft == 0 and (ty != 0 or tx != -1) and (uy != 0 or ux != -1) and (cut == 1 or ly != 0 or lx != -1)) or ((tx > 1 or ux > 1) and wright == 0 and (ty != 0 or tx != 1) and (uy != 0 or ux != 1) and (cut == 1 or ly != 0 or lx != 1)) or ((ty < -1 or uy < -1) and wup == 0 and (ty != -1 or tx != 0) and (uy != -1 or ux != 0) and (cut == 1 or ly != -1 or lx != 0)) or ((ty > 1 or uy > 1) and wdown == 0 and (ty != 1 or tx != 0) and (uy != 1 or ux != 0) and (cut == 1 or ly != 1 or lx != 0))), (a == 1 and tx <= 1 and ux <= 1 and wleft == 0 and (ty != 0 or tx != -1) and (uy != 0 or ux != -1) and (cut == 1 or ly != 0 or lx != -1) and prev != 2) or (a == 2 and tx >= -1 and ux >= -1 and wright == 0 and (ty != 0 or tx != 1) and (uy != 0 or ux != 1) and (cut == 1 or ly != 0 or lx != 1) and prev != 1) or (a == 3 and ty <= 1 and uy <= 1 and wup == 0 and (ty != -1 or tx != 0) and (uy != -1 or ux != 0) and (cut == 1 or ly != -1 or lx != 0) and prev != 4) or (a == 4 and ty >= -1 and uy >= -1 and wdown == 0 and (ty != 1 or tx != 0) and (uy != 1 or ux != 0) and (cut == 1 or ly != 1 or lx != 0) and prev != 3), 0)",
+        "where(near == 0, a == 0 or (a == 1 and (wleft == 1 or (ty == 0 and tx == -1) or (uy == 0 and ux == -1) or (cut == 0 and ly == 0 and lx == -1) or prev == 2)) or (a == 2 and (wright == 1 or (ty == 0 and tx == 1) or (uy == 0 and ux == 1) or (cut == 0 and ly == 0 and lx == 1) or prev == 1)) or (a == 3 and (wup == 1 or (ty == -1 and tx == 0) or (uy == -1 and ux == 0) or (cut == 0 and ly == -1 and lx == 0) or prev == 4)) or (a == 4 and (wdown == 1 or (ty == 1 and tx == 0) or (uy == 1 and ux == 0) or (cut == 0 and ly == 1 and lx == 0) or prev == 3)), a >= 1 and a <= 4)"
+      ],
+      "gate": "role == 0 and win == 0 and not (wood == 1 and reqM == 1 and mw == 0 and pick == 0 and fw == 0) and (cut == 1 or (wood == 1 and not (reserve == 1 and reqM == 0 and mw == 0 and pick == 0 and (slowF == 1 or dl <= df))) or (wood == 0 and (mw == 1 or pick == 1) and (fw == 1 or (reserve == 1 and slowF == 0 and fc == 0 and df < dl))))",
+      "name": "warrior_forge_sword",
+      "purpose": "Warrior navigates around walls, stations, and uncut tree to forge adjacency once done harvesting/supplying miner, holds position at forge while waiting for materials, and immediately forges the sword.",
+      "reward": "0.2 * (dt - n_dt) - 0.05 * (n_dt > dt) + 0.3 * (n_near == 1 and near == 0) - 0.35 * (n_near == 0 and near == 1) + 1.0 * (n_win == 1 and win == 0)",
+      "success": "n_win == 1 and win == 0"
+    },
+    {
+      "features": [
+        "a == 7"
+      ],
+      "gate": "role == 0 and win == 0 and iron == 0 and wood == 1 and reqW == 1 and reqI == 0 and (mi == 1 or (pick == 1 and (dm <= 4 or near == 1)))",
+      "name": "warrior_ask_iron_override",
+      "purpose": "Override iron_delivery_and_requests stale reqW==1 penalty so Warrior immediately requests iron after receiving wood from Forager.",
+      "reward": "0.65 * (n_reqI == 1 and reqI == 0)",
+      "success": "n_reqI == 1 and reqI == 0"
+    },
+    {
+      "features": [
+        "(dm == 1 and faceM == 0 and ((a == 1 and my == 0 and mx == -1) or (a == 2 and my == 0 and mx == 1) or (a == 3 and my == -1 and mx == 0) or (a == 4 and my == 1 and mx == 0))) or (dm > 1 and ((a == 1 and mx < 0 and bx <= 0 and mleft == 0 and (by != 0 or bx != -1) and (my != 0 or mx != -1)) or (a == 2 and mx > 0 and bx >= 0 and mright == 0 and (by != 0 or bx != 1) and (my != 0 or mx != 1)) or (a == 3 and my < 0 and by <= 0 and mup == 0 and (by != -1 or bx != 0) and (my != -1 or mx != 0)) or (a == 4 and my > 0 and by >= 0 and mdown == 0 and (by != 1 or bx != 0) and (my != 1 or mx != 0))))",
+        "dm > 1 and ((((by == 0 and bx == -1 and mx < -1 and my == 0) or (by == 0 and bx == 1 and mx > 1 and my == 0)) and ((a == 3 and mup == 0 and prev != 4) or (a == 4 and mdown == 0 and prev != 3))) or (((by == -1 and bx == 0 and my < -1 and mx == 0) or (by == 1 and bx == 0 and my > 1 and mx == 0)) and ((a == 1 and mleft == 0 and prev != 2) or (a == 2 and mright == 0 and prev != 1))))",
+        "(a == 1 and bx == 1) or (a == 2 and bx == -1) or (a == 3 and by == 1) or (a == 4 and by == -1)"
+      ],
+      "gate": "role == 2 and win == 0 and pick == 0 and reqM == 1 and mw == 0 and bench == 1",
+      "name": "miner_bench_preposition",
+      "purpose": "While waiting at own bench for wood, Miner repositions along bench-adjacent tiles toward iron (or turns to face adjacent iron) without leaving the bench, cutting post-upgrade travel time especially under slowM.",
+      "reward": "0.25 * (dm - n_dm) * (n_bench == 1) - 0.05 * (n_dm > dm) + 0.2 * (n_faceM == 1 and faceM == 0 and n_bench == 1) - 0.25 * (n_faceM == 0 and faceM == 1) - 0.4 * (n_bench == 0)",
+      "success": "n_bench == 1 and (n_dm < dm or (n_faceM == 1 and faceM == 0))"
+    }
+  ],
+  "prediction": "After Round 2, greedy sword completion should exceed 75% (>770/1024 wins) with >85% conversion from iron-delivered to win (vs 37% at stage 0) and <10% of wins lost to stale reqW blocking askI; under slowM==1, miner bench prepositioning should lift mining completion by >=5pp over Round 1. Plausible cause of regression: if warrior_forge_sword F1 outcompetes askW/askI while near==0 (delaying requests by 1-2 ticks) or if miner_bench_preposition occasionally steps off bench during noisy exploration before F2 settles, late iron delivery could rise on tight 18-tick layouts.",
+  "priority": [
+    {
+      "score": "1.25 * (a == 9)",
+      "when": "role == 0 and win == 0 and near == 1 and wood == 1 and iron == 1"
+    },
+    {
+      "score": "1.25 * (a == 7)",
+      "when": "role == 0 and win == 0 and iron == 0 and wood == 1 and reqW == 1 and reqI == 0 and (mi == 1 or (pick == 1 and (dm <= 4 or near == 1)))"
+    },
+    {
+      "score": "where(fw == 0, 1.0 * (a == 10), -1.25 * (a == 10))",
+      "when": "role == 0 and win == 0 and wood == 1 and reqM == 1 and mw == 0 and pick == 0"
+    },
+    {
+      "score": "-0.9 * (a >= 1 and a <= 4)",
+      "when": "role == 0 and win == 0 and near == 1 and (wood == 0 or iron == 0) and (cut == 1 or wood == 1 or ((mw == 1 or pick == 1) and (fw == 1 or (reserve == 1 and slowF == 0 and fc == 0 and df < dl)))) and not (wood == 1 and reqM == 1 and mw == 0 and pick == 0 and fw == 0)"
+    },
+    {
+      "score": "0.9 * ((a == 1 and (tx < -1 or ux < -1) and wleft == 0 and (ty != 0 or tx != -1) and (uy != 0 or ux != -1) and (cut == 1 or ly != 0 or lx != -1)) or (a == 2 and (tx > 1 or ux > 1) and wright == 0 and (ty != 0 or tx != 1) and (uy != 0 or ux != 1) and (cut == 1 or ly != 0 or lx != 1)) or (a == 3 and (ty < -1 or uy < -1) and wup == 0 and (ty != -1 or tx != 0) and (uy != -1 or ux != 0) and (cut == 1 or ly != -1 or lx != 0)) or (a == 4 and (ty > 1 or uy > 1) and wdown == 0 and (ty != 1 or tx != 0) and (uy != 1 or ux != 0) and (cut == 1 or ly != 1 or lx != 0)))",
+      "when": "role == 0 and win == 0 and near == 0 and wood == 1 and (iron == 1 or reqI == 1)"
+    },
+    {
+      "score": "0.9 * ((dm == 1 and faceM == 0 and ((a == 1 and my == 0 and mx == -1) or (a == 2 and my == 0 and mx == 1) or (a == 3 and my == -1 and mx == 0) or (a == 4 and my == 1 and mx == 0))) or (dm > 1 and ((a == 1 and mx < 0 and bx <= 0 and mleft == 0 and (by != 0 or bx != -1) and (my != 0 or mx != -1)) or (a == 2 and mx > 0 and bx >= 0 and mright == 0 and (by != 0 or bx != 1) and (my != 0 or mx != 1)) or (a == 3 and my < 0 and by <= 0 and mup == 0 and (by != -1 or bx != 0) and (my != -1 or mx != 0)) or (a == 4 and my > 0 and by >= 0 and mdown == 0 and (by != 1 or bx != 0) and (my != 1 or mx != 0)))))",
+      "when": "role == 2 and win == 0 and pick == 0 and reqM == 1 and mw == 0 and bench == 1"
+    }
+  ],
+  "route": [
+    {
+      "name": "warrior_harvest_tree",
+      "scale": "where(fw == 1 and (mw == 1 or pick == 1) and not (faceL == 1 and reqW == 0), 0, 1)"
+    },
+    {
+      "name": "iron_delivery_and_requests",
+      "scale": "where(role == 0 and a == 7 and wood == 1 and reqW == 1 and reqI == 0 and (mi == 1 or (pick == 1 and (dm <= 4 or near == 1))), 0, 1)"
+    },
+    {
+      "name": "miner_prep_upgrade",
+      "scale": "where(reqM == 1 and mw == 0 and bench == 1 and ((dm == 1 and faceM == 0 and ((a == 1 and my == 0 and mx == -1) or (a == 2 and my == 0 and mx == 1) or (a == 3 and my == -1 and mx == 0) or (a == 4 and my == 1 and mx == 0))) or (dm > 1 and ((a == 1 and mx < 0 and bx <= 0 and mleft == 0 and (by != 0 or bx != -1) and (my != 0 or mx != -1)) or (a == 2 and mx > 0 and bx >= 0 and mright == 0 and (by != 0 or bx != 1) and (my != 0 or mx != 1)) or (a == 3 and my < 0 and by <= 0 and mup == 0 and (by != -1 or bx != 0) and (my != -1 or mx != 0)) or (a == 4 and my > 0 and by >= 0 and mdown == 0 and (by != 1 or bx != 0) and (my != 1 or mx != 0))))), 0, 1)"
+    }
+  ]
+}

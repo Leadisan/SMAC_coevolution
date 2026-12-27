@@ -1,0 +1,73 @@
+{
+  "diagnosis": "Greedy wins rose from 352 to 583. All 1024 upgraded and 967 delivered iron, exposing 384 unfinished deliveries. Every ready warrior forged. Double donations still lost 142/142 games (103), while clean alternative supply routes won in 615 and 586. Warrior station collisions (582), reversals (949) and miner wall collisions (151, sampled 508) waste the remaining ticks. Preserve replacement and iron booking. Use the miner's waiting time to shorten the route before cooldowns begin.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,1,-1)",
+        "a==8 and reqW",
+        "a==7 and t>=6"
+      ],
+      "gate": "role<2 and reqM and wood and fw and not mw and not pick and not win",
+      "name": "exclusive_supply",
+      "purpose": "When both suppliers hold wood, let the forager supply the miner and preserve warrior stock. Also credit a successful simultaneous exchange.",
+      "reward": "where(n_mwQty>1,-1,where(n_mw and n_wood,1,-(not n_mw)))",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(tx==ux)*((tx==0)-(tx+(a==1)-(a==2)==0))+(ty==uy)*((ty==0)-(ty+(a==3)-(a==4)==0))",
+        "(tx==ux and tx==0 and (a==1 or a==2)) or (ty==uy and ty==0 and (a==3 or a==4))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve and (wood or fw or not fc))",
+      "name": "forge_lane",
+      "purpose": "Approach aligned stations from an open side instead of walking into the nearer station.",
+      "reward": "(tx==ux)*((tx==0)-(n_tx==0))+(ty==uy)*((ty==0)-(n_ty==0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1",
+        "a==0",
+        "slowM and ((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)>0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_position",
+      "purpose": "Use wood-request latency to approach or face iron while retaining immediate upgrade access, especially before slowM takes effect.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and (a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "a==5",
+        "dm==1 and (a==2)-(a==1)==mx and (a==4)-(a==3)==my"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_access",
+      "purpose": "Avoid walls and the miner's table, preserve productive turns into the deposit and mine immediately on facing it.",
+      "reward": "where(n_mi,1,n_faceM-faceM-(a>=1 and a<=4 and n_mx==mx and n_my==my and not n_faceM))",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=2 and a+prev==3) or (a>=3 and a<=4 and a+prev==7)"
+      ],
+      "gate": "prev>=1 and prev<=4 and not win and (role==0 and (not near or not cut and not reserve) or role==2 and pick and mMove and not mi and not iron and not faceM)",
+      "name": "escape_reversal",
+      "purpose": "Discourage immediate backtracking during warrior and miner travel while allowing turns that acquire the target.",
+      "reward": "-(((a>=1 and a<=2 and a+prev==3) or (a>=3 and a<=4 and a+prev==7)) and where(role==0,not n_near and (cut or not n_faceL),not n_faceM))",
+      "success": "where(role==0,not near and n_near,not faceM and n_faceM)"
+    }
+  ],
+  "prediction": "Next-round greedy evaluation on 1024 fresh layouts with the same ability mix will produce at least 650 swords.",
+  "revise": [
+    {
+      "gate": "role<2 and not win and not mw and not pick and (role==0 or role==1 and fw) and not (reqM and wood and fw)",
+      "name": "B_direct_supply",
+      "reward": "where(n_mwQty>1,-1,where(not fc and fReady and df<=2 and not slowM and dt>=2 and t+dm<=11,-(a==10),n_mw-(not n_mw and reqM and (wood or fw))))"
+    }
+  ]
+}

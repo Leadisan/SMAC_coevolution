@@ -1,0 +1,114 @@
+{
+  "second": {
+    "diagnosis": "Only round 0 is measured. Greedy play delivered 872 iron but made 382 swords, with 120 double sends producing zero wins. Runs 129 and 55 show effective replenishment. Run 108 misses the forge despite both materials. Sampled 865 leaves the bench and never upgrades. Round 1 targets the warrior bottleneck, opening an opportunity to shorten the miner's route concurrently.",
+    "invent": [
+      {
+        "features": [
+          "a==6 and not reqM and not mw",
+          "a==11",
+          "(a>=1 and a<=4)*(2*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))<=1)-1)",
+          "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "a==0 and bench"
+        ],
+        "gate": "role==2 and not pick and not win",
+        "name": "Stage at bench",
+        "purpose": "Miner requests immediately, approaches iron within upgrade range and upgrades on receipt.",
+        "reward": "where(n_pick,1,where(bench,where(mw or not n_bench or (not reqM and a!=6),-1,dm-n_dm+n_faceM-faceM),db-n_db))",
+        "success": "n_pick and not pick"
+      },
+      {
+        "features": [
+          "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+          "(a==5)-((a>=1 and a<=4) and faceM)",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+          "((a==1 or a==2) and mx==0) or ((a==3 or a==4) and my==0)",
+          "a==5 and slowM"
+        ],
+        "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+        "name": "Mine efficiently",
+        "purpose": "Use available movement ticks for iron approach, turn into the deposit and harvest immediately, including on cooldown.",
+        "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM-(a>=1 and a<=4 and dm==n_dm and not n_faceM))",
+        "success": "n_mi and not mi"
+      },
+      {
+        "features": [
+          "(a==1 or a==2) and ((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown))",
+          "(a==3 or a==4) and ((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright))",
+          "((a==1 or a==2) and a+prev==3) or ((a==3 or a==4) and a+prev==7)",
+          "a>=1 and a<=4 and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)",
+          "(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)"
+        ],
+        "gate": "role==0 and (cut or reserve) and not near and not win",
+        "name": "Forge detour",
+        "purpose": "Help the warrior sidestep blocked approaches and avoid walking back into the same obstruction.",
+        "reward": "0-((a>=1 and a<=4) and ((max(abs(n_tx),abs(n_ux))<=1 and ((min(n_ty,n_uy)<-1 and n_wup) or (max(n_ty,n_uy)>1 and n_wdown))) or (max(abs(n_ty),abs(n_uy))<=1 and ((min(n_tx,n_ux)<-1 and n_wleft) or (max(n_tx,n_ux)>1 and n_wright)))))",
+        "success": "n_near and not near"
+      }
+    ],
+    "prediction": "After round 2, at least 900 of 1024 fresh greedy episodes will have mined by t=12, versus 857 initially.",
+    "revise": [
+      {
+        "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+        "name": "B Select supplier",
+        "reward": "where(role==1,where(a==10,n_mwQty==1,-1),where(fw or (bench and faceF and fReady and not fc and not slowM and not reserve and dt>=dm),0-(a==10),2*(a==10)-1))"
+      }
+    ]
+  },
+  "third": {
+    "diagnosis": "Prospectively, faster mining and better forge positioning should expose request contention and costly harvest approaches. Run 40 illustrates irrecoverable oversupply, while 82 demonstrates direct forager supply followed by warrior harvest. With slowF, iron may become ready before replacement wood. With slowM, preserving movement and avoiding premature request expiry remain important. Retain the learned supplier, mining and forge skills.",
+    "invent": [
+      {
+        "features": [
+          "role==0 and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+          "(role==0 and ((a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0)))*(((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy))",
+          "((a==1 or a==2) and where(role==0,lx,fx)==0) or ((a==3 or a==4) and where(role==0,ly,fy)==0)",
+          "((a==1 or a==2) and a+prev==3) or ((a==3 or a==4) and a+prev==7)",
+          "role==0 and a==6 and not mw and not pick"
+        ],
+        "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc)",
+        "name": "Harvest approach",
+        "purpose": "Choose efficient harvest paths, favor warrior cutting positions close to the forge and reduce stalled movement by both collectors.",
+        "reward": "0-((a>=1 and a<=4) and where(role==0,n_dl==dl and not n_faceL,n_df==df and not n_faceF))",
+        "success": "where(role==0,n_cut and not cut,n_fc and not fc)"
+      },
+      {
+        "features": [
+          "a==6 and reqI and mi",
+          "a==7 and reqW and fw",
+          "(a==6 and reqI and mi and slowF) or (a==7 and reqW and fw and slowM)"
+        ],
+        "gate": "role==0 and not iron and not wood and (cut or reserve) and ((reqI and mi and (fw or not fc)) or (reqW and fw and (mi or (pick and (faceM or dm<=2 or t>=7)))))",
+        "name": "Exchange requests",
+        "purpose": "Switch the warrior's outstanding request on the same tick as an incoming transfer, in either delivery order.",
+        "reward": "(n_iron and n_reqW)+(n_wood and n_reqI)",
+        "success": "(n_iron and n_reqW) or (n_wood and n_reqI)"
+      },
+      {
+        "features": [
+          "a==5",
+          "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)"
+        ],
+        "gate": "role==0 and reserve and not cut and not wood and (mw or pick) and not fw and not fc and (not fReady or df>=3) and dl==1",
+        "name": "Reserve harvest",
+        "purpose": "Recover replacement wood locally when a delayed forager is distant and the warrior already stands beside its tree.",
+        "reward": "n_cut-cut",
+        "success": "n_cut and not cut"
+      }
+    ],
+    "prediction": "After round 3, more than 60% of greedy iron deliveries will convert to native swords on fresh layouts, versus 382 of 872 initially.",
+    "revise": [
+      {
+        "gate": "(mw or pick) and not wood and (cut or reserve) and (fw or not fc) and ((role==1 and fw and reqW) or (role==0 and (fw or iron or (reqI and mi) or not (mi or faceM) or (fReady and df<=1))))",
+        "name": "B Secure forge wood",
+        "reward": "n_wood-(not n_wood and (fw or not n_reqW))"
+      },
+      {
+        "gate": "role==0 and not iron and not (reqI and mi) and (mi or (pick and (faceM or dm<=2 or t>=7))) and (wood or (not cut and not reserve) or (reqW and fw) or (not fw and not fc and (mi or faceM) and (not fReady or df>1)))",
+        "name": "B Preorder iron",
+        "reward": "n_iron-(not n_iron and not n_reqI)"
+      }
+    ]
+  }
+}

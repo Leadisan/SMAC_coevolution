@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Round 1 reached 551 wins from 995 iron deliveries. Every timely arrival with materials converted. Traces 331 and 90 lose both woods on simultaneous donations, while 728 succeeds through sequential transfers. Trace 517 oscillates beside the forge. Round 2 targeted these failures, but its results are unavailable. Reliable upgrades now make earlier request coordination and miner positioning valuable. Staggering simultaneous harvests could preserve both woods, although an early iron request may expire during slow mining.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==7)-1",
+        "a==5"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and faceL and fReady and faceF and not fc and reqM and not mw and not pick and not reqI and not iron",
+      "name": "stagger_harvest",
+      "purpose": "Ask for iron while the forager harvests, then cut locally while the forager supplies the miner. Prevent simultaneous donations before the existing yielding skill is needed.",
+      "reward": "0.8*(a==7 and n_fw and n_reqI)-0.5*(a==5 and n_fw)",
+      "success": "n_fw and n_reqI and n_faceL and not n_cut"
+    },
+    {
+      "features": [
+        "(2*(a==3 and not wup or a==4 and not wdown)-(a>=1 and a<=4))*(ty==0 and uy==0 or wleft and min(tx,ux)<-1 or wright and max(tx,ux)>1)",
+        "(2*(a==1 and not wleft or a==2 and not wright)-(a>=1 and a<=4))*(tx==0 and ux==0 or wup and min(ty,uy)<-1 or wdown and max(ty,uy)>1)",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve and (wood or fw or not fc)) and (tx==0 and ux==0 or ty==0 and uy==0 or wleft and min(tx,ux)<-1 or wright and max(tx,ux)>1 or wup and min(ty,uy)<-1 or wdown and max(ty,uy)>1)",
+      "name": "forge_flank",
+      "purpose": "Leave the station line and bypass walls blocking the approach. Rejoin forge_stride once a direct route opens.",
+      "reward": "-0.4*(a==0)-0.5*(a>=1 and a<=4 and tx==n_tx and ty==n_ty)",
+      "success": "n_near or n_dt<=dt and (tx!=n_tx or ty!=n_ty)"
+    },
+    {
+      "features": [
+        "2*(not faceM and (a==1 and mx<0 and not mleft or a==2 and mx>0 and not mright or a==3 and my<0 and not mup or a==4 and my>0 and not mdown) and (dm==1 or max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1))-(a>=1 and a<=4)",
+        "a==0 and faceM",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and not win and not pick and not mw and bench and reqM",
+      "name": "bench_setup",
+      "purpose": "Approach iron during the wood wait without losing upgrade access. This saves scarce movement opportunities when the miner slows after upgrading.",
+      "reward": "0.25*(dm-n_dm+n_faceM-faceM)-0.35*(not n_bench)",
+      "success": "n_bench and (n_dm<dm or n_faceM and not faceM)"
+    },
+    {
+      "features": [
+        "2*(reqW and a==7 or reqI and a==6)-1",
+        "a==7 and fw",
+        "a==6 and mi"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (cut or reserve) and (mw or pick) and (reqW and fw and (mi or pick and (dm<=2 or t>=6)) or reqI and mi and (fw or not fc))",
+      "name": "transfer_switch",
+      "purpose": "Use the incoming transfer tick to request the other material, accommodating either delivery order after a warrior donation or reserve donation.",
+      "reward": "0.65*(reqW and n_wood and n_reqI or reqI and n_iron and n_reqW)-0.6*(a==7 and not n_wood or a==6 and not n_iron)",
+      "success": "reqW and n_wood and n_reqI or reqI and n_iron and n_reqW"
+    }
+  ],
+  "prediction": "After round 3, greedy double donations will occur in fewer than 90 of 1024 fresh plays, down from 157 in round 1.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not cut and (not reserve or not wood and fc and not fw) and not (not wood and faceL and fReady and faceF and not fc and reqM and not mw and not pick and not reqI and not iron)",
+      "name": "warrior_lumber",
+      "reward": "0.25*(dl-n_dl+n_faceL-faceL)+0.7*n_cut"
+    }
+  ]
+}

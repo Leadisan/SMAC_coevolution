@@ -1,0 +1,54 @@
+{
+  "diagnosis": "Greedy wins rose from 611 to 790. All 1024 miners upgraded, 1000 mined and 978 delivered. Every timely forge-ready state won. The donor prediction failed: overlaps rose from 131 to 146, with zero wins. Greedy 322, 365, 575 and sampled 933 show synchronized harvests followed by double donations. Sequential supply succeeds in 485 and 602. Earlier coordination is now valuable. Repeated wall collisions still strand the warrior in 875 and miner in 646. Preserve immediate upgrades, solo donations and forging.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==where(wood,10,5))-1)*where(wood,1-2*fw,1-2*(fReady and faceF and not fc))",
+        "(2*(a==7)-1)*where(wood,2*fw-1,2*(fReady and faceF and not fc)-1)",
+        "a==0 and where(wood,fw,fReady and faceF and not fc)",
+        "a==5 and fw and reqM"
+      ],
+      "gate": "role==0 and not win and not mw and not pick and ((faceL and not cut and not wood and not reserve) or (wood and reqM))",
+      "name": "stagger_harvest",
+      "purpose": "Warrior defers a synchronized harvest for one tick, preferably requesting iron. Harvest while the forager supplies the miner. Yield again if both already hold wood. Preserve immediate solo supply.",
+      "reward": "where(wood,0,where(fReady and faceF and not fc,where(n_cut,-1,n_fw and (a==7 or a==0)),n_cut))",
+      "success": "n_mwQty==1 and n_wood and not mw"
+    },
+    {
+      "features": [
+        "where(a==1,1-2*wleft,where(a==2,1-2*wright,where(a==3,1-2*wup,where(a==4,1-2*wdown,0))))",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "((lx<0 and wleft) or (lx>0 and wright)) and ((a==3 and not wup and ly<=0) or (a==4 and not wdown and ly>=0))",
+        "((ly<0 and wup) or (ly>0 and wdown)) and ((a==1 and not wleft and lx<=0) or (a==2 and not wright and lx>=0))",
+        "(a==1 and not wleft and -lx>abs(ly)) or (a==2 and not wright and lx>abs(ly)) or (a==3 and not wup and -ly>abs(lx)) or (a==4 and not wdown and ly>abs(lx))"
+      ],
+      "gate": "role==0 and not win and not cut and not faceL and (not reserve or (fc and not fw and not wood))",
+      "name": "warrior_detour",
+      "purpose": "Take a clear perpendicular step when a wall blocks the tree approach, then continue along the larger remaining displacement.",
+      "reward": "0",
+      "success": "n_faceL and not faceL"
+    },
+    {
+      "features": [
+        "where(a==1,1-2*mleft,where(a==2,1-2*mright,where(a==3,1-2*mup,where(a==4,1-2*mdown,0))))",
+        "a==prev and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "((mx<0 and mleft) or (mx>0 and mright)) and ((a==3 and not mup and my<=0) or (a==4 and not mdown and my>=0))",
+        "((my<0 and mup) or (my>0 and mdown)) and ((a==1 and not mleft and mx<=0) or (a==2 and not mright and mx>=0))",
+        "(a==1 and not mleft and -mx>abs(my)) or (a==2 and not mright and mx>abs(my)) or (a==3 and not mup and -my>abs(mx)) or (a==4 and not mdown and my>abs(mx))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove and not faceM",
+      "name": "miner_detour",
+      "purpose": "Use available movement ticks to bypass walls on the iron route. Favor continuing past the obstruction over immediately reversing the sidestep.",
+      "reward": "0",
+      "success": "n_faceM and not faceM"
+    }
+  ],
+  "prediction": "After three batches, simultaneous donations will fall below 105 per 1024 fresh greedy episodes on the same capability distribution.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not cut and (not reserve or (fc and not fw and not wood)) and not (faceL and fReady and faceF and not fc and not wood and not mw and not pick)) or (role==1 and fReady and not fc))",
+      "name": "tree_access",
+      "reward": "-1*(a>=1 and a<=4 and where(role==0,n_lx==lx and n_ly==ly and not (n_faceL and not faceL),n_fx==fx and n_fy==fy and not (n_faceF and not faceF)))"
+    }
+  ]
+}

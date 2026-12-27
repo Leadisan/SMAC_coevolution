@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Greedy wins reached 857/1024. Delivery overlap works in 264 and local wood works in 315. The largest remaining failure is blocked harvesting. In 207, 94 and 923 the miner repeatedly pushes into a wall. Only 26 of 1165 greedy sidestep decisions moved sideways. Execute an open perpendicular move immediately, then advance past the wall. For learning, remove the competing approach skill on blocked lines and share the new movement feature with ordinary diagonal approaches. In exploring 399, requesting wood on tick 7 during its harvest would also have saved the final crafting tick.",
+  "invent": [
+    {
+      "features": [
+        "where((a==left and where(role==1,fx<=0 and not fleft,mx<=0 and not mleft)) or (a==right and where(role==1,fx>=0 and not fright,mx>=0 and not mright)) or (a==up and where(role==1,fy<=0 and not fup,my<=0 and not mup)) or (a==down and where(role==1,fy>=0 and not fdown,my>=0 and not mdown)),1,-1)",
+        "(a==left and where(role==1,fleft,mleft)) or (a==right and where(role==1,fright,mright)) or (a==up and where(role==1,fup,mup)) or (a==down and where(role==1,fdown,mdown))",
+        "a==wait",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "not win and t<=6 and ((role==1 and not fw and not wood and df>1 and (fx*fy!=0 or (fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))) or (role==2 and not ms and not stone and dm>1 and (mx*my!=0 or (mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)))))",
+      "name": "open_supplier_route",
+      "purpose": "Learn an open movement preference from frequent diagonal approaches that also selects perpendicular escape when the direct route is blocked. Combine with advance_past_wall.",
+      "reward": "0",
+      "success": "where(role==1,(fx==0 and n_fx!=0 and not where(fy<0,n_fup,n_fdown)) or (fy==0 and n_fy!=0 and not where(fx<0,n_fleft,n_fright)),(mx==0 and n_mx!=0 and not where(my<0,n_mup,n_mdown)) or (my==0 and n_my!=0 and not where(mx<0,n_mleft,n_mright)))"
+    },
+    {
+      "features": [
+        "where((a==askW and faceF) or (a==askS and faceM),1,-1)",
+        "(a==askW and faceF and reqS) or (a==askS and faceM and reqW)"
+      ],
+      "gate": "role==0 and not win and t<=6 and near and not faceL and not wood and not stone and not fw and not ms and ((faceF and not faceM and not reqW) or (faceM and not faceF and not reqS))",
+      "name": "request_during_harvest",
+      "purpose": "When exactly one supplier can harvest now, request that material before it enters stock. Switch back during its delivery.",
+      "reward": "0",
+      "success": "(a==askW and n_fw and n_reqW) or (a==askS and n_ms and n_reqS)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy wins will exceed 890/1024 on fresh layouts.",
+  "revise": [
+    {
+      "gate": "not win and t<=7 and ((role==1 and not fw and not wood and (df==1 or not ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright))))) or (role==2 and not ms and not stone and (dm==1 or not ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright))))))",
+      "name": "supplier_approach",
+      "reward": "where((role==1 and n_fw) or (role==2 and n_ms),0.8,where(where(role==1,n_df<df or (n_faceF and not faceF),n_dm<dm or (n_faceM and not faceM)),0,-0.35))"
+    },
+    {
+      "gate": "role==0 and not win and t<=7 and ((not wood and not reqW) or (not stone and not reqS))",
+      "name": "request_pipeline",
+      "reward": "where(a==askS or a==askW,where((reqS and not stone and not n_stone) or (reqW and not wood and not n_wood),where((a==askW and not fw and n_fw and not n_ms) or (a==askS and not ms and n_ms and not n_fw),0.8,-0.7),where((reqS and ms) or (reqW and fw),1,0.7)),where((reqS and not stone and not ms) or (reqW and not wood and not fw) or a==do,0,-0.2))"
+    }
+  ]
+}

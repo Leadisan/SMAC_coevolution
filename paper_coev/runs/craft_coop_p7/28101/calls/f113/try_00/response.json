@@ -1,0 +1,127 @@
+{
+  "diagnosis": "Greedy wins rose from 484 to 979/1024. Both supply paths now work, but simultaneous donations caused 36 of 45 losses. Traces 186 and 907 show both harvesting together, then double-sending. Reliable harvesting opens a one-tick stagger without delaying miner receipt. Miner positioning also needs retention: 619 bench-closing steps produced only 20 improved or facing receipts. Sampled play still lost 90 after upgrading. Preserving distance gains and approaching iron axially should help under cooldowns.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-(a==5)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and not wood and not cut and not fc and faceL and faceF and fReady and t+dt<=13",
+      "name": "stagger_harvest",
+      "purpose": "Let the forager harvest first on synchronized approaches, then harvest locally during the remote donation.",
+      "reward": "where(n_fw,(a==0)-n_cut,0)",
+      "success": "a==0 and n_fw and not n_cut"
+    },
+    {
+      "features": [
+        "(2*(a==0)-1)*(faceM or dm<i_dm)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==2)-(a==1))*mx+((a==4)-(a==3))*my<0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bank_bench_progress",
+      "purpose": "Keep useful pre-upgrade positioning through receipt and avoid reversing a successful approach.",
+      "reward": "n_mw and n_bench and n_dm<=dm and (n_faceM or n_dm<i_dm)",
+      "success": "a==0 and n_mw and n_bench and (n_faceM or n_dm<i_dm)"
+    },
+    {
+      "features": [
+        "(a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1)",
+        "((a==1 or a==2) and bx==mx and by*my>0 and abs(by)<abs(my)) or ((a==3 or a==4) and by==my and bx*mx>0 and abs(bx)<abs(mx))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and dm>=3 and min(abs(mx),abs(my))==1",
+      "name": "ore_alignment",
+      "purpose": "Clear the shorter axis early so the final approach can arrive facing iron, saving a movement opportunity.",
+      "reward": "0-(n_dm==2 and n_mx!=0 and n_my!=0)",
+      "success": "n_dm<dm and (n_mx==0 or n_my==0)"
+    }
+  ],
+  "prediction": "On comparable fresh greedy layouts I predict at least 990/1024 swords and at most 18 double donations. Staggering could regress completion when an unexpected forge detour consumes the spare tick. Cooldown benefits remain unmeasured.",
+  "priority": [
+    {
+      "score": "where(role==0 and fw,2-4*(a==10),4*(a==10)-1)",
+      "when": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))"
+    },
+    {
+      "score": "3*(a==0)-3*(a==5)",
+      "when": "role==0 and reqM and not mw and not pick and not wood and not cut and not fc and faceL and faceF and fReady and t+dt<=13"
+    },
+    {
+      "score": "2*(a==6 or a==11)-4*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))>1 and dm>1)",
+      "when": "role==2 and bench and not pick"
+    },
+    {
+      "score": "where(faceM,4*(a==0)-2,where(a==0,dm<i_dm,4*(((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0)-2))",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "0-3*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)))-(pick and a==0)",
+      "when": "role==2 and not mi and mMove and not faceM"
+    },
+    {
+      "score": "(a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1)",
+      "when": "role==2 and slowM and pick and mMove and not mi and dm>=3"
+    },
+    {
+      "score": "0-4*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0)",
+      "when": "role==0 and (cut or reserve) and not near"
+    },
+    {
+      "score": "0-2*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve)"
+    },
+    {
+      "score": "2*(a==6 and not reqW and (not reqI or mi or iron))-2*(a==7 and not (reqW and fw))",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc)"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (wood or (not cut and not reserve) or (reqW and fw)) and (mi or (pick and (dm<=3 or t>=8)))"
+    },
+    {
+      "score": "2*(a==8)",
+      "when": "role==1 and fw and reqW and not wood and (mw or pick)"
+    }
+  ],
+  "route": [
+    {
+      "name": "bench_head_start",
+      "scale": "where(bx==(a==2)-(a==1) and by==(a==4)-(a==3),0,1+slowM)"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "where(faceM or (a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0),2,1)"
+    },
+    {
+      "name": "forager_approach",
+      "scale": "1+slowF"
+    },
+    {
+      "name": "warrior_log",
+      "scale": "where(reqM and not mw and not pick and not wood and not fc and faceL and faceF and fReady and t+dt<=13,0,where(reserve and not faceL and (fw or not fc),0,where((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),0,1+slowF)))"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),0,where((tx==0 and ux==0) or (ty==0 and uy==0),1,2))"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "2"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "1+(wood and fw)"
+    },
+    {
+      "name": "retain_forge_wood",
+      "scale": "2"
+    },
+    {
+      "name": "trade_handover",
+      "scale": "where((a==7 and reqW and fw) or (a==6 and reqI and (iron or mi)),0,1)"
+    }
+  ]
+}

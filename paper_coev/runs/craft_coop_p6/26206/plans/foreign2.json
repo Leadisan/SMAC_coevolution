@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Greedy wins rose from 411 to 582, with 969 iron deliveries and perfect conversion of 582 timely forge setups. The remaining 387 post-delivery failures make warrior positioning and wood conservation decisive. Both suppliers learned to deliver reliably, opening faster parallel routes but producing 146 overlaps with zero wins (112). Traces 530 and 905 oscillate near the forge. Reliable early requests also free miner waiting ticks for positioning. Successful traces 402 and 726 replace the wood request during receipt, which existing shaping penalizes. The main risk is premature request replacement if the forager delays.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*where(role==1,1,-1)",
+        "(role==0)*((a>=1 and a<=4)-(a==10))",
+        "(role==1)*((a==10)-(a==8))"
+      ],
+      "gate": "not win and (role==0 or role==1) and wood and fw and reqM and not mw and not pick and fReady",
+      "name": "resolve_supply_tie",
+      "purpose": "When both suppliers are ready, send forager wood and preserve warrior wood for forging.",
+      "reward": "where(role==0,0.9*(a!=10 and n_wood and n_mwQty==1 and not n_fw),0.8*(a==10)-0.6*(a!=10))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1)*(max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1)*(1-(a==1)*wleft-(a==2)*wright-(a==3)*wup-(a==4)*wdown)",
+        "((a==1)*(1-wleft)-(a==2)*(1-wright))*((min(tx,ux)<-1)-(max(tx,ux)>1))+((a==3)*(1-wup)-(a==4)*(1-wdown))*((min(ty,uy)<-1)-(max(ty,uy)>1))",
+        "(abs(ty-uy)+abs(tx-ux)==1)*((tx==0 and ux==0)*((a==1)*(1-wleft)+(a==2)*(1-wright))+(ty==0 and uy==0)*((a==3)*(1-wup)+(a==4)*(1-wdown)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_entry",
+      "purpose": "Recognize a legal step directly into both station neighborhoods and approach along clear axes.",
+      "reward": "0",
+      "success": "n_near and t<17"
+    },
+    {
+      "features": [
+        "(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)*(((a==2)*(1-mright)-(a==1)*(1-mleft))*sign(mx)+((a==4)*(1-mdown)-(a==3)*(1-mup))*sign(my))",
+        "(a>=1 and a<=4)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)",
+        "(a>=1 and a<=4)*(my==(a==4)-(a==3) and mx==(a==2)-(a==1))*(not faceM)",
+        "(a==0)*(dm==1 or faceM)"
+      ],
+      "gate": "role==2 and not win and bench and reqM and not mw and not pick",
+      "name": "bench_positioning",
+      "purpose": "Use wood transit time to shorten the mining route while retaining immediate upgrade access, especially for slow miners.",
+      "reward": "where(n_bench,0.38*(dm-n_dm)+0.25*(n_faceM-faceM),-0.7)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "(role==0)*((ly==0)*((a==3)*(1-wup)+(a==4)*(1-wdown))+(lx==0)*((a==1)*(1-wleft)+(a==2)*(1-wright)))",
+        "(role==2)*((my==0)*((a==3)*(1-mup)+(a==4)*(1-mdown))+(mx==0)*((a==1)*(1-mleft)+(a==2)*(1-mright)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and not (wood and (mw or pick)) and not faceL and ((ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))) or (lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))))) or (role==2 and pick and not mi and not iron and mMove and not faceM and ((my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))) or (mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))))))",
+      "name": "resource_detour",
+      "purpose": "Escape aligned walls and stations that defeat straight approaches to the warrior tree or miner iron.",
+      "reward": "-0.45*(a<=4)*where(role==0,ly==n_ly and lx==n_lx and not n_faceL,my==n_my and mx==n_mx and not n_faceM)",
+      "success": "where(role==0,ly!=n_ly or lx!=n_lx,my!=n_my or mx!=n_mx)"
+    }
+  ],
+  "prediction": "After round 2, at least 68% of iron deliveries will convert to swords on 1024 fresh greedy base-layout plays, up from 582/969 (60.1%).",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not iron",
+      "name": "request_sequence",
+      "reward": "-0.55*(a==6 and (wood or not (cut or reserve) or (fc and not fw)))-0.5*(a==7 and not n_wood)-0.35*(wood and not reqI and (mi or (pick and dm<=2)) and a!=7)-0.25*((cut or reserve) and (mw or pick) and not wood and (fw or not fc) and not reqW and a!=6)+0.3*(a==7 and reqW and not wood and n_wood and (mi or (pick and dm<=3)))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "joint_forge_return",
+      "reward": "0.45*(dt-n_dt)+0.35*(abs(ty-uy)+abs(tx-ux)==1)*((tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))+0.5*(n_near-near)-0.1*(not near and a<=4)"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy upgraded 1024/1024 but mined 7 and delivered 0. Reliable bench access opens a chance to approach iron while awaiting wood, especially without reserve or with slowM. Trace 14 shows movement reversals. Win 868 switched requests during receipt, while 582 missed that opportunity and stranded iron. Win 259 supports retaining local harvest. Keep the existing skills and add these complements.",
+  "invent": [
+    {
+      "features": [
+        "not faceM and ((a==1 and mx<0 and bx>=0 and not mleft) or (a==2 and mx>0 and bx<=0 and not mright) or (a==3 and my<0 and by>=0 and not mup) or (a==4 and my>0 and by<=0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))",
+        "not faceM and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "position",
+      "purpose": "Use the miner's supply wait to shorten the iron route while preserving immediate upgrade access.",
+      "reward": "where(n_bench,0.32*(dm-n_dm+n_faceM-faceM),-0.65)",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==1 or a==2) and mx==0 and ((my>0 and mdown) or (my<0 and mup) or (bx==0 and by==sign(my)))) or ((a==3 or a==4) and my==0 and ((mx>0 and mright) or (mx<0 and mleft) or (by==0 and bx==sign(mx))))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove and dm>1",
+      "name": "detour",
+      "purpose": "Break miner oscillations and sidestep walls or the bench when direct progress is blocked.",
+      "reward": "-0.3*(n_dm==dm)",
+      "success": "n_dm<dm"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw",
+        "a==6 and reqI and mi"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (mw or pick) and ((reqW and fw and (t>=6 or mi or (pick and dm<=2))) or (reqI and mi and (fw or (not fc and (cut or reserve)))))",
+      "name": "relay",
+      "purpose": "Request the second material during the first transfer, exploiting simultaneous trade resolution and the remaining request lifetime.",
+      "reward": "0.65*((n_wood and n_reqI) or (n_iron and n_reqW))",
+      "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 2, at least 64 of 1024 fresh greedy plays will deliver iron, up from 0.",
+  "revise": []
+}

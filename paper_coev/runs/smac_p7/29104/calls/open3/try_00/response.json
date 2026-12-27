@@ -1,0 +1,147 @@
+{
+  "diagnosis": "Round 0 won 3/16, all near Stalker starts. Far starts lost 8/8 with four early lead deaths. Near Zealots achieved joint attacks in 4/4 and still lost every game. Preserve early ranged fire and supported focus, but bring the whole rear into combat sooner and avoid committing the lead when its first visible ally is still too far from the enemy. Later skill effects are unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(dx*sign(ax)+dy*sign(ay))*((ex-ax)*(ex-ax)+(ey-ay)*(ey-ay)>0.55)",
+        "atk*((ex-ax)*(ex-ax)+(ey-ay)*(ey-ay)<0.36)",
+        "atk*(foes>friends)*(prev>=6)",
+        "dy*sign(ay)*(abs(ay)>abs(ax))",
+        "(0-dx)*(ax< -0.18)*(shield<0.5)"
+      ],
+      "gate": "lead and t<13 and friends>0 and friends<3 and foes>0 and weak>0.55",
+      "name": "CoverDistance",
+      "purpose": "Learn whether the first arriving allies are actually close enough to contest the lead's engagement. Allow withdrawal, lateral reunion or renewed fire as their geometry changes.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "dx*(x<0.43)",
+        "dy*sign(0.5-y)*(abs(y-0.5)>0.08)",
+        "dx*(friends==0)",
+        "dy*sign(ay)*(friends>0 and abs(ay)>0.18)",
+        "(a==prev)*(a>=2 and a<=5)*(friends==0)"
+      ],
+      "gate": "lead==0 and foes==0 and t>=9 and t<25 and x<0.55",
+      "name": "BlindRecovery",
+      "purpose": "Recover rear fighters that remain outside combat after the opening advance, including those without any visible teammate. Learn when to search inward or continue east.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk-0.8*ranged*(th+ts)-melee*(th+0.5*ts)",
+        "atk*(0.8*ranged*(th+ts)+melee*(th+0.5*ts)<=0.18)",
+        "atk*(ts==0)*(th<0.5)",
+        "atk*(th+ts<=weak+0.15)*(tx<ex-0.08)",
+        "ranged*(th+ts<=weak+0.2)*(ts==0)"
+      ],
+      "gate": "shoot>=2",
+      "name": "DurabilityFocus",
+      "purpose": "Learn target selection using approximate remaining durability across enemy types and distinguish exposed finishing opportunities from merely depleted shields.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "(prev>=6)*(dist<0.34)*(0-dx*sign(ex)-dy*sign(ey))",
+        "melee*(td<0.34)*(prev>=6)",
+        "ranged*(prev>=6)",
+        "atk*(prev>=2 and prev<=5)",
+        "atk*(weak<0.55)",
+        "(a==prev)*(a>=2 and a<=5)*(dist>0.32)"
+      ],
+      "gate": "stalker and shoot>0 and (lead==0 or t>=8) and (friends==0 or ax*ex+ay*ey<=0)",
+      "name": "UnscreenedStalker",
+      "purpose": "Learn how an exposed Stalker can alternate firing and short evasive moves when allies are absent or behind it. Retain immediate finishing options and distinguish nearby melee threats from ranged exchanges.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "Round 3 forecast on 16 fresh balanced layouts is 5/16 wins, including at least one far win and two near Stalker wins, with fewer than four far leads dead by tick 12. Excessive withdrawal could surrender opening damage, and premature melee entry could reproduce the near Zealot losses. Confidence is low.",
+  "priority": [
+    {
+      "score": "0-1.25*dx-0.35*abs(dy)+0.9*dy*ay+atk*where(stalker and t==0 and friends>0,0.9,0-1.1)-0.55*(a==1)",
+      "when": "lead and t<9 and x>0.28 and (friends==0 or ax< -0.35 or (friends<3 and ax< -0.18 and foes>=friends and weak>0.55))"
+    },
+    {
+      "score": "0.85*dy*sign(ay)-0.35*dx-0.25*atk",
+      "when": "lead and t<11 and friends>0 and friends<3 and abs(ay)>0.32 and ax>= -0.35 and weak>0.55 and (ex-ax)*(ex-ax)+(ey-ay)*(ey-ay)>0.55"
+    },
+    {
+      "score": "1.25*dx-0.4*(dx==0)+0.8*dy*sign(ay)*(abs(ay)>0.3 and x>0.3)",
+      "when": "lead==0 and foes==0 and t<9 and x<0.46"
+    },
+    {
+      "score": "0.95*dx+0.45*dy*sign(0.5-y)*(abs(y-0.5)>0.1)-0.3*(a==1)",
+      "when": "lead==0 and foes==0 and t>=9 and t<25 and x<0.43 and (friends==0 or ax>= -0.15)"
+    },
+    {
+      "score": "0.85*(dx*ax+dy*ay)+0.4*dy*sign(ay)*(abs(ay)>abs(ax))",
+      "when": "foes==0 and friends>0 and (t>=9 or x>=0.46) and (ax>0.18 or abs(ay)>0.25)"
+    },
+    {
+      "score": "(0.7+0.3*zealot)*(dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex)))+0.35*(dx*ex+dy*ey)",
+      "when": "foes>0 and shoot==0 and friends>0 and (lead==0 or t>=9 or (friends>=2 and ax>= -0.25)) and (hp>0.65 or shield>0.2 or friends>=3)"
+    },
+    {
+      "score": "atk*(0.5+0.14*zealot+0.3*(weak<0.65))",
+      "when": "shoot>0 and friends>0 and (lead==0 or t>=9 or ax>= -0.25 or weak<0.55)"
+    },
+    {
+      "score": "atk*(0.27*(th+ts<=weak+0.06)-0.75*min(1,th+ts-weak)+0.13*(a==prev and th+ts<=weak+0.15)-0.18*abs(ty-ay)-0.16*abs(tx-ax)-0.2*tx)",
+      "when": "shoot>=2 and (lead==0 or t>=9 or (friends>0 and ax>= -0.25) or weak<0.55)"
+    },
+    {
+      "score": "1.6*(dx*(ax-ex)+dy*(ay-ey))-0.48*atk",
+      "when": "foes>0 and friends>=2 and shield<0.15 and hp<0.7 and weak>0.65 and ax*ex+ay*ey< -0.04 and prev>=6"
+    },
+    {
+      "score": "0-0.65*(dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex)))-0.25*melee",
+      "when": "stalker and shoot>0 and friends==0 and t>=9 and dist<0.32 and prev>=6 and weak>0.65"
+    },
+    {
+      "score": "atk*(0.38+0.42*(weak<0.55))",
+      "when": "shoot>0 and friends==0 and t>=9 and (weak<0.55 or prev<6)"
+    }
+  ],
+  "route": [
+    {
+      "name": "VanguardWithdrawal",
+      "scale": "1"
+    },
+    {
+      "name": "RearAdvance",
+      "scale": "1"
+    },
+    {
+      "name": "SupportedApproach",
+      "scale": "where(lead and t<9 and x>0.28 and ax< -0.25,0.25,1)"
+    },
+    {
+      "name": "SupportedFire",
+      "scale": "where(hp<0.7 and shield<0.15 and friends>=2 and weak>0.65 and ax*ex+ay*ey< -0.04 and prev>=6,0.35,where(lead and t<9 and friends<3 and ax< -0.25 and weak>0.55,0.5,1))"
+    },
+    {
+      "name": "SharedTarget",
+      "scale": "1"
+    },
+    {
+      "name": "FrontlineRelief",
+      "scale": "where(zealot and hp>0.8,0.45,1)"
+    },
+    {
+      "name": "SharedReach",
+      "scale": "1"
+    },
+    {
+      "name": "StalkerSpacing",
+      "scale": "where(weak<0.65,0.4,1)"
+    },
+    {
+      "name": "RegainContact",
+      "scale": "where(lead==0 and t<9 and x<0.42 and ax<0,0.35,1)"
+    },
+    {
+      "name": "ZealotEntry",
+      "scale": "where(lead and t<9 and friends<3 and ax< -0.18,0.25,1)"
+    }
+  ]
+}

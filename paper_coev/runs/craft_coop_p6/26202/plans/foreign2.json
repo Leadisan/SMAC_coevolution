@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Greedy wins rose from 363 to 628, with 1024 upgrades and 984 iron deliveries. Wood allocation and warrior navigation now dominate losses. All 151 double sends failed, and 180 iron recipients lacked wood. Trace 902 shows the collision, 310 stalls with both materials, and 664 repeats blocked miner moves. Successful traces 612 and 950 justify preserving both sole-supplier routes. Reliable early requests also open time for miners to approach iron before upgrading, especially under movement cooldown.",
+  "invent": [
+    {
+      "features": [
+        "(a==10)*(2*role-1)",
+        "role==0 and ((near and a==0) or (not near and a>=1 and a<=4))",
+        "role==1 and a==8"
+      ],
+      "gate": "role<=1 and reqM and not mw and not pick and wood and fw",
+      "name": "forager_priority",
+      "purpose": "Resolve simultaneous availability by having the forager supply the miner while the warrior keeps wood and advances toward forging.",
+      "reward": "where(n_mwQty==1 and n_wood,1,where(role==0,0-(a==10),0-(a!=10)))",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1",
+        "(a==1 and max(tx,ux)>=1) or (a==2 and min(tx,ux)<=-1) or (a==3 and max(ty,uy)>=1) or (a==4 and min(ty,uy)<=-1)",
+        "(a==1 and min(tx,ux)>=-1 and max(tx,ux)<=0 and not wleft) or (a==2 and max(tx,ux)<=1 and min(tx,ux)>=0 and not wright) or (a==3 and min(ty,uy)>=-1 and max(ty,uy)<=0 and not wup) or (a==4 and max(ty,uy)<=1 and min(ty,uy)>=0 and not wdown)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_steps",
+      "purpose": "Distinguish arrival, harmless lateral steps around stations, and moves that increase distance to the joint forge region.",
+      "reward": "0-(n_dt>=dt and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a==prev",
+        "(prev<=2 and (a==3 or a==4)) or (prev>=3 and (a==1 or a==2))"
+      ],
+      "gate": "prev>=1 and prev<=4 and not win and ((role==0 and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)) and ((prev==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (prev==2 and where(role==0,wright,where(role==1,fright,mright))) or (prev==3 and where(role==0,wup,where(role==1,fup,mup))) or (prev==4 and where(role==0,wdown,where(role==1,fdown,mdown))) or (role==0 and ((tx==(prev==2)-(prev==1) and ty==(prev==4)-(prev==3)) or (ux==(prev==2)-(prev==1) and uy==(prev==4)-(prev==3)))) or (role==2 and bx==(prev==2)-(prev==1) and by==(prev==4)-(prev==3)))",
+      "name": "blocked_turn",
+      "purpose": "Learn perpendicular escapes when the preceding direction encounters a wall or station, retaining useful resource-facing turns.",
+      "reward": "0-(a==prev)",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1 and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "a==0 and faceM",
+        "slowM*((a==2)-(a==1))*sign(mx)+slowM*((a==4)-(a==3))*sign(my)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and mMove",
+      "name": "bench_preposition",
+      "purpose": "Use wood-request waiting ticks to get closer to iron while retaining immediate upgrade access, saving scarce post-upgrade moves.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    }
+  ],
+  "prediction": "After round 2, greedy double sends will fall below 80 per 1024 fresh plays, improving wood retention. The main risk is both suppliers deferring when simultaneously ready, delaying upgrades.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_wood_supplier",
+      "reward": "n_mwQty==1 and a==10"
+    }
+  ]
+}

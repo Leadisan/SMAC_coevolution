@@ -1,0 +1,64 @@
+{
+  "diagnosis": "Warm-start greedy lost 508 episodes between upgrade and mining and 242 after delivery. Exploring lost 562 and 264 respectively. Traces 748 and 250 show repeated reversals, while 652 and 452 win with different suppliers. Earlier routing and supply skills may now expose opportunities to shorten the return from harvesting, exploit miner cooldowns and overlap requests. No intermediate gains are measured.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*lx*sign(lx*(tx+ux)-2)+((a==4)-(a==3))*ly*sign(ly*(ty+uy)-2)",
+        "(a==1 and lx<0 and tx<0 and ux<0) or (a==2 and lx>0 and tx>0 and ux>0) or (a==3 and ly<0 and ty<0 and uy<0) or (a==4 and ly>0 and ty>0 and uy>0)"
+      ],
+      "gate": "role==0 and not cut and not reserve and abs(lx)==1 and abs(ly)==1",
+      "name": "harvest_exit",
+      "purpose": "Choose the final tree approach that leaves the warrior closer to the forge when both axes are available.",
+      "reward": "-0.16*(n_dl<dl and n_dt>dt)",
+      "success": "n_dl==1 and n_dt<dt"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "a==11"
+      ],
+      "gate": "role==2 and slowM and bench and mw and not pick and not faceM and (t==4 or t==7 or t==10 or t==13)",
+      "name": "upgrade_timing",
+      "purpose": "For slow miners, use the move immediately before a cooldown to approach iron within bench range, leaving upgrade for the cooldown.",
+      "reward": "0.36*(n_bench and (n_dm<dm or n_faceM))-0.4*(not n_bench)",
+      "success": "not n_pick and n_bench and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "2*where(reqI,a==6,a==7)-1",
+        "a==7 and not fc",
+        "a==6 and mi and reqI"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (cut or reserve) and ((reqI and mi and (fw or not fc)) or (not reqI and not fc and (mi or (pick and faceM))) or (reqW and fw and (mi or (pick and (dm<=2 or t>=7)))))",
+      "name": "overlap_requests",
+      "purpose": "Request iron during delayed wood collection and switch requests on the same tick as a pending delivery.",
+      "reward": "where(reqI,0.55*(n_iron and n_reqW)-0.35*(a==6 and not n_iron),where(reqW and fw,0.55*(n_wood and n_reqI)-0.35*(a==7 and not n_wood),-0.22*(not n_reqI)))",
+      "success": "(reqI and n_iron and n_reqW) or (reqW and n_wood and n_reqI)"
+    },
+    {
+      "features": [
+        "2*((((max(tx,ux)>1 and wright) or (min(tx,ux)< -1 and wleft)) and ((a==3 and not wup) or (a==4 and not wdown))) or (((max(ty,uy)>1 and wdown) or (min(ty,uy)< -1 and wup)) and ((a==1 and not wleft) or (a==2 and not wright))))-1",
+        "(a==1 and tx+ux<0) or (a==2 and tx+ux>0) or (a==3 and ty+uy<0) or (a==4 and ty+uy>0)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve) and ((max(tx,ux)>1 and wright) or (min(tx,ux)< -1 and wleft) or (max(ty,uy)>1 and wdown) or (min(ty,uy)< -1 and wup))",
+      "name": "forge_bypass",
+      "purpose": "Take an open perpendicular step when a wall blocks progress toward the joint station neighborhood.",
+      "reward": "-0.36*(a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "(n_tx!=tx or n_ty!=ty) and not ((max(n_tx,n_ux)>1 and n_wright) or (min(n_tx,n_ux)< -1 and n_wleft) or (max(n_ty,n_uy)>1 and n_wdown) or (min(n_ty,n_uy)< -1 and n_wup))"
+    }
+  ],
+  "prediction": "Round 3 greedy completion will exceed 350/1024 on fresh layouts. Earlier extraction and overlapping deliveries should leave more forging time. The main risk is switching requests before the expected supplier actually transfers.",
+  "revise": [
+    {
+      "gate": "not win and (mw or pick) and not wood and (cut or reserve) and ((role==0 and not reqW and (fw or not fc) and (iron or (reqI and mi) or (not reqI and (fw or not (mi or (pick and faceM)))))) or (role==1 and fw and reqW))",
+      "name": "replace_wood",
+      "reward": "where(n_wood,0.5,-0.18*((fw or (fReady and faceF)) and not n_reqW))"
+    },
+    {
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and (not pick or mMove)))",
+      "name": "clear_path",
+      "reward": "-0.32*(a>=1 and a<=4 and where(role==0,n_ty==ty and n_tx==tx and (cut or not n_faceL),where(role==1,n_fy==fy and n_fx==fx and not n_faceF,n_my==my and n_mx==mx and not n_faceM)))-0.32*((role!=2 or pick) and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and not where(role==0,n_near or (not cut and n_faceL),where(role==1,n_faceF,n_faceM)))"
+    }
+  ]
+}

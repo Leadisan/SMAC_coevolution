@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Only warm-start results are available. Greedy upgraded 1020 times but mined by t=10 only 538 times. Miner 967 wandered away from the bench despite receiving wood. Trace 155 shows how early supply and parallel travel can succeed. Round one's warrior skills should increase the value of earlier mining. All 123 overlapping donations lost, and delayed foragers make a reliable warrior fallback important.",
+  "invent": [
+    {
+      "features": [
+        "a==6 and not reqM and not mw",
+        "a==11 and bench and mw",
+        "a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "a==0 and bench and reqM and not mw",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_setup",
+      "purpose": "Request immediately and approach iron within upgrade range while wood travels, especially before movement cooldowns begin.",
+      "reward": "where(n_pick,1,where((bench and mw) or not n_bench or (not reqM and not mw and a!=6),-1,dm-n_dm+n_faceM-faceM))",
+      "success": "n_pick and not pick and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(abs(mx)==1 and abs(my)>1 and (a==2)-(a==1)==mx) or (abs(my)==1 and abs(mx)>1 and (a==4)-(a==3)==my)",
+        "a==5 and faceM",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a==0 and mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_approach",
+      "purpose": "Use available moves to approach and face iron, clearing the short axis first to save a final turn. Mine even on movement cooldown.",
+      "reward": "where(n_mi,1,where(faceM or (mMove and n_mx==mx and n_my==my and not n_faceM),-1,dm-n_dm+n_faceM-faceM))",
+      "success": "n_mi and not mi and t<=15"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+        "a==5 and faceF",
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)",
+        "(abs(fx)==1 and abs(fy)>1 and (a==2)-(a==1)==fx) or (abs(fy)==1 and abs(fx)>1 and (a==4)-(a==3)==fy)"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_harvest",
+      "purpose": "Make the first available forager ticks productive on fresh layouts and after delays. Supply either recipient sooner.",
+      "reward": "where(n_fc,1,where(n_fx==fx and n_fy==fy and not n_faceF,-1,df-n_df+n_faceF-faceF))",
+      "success": "not fc and n_fw"
+    }
+  ],
+  "prediction": "After round two, more than 600 of 1024 fresh greedy episodes with the original capabilities will have mined by t=10.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==1 and fw) or (role==0 and wood))",
+      "name": "keep_warrior_wood",
+      "reward": "where(role==1,where(a==10 and n_mw,2-n_mwQty,-1),where(fw,-(a==10),where(fReady and faceF and not fc and not slowM and t<6,n_fw*n_wood-(a==10),2*(a==10 and n_mw)-1)))"
+    }
+  ]
+}

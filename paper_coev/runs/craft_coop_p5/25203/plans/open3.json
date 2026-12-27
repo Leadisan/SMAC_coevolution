@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Prospectively, faster mining and better forge positioning should expose request contention and costly harvest approaches. Run 40 illustrates irrecoverable oversupply, while 82 demonstrates direct forager supply followed by warrior harvest. With slowF, iron may become ready before replacement wood. With slowM, preserving movement and avoiding premature request expiry remain important. Retain the learned supplier, mining and forge skills.",
+  "invent": [
+    {
+      "features": [
+        "role==0 and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(role==0 and ((a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0)))*(((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy))",
+        "((a==1 or a==2) and where(role==0,lx,fx)==0) or ((a==3 or a==4) and where(role==0,ly,fy)==0)",
+        "((a==1 or a==2) and a+prev==3) or ((a==3 or a==4) and a+prev==7)",
+        "role==0 and a==6 and not mw and not pick"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc)",
+      "name": "Harvest approach",
+      "purpose": "Choose efficient harvest paths, favor warrior cutting positions close to the forge and reduce stalled movement by both collectors.",
+      "reward": "0-((a>=1 and a<=4) and where(role==0,n_dl==dl and not n_faceL,n_df==df and not n_faceF))",
+      "success": "where(role==0,n_cut and not cut,n_fc and not fc)"
+    },
+    {
+      "features": [
+        "a==6 and reqI and mi",
+        "a==7 and reqW and fw",
+        "(a==6 and reqI and mi and slowF) or (a==7 and reqW and fw and slowM)"
+      ],
+      "gate": "role==0 and not iron and not wood and (cut or reserve) and ((reqI and mi and (fw or not fc)) or (reqW and fw and (mi or (pick and (faceM or dm<=2 or t>=7)))))",
+      "name": "Exchange requests",
+      "purpose": "Switch the warrior's outstanding request on the same tick as an incoming transfer, in either delivery order.",
+      "reward": "(n_iron and n_reqW)+(n_wood and n_reqI)",
+      "success": "(n_iron and n_reqW) or (n_wood and n_reqI)"
+    },
+    {
+      "features": [
+        "a==5",
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)"
+      ],
+      "gate": "role==0 and reserve and not cut and not wood and (mw or pick) and not fw and not fc and (not fReady or df>=3) and dl==1",
+      "name": "Reserve harvest",
+      "purpose": "Recover replacement wood locally when a delayed forager is distant and the warrior already stands beside its tree.",
+      "reward": "n_cut-cut",
+      "success": "n_cut and not cut"
+    }
+  ],
+  "prediction": "After round 3, more than 60% of greedy iron deliveries will convert to native swords on fresh layouts, versus 382 of 872 initially.",
+  "revise": [
+    {
+      "gate": "(mw or pick) and not wood and (cut or reserve) and (fw or not fc) and ((role==1 and fw and reqW) or (role==0 and (fw or iron or (reqI and mi) or not (mi or faceM) or (fReady and df<=1))))",
+      "name": "B Secure forge wood",
+      "reward": "n_wood-(not n_wood and (fw or not n_reqW))"
+    },
+    {
+      "gate": "role==0 and not iron and not (reqI and mi) and (mi or (pick and (faceM or dm<=2 or t>=7))) and (wood or (not cut and not reserve) or (reqW and fw) or (not fw and not fc and (mi or faceM) and (not fReady or df>1)))",
+      "name": "B Preorder iron",
+      "reward": "n_iron-(not n_iron and not n_reqI)"
+    }
+  ]
+}

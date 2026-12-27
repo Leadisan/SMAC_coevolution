@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Only warm-start results are available. Greedy play upgraded 1010 miners but mined 434, and just 155 of 410 iron deliveries became swords. Trace 777 demonstrates parallel preparation, 123 loses time returning to forge, and 507 wastes both logs. Earlier supply training should open more bench staging time and make efficient return routes increasingly valuable. Preserve exclusive supply. The main risk is rewarding detours that consume scarce movement ticks.",
+  "invent": [
+    {
+      "features": [
+        "where(my==by,where(by==0,(a==3 and not mup) or (a==4 and not mdown),bx*((a==2)-(a==1))),where(bx==0,(a==1 and not mleft) or (a==2 and not mright),by*((a==4)-(a==3))))",
+        "a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win and ((my==by and bx*mx>1) or (mx==bx and by*my>1))",
+      "name": "bench_bypass",
+      "purpose": "Move around an intervening table while waiting for wood, saving post-upgrade moves when the miner is slow.",
+      "reward": "where(not n_bench or n_dm==dm or (n_bx==0 and n_mx==0) or (n_by==0 and n_my==0),-1,bx==0 or by==0)",
+      "success": "n_bench and n_dm>dm and (bx==0 or by==0)"
+    },
+    {
+      "features": [
+        "where(abs(mx)>abs(my),mx*((a==2)-(a==1)),my*((a==4)-(a==3)))",
+        "(abs(mx)==1 and (a==1 or a==2)) or (abs(my)==1 and (a==3 or a==4))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not win and mx!=0 and my!=0 and dm>2",
+      "name": "ore_route",
+      "purpose": "Favor progress on the longer axis while both approaches remain available, reducing premature alignment behind obstacles.",
+      "reward": "max(abs(mx),abs(my))-max(abs(n_mx),abs(n_my))-(n_dm<dm)",
+      "success": "n_dm<dm and n_mx!=0 and n_my!=0"
+    },
+    {
+      "features": [
+        "sign(tx+ux)*((a==2)-(a==1))+sign(ty+uy)*((a==4)-(a==3))",
+        "(abs(lx)==1 and lx*(tx+ux-2*lx)<0 and (a==1 or a==2)) or (abs(ly)==1 and ly*(ty+uy-2*ly)<0 and (a==3 or a==4))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not win and lx!=0 and ly!=0 and not (wood and reqM and not mw and not pick)",
+      "name": "forge_side_harvest",
+      "purpose": "Choose among shortest tree approaches to finish harvesting closer to the forge and shorten the return trip.",
+      "reward": "-(n_dl<dl and n_dt>dt)",
+      "success": "n_dl<dl and n_dt<dt"
+    },
+    {
+      "features": [
+        "where(role==0,(a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown),(a==1 and not fleft) or (a==2 and not fright) or (a==3 and not fup) or (a==4 and not fdown))",
+        "role==0 and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (reserve and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)))"
+      ],
+      "gate": "not win and ((role==0 and not (wood and reqM and not mw and not pick) and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and df>1))",
+      "name": "clear_step",
+      "purpose": "Distinguish unobstructed movement from repeated wall and station collisions during gathering and forge travel.",
+      "reward": "-(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty,n_fx==fx and n_fy==fy))",
+      "success": "where(role==0,where(cut or reserve,n_dt<dt,n_dl<dl),n_df<df)"
+    }
+  ],
+  "prediction": "After round 3, greedy play will complete at least 330 native swords in 1024 fresh layouts from the warm-start evaluation distribution.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick) and (cut or reserve) and ((not wood and (fw or not fc) and not reqW and (iron or (reqI and mi) or (not reqI and (fw or not mi)))) or (wood and not iron and not reqI and (mi or (pick and dm<=5))))",
+      "name": "request_sequence",
+      "reward": "where(wood,2*n_reqI-1,2*(n_reqW and (not mi or not reqI or n_iron))-1)"
+    },
+    {
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "avoid_reversal",
+      "reward": "-(((prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3)) and not where(role==0,where(cut or reserve,n_near,n_faceL),where(role==1,n_faceF,n_faceM)))"
+    }
+  ]
+}

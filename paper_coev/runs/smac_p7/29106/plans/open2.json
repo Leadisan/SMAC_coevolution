@@ -1,0 +1,87 @@
+{
+ "diagnosis": "Round 0 won 8/16. All 16 teams linked and attacked jointly, yet Zealot leads won only 2/8 versus 6/8 for Stalkers. Both sampled far Zealots charged east and died before the first kill. Preserve the Stalker withdrawal, rear advance and concentrated opening fire. The main opportunities are delaying melee commitment, rotating exposed fighters and concentrating subsequent attacks. Round 1 results and learned skill signs are unavailable.",
+ "prediction": "After round 2, I forecast 9/16 wins on a fresh balanced sample, with 3/8 Zealot-lead wins and 6/8 Stalker-lead wins. I expect fewer than two far Zealot leads to die by tick 12. Excessive withdrawal or chasing different wounded enemies could erase the gain.",
+ "invent": [
+  {
+   "name": "FrontTarget",
+   "purpose": "Give teammates a shared geographic tie-breaker for selecting exposed enemies. Learn to account for different health and shield capacities and abandon stale targets when another becomes vulnerable.",
+   "gate": "shoot>=2 and friends>0",
+   "features": [
+    "-2*atk*tx",
+    "atk*sign(ex-tx)",
+    "atk*(1-th-ts+melee*(0.375*ts-0.25*th))",
+    "atk*(a==prev)*(th+ts>weak+0.18)",
+    "atk*(th+ts<=weak+0.08)*(tx<=ex+0.06)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "ZealotRelief",
+   "purpose": "Let a shield-depleted melee fighter briefly yield to nearby teammates after attacking. Learn when maintaining contact is worth the exposure. Repeated disengagement risks surrendering damage.",
+   "gate": "zealot and friends>=2 and foes>0 and shield<0.15 and prev>=6 and dist<0.45 and weak>0.45",
+   "features": [
+    "-4*(dx*ex+dy*ey)",
+    "3*(dx*ax+dy*ay)",
+    "(dx*ax+dy*ay>0)*(dx*ex+dy*ey<0)",
+    "atk*(a==prev)",
+    "atk*(th+ts<0.8)",
+    "abs(dx*ey-dy*ex)*3"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "RecoverContact",
+   "purpose": "Help a separated fighter rejoin the visible group after the opening and let an out-of-range Stalker regain firing range without automatically advancing beyond support.",
+   "gate": "t>=6 and friends>0 and shoot==0 and (foes==0 or stalker)",
+   "features": [
+    "(foes==0)*where(abs(ax)>=abs(ay),dx*sign(ax),dy*sign(ay))",
+    "(foes==0)*(dx*ax+dy*ay)*2",
+    "(foes>0)*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))",
+    "(foes>0)*(dx*ex+dy*ey)*(ax*ex+ay*ey<0)",
+    "(foes>0)*dy*sign(ey)*(abs(ey)>0.25)",
+    "(a==prev)*(a>=2)*(a<=5)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "ZealotRally",
+   "scale": "where(friends>0 and ax>=-0.38,0.65,1)"
+  },
+  {
+   "name": "MeleeIntercept",
+   "scale": "1"
+  },
+  {
+   "name": "FinishTogether",
+   "scale": "1"
+  },
+  {
+   "name": "CoveredStep",
+   "scale": "where(shoot>0 and weak<0.7,0.5,1)"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and zealot and t<6 and x>0.29 and (friends==0 or ax< -0.3) and weak>0.45 and (foes==0 or ex>=0)",
+   "score": "-1.25*dx-0.85*atk-0.25*(a==1)+0.3*dy*sign(ay)"
+  },
+  {
+   "when": "zealot and friends>0 and foes>0 and shoot==0 and (lead==0 or t>=6 or ax>=-0.3) and (shield>0.1 or hp>0.55)",
+   "score": "0.55*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))+0.25*(dx*ex+dy*ey)"
+  },
+  {
+   "when": "shoot>=2 and friends>0 and (lead==0 or stalker or t>=6 or ax>=-0.3)",
+   "score": "atk*(0.55*(th+ts<=weak+0.06)+0.22*(th+ts<0.55)+0.12*(a==prev)*(th+ts<=weak+0.15)+0.45*(ex-tx))"
+  },
+  {
+   "when": "shoot>0 and weak<0.4",
+   "score": "0.45*atk*(th+ts<=weak+0.04)"
+  },
+  {
+   "when": "t>=8 and friends>0 and foes==0 and abs(ax)+abs(ay)>0.35",
+   "score": "0.45*where(abs(ax)>=abs(ay),dx*sign(ax),dy*sign(ay))"
+  }
+ ]
+}

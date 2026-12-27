@@ -1,0 +1,79 @@
+{
+  "diagnosis": "Greedy conversion rose from 411/851 to 643/935 iron deliveries. Both supply routes now work (938, 228), but all 139 overlapping donations still lose. Of 292 failures after delivery, 138 lack wood. Repeated blocked moves strand the warrior (797, 661) and miner (1007), while every timely forge setup wins. Reliable early requests also open an opportunity to approach iron while waiting at the bench. Preserve harvesting and forging. Reinforce exclusive supply and obstacle escape, with the risk that premature miner movement delays upgrading.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,1,-1)*(1-2*fw)",
+        "fw*where(a==10,-1,1)",
+        "(a==10)*(not fw)",
+        "fw*(a>=1 and a<=4)"
+      ],
+      "gate": "role==0 and not win and wood and reqM and not mw and not pick",
+      "name": "warrior_supply_decision",
+      "purpose": "Send immediately when alone. Yield to a stocked forager and retain forging wood when both suppliers are ready.",
+      "reward": "where(fw,0.7*(n_mwQty==1 and n_wood)-1*(a==10),0.55*(a==10 and n_mwQty==1)-0.35*(a!=10))",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1)*(max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1)",
+        "(a==1 and not wleft and tx+ux<-2) or (a==2 and not wright and tx+ux>2) or (a==3 and not wup and ty+uy<-2) or (a==4 and not wdown and ty+uy>2)",
+        "(tx==0 and ux==0)*((a==1 and not wleft) or (a==2 and not wright))+(ty==0 and uy==0)*((a==3 and not wup) or (a==4 and not wdown))",
+        "a==0",
+        "(a>=1 and a<=4)*(wood and iron)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_entry",
+      "purpose": "Recognize moves directly into the joint station neighborhood and clear approaches from either side of the station pair.",
+      "reward": "0.45*n_near-0.18*(not n_near)-0.3*(a==0)",
+      "success": "n_near and t<17"
+    },
+    {
+      "features": [
+        "a==prev",
+        "(prev<=2 and (a==3 or a==4)) or (prev>=3 and (a==1 or a==2))",
+        "(a==1 and prev>=3 and not where(role==0,wleft,mleft)) or (a==2 and prev>=3 and not where(role==0,wright,mright)) or (a==3 and prev<=2 and not where(role==0,wup,mup)) or (a==4 and prev<=2 and not where(role==0,wdown,mdown))",
+        "(role==0)*(((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy))",
+        "a==0"
+      ],
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and where(cut or reserve or (wood and (mw or pick)),not near,not faceL) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or (ty==(prev==4)-(prev==3) and tx==(prev==2)-(prev==1)) or (uy==(prev==4)-(prev==3) and ux==(prev==2)-(prev==1)))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown) or (by==(prev==4)-(prev==3) and bx==(prev==2)-(prev==1)))))",
+      "name": "blocked_turn",
+      "purpose": "Break repeated collisions with walls or stations by learning a clear perpendicular step, including when it temporarily increases target distance.",
+      "reward": "-0.65*(a==prev or a==0)-0.25*(a>=1 and a<=4 and where(role==0,tx==n_tx and ty==n_ty and not n_faceL,mx==n_mx and my==n_my and not n_faceM))",
+      "success": "a>=1 and a<=4 and where(role==0,tx!=n_tx or ty!=n_ty,mx!=n_mx or my!=n_my)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(a>=1 and a<=4)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)",
+        "(a==0)*faceM",
+        "slowM*(a>=1 and a<=4)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))"
+      ],
+      "gate": "role==2 and not win and bench and reqM and not mw and not pick",
+      "name": "bench_preposition",
+      "purpose": "Use wood delivery latency to shorten the mining trip without leaving upgrade range, especially before movement cooldowns.",
+      "reward": "where(n_bench,0.3*(dm-n_dm)+0.25*(n_faceM-faceM),-0.8)",
+      "success": "n_bench and n_mw and (n_dm<i_dm or n_faceM)"
+    },
+    {
+      "features": [
+        "where(a==7,1,-1)",
+        "(a==7)*reqW*fw",
+        "(a==7)*mi"
+      ],
+      "gate": "role==0 and not win and not iron and not reqI and (wood or (reqW and fw and (mw or pick))) and (mi or (pick and (dm<=3 or t>=8)))",
+      "name": "incoming_wood_request",
+      "purpose": "Overlap the iron request with confirmed forager availability on an outstanding wood request, saving a warrior action near delivery.",
+      "reward": "0.45*(a==7 and n_reqI and n_wood)-0.35*(mi and a!=7)-0.55*(a==7 and not n_wood)",
+      "success": "a==7 and n_reqI and n_wood"
+    }
+  ],
+  "prediction": "After round 2, fewer than 80 of 1024 fresh greedy base-layout episodes will contain overlapping wood donations, versus 139 currently.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not iron and not (reqW and fw and (mw or pick) and (mi or (pick and (dm<=3 or t>=8))))",
+      "name": "request_sequence",
+      "reward": "-0.55*(a==6 and (wood or not (cut or reserve) or (fc and not fw)))-0.5*(a==7 and not wood)-0.35*(wood and not reqI and (mi or (pick and dm<=2)) and a!=7)-0.25*((cut or reserve) and (mw or pick) and not wood and (fw or not fc) and not reqW and a!=6)"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Round 1 raised greedy mining from 603 to 827 and swords from 276 to 453. All 146 overlapping wood deliveries failed. Successful 849 and 242 show that early supply enables parallel forge travel. Failures 883, 897 and 263 expose movement cycles even after useful trades. Round 2 may have reduced collisions, but its results are unavailable. Preserve supplier priority and contact skills, improve obstacle detours and choose harvest approaches that shorten the return trip. Excessive reversal penalties could impede recovery from wrong turns.",
+  "invent": [
+    {
+      "features": [
+        "where(wood and reqM and not fw,2*(a==10)-1,0-(a==10 or a==6 or a==7))",
+        "a==10 and not fw and (reserve or not fReady)"
+      ],
+      "gate": "role==0 and not mw and not pick",
+      "name": "Early dispatch discipline",
+      "purpose": "Send warrior wood promptly when the forager is unavailable, including delayed starts, and avoid competing transfers or premature requests.",
+      "reward": "0-0.35*(a==6 or a==7)-0.7*(a==10 and fw)",
+      "success": "not mw and n_mwQty==1"
+    },
+    {
+      "features": [
+        "where(a>=5,0,where(a==0 or where(role==0,a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown,where(role==1,a==1 and fleft or a==2 and fright or a==3 and fup or a==4 and fdown,a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown)),-1,1))",
+        "a>=1 and a<=4 and a==prev",
+        "where(a>=1 and a<=4,where(a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3,-1,1),0)"
+      ],
+      "gate": "role==0 and (not cut and not reserve and not faceL or (cut or reserve) and not near) or role==1 and fReady and not fc and not faceF or role==2 and pick and mMove and not mi and not iron and dm>1",
+      "name": "Clear passage",
+      "purpose": "Prefer traversable steps over collisions, waiting and immediate reversals while preserving useful interactions.",
+      "reward": "0-0.35*(a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3)*where(role==0,not n_near and not n_faceL,where(role==1,not n_faceF,not n_faceM))",
+      "success": "where(role==0,where(cut or reserve,n_dt<dt,n_dl<dl or n_faceL),where(role==1,n_df<df or n_faceF,n_dm<dm or n_faceM))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*lx+((a==4)-(a==3))*ly>0 and (((a==2)-(a==1))*(tx+ux)>2 or ((a==4)-(a==3))*(ty+uy)>2 or tx==0 and ux==0 and (a==1 or a==2) or ty==0 and uy==0 and (a==3 or a==4))",
+        "((a==2)-(a==1))*lx+((a==4)-(a==3))*ly>0 and (lx+(a==1)-(a==2)==0 or ly+(a==3)-(a==4)==0)"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1",
+      "name": "Harvest return route",
+      "purpose": "Break ties between tree approaches in favor of a shorter subsequent forge journey.",
+      "reward": "0.15*(dt-n_dt)",
+      "success": "n_dl<dl and n_dt<dt"
+    },
+    {
+      "features": [
+        "where(a==1 or a==2,sign(((a==2)-(a==1))*mx-abs(my)),where(a==3 or a==4,sign(((a==4)-(a==3))*my-abs(mx)),0))",
+        "mx==0 and (a==1 or a==2) or my==0 and (a==3 or a==4)",
+        "a>=1 and a<=4 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0 and not (a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown or bx==(a==2)-(a==1) and by==(a==4)-(a==3))"
+      ],
+      "gate": "role==2 and pick and mMove and dm>1 and not mi and not iron",
+      "name": "Iron bypass",
+      "purpose": "Learn lateral escapes when a wall or the bench obstructs a straight iron route, conserving scarce miner moves.",
+      "reward": "0.55*((mx==0 and (my<0 and mup or my>0 and mdown or bx==0 and by==sign(my)) or my==0 and (mx<0 and mleft or mx>0 and mright or by==0 and bx==sign(mx)))-(n_mx==0 and (n_my<0 and n_mup or n_my>0 and n_mdown or n_bx==0 and n_by==sign(n_my)) or n_my==0 and (n_mx<0 and n_mleft or n_mx>0 and n_mright or n_by==0 and n_bx==sign(n_mx))))",
+      "success": "n_dm<dm or n_faceM"
+    },
+    {
+      "features": [
+        "where(a==1 or a==2,sign(((a==2)-(a==1))*(tx+ux)-abs(ty+uy)),where(a==3 or a==4,sign(((a==4)-(a==3))*(ty+uy)-abs(tx+ux)),0))",
+        "((a==2)-(a==1))*(tx+ux)>2 and not (a==1 and wleft or a==2 and wright) or ((a==4)-(a==3))*(ty+uy)>2 and not (a==3 and wup or a==4 and wdown)",
+        "(a==3 or a==4) and (tx+ux< -2 and wleft or tx+ux>2 and wright) or (a==1 or a==2) and (ty+uy< -2 and wup or ty+uy>2 and wdown)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near",
+      "name": "Forge bypass",
+      "purpose": "Favor clear progress toward the shared station neighborhood and learn when a sideways step clears a wall.",
+      "reward": "0.55*((tx+ux< -2 and wleft or tx+ux>2 and wright or ty+uy< -2 and wup or ty+uy>2 and wdown)-(n_tx+n_ux< -2 and n_wleft or n_tx+n_ux>2 and n_wright or n_ty+n_uy< -2 and n_wup or n_ty+n_uy>2 and n_wdown))",
+      "success": "n_near or n_dt<dt"
+    }
+  ],
+  "prediction": "After round 3, greedy sword completion will exceed 540 of 1024 fresh layouts, with fewer than 100 simultaneous wood deliveries.",
+  "revise": [
+    {
+      "gate": "role==0 and (cut or reserve) and not near",
+      "name": "Forge entry",
+      "reward": "0"
+    }
+  ]
+}

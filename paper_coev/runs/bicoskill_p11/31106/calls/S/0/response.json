@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "where(dx * ex + dy * ey >= max(abs(ex),abs(ey)),min(1,6 * (close - 0.4)),0)",
+        "where(dx * ex + dy * ey > 0,min(1,0.5 * backup) * shield,0)",
+        "repeat * min(1,2 * max(0,0.6 - weak))",
+        "atk * max(-1,min(1,4 * (0.42 - allygap)))"
+      ],
+      "gate": "stalker and not lead and prev >= 6 and shoot == 1 and foes >= 2 and backup >= 1 and close > 0.43 and t < 26",
+      "name": "Overlap",
+      "purpose": "After an outer-range attack order, rear Stalkers step forward alongside arriving allies to acquire a second target before the first falls.",
+      "reward": "where(atk,where(weak <= 0.28,0,-0.12),where(weak > 0.28 and dx * ex + dy * ey >= max(abs(ex),abs(ey)),0.55,-0.65))",
+      "success": "weak > 0.28 and dx * ex + dy * ey >= max(abs(ex),abs(ey))"
+    },
+    {
+      "features": [
+        "where(dx * ex + dy * ey > 0,sign((dy * ex - dx * ey) * (ey * ax - ex * ay)),0)",
+        "where(dx * ex + dy * ey > 0,min(1,4 * (max(abs(ex),abs(ey)) - (dx * ex + dy * ey))),0)",
+        "where(a == prev and dx * ex + dy * ey > 0,1,0)",
+        "where(dx * ex + dy * ey > 0,min(1,0.33 * backup),0)"
+      ],
+      "gate": "zealot and not lead and foes > 0 and shoot == 0 and backup >= 1 and dist <= 0.68 and min(abs(ex),abs(ey)) >= 0.12 and abs(ex * ay - ey * ax) > 0.008",
+      "name": "OpenShoulder",
+      "purpose": "When aligned rear Zealots converge diagonally, each approaches along the less crowded shoulder to bring another melee attacker into range.",
+      "reward": "where(dx * ex + dy * ey <= 0,-0.7,where(dx * ex + dy * ey < 0.45 * max(abs(ex),abs(ey)),-0.25,where((dy * ex - dx * ey) * (ey * ax - ex * ay) > 0,0.55,-0.12)))",
+      "success": "dx * ex + dy * ey >= 0.45 * max(abs(ex),abs(ey)) and (dy * ex - dx * ey) * (ey * ax - ex * ay) > 0"
+    },
+    {
+      "features": [
+        "ranged * (beside == 0)",
+        "melee * min(1,beside)",
+        "ranged * min(1,2 * allygap)",
+        "atk * (ts <= 0.1)"
+      ],
+      "gate": "stalker and prev < 6 and shoot >= 2 and friends >= 2 and weak > 0.35",
+      "name": "ReachPast",
+      "purpose": "Upon entering multi-target range, Stalkers engage enemy Stalkers beyond allied melee reach, leaving occupied Zealots to teammates. Divided damage could delay kills.",
+      "reward": "where(atk,where(ranged and beside == 0,0.5,where(melee and beside > 0,-0.2,0)),-0.75)",
+      "success": "atk and ranged and beside == 0"
+    }
+  ],
+  "counterexample": "Nearby allies may actually trail the Stalker. Advancing could cancel a finishing shot and expose it. Test paired fresh-layout wins across all four strata, crossing proposal deployment with EarlyTurn removal and measuring attack access separately.",
+  "dependency": "EarlyTurn may synchronize melee arrivals, letting Stalkers advance behind them. Predict more Stalkers with two legal targets before first loss. Removing EarlyTurn should weaken this gain where early four-ally visibility enabled alignment. Performance remains unknown.",
+  "deploy": {
+    "gate": "zealot and not lead and foes > 0 and shoot == 0 and (t < 16 or (t < 23 and friends >= 2 and dist <= 0.65 and pressure <= 1))",
+    "name": "MeleeArrival",
+    "reason": "Preserve opening pursuit and extend weaker guidance to late arrivals. This may convert delayed alignment but risks chasing across a developing flank.",
+    "scale": "where(t < 16,1,0.55)"
+  },
+  "diagnosis": "All 32 reached rear intact and shared a target within six ticks. Zealot leads won 3/8 same-side versus 7/8 opposite. Loss 7 had two shooters at rear. Simultaneous attack access may constrain conversion."
+}

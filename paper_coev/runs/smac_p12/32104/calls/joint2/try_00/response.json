@@ -1,0 +1,45 @@
+{
+  "diagnosis": "Two bottlenecks cause all 16 losses: fwd_link_retreat inverted (west -1.5, 0 LOO) leaving stalker_far at 1/8 W2_4p, while focus_weak_target blocked forward Zealots in W1 and suppressed col_atk (-2.24), causing 7/23 Wave-2 Colossus losses.",
+  "invent": [
+    {
+      "features": [
+        "where(approach < -0.1, -approach, 0)",
+        "where(friends <= 1, where(dx < 0, 1, 0), where(atk == 0 and (dx * ax + dy * ay) > 0, 1, 0))",
+        "where(atk > 0 or approach > 0.2 or (friends <= 1 and dx > 0), -1, 0)"
+      ],
+      "gate": "ecol == 0 and ((lead == 1 and zealot == 0 and t < 12 and friends <= 1) or (zealot == 0 and foes > 0 and hp + shield < 1.15 and dist < 0.54 and (friends <= 1 or hp + shield <= whp + 0.15)) or (zealot == 1 and foes > 0 and hp + shield < 0.60 and dist < 0.30 and friends >= 2 and hp + shield <= whp + 0.10))",
+      "name": "wounded_kite_peel",
+      "purpose": "Pull isolated forward Stalkers west to link up and peel wounded allies back to drop Wave-1 focus.",
+      "reward": "where(friends <= 1, where(dx < 0, 1.0, where(atk > 0 or dx > 0, -1.0, -0.3)), where(atk == 0 and approach < -0.2, 0.7 + 0.3 * where(dx * ax + dy * ay > 0, 1, 0), where(atk > 0 or approach > 0.2, -0.9, -0.3)))"
+    },
+    {
+      "features": [
+        "where(atk > 0, where(tcol > 0, 1, where(th + ts <= 0.55, 0.2, -0.8)), 0)",
+        "where(atk > 0 and tcol > 0, max(-1, min(1, 0.5 * focus - 0.5)), 0)",
+        "where(clump >= 1 and atk == 0, where(abs(ax) >= abs(ay), -dx * sign(ax), -dy * sign(ay)), 0)",
+        "where(shoot == 0, approach, where(clump >= 2 and atk > 0, -0.5, 0))"
+      ],
+      "gate": "ecol > 0",
+      "name": "w2_colossus_counter",
+      "purpose": "Spread clumped allies against Wave-2 Colossus splash while coordinating focus fire and closing onto the Colossus.",
+      "reward": "where(clump >= 2 and atk == 0 and (dx * ax + dy * ay) < 0, 0.6, where(atk > 0 and tcol > 0, 0.8 + 0.05 * focus, where(atk > 0 and th + ts <= 0.55, 0.4, where(atk > 0, -0.6, where(shoot == 0, 0.6 * approach, -0.4)))))"
+    }
+  ],
+  "prediction": "Silencing fwd_link_retreat, unblocking W1 Zealot focus, adding wounded_kite_peel for W1 link-up/aggro-drop, and adding w2_colossus_counter for splash-split and Colossus focus should raise stalker_far W2_4p to >=5/8 and cut W2 conversion losses below 3/26.",
+  "revise_gate": [
+    {
+      "gate": "0",
+      "name": "fwd_link_retreat"
+    },
+    {
+      "gate": "shoot >= 2 and ((ecol == 0 and not ((lead == 1 and zealot == 0 and t < 12 and friends <= 1) or (zealot == 0 and hp + shield < 1.15 and dist < 0.54 and (friends <= 1 or hp + shield <= whp + 0.15)) or (zealot == 1 and hp + shield < 0.60 and dist < 0.30 and friends >= 2 and hp + shield <= whp + 0.10))) or (ecol > 0 and weak < 0.55))",
+      "name": "focus_weak_target"
+    }
+  ],
+  "route": [
+    {
+      "name": "focus_weak_target",
+      "scale": "where(ecol == 0, 1.35, 0.85)"
+    }
+  ]
+}

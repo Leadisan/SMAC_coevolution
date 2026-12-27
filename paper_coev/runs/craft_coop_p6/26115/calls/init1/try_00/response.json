@@ -1,0 +1,100 @@
+{
+  "diagnosis": "Greedy completed 238/1024. Of 1,011 upgrades, 331 stalled before mining. Of 619 deliveries, 381 failed to forge, yet all 238 teams ready at both stations won. Traces 528 and 64 show blocked movement and reversals. All 140 overlapping transfers lost. Trace 190 shows the opportunity to request iron during wood receipt. Prioritize navigation, exclusive supply and parallel preparation. A delayed forager makes skipping the warrior tree with a reserve risky.",
+  "invent": [
+    {
+      "features": [
+        "where(not near and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))),-1,dt-max(0,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))-1)-max(0,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))-1))",
+        "near and a>=1 and a<=4",
+        "near and wood and iron and a==9"
+      ],
+      "gate": "role==0 and not win and (cut or reserve)",
+      "name": "forge_route",
+      "purpose": "Approach the intersection of both station neighborhoods and stay there while trades finish. A reserve permits immediate routing.",
+      "reward": "dt-n_dt-(not near and a<=4 and ty==n_ty and tx==n_tx)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "where(faceM,a==5,where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (by==(a==4)-(a==3) and bx==(a==2)-(a==1)),-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)))",
+        "dm==1 and not faceM and my==(a==4)-(a==3) and mx==(a==2)-(a==1)",
+        "faceM and a==5"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_route",
+      "purpose": "Spend available miner moves approaching iron, turn into the deposit and mine immediately, including on cooldown.",
+      "reward": "where(n_mi,1,where(dm!=n_dm,dm-n_dm,where(n_faceM and not faceM,1,-1)))",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "where(role==0,where(faceL,a==5,where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)),-1,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))),where(faceF,a==5,where((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),-1,((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy))))",
+        "a==5",
+        "where(role==0,dl==1 and ly==(a==4)-(a==3) and lx==(a==2)-(a==1),df==1 and fy==(a==4)-(a==3) and fx==(a==2)-(a==1))"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc)",
+      "name": "tree_route",
+      "purpose": "Collect both necessary logs concurrently on ordinary starts. Resume forager movement when its delay ends.",
+      "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL-(a<=4 and dl==n_dl and not n_faceL)),where(n_fc,1,df-n_df+n_faceF-faceF-(a<=4 and df==n_df and not n_faceF)))",
+      "success": "where(role==0,n_cut and not cut,n_fc and not fc)"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==0"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron and not win)",
+      "name": "break_reversals",
+      "purpose": "Learn when to continue a detour around obstacles instead of immediately retracing a move.",
+      "reward": "0-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "where(role==0,where(cut or reserve,n_dt<dt,n_dl<dl),where(role==1,n_df<df,n_dm<dm))"
+    },
+    {
+      "features": [
+        "where(role==0 and fw,-1,1)*(a==10)",
+        "role==0 and fw and a==10",
+        "role==1 and a==8"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_miner_supplier",
+      "purpose": "Send the first available log. If both suppliers hold wood, the forager sends and the warrior keeps its forging log.",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mw),where(a==10,1,-1))",
+      "success": "not mw and n_mwQty==1"
+    },
+    {
+      "features": [
+        "a==6 or a==11",
+        "db-max(0,abs(by+(a==3)-(a==4))-1)-max(0,abs(bx+(a==1)-(a==2))-1)",
+        "where(bench and reqM and not mw and abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1,dm-abs(my+(a==3)-(a==4))-abs(mx+(a==1)-(a==2)),0)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_preparation",
+      "purpose": "Request promptly, preserve bench access and learn useful positioning toward iron before upgrading.",
+      "reward": "n_pick+db-n_db",
+      "success": "not pick and n_pick"
+    },
+    {
+      "features": [
+        "where(wood or (reqW and fw),a==7,a==6)",
+        "where(wood or (reqW and fw),a==6,a==7)",
+        "mi and not iron and a==7"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (wood or cut or reserve)",
+      "name": "request_sequence",
+      "purpose": "Replace donated wood, then request iron while traveling or on the same tick as the incoming log.",
+      "reward": "where(a==6,where(not wood and (fw or not fc),1,-1),where(a==7,where(n_wood,1,-1),0))",
+      "success": "not reqI and n_reqI and n_wood"
+    },
+    {
+      "features": [
+        "a==8"
+      ],
+      "gate": "(role==1 and fw and reqW and not wood and (mw or pick)) or (role==2 and mi and reqI and not iron)",
+      "name": "finish_transfers",
+      "purpose": "Complete the remaining requested deliveries as soon as stock is available.",
+      "reward": "where(role==1,n_wood and not n_fw,n_iron and not n_mi)",
+      "success": "where(role==1,not wood and n_wood,not iron and n_iron)"
+    }
+  ],
+  "prediction": "After this round, more than 50% of greedy iron deliveries will convert to swords on matched fresh layouts, up from 238/619.",
+  "revise": []
+}

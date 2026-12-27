@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "ranged * (1 - ts)",
+        "ranged * min(1,3 * allygap - 0.72)",
+        "melee * min(1,beside)",
+        "repeat * where(th + ts < 1,1,-1)"
+      ],
+      "gate": "stalker and friends >= 2 and foes >= 3 and shoot >= 2 and weak > 0.4",
+      "name": "Bypass",
+      "purpose": "When allies engage the front without an easy finish, Stalkers shoot uncovered enemy Stalkers. Predict earlier enemy Stalker deaths.",
+      "reward": "where(not atk,-0.4,where(prev >= 6,0,where(ranged and beside == 0,0.4,where(melee and beside >= 1,-0.25,0))))",
+      "success": "atk and ranged and beside == 0"
+    },
+    {
+      "features": [
+        "where(dx * ex + dy * ey > 0,2 * (dx * ax + dy * ay),0)",
+        "where(dx * ex + dy * ey > 0,1 - 2 * abs(ex * dy - ey * dx),0)",
+        "repeat * ts",
+        "atk * min(1,0.5 * support)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot == 1 and foes >= 2 and friends >= 2 and backup >= 1 and pressure == 0 and shield > 0.25 and ax > 0 and ex > 0.2 and weak > 0.45",
+      "name": "Step In",
+      "purpose": "After attacking a solitary edge target behind advancing allies, Stalkers step into broader firing range. Predict more legal targets next tick.",
+      "reward": "where(dx * ex + dy * ey >= 0.35 and dx * ax + dy * ay > 0,0.35,where(atk,0,-0.45))",
+      "success": "dx * ex + dy * ey >= 0.35 and dx * ax + dy * ay > 0"
+    },
+    {
+      "features": [
+        "-4 * melee * tx",
+        "melee * min(1,3 * max(0,0.5 - allygap))",
+        "4 * atk * ty * sign(ay)",
+        "ranged * repeat"
+      ],
+      "gate": "zealot and shoot >= 2 and friends >= 2 and pressure >= 2 and weak > 0.35",
+      "name": "Backstop",
+      "purpose": "When multiple enemies enter melee reach, Zealots strike western melee intruders near teammates. Predict fewer subsequent close threats to friendly Stalkers.",
+      "reward": "where(not atk,-0.4,where(prev >= 6,0,where(melee and tx < 0 and allygap <= 0.35,0.4,where(ranged and tx > 0 and beside == 0,-0.2,0))))",
+      "success": "atk and melee and tx < 0 and allygap <= 0.35"
+    }
+  ],
+  "counterexample": "Bypass can abandon a kill when adjacent allies cannot swing. Step In can sacrifice a ready volley. Backstop can divert melee damage from a dangerous enemy Stalker. Geometry cannot establish weapon readiness.",
+  "dependency": "Outer Lane flipped 53/268 decisions, saving zero and losing one paired game. Removing it may reduce separated melee contacts and Bypass value. Test fresh paired wins across all strata, legal alternatives, feature novelty and predicted intermediates.",
+  "deploy": {
+    "gate": "zealot and not lead and t < 20 and foes > 0 and shoot == 0 and backup >= 1 and dist < 0.8 and min(abs(ex),abs(ey)) >= 0.4 * dist and abs(ex * ay - ey * ax) > 0.01 and (foes <= 2 or pressure == 0)",
+    "name": "Outer Lane",
+    "reason": "Preserve early spreading while reducing detours during convergence. Layout 31 suggests a possible cost, although narrower lanes could restore congestion.",
+    "scale": "where(foes >= 3,0.35,1)"
+  },
+  "diagnosis": "Initial, updated without Outer Lane, then full retained 32/32 intact arrivals. Wins fell 30\u219229\u219228, early kills went 16\u219216\u219217, triple sharing 31\u219232\u219232. Shared PPO shifted the baseline. Concentrated attacks accompanied both wins and losses."
+}

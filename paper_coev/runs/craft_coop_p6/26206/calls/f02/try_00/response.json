@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Only warm-start outcomes are available. All 1024 greedy miners upgraded, yet 440 runs stopped after delivery. Trace 934 returns successfully, 44 stalls beside the stations, 626 double-supplies and exploring 201 abandons the bench. Retain exclusive supply. If it stabilizes, waiting miners can preposition before slowM applies, and warriors can overlap replacement delivery with requesting iron. The risk is cancelling a wood request when the forager unexpectedly waits.",
+  "invent": [
+    {
+      "features": [
+        "(abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(dm==1 and not faceM)*(((a==2)-(a==1))*mx+((a==4)-(a==3))*my)",
+        "(a>=1 and a<=4 and dm>1)*(abs(by+(a==3)-(a==4))>1 or abs(bx+(a==1)-(a==2))>1)",
+        "(a==0)*faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_position",
+      "purpose": "Use supply latency to approach iron within upgrade range, especially before movement cooldowns begin.",
+      "reward": "where(n_bench,0.4*(dm-n_dm)+0.3*(n_faceM-faceM),-0.65)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "((a==2 and lx>0) or (a==1 and lx<0))*sign(lx)*sign(tx+ux-2*lx)+((a==4 and ly>0) or (a==3 and ly<0))*sign(ly)*sign(ty+uy-2*ly)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not win and lx!=0 and ly!=0 and not (wood and (mw or pick))",
+      "name": "tree_entry",
+      "purpose": "Choose the warrior's approach to the tree so the final harvest position shortens the forge return.",
+      "reward": "0",
+      "success": "n_dl==1 and n_dt<=dt"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))==1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))==1",
+        "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)"
+      ],
+      "gate": "role==0 and not win and not near and dt<=1 and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_entry",
+      "purpose": "Recognize the exact final step into both station neighborhoods, excluding the shared station line.",
+      "reward": "-0.2*(a<=4 and not n_near)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a==7)*(not iron)",
+        "(a==6)*iron"
+      ],
+      "gate": "role==0 and not win and not wood and (mw or pick) and ((not iron and reqW and fw and (mi or (pick and (dm<=2 or t>=7)))) or (iron and not reqW and (fw or not fc)))",
+      "name": "parallel_request",
+      "purpose": "Ask for iron during an expected wood transfer and recover missing wood even after receiving iron.",
+      "reward": "0.55*(a==7 and n_wood and n_reqI)-0.55*(a==7 and not n_wood)-0.35*(iron and a!=6)",
+      "success": "(n_wood and n_reqI) or (iron and n_reqW)"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*where(role==1,fx==0,mx==0)+(a==3 or a==4)*where(role==1,fy==0,my==0)",
+        "(a==1)*where(role==1,fleft,mleft)+(a==2)*where(role==1,fright,mright)+(a==3)*where(role==1,fup,mup)+(a==4)*where(role==1,fdown,mdown)"
+      ],
+      "gate": "not win and ((role==1 and fReady and not fc and df>1 and ((fx==0 and where(fy>0,fdown,fup)) or (fy==0 and where(fx>0,fright,fleft)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx)))))))",
+      "name": "blocked_line",
+      "purpose": "Escape straight approaches blocked by walls or the miner's table, as in the prolonged forager stall in trace 38.",
+      "reward": "-0.65*where(role==1,n_df==df,n_dm==dm)",
+      "success": "where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0)"
+    }
+  ],
+  "prediction": "After round 2, at least 65% of iron deliveries will convert to swords within 18 ticks across 1024 fresh greedy base-layout plays, versus 411/851 at warm start.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not iron and not (not wood and reqW and fw and (mi or (pick and (dm<=2 or t>=7))))",
+      "name": "request_sequence",
+      "reward": "-0.55*(a==6 and (wood or not (cut or reserve) or (fc and not fw)))-0.5*(a==7 and not wood)-0.35*(wood and not reqI and (mi or (pick and dm<=2)) and a!=7)-0.25*((cut or reserve) and (mw or pick) and not wood and (fw or not fc) and not reqW and a!=6)"
+    }
+  ]
+}

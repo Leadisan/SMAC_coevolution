@@ -1,0 +1,45 @@
+{
+  "diagnosis": "No intermediate measurements are available. Baseline greedy upgraded 697 of 699 receipts but never mined. Exploration mined three times, delivered once and missed the final forge in 235. Trace 117 shows post-upgrade idling, 260 duplicate supply and 332 missing iron demand. Preserve the existing dispatch and commitment skills. Earlier funding opens time to maneuver around the miner's table before cooldowns begin. Faster harvesting also makes unobstructed forge access and efficient final facing more valuable.",
+  "invent": [
+    {
+      "features": [
+        "where(a==0 and not pick,0,2*((pick or max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1) and where(mx==0 and bx==0 and by*my>0,(a==1 and not mleft) or (a==2 and not mright),where(my==0 and by==0 and bx*mx>0,(a==3 and not mup) or (a==4 and not mdown),(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))))-1)"
+      ],
+      "gate": "role==2 and bench and mMove and not mi and not iron and dm>1 and (pick or (reqM and not mw))",
+      "name": "bench_detour",
+      "purpose": "Learn to sidestep a table directly blocking iron while awaiting wood, retaining upgrade access. Reuse the maneuver after upgrading.",
+      "reward": "2*n_bench*(((mx==0 and bx==0 and by*my>0) or (my==0 and by==0 and bx*mx>0))-((n_mx==0 and n_bx==0 and n_by*n_my>0) or (n_my==0 and n_by==0 and n_bx*n_mx>0)))",
+      "success": "n_bench and ((mx==0 and bx==0 and by*my>0 and n_mx!=0) or (my==0 and by==0 and bx*mx>0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "2*where(near,a==where(wood and iron,9,0),where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),where(ty==0 and uy==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and min(tx,ux)<0-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<0-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))))-1",
+        "not cut and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve) and (mw or pick) and (wood or reqW) and (iron or reqI or (t<6 and not mi) or (not wood and not fw))",
+      "name": "forge_access",
+      "purpose": "Approach the shared station neighborhood from an open side. When aligned with both stations, sidestep their occupied line. Share travel learning with holding and forging while leaving urgent trades to existing skills.",
+      "reward": "where(n_win,1,((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0)))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "2*(((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)))-1",
+        "dl==2 and abs(lx)==1 and ((a==1 and lx<0 and tx+ux<0) or (a==2 and lx>0 and tx+ux>0) or (a==3 and ly<0 and ty+uy<0) or (a==4 and ly>0 and ty+uy>0))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL",
+      "name": "tree_access",
+      "purpose": "Give warrior tree progress a feature that excludes occupied stations, reducing competition between harvest direction and blocked movement.",
+      "reward": "0",
+      "success": "not faceL and n_faceL"
+    }
+  ],
+  "prediction": "After round four, at least 40 of 1024 fresh greedy episodes will forge by tick 17, compared with zero at baseline.",
+  "revise": [
+    {
+      "gate": "(role==0 and not reserve and not cut and not faceL) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and not mi and not iron and mMove and not faceM)",
+      "name": "clear_approach",
+      "reward": "0-where(role==0,dl==3 and abs(n_lx)==1 and abs(n_ly)==1,where(role==1,df==3 and abs(n_fx)==1 and abs(n_fy)==1,dm==3 and abs(n_mx)==1 and abs(n_my)==1))"
+    }
+  ]
+}

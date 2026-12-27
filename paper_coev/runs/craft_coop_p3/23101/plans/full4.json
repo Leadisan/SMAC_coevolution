@@ -1,0 +1,18 @@
+{
+  "diagnosis": "Greedy won 1023/1024. In #553 the forager was already facing the tree after tick 6 but repeated down, delaying harvest to tick 8 and delivery to tick 10. In #837 the forager harvested immediately after alignment and the team crafted on tick 8. Execute that immediate harvest in #553 to allow crafting on tick 10. For learning, distinguish productive facing turns from wasted movement, including the initial wall collisions in sampled failures #381 and #478. Preserve the successful request and delivery policies.",
+  "invent": [
+    {
+      "features": [
+        "where(where(role==1,faceF,faceM),(a==5)-(a==where(role==1,fdir,mdir)),-1*((a==1 and where(role==1,fleft,mleft)) or (a==2 and where(role==1,fright,mright)) or (a==3 and where(role==1,fup,mup)) or (a==4 and where(role==1,fdown,mdown))))",
+        "where(where(role==1,faceF,faceM),where(a==5,1,-1),0)"
+      ],
+      "gate": "win==0 and ((role==1 and fw==0 and wood==0) or (role==2 and ms==0 and stone==0))",
+      "name": "supplier_stop_and_harvest",
+      "purpose": "Switch from movement to harvesting immediately upon facing the resource. Share that preference with avoiding wall collisions while preserving necessary turns into adjacent resources.",
+      "reward": "-1*(a!=5 and where(role==1,faceF or (n_df==df and n_faceF==0),faceM or (n_dm==dm and n_faceM==0)))",
+      "success": "a==5 and where(role==1,faceF and n_fw,faceM and n_ms)"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 1020/1024 fresh greedy teams will craft by tick 10, with zero failures caused by repeating movement into an already-faced resource.",
+  "revise": []
+}

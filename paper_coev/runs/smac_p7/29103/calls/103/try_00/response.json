@@ -1,0 +1,93 @@
+{
+  "diagnosis": "Round 2 won 9/16, including 8/8 Stalker leads but only 1/8 Zealot leads. All 16 achieved joint fire. The sampled Zealot leads advanced despite maximum west preference and were lost at tick 13, before or alongside the first kill. Preserve Stalker withdrawal and concentrated fire. Give exposed Zealots a lateral escape, then let depleted frontliners yield ground. Rear melee movement may also be losing attack time. Excessive retreat risks surrendering damage and isolating the next ally.",
+  "invent": [
+    {
+      "features": [
+        "abs(dy)*(friends==0)",
+        "dy*sign(ay)*(friends>0)",
+        "-dy*sign(ey)*(friends==0)",
+        "abs(dy)*(a==prev)",
+        "(a==1)*(dist>0.35)"
+      ],
+      "gate": "lead and zealot and t<7 and x>0.29 and foes>0 and shoot==0 and (friends==0 or ax< -0.24)",
+      "name": "LateralDelay",
+      "purpose": "Learn an alternative to charging when isolated, then steer toward visible support. Limit blind lateral drift.",
+      "reward": "where(t==0,0.35*abs(dy),0)"
+    },
+    {
+      "features": [
+        "dx*sign(ax)+dy*sign(ay)",
+        "-3*(dx*ex+dy*ey)",
+        "atk*(weak>0.65)",
+        "atk*(th+ts<0.55)",
+        "atk*(foes>friends)"
+      ],
+      "gate": "zealot and shield<0.3 and friends>=2 and foes>=2 and shoot>0 and prev>=6",
+      "name": "ShieldHandoff",
+      "purpose": "Let a depleted Zealot step toward support after attacking under pressure, retaining the option to finish a vulnerable opponent. Reassess as different units take the front.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "abs(dy)*(prev>=4)+abs(dx)*(prev<=3)",
+        "dy*sign(ey)*(prev>=4)+dx*sign(ex)*(prev<=3)",
+        "-dy*sign(ay)*(prev>=4)-dx*sign(ax)*(prev<=3)",
+        "a==prev",
+        "2*(dx*ex+dy*ey)"
+      ],
+      "gate": "zealot and friends>0 and foes>0 and shoot==0 and dist<0.6 and prev>=2 and prev<=5 and (lead==0 or t>=8)",
+      "name": "MeleeBypass",
+      "purpose": "Learn when to change approach direction near contact, especially when clustered allies may obstruct a direct approach. Repeated movement alone does not establish blockage.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 on a fresh balanced 16-game panel, I forecast 10/16 wins, with 7/8 Stalker leads and 3/8 Zealot leads. I expect at least two Zealot-led wins with an enemy killed before the first allied loss. The small sample and uncertain learned coefficient signs make this a low-confidence forecast.",
+  "priority": [
+    {
+      "score": "where(a==5,1.25,where(abs(dy)>0 and ((friends==0 and t<3) or dy*ay>0.16),1.05,-1.25))",
+      "when": "lead and zealot and t<8 and x>0.29 and (t<2 or friends==0 or ax< -0.24) and (shoot==0 or weak>0.5)"
+    },
+    {
+      "score": "0.85*dy*sign(ay)-0.35*abs(dx)",
+      "when": "lead and zealot and t>=2 and t<9 and shoot==0 and friends>0 and (x<=0.29 or ax>=-0.24) and abs(ay)>0.25"
+    },
+    {
+      "score": "0.65*atk+0.25*atk*(th+ts<=weak+0.05)-0.3*(a==5)",
+      "when": "lead and zealot and t>=2 and t<12 and friends>=2 and ax>=-0.24 and shoot>0 and (shield>=0.3 or weak<=0.55 or foes<2)"
+    },
+    {
+      "score": "1.05*(a==5)+0.7*dy*sign(ay)*(abs(ay)>0.15)-0.85*atk",
+      "when": "lead and zealot and t<15 and x>0.29 and shield<0.3 and friends>=2 and foes>=2 and shoot>0 and prev>=6 and weak>0.55 and ax< -0.1"
+    },
+    {
+      "score": "0.35*atk*(th+ts<=weak+0.05)-0.3*atk*(th+ts>weak+0.4)",
+      "when": "stalker and lead==0 and t<15 and friends>0 and shoot>1 and weak<1.55 and shield>0.45"
+    },
+    {
+      "score": "0.4*atk-0.3*(a==5)",
+      "when": "stalker and lead==0 and t<13 and friends>=2 and shoot>0 and shield>0.55 and weak<1.9"
+    },
+    {
+      "score": "0.7*dy*sign(ey)-0.2*(a==4)",
+      "when": "zealot and lead==0 and t<18 and foes>0 and shoot==0 and dist<0.55 and prev==4 and abs(ey)>0.15 and abs(ey)>0.6*abs(ex)"
+    }
+  ],
+  "route": [
+    {
+      "name": "ZealotRecall",
+      "scale": "where(x<=0.29,0,where(t<3 and dy==0,1.5,1))"
+    },
+    {
+      "name": "MeleeArrival",
+      "scale": "1"
+    },
+    {
+      "name": "SharedFinish",
+      "scale": "1"
+    },
+    {
+      "name": "StalkerRelief",
+      "scale": "1"
+    }
+  ]
+}

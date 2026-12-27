@@ -1,0 +1,68 @@
+{
+  "diagnosis": "Greedy wins rose from 186 to 680. All 1024 upgraded and 918 received iron, making wood conservation and final positioning especially valuable. All 150 greedy and 129 exploring double donations failed. Traces 522 and 67 show simultaneous sends wasting the forging wood, while 571 and 698 demonstrate viable alternate suppliers. Traces 420, 797 and 761 expose repeated blocked moves. Preserve both supply routes and immediate forging, teach explicit yielding and obstacle escapes, and use pre-upgrade waiting to prepare for miner cooldowns.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "near and a==0"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw and not win",
+      "name": "yield_wood",
+      "purpose": "Keep warrior wood when the forager can satisfy the miner immediately, including reserve starts.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)))-1",
+        "((a==1 or a==2) and lx==0) or ((a==3 or a==4) and ly==0)"
+      ],
+      "gate": "role==0 and not cut and not reserve and dl>1 and (lx==0 or where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))) and (ly==0 or where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))",
+      "name": "tree_detour",
+      "purpose": "Escape walls and stations blocking every direct route to the required warrior tree.",
+      "reward": "where(a<=4 and n_lx==lx and n_ly==ly,-1,0)",
+      "success": "n_lx!=lx or n_ly!=ly"
+    },
+    {
+      "features": [
+        "2*(a>=6 or (((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)) and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3))))-1",
+        "((a==1 or a==2) and max(abs(tx),abs(ux))<=1) or ((a==3 or a==4) and max(abs(ty),abs(uy))<=1)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve) and (max(abs(tx),abs(ux))<=1 or where(tx+ux<0,wleft,wright) or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1) or (not cut and ly==0 and lx==sign(tx+ux))) and (max(abs(ty),abs(uy))<=1 or where(ty+uy<0,wup,wdown) or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1) or (not cut and lx==0 and ly==sign(ty+uy)))",
+      "name": "forge_detour",
+      "purpose": "Step around an obstructing station or wall when neither required approach axis is open.",
+      "reward": "where(a<=4 and n_tx==tx and n_ty==ty,-1,0)",
+      "success": "n_near or n_tx!=tx or n_ty!=ty"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "((a==1 or a==2) and mx==0) or ((a==3 or a==4) and my==0)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not win and dm>1 and (mx==0 or where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and (my==0 or where(my<0,mup,mdown) or (bx==0 and by==sign(my)))",
+      "name": "ore_detour",
+      "purpose": "Use available miner movement ticks to bypass walls or the bench when direct progress is blocked.",
+      "reward": "where(n_mx==mx and n_my==my,-1,0)",
+      "success": "n_mx!=mx or n_my!=my"
+    },
+    {
+      "features": [
+        "2*where(faceM,a==0,mx==(a==2)-(a==1) and my==(a==4)-(a==3))-1",
+        "slowM and a==0 and faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm==1",
+      "name": "prepare_extraction",
+      "purpose": "Face adjacent ore before wood arrives and preserve that orientation through the upgrade, saving scarce movement ticks.",
+      "reward": "where(not n_bench or n_dm>1,-1,n_faceM-faceM)",
+      "success": "n_mw and n_bench and n_faceM"
+    }
+  ],
+  "prediction": "After round 2, greedy sword completion will reach at least 750/1024 on comparable fresh layouts. Forager priority should preserve forging wood while the warrior travels. The main risk is that lateral escape moves cause unnecessary detours on tight layouts.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(a==10 and n_mw,1,where(not n_mw,-1,0))"
+    }
+  ]
+}

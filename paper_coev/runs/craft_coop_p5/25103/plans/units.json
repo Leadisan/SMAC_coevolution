@@ -1,0 +1,280 @@
+{
+  "gpt": {
+    "25103": "U03",
+    "25203": "U03"
+  },
+  "pool": {
+    "U00": {
+      "bank": [
+        {
+          "features": [
+            "(a==6 and not reqW) or a==8",
+            "a==7 and reqW and fw",
+            "a==7 and not fw"
+          ],
+          "gate": "(role!=2) and ((mw or pick) and not wood and (cut or reserve) and (fw or not fc) and (role==0 or (role==1 and fw and reqW)))",
+          "name": "A Replace warrior wood",
+          "purpose": "After the warrior supplies the miner, secure the remaining forager wood. Permit switching to iron on the actual transfer tick.",
+          "reward": "n_wood-(not n_wood and (fw or not n_reqW))",
+          "success": "not wood and n_wood"
+        }
+      ],
+      "sources": [
+        [
+          25103,
+          "A Replace warrior wood"
+        ],
+        [
+          25203,
+          "B Secure forge wood"
+        ]
+      ]
+    },
+    "U01": {
+      "bank": [
+        {
+          "features": [
+            "(a==0)-(a>=1 and a<=4)",
+            "a==9",
+            "a==7 and wood and not iron and not reqI",
+            "a==6 and not wood and not reqW",
+            "(a>=1 and a<=4) and (max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))>1 or max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))>1)"
+          ],
+          "gate": "(role!=2) and (role==0 and near and (cut or reserve) and not win)",
+          "name": "B Hold forge position",
+          "purpose": "Prevent leaving the forge while a remote transfer is pending. Preserve immediate native forging when materials arrive.",
+          "reward": "n_win-(not n_near and not n_win)",
+          "success": "n_win and not win"
+        }
+      ],
+      "sources": [
+        [
+          25203,
+          "B Hold forge position"
+        ]
+      ]
+    },
+    "U02": {
+      "bank": [
+        {
+          "features": [
+            "(a==10)*(1-2*(role==0 and fw))",
+            "a==10 and role==0 and not fw and bench and faceF and fReady and not fc and not slowM and not reserve and dt>=dm",
+            "(a==10)*(slowM or reserve or not fReady or not bench)"
+          ],
+          "gate": "(role!=2) and (reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw)))",
+          "name": "B Select supplier",
+          "purpose": "Prefer direct forager supply on ties. Allow the warrior to travel when the forager can harvest immediately and the miner has slack. Preserve immediate supply for reserve, delayed foragers and slow miners.",
+          "reward": "where(role==0 and (fw or (bench and faceF and fReady and not fc and not slowM and not reserve and dt>=dm)),0-(a==10),where(a==10 and n_mwQty==1,1,-1))",
+          "success": "a==10 and n_mwQty==1 and not mw"
+        }
+      ],
+      "sources": [
+        [
+          25203,
+          "B Select supplier"
+        ]
+      ]
+    },
+    "U03": {
+      "bank": [
+        {
+          "features": [
+            "(a==1)*((min(tx,ux)<-1)-(max(tx,ux)>=1))+(a==2)*((max(tx,ux)>1)-(min(tx,ux)<=-1))+(a==3)*((min(ty,uy)<-1)-(max(ty,uy)>=1))+(a==4)*((max(ty,uy)>1)-(min(ty,uy)<=-1))",
+            "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+            "(a>=1 and a<=4) and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+            "((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0)",
+            "(a>=1 and a<=4) and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1",
+            "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+          ],
+          "gate": "(role!=2) and (role==0 and (cut or reserve) and not near and not win)",
+          "name": "B Reach both stations",
+          "purpose": "Prioritize the common forge approach immediately after cutting or with reserve. Learn the shared adjacency rectangle, sidestep aligned stations and avoid repeated collisions.",
+          "reward": "dt-n_dt+n_near+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)-(a>=1 and a<=4 and tx==n_tx and ty==n_ty)",
+          "success": "not near and n_near"
+        }
+      ],
+      "sources": [
+        [
+          25203,
+          "B Reach both stations"
+        ]
+      ]
+    },
+    "U04": {
+      "bank": [
+        {
+          "features": [
+            "((a==2)-(a==1))*sign(tx+ux)*(max(abs(tx),abs(ux))>1)+((a==4)-(a==3))*sign(ty+uy)*(max(abs(ty),abs(uy))>1)",
+            "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+            "(a>=1 and a<=4) and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+            "((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0)",
+            "near*((a==0)-(a>=1 and a<=4))",
+            "a==9"
+          ],
+          "gate": "(role!=2) and (role==0 and (cut or reserve) and not win)",
+          "name": "A Forge approach",
+          "purpose": "Use the mining interval to reach both stations, avoid blocked moves and retain adjacency until delivery.",
+          "reward": "where(n_win,1,dt-n_dt+n_near-near-(a>=1 and a<=4 and tx==n_tx and ty==n_ty))",
+          "success": "not near and n_near"
+        }
+      ],
+      "sources": [
+        [
+          25103,
+          "A Forge approach"
+        ]
+      ]
+    },
+    "U05": {
+      "bank": [
+        {
+          "features": [
+            "(a==7)-(a==6)",
+            "a==7 and (mi or faceM or dm<=2)",
+            "a==7 and reqW and fw",
+            "a==7 and slowM and dm>2"
+          ],
+          "gate": "(role!=2) and (role==0 and not iron and (mi or (pick and (t>=7 or dm<=3 or (t>=5 and not slowM)))) and (wood or (not cut and not reserve) or (reqW and fw)))",
+          "name": "B Preorder iron",
+          "purpose": "Exploit reliable mining by requesting during the approach to iron or alongside incoming wood. Allow later requests under miner cooldown.",
+          "reward": "n_iron-(not n_iron and not n_reqI)",
+          "success": "not iron and n_iron"
+        }
+      ],
+      "sources": [
+        [
+          25203,
+          "B Preorder iron"
+        ]
+      ]
+    },
+    "U06": {
+      "bank": [
+        {
+          "features": [
+            "(a==7)-(a==6)",
+            "(a==7)*(mi or faceM)",
+            "a==7 and slowM and dm>2"
+          ],
+          "gate": "(role!=2) and (role==0 and not iron and (mi or (pick and (t>=7 or dm<=2))) and (wood or (not cut and not reserve) or (reqW and fw)))",
+          "name": "A Timed iron request",
+          "purpose": "Cover the uncertain mining finish without exhausting the ten-tick request too early or interrupting wood replenishment.",
+          "reward": "n_iron-(not n_iron and not n_reqI)",
+          "success": "not iron and n_iron"
+        }
+      ],
+      "sources": [
+        [
+          25103,
+          "A Timed iron request"
+        ]
+      ]
+    },
+    "U07": {
+      "bank": [
+        {
+          "features": [
+            "((a==2)-(a==1))*sign(where(role==0,lx,fx))+((a==4)-(a==3))*sign(where(role==0,ly,fy))",
+            "(a==5)-((a>=1 and a<=4) and where(role==0,faceL,faceF))",
+            "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown)"
+          ],
+          "gate": "(role!=2) and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc))",
+          "name": "B Reliable harvest",
+          "purpose": "Preserve both harvests and improve wall avoidance, especially when the warrior must collect its own wood after direct forager supply.",
+          "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL),where(n_fc,1,df-n_df+n_faceF-faceF))",
+          "success": "where(role==0,n_cut and not cut,n_fc and not fc)"
+        }
+      ],
+      "sources": [
+        [
+          25203,
+          "B Reliable harvest"
+        ]
+      ]
+    },
+    "U08": {
+      "bank": [
+        {
+          "features": [
+            "((a==2)-(a==1))*sign(where(role==0,lx,fx))+((a==4)-(a==3))*sign(where(role==0,ly,fy))",
+            "(a==5)-((a>=1 and a<=4) and where(role==0,faceL,faceF))",
+            "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown)",
+            "(a==6 or a==7) and not mw and not pick"
+          ],
+          "gate": "(role!=2) and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc))",
+          "name": "A Early harvest",
+          "purpose": "Accelerate both potential suppliers before the miner wanders. Avoid spending opening ticks on premature requests.",
+          "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL-((a==6 or a==7) and not mw and not pick)),where(n_fc,1,df-n_df+n_faceF-faceF))",
+          "success": "where(role==0,n_cut and not cut,n_fc and not fc)"
+        }
+      ],
+      "sources": [
+        [
+          25103,
+          "A Early harvest"
+        ]
+      ]
+    },
+    "U09": {
+      "bank": [
+        {
+          "features": [
+            "(a==10)*(1-2*(role==0 and fw))",
+            "(a==10)*bench",
+            "(a==10)*(slowM or slowF or reserve)"
+          ],
+          "gate": "(role!=2) and (reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw)))",
+          "name": "A Immediate supply",
+          "purpose": "Send the first available wood immediately, including reserve. If both suppliers are ready, the forager sends and the warrior keeps wood.",
+          "reward": "where(role==0 and fw,0-(a==10),where(a==10 and n_mwQty==1,1,-1))",
+          "success": "a==10 and n_mwQty==1 and not mw"
+        }
+      ],
+      "sources": [
+        [
+          25103,
+          "A Immediate supply"
+        ]
+      ]
+    },
+    "U10": {
+      "bank": [],
+      "sources": []
+    }
+  },
+  "prediction": "No switch. A and B lose 277 and 490 games after iron delivery, respectively. A486 and B108 show the warrior oscillating away from the forge with materials. Every timely arrival with materials wins. U03 targets that navigation failure while preserving successful forging. B\u2019s stronger miner opens more opportunities to exploit it. After three batches, I predict U03 beats U10 on fresh greedy layouts for both, with a larger absolute gain for B.",
+  "scores": {
+    "25103": {
+      "U00": 0.0028711250599724675,
+      "U01": 0.09682004401798296,
+      "U02": 0.0032187091302100356,
+      "U03": 0.012101355000834878,
+      "U04": 0.09605534861662092,
+      "U05": 0.017916229474995934,
+      "U06": 0.021169684871027966,
+      "U07": 0.00414628094412075,
+      "U08": 0.004304036728242455,
+      "U09": 0.0032855626600293794,
+      "U10": 0.0
+    },
+    "25203": {
+      "U00": 0.011633894243580837,
+      "U01": 0.19011118294491014,
+      "U02": 0.013882189745376285,
+      "U03": 0.07206576335359048,
+      "U04": 0.18740949714841204,
+      "U05": 0.02908822107811613,
+      "U06": 0.028855774523248598,
+      "U07": 0.01531640460444847,
+      "U08": 0.016267482183796138,
+      "U09": 0.01581121959566731,
+      "U10": 0.0
+    }
+  },
+  "shared": "U03",
+  "stat": {
+    "25103": "U01",
+    "25203": "U01"
+  }
+}

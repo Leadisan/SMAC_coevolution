@@ -1,0 +1,68 @@
+{
+  "diagnosis": "Round 2 jumped from 14/32 to 22/32 (stalker_near 8/8, zealot_near 8/8, stalker_far 6/8, zealot_far 0/8), revealing a stark near-vs-far offset in both skill_loo and skill_profiles. First, vanguard_pullback is the dominant driver (skill_loo delta_total=+7, saved=8, lost=1), but heavily skewed toward near (delta_near=+6 vs delta_far=+1). Although it flips 38/41 steps in zealot_far (west=+5.76, east=-5.76) and raises mean_lead_hp_at_link to 0.854 with 0 lead_dead_by_12, it averages only 5.1 steps/game in zealot_far (vs 3.5 in zealot_near) despite the >11.0 gap: its gate (friends < 2 or ax < -0.35) shuts off around tick 5 as soon as the 2 faster rear Stalkers enter sight while the 2 slower rear Zealots are still far west (spread=15, gap=4.88). The lead Zealot halts at x=39 (vs x=32 in zealot_near and x=31 in stalker_far), engages alone while rear Zealots take until tick 18 to reach melee, and dies before every first kill (mean_alive_at_first_kill=4.0, mean_first_kill_tick=17.88 vs 4.88 and 12.88 in zealot_near), causing 0/8 wins. Similarly, in stalker_far losses the lead Stalker stops retreating at tick 6 before rear Zealots close vertical/horizontal distance. Second, rear_march_engage exhibits a pure far-stratum split in skill_loo (delta_total=0, delta_near=0, delta_far=0, saved=2, lost=2; since near is 16/16 with 0 losses, all 2 saved and 2 lost occur in far) and far-heavy flip counts in skill_profiles (59 flips in zealot_far, 42 in stalker_far vs 11 in zealot_near, 24 in stalker_near, with east=+0.85..+1.19, west=-0.83..-1.19): its gate stays active during mid/late combat (foes>0, shoot==0), pushing lead==1 prematurely east once pullback ends and dragging wounded/mid-game Stalkers east instead of letting them kite. Third, focus_fire_and_kite was silenced ([0,0] usage, delta=0) while priority focus-fire succeeded cleanly (16/16 near, joint=8/8 in zealot_far).",
+  "invent": [
+    {
+      "features": [
+        "atk * min(1, max(0, 1 - (th + ts - weak) * 3))",
+        "atk * max(0, min(1, 0.5 - 0.5 * tx))",
+        "atk * max(0, min(1, 1 - (td - close) * 3))",
+        "atk * ranged"
+      ],
+      "gate": "shoot > 1 and (lead == 0 or t >= 15 or x <= 0.20 or (zealot == 1 and friends >= 4 and ax >= -0.12) or (stalker == 1 and friends >= 3 and ax >= -0.25))",
+      "name": "focused_takedown",
+      "purpose": "Coordinate contextual multi-target focus fire on the weakest damaged enemy or westernmost/closest exposed target without suppressing movement or kiting.",
+      "reward": "where(shoot > 1 and weak < 1.95 and atk == 1, where(th + ts <= weak + 0.06, 0.35, -0.15), 0)"
+    },
+    {
+      "features": [
+        "where(atk == 0, -(dx * max(-1, min(1, ex * 3)) + dy * max(-1, min(1, ey * 3))), 0)",
+        "where(atk == 0, -dx, 0)",
+        "where(atk == 0, dx * max(-1, min(1, ax * 3)) + dy * max(-1, min(1, ay * 3)), 0)",
+        "atk * where(weak < 0.45 and th + ts <= weak + 0.06, 1, 0)"
+      ],
+      "gate": "stalker == 1 and foes > 0 and shield < 0.05 and hp < 0.70 and friends >= 2 and x > 0.12 and (lead == 0 or t >= 12 or (friends >= 3 and ax >= -0.25))",
+      "name": "wounded_stalker_kite",
+      "purpose": "Let shield-broken Stalkers step away from incoming focus fire and reposition toward screening allies while still finishing nearly-dead targets, trained purely on native win reward.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "Extending vanguard_pullback and pullback priority for lead Zealots until all four allies are visible and horizontally aligned (friends >= 4 and ax >= -0.12, with vertical-rally routing when ax >= -0.22 and abs(ay) > 0.28) and for lead Stalkers until friends >= 3 and ax >= -0.25\u2014while gating rear_march_engage off premature lead==1 re-entry and wounded/mid-game Stalkers\u2014will pull lead Zealots in zealot_far back to x~28-32 so all three Zealots engage simultaneously. On Round 3 dev evaluation, zealot_far will rise from 0/8 to >=5/8 wins with mean_alive_at_first_kill >= 4.5 and mean_first_kill_tick <= 15.5, stalker_far will reach 7-8/8, near strata will remain >=15/16 (total >=27/32), vanguard_pullback skill_loo delta_far will jump from +1 to >=+4, and rear_march_engage lost count will drop from 2 to <=1.",
+  "priority": [
+    {
+      "score": "where(friends >= 2 and ax >= -0.22 and abs(ay) > 0.28, where(dy * sign(ay) > 0, 0.85, where(a == 5, 0.35, where(a == 4 or atk == 1, -0.85, -0.4))), where(a == 5, 0.85, where(a == 4 or atk == 1, -0.85, where(a == 1, -0.5, where(friends > 0 and abs(ay) > 0.20, 0.45 * dy * sign(ay), 0.25 * dy * sign(0.5 - y))))))",
+      "when": "lead == 1 and t < 15 and x > 0.20 and ((zealot == 1 and (friends < 4 or ax < -0.12 or (shoot == 0 and t < 9 and abs(ay) > 0.32))) or (stalker == 1 and friends == 0))"
+    },
+    {
+      "score": "atk * where(weak < 1.95, 0.85 * max(0, 1 - (th + ts - weak) * 4), 0.55 * max(0, min(1, 0.7 - tx)))",
+      "when": "shoot > 1 and (lead == 0 or t >= 15 or x <= 0.20 or (zealot == 1 and friends >= 4 and ax >= -0.12) or (stalker == 1 and friends >= 3 and ax >= -0.25))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and t < 15 and x > 0.20 and ((zealot == 1 and (friends < 4 or ax < -0.12)) or (stalker == 1 and (friends < 3 or ax < -0.25)))",
+      "name": "vanguard_pullback"
+    },
+    {
+      "gate": "shoot == 0 and ((lead == 0 and foes == 0 and x < 0.65) or (foes > 0 and ((zealot == 1 and (lead == 0 or t >= 15 or x <= 0.20 or (friends >= 4 and ax >= -0.12))) or (stalker == 1 and lead == 0 and t < 14 and hp + shield > 0.85))))",
+      "name": "rear_march_engage"
+    },
+    {
+      "gate": "0",
+      "name": "focus_fire_and_kite"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_pullback",
+      "scale": "where(zealot == 1, where(friends >= 2 and ax >= -0.22 and abs(ay) > 0.28, 0.55, 1.85), where(friends == 0, 1.35, 1.0))"
+    },
+    {
+      "name": "rear_march_engage",
+      "scale": "where(foes == 0, 1.25, where(zealot == 1, 1.0, 0.7))"
+    },
+    {
+      "name": "focus_fire_and_kite",
+      "scale": "0"
+    }
+  ]
+}

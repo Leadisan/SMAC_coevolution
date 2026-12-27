@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Warm-start greedy lost 453 episodes between upgrade and mining, and exploration lost 535. In 758 the miner left the bench and upgraded nine ticks after receipt. The new supplier skills should make early wood more reliable, increasing the value of staying ready. Preserve exclusive supply and both winning routes seen in 96 and 987.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "bench and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1",
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "B Bench readiness",
+      "purpose": "Request immediately, remain within upgrade range while waiting, recover from drift and upgrade on receipt.",
+      "reward": "where(n_pick,1,where((bench and mw) or (not mw and not reqM and a!=6),-1,db-n_db))",
+      "success": "not pick and n_pick"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==5)-(faceM and a>=1 and a<=4)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==8"
+      ],
+      "gate": "role==2 and pick and not iron and ((not mi and (mMove or faceM)) or (mi and reqI))",
+      "name": "B Mine and deliver",
+      "purpose": "Use each available move toward iron, avoid collisions and reversals, turn into the deposit, mine even during movement cooldown and deliver promptly.",
+      "reward": "where(mi,2*n_iron-1,where(n_mi,1,where(faceM,-1,dm-n_dm+n_faceM-(dm==n_dm and not n_faceM))))",
+      "success": "not mi and n_mi"
+    }
+  ],
+  "prediction": "After round 2, at least 700 of 1024 fresh greedy plays will reach mining, up from 559 at warm start.",
+  "revise": [
+    {
+      "gate": "(mw or pick) and not wood and (cut or reserve) and (fw or not fc) and (role==0 or (role==1 and fw and reqW))",
+      "name": "A Replace warrior wood",
+      "reward": "where(n_wood,1,where(reqW,0-(fw or not n_reqW),2*n_reqW-1))"
+    },
+    {
+      "gate": "role==0 and not iron and (mi or (pick and (t>=6 or faceM or (dm<=2 and mMove)))) and (wood or (not cut and not reserve) or (reqW and fw))",
+      "name": "A Timed iron request",
+      "reward": "where(n_iron,1,n_reqI-reqI-(not n_reqI and (mi or faceM)))"
+    }
+  ]
+}

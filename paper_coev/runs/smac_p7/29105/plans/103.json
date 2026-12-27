@@ -1,0 +1,119 @@
+{
+ "diagnosis": "Wins went 6/16, 5/16, 6/16. Latest near teams won 5/8 versus 1/8 far despite all eight far teams linking and seven attacking jointly. Far losses show the lead advancing or trading alone, then dying around tick 13 before the first kill around tick 20. Rear convergence and concentrated attacks remain useful. Earlier separation from danger and faster reinforcement are the main opportunities. Excessive retreat could sacrifice the opening damage that helps near teams win.",
+ "prediction": "For round 3 on 16 fresh equally balanced layouts, I forecast 7 wins, comprising 5 near and 2 far. I expect fewer than four far leads dead by tick 12. The largest uncertainty is whether the pretrained policy will actually yield ground early enough.",
+ "invent": [
+  {
+   "name": "opening_brake",
+   "purpose": "Interrupt repeated forward commitments while support is distant, retaining the initial Stalker shot and allowing a Zealot to wait if retreat is difficult.",
+   "gate": "lead and t<7 and x>38e-2 and weak>1 and (friends==0 or 2*ax< -1) and (foes==0 or ex>0) and (zealot or t>0 or shoot==0)",
+   "features": [
+    "(a==5)-(a==4 or atk)",
+    "(a==1)*(shoot==0)",
+    "(a==5)*(prev==4 or prev>=6)",
+    "(atk or a==4)*(friends==0)"
+   ],
+   "reward": "where(t==2 and (prev==4 or prev>=6),-7e-1*(a==4 or atk),0)"
+  },
+  {
+   "name": "front_rotation",
+   "purpose": "Let either unit type relinquish an exposed position to approaching allies after shield depletion. Learn when a covering step is worth interrupting an attack.",
+   "gate": "friends>0 and foes>0 and 2*shield<1 and weak>8e-1 and ax*ex+ay*ey<0 and max(abs(ax),abs(ay))>25e-2",
+   "features": [
+    "dx*sign(ax)*(abs(ax)>=abs(ay))+dy*sign(ay)*(abs(ay)>abs(ax))",
+    "(prev>=6)*(dx*sign(ax)+dy*sign(ay))",
+    "atk*(prev>=6)",
+    "atk*(td==close)*(th+ts==weak)",
+    "(dx*ex+dy*ey)*(foes>=friends)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "reserve_entry",
+   "purpose": "Teach healthy reinforcements to close the largest remaining displacement quickly and distinguish useful vertical corrections from following the crowd.",
+   "gate": "friends>0 and foes>0 and shoot==0 and shield>5e-1 and (lead==0 or t>=7)",
+   "features": [
+    "dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex))",
+    "(a==prev)*(dx*ex+dy*ey)",
+    "dy*sign(ey)*(ay*ey<0)",
+    "(dx*ex+dy*ey)*(ax*ex+ay*ey>0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "target_handoff",
+   "purpose": "Learn when newly visible damage justifies switching targets and when a nearly tied ranged opponent is worth removing first.",
+   "gate": "shoot>1 and weak<2",
+   "features": [
+    "atk*min(1,2*(th+ts-weak))",
+    "atk*(a!=prev)*(prev>=6)*(th+ts==weak)",
+    "atk*ranged*(5*(th+ts-weak)<=1)",
+    "atk*(ts==0)*(th<6e-1)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "western_lure",
+   "scale": "where(x<=38e-2,25e-2,where(t>=5 and friends>0,65e-2,1))"
+  },
+  {
+   "name": "rear_advance",
+   "scale": "1"
+  },
+  {
+   "name": "intercept",
+   "scale": "1"
+  },
+  {
+   "name": "shared_reach",
+   "scale": "where(weak<=1,55e-2,1)"
+  },
+  {
+   "name": "finish_together",
+   "scale": "1"
+  },
+  {
+   "name": "stalker_relief",
+   "scale": "where(weak<=8e-1,0,1)"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and t==0 and stalker and shoot>0",
+   "score": "atk"
+  },
+  {
+   "when": "lead and t<6 and x>38e-2 and (zealot or t>0 or shoot==0) and (friends==0 or 2*ax< -1) and (foes==0 or ex>0) and weak>1",
+   "score": "-125e-2*(dx+atk)+3e-1*dy*sign(ay)*(3*abs(ay)>1)"
+  },
+  {
+   "when": "lead==0 and t<9 and foes==0 and shoot==0",
+   "score": "where(t<4,11e-1,65e-2)*dx+3e-1*dy*sign(ay)*(3*abs(ay)>1)-4e-1*(a==1)"
+  },
+  {
+   "when": "foes>0 and shoot==0 and (lead==0 or t>=6 or ex<=0 or (friends>0 and 2*ax>=-1))",
+   "score": "9e-1*(dx*ex+dy*ey)+35e-2*(dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex)))-5e-1*(a==1)"
+  },
+  {
+   "when": "shoot>0 and friends>0 and ex>0 and ax<0 and (stalker or shield<5e-1)",
+   "score": "-125e-2*(a==4)"
+  },
+  {
+   "when": "t<17 and friends>0 and foes>0 and prev>=6 and shield<4e-1 and ax< -3e-1 and ex>0 and weak>1",
+   "score": "-95e-2*dx+35e-2*dy*sign(ay)*(4*abs(ay)>1)-25e-2*atk"
+  },
+  {
+   "when": "shoot>0 and (lead==0 or t>=6 or (friends>0 and 2*ax>=-1) or weak<=1)",
+   "score": "25e-2*atk-5e-1*(a==1)"
+  },
+  {
+   "when": "shoot>0 and weak<2",
+   "score": "atk*(where(weak<=1,95e-2,4e-1)*(th+ts==weak)-6e-1*min(1,2*(th+ts-weak)))"
+  },
+  {
+   "when": "shoot>1 and weak==2 and friends>0",
+   "score": "atk*(3e-1*(td==close)-4e-1*tx)"
+  }
+ ]
+}

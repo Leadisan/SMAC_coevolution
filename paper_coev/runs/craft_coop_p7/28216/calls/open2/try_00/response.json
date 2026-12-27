@@ -1,0 +1,118 @@
+{
+  "diagnosis": "Warm greedy reached iron delivery in 818/1024 but forged only 318. All 318 timely arrivals with materials converted. Double supply lost all 89 cases (193), station collisions stalled 346, and late requests cost 555. Successful 132 shows replacement wood and travel can overlap. Sampled 599 recovered from bench drift, while 86 upgraded too late. Round 1 is unmeasured. I expect its supply and navigation skills to expose shorter harvest approaches, bench positioning at delivery and station-side access as the next opportunities.",
+  "invent": [
+    {
+      "features": [
+        "(lx*((a==2)-(a==1))+ly*((a==4)-(a==3))>0)*sign((tx+ux)*((a==2)-(a==1))+(ty+uy)*((a==4)-(a==3)))",
+        "a>=1 and a<=4 and ((a>=3 and ((ty==0 and tx*lx>0 and abs(tx)==1) or (uy==0 and ux*lx>0 and abs(ux)==1))) or (a<=2 and ((tx==0 and ty*ly>0 and abs(ty)==1) or (ux==0 and uy*ly>0 and abs(uy)==1))))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL and not win",
+      "name": "timber_return_path",
+      "purpose": "Prefer tree approaches that preserve forge progress and sidestep intervening stations.",
+      "reward": "0",
+      "success": "n_faceL"
+    },
+    {
+      "features": [
+        "where(tx==ux,abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1),abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1))",
+        "where(tx==ux,(abs(tx)==1)*sign((ty+uy)*((a==4)-(a==3))),(abs(ty)==1)*sign((tx+ux)*((a==2)-(a==1))))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and (tx==ux or ty==uy)",
+      "name": "forge_flank",
+      "purpose": "Enter a usable lane alongside the station pair and approach along it without crossing back into the blocked center.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "where(role==0,lx,where(role==1,fx,mx))*((a==2)-(a==1))+where(role==0,ly,where(role==1,fy,my))*((a==4)-(a==3))==1"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and dl>2 and min(abs(lx),abs(ly))==1) or (role==1 and fReady and not fc and df>2 and min(abs(fx),abs(fy))==1) or (role==2 and pick and mMove and not mi and not iron and dm>2 and min(abs(mx),abs(my))==1))",
+      "name": "harvest_alignment",
+      "purpose": "Clear a one-tile lateral offset early so the final advance faces the resource without spending another turn.",
+      "reward": "0",
+      "success": "where(role==0,n_lx*n_ly==0,where(role==1,n_fx*n_fy==0,n_mx*n_my==0))"
+    },
+    {
+      "features": [
+        "db-max(0,abs(bx+(a==1)-(a==2))-1)-max(0,abs(by+(a==3)-(a==4))-1)",
+        "a==0 and bench and not mw",
+        "a==11"
+      ],
+      "gate": "role==2 and not pick and not win and (mw or (reqM and (wood or fw or not bench)))",
+      "name": "bench_handoff",
+      "purpose": "Return to upgrade range when displaced and distinguish waiting safely from leaving just as wood arrives.",
+      "reward": "-1*(n_mw and not n_bench and not n_pick)",
+      "success": "n_mw and n_bench and (not mw or not bench)"
+    }
+  ],
+  "prediction": "On matched fresh layouts, next-round greedy completion will exceed the round-1 checkpoint through earlier usable deliveries and forge arrivals. Excessive bench retention could reverse the gain under slowM by sacrificing pre-upgrade movement.",
+  "priority": [
+    {
+      "score": "-1*(a==6)",
+      "when": "role==0 and not reserve and not cut and not win"
+    },
+    {
+      "score": "(a==10)*where(role==0 and fw,-1,1)-(a==8)",
+      "when": "reqM and not mw and not pick and not win and ((role==0 and wood) or (role==1 and fw))"
+    },
+    {
+      "score": "-1*(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1)",
+      "when": "role==2 and reqM and bench and not mw and not pick and (wood or fw)"
+    },
+    {
+      "score": "(a==6)*(fw or faceF or t>=5)-(a==7)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not (reqW and fw) and not win"
+    },
+    {
+      "score": "(a==7)-(a==6)",
+      "when": "role==0 and not iron and (mw or pick) and (wood or (not reserve and not cut) or (reqW and fw)) and (t>=6 or mi or (pick and dm<=3)) and not win"
+    },
+    {
+      "score": "-1*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "where(tx==0 and ux==0,(a==1)*(1-wleft)+(a==2)*(1-wright),(a==3)*(1-wup)+(a==4)*(1-wdown))",
+      "when": "role==0 and (cut or reserve) and dt==1 and ((tx==0 and ux==0) or (ty==0 and uy==0)) and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "local_timber",
+      "scale": "where(a==6,1,2)"
+    },
+    {
+      "name": "warrior_detour",
+      "scale": "2"
+    },
+    {
+      "name": "forge_approach",
+      "scale": "where(dt==1 and ((tx==0 and ux==0) or (ty==0 and uy==0)),1,2)"
+    },
+    {
+      "name": "forager_access",
+      "scale": "1+slowF"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(bench,1+slowM,0)"
+    },
+    {
+      "name": "iron_access",
+      "scale": "1+slowM"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "wood_replenishment",
+      "scale": "where(reqW and fw,0,1)"
+    },
+    {
+      "name": "iron_window",
+      "scale": "where(mi or faceM or (reqW and fw),2,1)"
+    }
+  ]
+}

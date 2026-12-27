@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Round 2 produced 7/8 Stalker-led wins and 1/8 Zealot-led wins despite joint fire in all 16 games. The Stalker draw, reunion and concentrated fire work well. Zealot leads still charge east from x around 0.45 to 0.51 before support arrives. Both illustrated Zealot losses lost the lead at tick 13, well before the first kill. Earlier withdrawal and faster supporting fire are the main opportunities.",
+  "invent": [
+    {
+      "features": [
+        "where(a == 5,1,-1)*(t == 0 or prev == 4)",
+        "-dx*(prev == 5 and shoot == 0)",
+        "(atk or dx > 0)*(foes >= 2)",
+        "dy*sign(ay)*(abs(ay) > abs(ax))"
+      ],
+      "gate": "lead and zealot and t < 7 and x > 0.30 and (friends == 0 or (ax < -0.16 and ax*ax+ay*ay > 0.14))",
+      "name": "ZealotWithdrawal",
+      "purpose": "Learn to reverse an unsupported opening charge and sustain a short westward draw until allies close, with vertical correction for displaced reinforcements.",
+      "reward": "where(t < 2 and friends > 0 and (dx > 0 or atk),-0.6,0)"
+    },
+    {
+      "features": [
+        "atk*(ts < 1)",
+        "atk*(prev < 6 and td < 0.62)",
+        "atk*where((tx-ax)*(tx-ax)+(ty-ay)*(ty-ay) < 0.25,1,-1)",
+        "atk*(a != prev and th < 0.6)"
+      ],
+      "gate": "stalker and friends > 0 and shoot == 1 and (lead == 0 or t >= 9)",
+      "name": "CoverShot",
+      "purpose": "Let arriving Stalkers exploit a single available target, especially one already damaged near the allied formation. Learn when further repositioning is worthwhile.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "(prev == 2 and a == 3) or (prev == 3 and a == 2) or (prev == 4 and a == 5) or (prev == 5 and a == 4)",
+        "abs(dy)*(prev >= 4 and abs(ex) > 2*abs(ey))+abs(dx)*(prev <= 3 and abs(ey) > 2*abs(ex))",
+        "-dy*sign(ay)*(prev >= 4)-dx*sign(ax)*(prev <= 3)",
+        "(a == prev)*(dist < 0.32)"
+      ],
+      "gate": "zealot and friends >= 2 and foes > 0 and shoot == 0 and dist < 0.65 and prev >= 2 and prev <= 5 and (lead == 0 or t >= 7)",
+      "name": "MeleeDetour",
+      "purpose": "Learn when a crowded melee approach warrants a perpendicular step and when reversing direction wastes attack time. Previous movement provides an imperfect cue for congestion.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "With this plan on a comparable fresh 16-game draw, I forecast 9/16 wins, including 6/8 Stalker-led and 3/8 Zealot-led wins. I expect fewer than three early lead deaths in the four far Zealot games. Excessive withdrawal could sacrifice opening damage, and aggressive supporting fire could expose healthy reinforcements. The small sample makes these estimates uncertain.",
+  "priority": [
+    {
+      "score": "where(a == 5,1.25,where(dx > 0 or atk,-1.25,where(dy*ay > 0.24,0.65,-0.45)))",
+      "when": "lead and zealot and t < 7 and x > 0.30 and (friends == 0 or (ax < -0.16 and ax*ax+ay*ay > 0.14))"
+    },
+    {
+      "score": "0.65*dx+0.15*(a == 4)",
+      "when": "lead == 0 and t < 5 and foes == 0 and x < 0.38"
+    },
+    {
+      "score": "atk*(0.35+0.25*(prev < 6)+0.15*(ts < 1))",
+      "when": "lead == 0 and t < 16 and friends > 0 and shoot > 0 and (shield > 0.15 or weak < 0.55)"
+    },
+    {
+      "score": "atk*(0.42*(th+ts <= weak+0.03)-0.32*min(1,th+ts-weak))",
+      "when": "friends > 0 and shoot >= 2 and weak < 1.98"
+    }
+  ],
+  "route": [
+    {
+      "name": "SupportedApproach",
+      "scale": "where(lead and zealot and t < 7 and x > 0.30 and ax < -0.16 and ax*ax+ay*ay > 0.14,0.2,1)"
+    },
+    {
+      "name": "MeleeEntry",
+      "scale": "where(lead and zealot and t < 7 and x > 0.30 and ax < -0.16 and ax*ax+ay*ay > 0.14,0.2,1)"
+    },
+    {
+      "name": "ResumeFire",
+      "scale": "where(lead and zealot and t < 7 and x > 0.30 and ax < -0.16 and ax*ax+ay*ay > 0.14,0.2,1)"
+    }
+  ]
+}

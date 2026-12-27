@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy delivered iron 851 times but forged only 411 swords. Trace 934 completes the return, 44 stalls near the stations, 626 wastes both woods and exploring 201 loses bench access. Retain the existing supply, positioning and request skills. If they have stabilized, an imminent forager harvest lets a distant warrior start returning immediately and save two trading actions. Delaying supply risks a late mine, especially with slowM, so require extra distance advantage. Also address blocked warrior approaches and reversals after sidesteps.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "(a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1)"
+      ],
+      "gate": "role==0 and not win and cut and wood and reqM and not mw and not pick and bench and fReady and not fc and df==1 and dt>=dm+2+(not faceF)+2*slowM and t+dm+(not faceF)+2*slowM<=11",
+      "name": "imminent_supply",
+      "purpose": "Let the forager supply the miner when the warrior has a substantially longer remaining journey. Preserve warrior wood and start returning immediately.",
+      "reward": "0.35*(dt-n_dt)-0.7*(a==10)",
+      "success": "n_wood and n_dt<dt and (n_faceF or n_fw)"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft and ((tx==0 and ux==0) or (min(tx,ux)<-1 and (ty!=0 or uy!=0))))+(a==2 and not wright and ((tx==0 and ux==0) or (max(tx,ux)>1 and (ty!=0 or uy!=0))))+(a==3 and not wup and ((ty==0 and uy==0) or (min(ty,uy)<-1 and (tx!=0 or ux!=0))))+(a==4 and not wdown and ((ty==0 and uy==0) or (max(ty,uy)>1 and (tx!=0 or ux!=0))))",
+        "near*(a>=1 and a<=4)*(max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))!=1 or max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))!=1)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_lane",
+      "purpose": "Combine open directions and station geometry into one return preference. Leave the occupied station line early and avoid stepping out of forge range.",
+      "reward": "0",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1 and lx==0 and not wleft)+(a==2 and lx==0 and not wright)+(a==3 and ly==0 and not wup)+(a==4 and ly==0 and not wdown)"
+      ],
+      "gate": "role==0 and not win and not reserve and not cut and not (wood and (mw or pick)) and dl>1 and ((lx==0 and (where(ly>0,wdown,wup) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx>0,wright,wleft) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))",
+      "name": "warrior_detour",
+      "purpose": "Extend obstacle escape to the warrior tree approach, including obstructions from either forge station.",
+      "reward": "-0.65*(a<=4 and n_dl==dl)",
+      "success": "n_lx!=0 and n_ly!=0"
+    },
+    {
+      "features": [
+        "a==5"
+      ],
+      "gate": "role==0 and reserve and not win and not cut and faceL and not fc and not fw and ((t==0 and slowF) or (not wood and (mw or pick) and (slowF or df>=3)))",
+      "name": "reserve_harvest",
+      "purpose": "Take an already faced tree when reserve permits an immediate extra harvest or a delayed forager still owes replacement wood.",
+      "reward": "0.65*(a==5 and n_cut and n_wood)",
+      "success": "n_cut and n_wood"
+    }
+  ],
+  "prediction": "After round 3, at least 70% of iron deliveries will convert to swords by tick 17 across 1024 fresh greedy base-layout plays, versus 411/851 at warm start.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and wood and reqM and not mw and not pick and not (cut and bench and fReady and not fc and df==1 and dt>=dm+2+(not faceF)+2*slowM and t+dm+(not faceF)+2*slowM<=11)) or (role==1 and fReady and fw and (reqM or reqW)))",
+      "name": "exclusive_supply",
+      "reward": "where(role==0 and fw,-1*(a==10),where(mw or pick,0.5*(a==8 and not n_fw),0.55*(a==10 and n_mwQty==1)-0.35*(reqM and a!=10)-0.45*(a==8)))"
+    },
+    {
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and (not pick or mMove)))",
+      "name": "avoid_blocked_steps",
+      "reward": "-0.4*(a>=1 and a<=4)*where(role==0,tx==n_tx and ty==n_ty and not (not cut and n_faceL and not faceL),where(role==1,fx==n_fx and fy==n_fy and not (n_faceF and not faceF),mx==n_mx and my==n_my and not (n_faceM and not faceM)))-0.35*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))*where(role==0,not n_near and not (not cut and n_faceL),where(role==1,not n_faceF,pick and not n_faceM))"
+    }
+  ]
+}

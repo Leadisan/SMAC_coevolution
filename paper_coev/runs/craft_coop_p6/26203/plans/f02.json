@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Warm-start greedy delivered 913 irons but made 276 swords. All 276 timely arrivals with materials forged. Winners 269 and 381 demonstrate both supply routes. Trace 34 wastes both woods, 329 skips the warrior tree, and 505 stalls after delivery. Round 1 may improve routing and exclusive supply, but remains unmeasured. Exploit that progress by learning unobstructed approaches, precise forge entry and overlapping requests with transfers. Premature replacement risks losing the only remaining wood, especially with slowF.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and where(role==0,lx<0 and not wleft,where(role==1,fx<0 and not fleft,mx<0 and not mleft))) or (a==2 and where(role==0,lx>0 and not wright,where(role==1,fx>0 and not fright,mx>0 and not mright)))",
+        "(a==3 and where(role==0,ly<0 and not wup,where(role==1,fy<0 and not fup,my<0 and not mup))) or (a==4 and where(role==0,ly>0 and not wdown,where(role==1,fy>0 and not fdown,my>0 and not mdown)))",
+        "a>=1 and a<=4 and where(role==0,dl,where(role==1,df,dm))>2 and ((abs(where(role==0,lx,where(role==1,fx,mx)))==1 and where(role==0,lx,where(role==1,fx,mx))==(a==2)-(a==1)) or (abs(where(role==0,ly,where(role==1,fy,my)))==1 and where(role==0,ly,where(role==1,fy,my))==(a==4)-(a==3)))"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and not faceL) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "open_approach",
+      "purpose": "Combine direction and traversability so harvest progress does not repeatedly select a blocked direction.",
+      "reward": "0.24*where(role==0,n_faceL,where(role==1,n_faceF,n_faceM))-0.12*(a==0)",
+      "success": "where(role==0,n_faceL,where(role==1,n_faceF,n_faceM))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))==1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))==1",
+        "(tx==ux and abs(tx)==1 and tx==(a==2)-(a==1)) or (ty==uy and abs(ty)==1 and ty==(a==4)-(a==3))",
+        "(tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4))",
+        "a==0 and near and wood and reqI and not iron",
+        "a==9"
+      ],
+      "gate": "role==0 and not win and (cut or reserve)",
+      "name": "forge_entry",
+      "purpose": "Recognize actual landing tiles beside both stations, avoid approaching through their occupied axis and hold position for delivery.",
+      "reward": "0.25*(n_near-near)+0.5*n_win",
+      "success": "(not near and n_near) or n_win"
+    },
+    {
+      "features": [
+        "a==6 and prev==10 and not wood and (fw or not fc)",
+        "a==7 and reqW and fw and not wood and (cut or reserve)",
+        "a==6 and reqI and mi and not wood and (fw or not fc)",
+        "a==7 and pick and not iron and (wood or (not cut and not reserve)) and (faceM or dm<=2 or (slowM and dm<=3))",
+        "a==7 and reqW and not wood and not fw and not fc and (cut or reserve)"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+      "name": "transfer_timing",
+      "purpose": "Request replacement wood immediately after donation and switch requests during an incoming transfer. Arrange iron collection before mining finishes.",
+      "reward": "0.55*((a==7 and reqW and not wood and n_wood and n_reqI) or (a==6 and reqI and not iron and n_iron and n_reqW))+0.3*(a==7 and not mi and n_mi and n_reqI and n_wood)",
+      "success": "(a==7 and not wood and n_wood and n_reqI) or (a==6 and not iron and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "The next measured 1024 greedy dev plays will complete at least 400 swords.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (not iron or not wood)",
+      "name": "request_order",
+      "reward": "0.4*(not iron and n_iron)+0.35*(fw and not n_fw and n_wQty>wQty)-0.32*(a==6 and (wood or (fc and not fw) or (not cut and not reserve)))-0.4*(a==7 and reqW and (cut or reserve) and not wood and not n_wood and (fw or not fc))"
+    }
+  ]
+}

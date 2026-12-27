@@ -1,0 +1,94 @@
+{
+  "diagnosis": "Greedy swords rose 348\u2192679\u2192799. All 1024 now receive iron, yet 189 losses involve receipt without wood. All 140 overlapping deliveries lose. Trace 415 shows simultaneous cuts followed by double supply, while 479 preserves warrior wood by letting the forager supply first. Retain_timber recorded zero successes. Reliable mining now makes wood allocation and obstacle recovery decisive. Traces 944 and 528 repeatedly push walls before harvesting and forging respectively. Bench positioning produced zero greedy improvements, so preserve immediate upgrades.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-(a==5)",
+        "a==7 and t>=6"
+      ],
+      "gate": "role==0 and faceL and faceF and fReady and reqM and not (cut or fc or wood or fw or mw or pick or win)",
+      "name": "stagger_cut",
+      "purpose": "Let the forager harvest one tick first when both trees are ready, opening the successful simultaneous warrior harvest and forager transfer sequence.",
+      "reward": "where(n_fc,where(n_cut,-2,n_faceL),0)",
+      "success": "n_fw and n_faceL and not n_cut"
+    },
+    {
+      "features": [
+        "((a==3 or a==4) and ly==0 and max(-lx*wleft,lx*wright)>0) or ((a==1 or a==2) and lx==0 and max(-ly*wup,ly*wdown)>0)",
+        "((a==4)-(a==3))*sign(ty+uy)*(ly==0)+((a==2)-(a==1))*sign(tx+ux)*(lx==0)",
+        "((a==1 or a==2) and abs(ly)==1 and max(-ly*wup,ly*wdown)>0) or ((a==3 or a==4) and abs(lx)==1 and max(-lx*wleft,lx*wright)>0)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not cut and not win and (not reserve or (not wood and fc and not fw))",
+      "name": "tree_bypass",
+      "purpose": "Learn the temporary increase in tree distance needed to clear a directly obstructing wall, then continue around it.",
+      "reward": "2*((ly==0 and max(-lx*wleft,lx*wright)>0 or lx==0 and max(-ly*wup,ly*wdown)>0)-(n_ly==0 and max(-n_lx*n_wleft,n_lx*n_wright)>0 or n_lx==0 and max(-n_ly*n_wup,n_ly*n_wdown)>0))",
+      "success": "n_faceL and not faceL"
+    },
+    {
+      "features": [
+        "((a==4)-(a==3))*ty*(ty==uy and abs(ty)==1 and max(-min(tx,ux)*wleft,max(tx,ux)*wright)>1)",
+        "((a==2)-(a==1))*tx*(tx==ux and abs(tx)==1 and max(-min(ty,uy)*wup,max(ty,uy)*wdown)>1)",
+        "((a==4)-(a==3))*((prev==4)-(prev==3))*(ty==0 and uy==0)+((a==2)-(a==1))*((prev==2)-(prev==1))*(tx==0 and ux==0)"
+      ],
+      "gate": "role==0 and not near and not win and dt<=3 and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_crossing",
+      "purpose": "Learn to cross the station alignment when a wall blocks one side of the forge, continuing through the otherwise discouraged intermediate square.",
+      "reward": "0",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "With both interventions, I predict at least 850 swords and fewer than 70 overlapping deliveries per 1024 comparable fresh greedy plays. Extra waiting before harvest could erase gains on long return paths, especially with miner cooldowns.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-2*(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and wood and reqM and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and not reqM and not mw and not pick and (reserve or slowM)"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or (fReady and faceF and not fc))"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and reqW and fw and not iron and (mw or pick) and (mi or faceM or t>=7)"
+    },
+    {
+      "score": "-2*((a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown)",
+      "when": "role==0 and not win and not near and (wleft or wright or wup or wdown)"
+    },
+    {
+      "score": "-2*(a==0)",
+      "when": "role==0 and not near and wood and (cut or reserve) and (iron or mi or reqI)"
+    },
+    {
+      "score": "(a==0)-(a>=1 and a<=4)",
+      "when": "role==2 and slowM and bench and reqM and not mw and not pick and abs(bx)==1 and abs(by)==1 and bx*mx<=0 and by*my<=0"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "1-(role==0 and fw and not mw and not pick)"
+    },
+    {
+      "name": "hold_forge",
+      "scale": "1+wood"
+    },
+    {
+      "name": "forge_approach",
+      "scale": "where((ty==uy and abs(ty)==1 and max(-min(tx,ux)*wleft,max(tx,ux)*wright)>1 and (a==3 or a==4)) or (tx==ux and abs(tx)==1 and max(-min(ty,uy)*wup,max(ty,uy)*wdown)>1 and (a==1 or a==2)),0,1)"
+    }
+  ]
+}

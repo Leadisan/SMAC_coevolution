@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Greedy iron delivery reached 1023/1024, but 148 overlapping donations still lost, accounting for 148 of 177 failures. The previous overlap prediction failed. Warrior-only supply converted 681/684 versus 166/192 forager-only. Traces 874 and 456 show synchronized harvests followed by double donation. Trace 795 shows that staggering harvests by one tick preserves both wood uses, while 575 confirms that an earlier forager can still supply effectively. Reverse priority on ties and prevent synchronization before transfer. The risk is delaying supply if the warrior hesitates, especially with slowM. Trace 409 also exposes a station blocking the tree route.",
+  "invent": [
+    {
+      "features": [
+        "a==0",
+        "(a==0)-(a==5 or a==10)",
+        "fw*((a==8)-(a==10))",
+        "(not fw)*((a==0)-(a==5))"
+      ],
+      "gate": "role==1 and fReady and not mw and not pick and ((not fc and faceF and faceL and not cut and not wood) or (fw and wood and reqM))",
+      "name": "forager_yield",
+      "purpose": "Delay harvest on an imminent tie, or retain wood for the warrior if both already hold it. Preserve immediate forager supply when the warrior is still gathering.",
+      "reward": "where(fw,where(a==10,-1,n_mwQty==1),n_cut*((a==0)-(a==5)))",
+      "success": "where(fw,n_mwQty==1 and a!=10,n_cut and a==0)"
+    },
+    {
+      "features": [
+        "(a==10)*wood",
+        "(a==5)*(not wood)",
+        "(a==10 or a==5)-(a==6 or a==7)",
+        "(a==10)-(a==0)"
+      ],
+      "gate": "role==0 and not mw and not pick and ((wood and fw and reqM) or (not wood and not cut and faceL and faceF and not fc and fReady))",
+      "name": "warrior_first",
+      "purpose": "Complete the warrior harvest promptly on ties and commit to supplying the miner when both donors are ready.",
+      "reward": "where(wood,(a==10 and n_mwQty==1)-(n_mwQty==0),n_cut)",
+      "success": "where(wood,a==10 and n_mwQty==1,n_cut)"
+    },
+    {
+      "features": [
+        "(ly==0)*((a==4)-(a==3))*sign(ty+uy)+(lx==0)*((a==2)-(a==1))*sign(tx+ux)",
+        "(ly==0)*(a==3 or a==4)+(lx==0)*(a==1 or a==2)",
+        "(abs(ly)==1 and (a==4)-(a==3)==ly and ((ty==ly and tx==sign(lx)) or (uy==ly and ux==sign(lx)))) or (abs(lx)==1 and (a==2)-(a==1)==lx and ((tx==lx and ty==sign(ly)) or (ux==lx and uy==sign(ly))))",
+        "(a==prev)*(a>=1 and a<=4)"
+      ],
+      "gate": "role==0 and not cut and not reserve and dl>1 and min(abs(tx)+abs(ty),abs(ux)+abs(uy))<=2",
+      "name": "tree_bypass",
+      "purpose": "Avoid entering a line where an adjacent station blocks the warrior's tree. Learn which side clears the station pair.",
+      "reward": "-(n_dl>1 and ((n_ly==0 and ((n_ty==0 and n_tx==sign(n_lx)) or (n_uy==0 and n_ux==sign(n_lx)))) or (n_lx==0 and ((n_tx==0 and n_ty==sign(n_ly)) or (n_ux==0 and n_uy==sign(n_ly))))))",
+      "success": "n_dl<dl and (n_lx!=lx or n_ly!=ly)"
+    }
+  ],
+  "prediction": "After round 3, at least 900 of 1024 comparable fresh greedy plays will forge within 18 ticks, up from 847.",
+  "revise": [
+    {
+      "gate": "0",
+      "name": "retain_forge_wood",
+      "reward": "0"
+    },
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_donor",
+      "reward": "a==10 and n_mwQty==1"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc and not (faceF and faceL and not cut and not wood and not mw and not pick)) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "resource_approach",
+      "reward": "where(role==0,dl-n_dl,0)"
+    }
+  ]
+}

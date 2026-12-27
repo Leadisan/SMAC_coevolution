@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Prioritize buying mining time through the earliest single wood transfer. Greedy upgrades still reach 1013, but only 430 mine and 371 deliver. Sampled mining falls to 327. In matched trace 469 both upgrade at tick 5, then B mines at 15 versus A at 11. Trace 948 shows repeated post-upgrade reversals. The frozen miner limits gains. Avoid relays and double sends, prepare the forge concurrently, and keep an iron request alive for late arrivals.",
+  "invent": [
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(where(role==0,lx,fx))+((a==down)-(a==up))*sign(where(role==0,ly,fy))",
+        "(a==left and where(role==0,wleft,fleft)) or (a==right and where(role==0,wright,fright)) or (a==up and where(role==0,wup,fup)) or (a==down and where(role==0,wdown,fdown))",
+        "a==do",
+        "a==askW and not mw and not pick"
+      ],
+      "gate": "(role!=2) and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc))",
+      "name": "early_harvest",
+      "purpose": "Race both available sources toward the first transfer. Avoid spending early warrior turns requesting wood that the miner could receive directly.",
+      "reward": "where(a==do,where(role==0,n_cut,n_fc),where(1<=a<=4,where(role==0,sign(dl-n_dl+n_faceL-faceL),sign(df-n_df+n_faceF-faceF)),where(a==askW and reqM and not mw and not pick,-1,0)))",
+      "success": "where(role==0,n_cut,n_fc)"
+    },
+    {
+      "features": [
+        "a==giveM and (role==1 or not fw)",
+        "a==giveM and role==0 and fw",
+        "a==giveW and reqW",
+        "a==giveM and bench and (role==1 or not fw)",
+        "a==giveM and role==0 and not fReady"
+      ],
+      "gate": "(role!=2) and (reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw)))",
+      "name": "immediate_supply",
+      "purpose": "Send directly from the first holder, including a warrior reserve during forager delay. Favor the forager on ties. Penalize missed transfer opportunities and excess wood.",
+      "reward": "where(n_mwQty==1,1,-1)",
+      "success": "n_mwQty==1 and t<=4"
+    },
+    {
+      "features": [
+        "a==askW and not wood and (cut or reserve) and (fw or not fc)",
+        "a==askI and (wood or (reqW and fw) or (fc and not fw)) and (mi or (pick and t>=6))",
+        "a==askI and not mi and t<6 and dm>1",
+        "a==askW and reqI and (wood or (fc and not fw))",
+        "a==askI and reqW and not fw and not wood and not fc"
+      ],
+      "gate": "(role!=2) and (role==0 and (mw or pick) and not win)",
+      "name": "late_delivery",
+      "purpose": "Replace donated wood first. Time iron requests to cover the final useful delivery tick, asking earlier when iron is already available. Preserve the request through miner delays.",
+      "reward": "where(not iron and n_iron and n_wood,1,where(reqI and not n_reqI and not n_iron and a==askW and (wood or (fc and not fw)),-1,0))",
+      "success": "not iron and n_iron and n_wood and n_near"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==down)-(a==up))*((max(ty,uy)>1)-(min(ty,uy)<-1))",
+        "((a==up or a==down) and ty==0 and uy==0) or ((a==left or a==right) and tx==0 and ux==0)",
+        "(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown)",
+        "1<=a<=4 and ((ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left)))",
+        "near and a==wait"
+      ],
+      "gate": "(role!=2) and (role==0 and (cut or reserve) and not win)",
+      "name": "forge_position",
+      "purpose": "Use mining time to reach both stations and stay ready. Avoid spending the last available turn repositioning after delivery.",
+      "reward": "where(n_win,1,where(1<=a<=4,where(n_ty==ty and n_tx==tx,-1,sign(dt+(ty==0 and uy==0)+(tx==0 and ux==0)-n_dt-(n_ty==0 and n_uy==0)-(n_tx==0 and n_ux==0))),0))",
+      "success": "not near and n_near and n_wood"
+    }
+  ],
+  "prediction": "After three batches with the miner frozen, B's package should beat A's transferred package by about 1 percentage point on fresh greedy sword success. Earlier supply and fewer expired requests should help, with persistent mining failures limiting the gain.",
+  "revise": []
+}

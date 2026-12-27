@@ -1,0 +1,66 @@
+{
+  "diagnosis": "Warm-start greedy lost 500 of 1008 upgrades before mining, and exploration lost 613 of 951. Trace 103 wastes the upgraded pick wandering. Earlier wood from round 1 should create more usable mining time. Both supply routes won in 358 and 609, but all 106 greedy double donations failed. Preserve both routes with explicit sender priority.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "(not bench)*(((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1))",
+        "bench*reqM*(not mw)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "bench*((a==1)*(bx>0 or by==0 or mleft)+(a==2)*(bx<0 or by==0 or mright)+(a==3)*(by>0 or bx==0 or mup)+(a==4)*(by<0 or bx==0 or mdown))",
+        "(a==0)*bench*reqM*(not mw)"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_position",
+      "purpose": "Miner requests immediately, approaches iron within bench range while waiting, and upgrades on receipt. Reserve delivery can bypass almost all waiting.",
+      "reward": "where(n_pick,1,where(mw and bench,-1,where(not mw and not reqM,2*(a==6)-1,where(not bench,db-n_db,where(n_bench,dm-n_dm+n_faceM-faceM,-1)))))",
+      "success": "n_pick and not pick and t<=5"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==5)-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)-2*((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))",
+        "bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a==5",
+        "a==0",
+        "((a==1 or a==2) and a+mdir==3) or ((a==3 or a==4) and a+mdir==7)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_run",
+      "purpose": "Spend available miner moves closing distance, turning onto the deposit and mining immediately, including on movement cooldown.",
+      "reward": "where(n_mi or n_dm<dm or (n_faceM and not faceM),1,-1)",
+      "success": "n_mi and not mi and t<=15"
+    },
+    {
+      "features": [
+        "near*(a>=1 and a<=4)",
+        "(not near)*(a==0)",
+        "(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "(not near)*((a==1 or a==2)*where(tx==0 and ux==0,1,-(abs(tx+ux)<=2))+(a==3 or a==4)*where(ty==0 and uy==0,1,-(abs(ty+uy)<=2)))",
+        "((a==1 or a==2) and a+prev==3) or ((a==3 or a==4) and a+prev==7)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_position",
+      "purpose": "Complement forge_staging with station collision avoidance, room to sidestep and a reason to hold position during remote trades. Trace 675 lost its ready position during delivery.",
+      "reward": "where(near,n_near-1,-(a==0 or (a>=1 and a<=4 and n_ty==ty and n_tx==tx)))",
+      "success": "n_near and not near and t<=14"
+    }
+  ],
+  "prediction": "After round 2, more than 60% of upgrades will yield iron by tick 15 on 1024 fresh standard greedy plays, versus 476/1008 at warm start.",
+  "revise": [
+    {
+      "gate": "role==1 and fReady and not fc and not win and (not wood or (not mw and not pick))",
+      "name": "forager_first_log",
+      "reward": "where(n_fc or n_df<df or (n_faceF and not faceF),1,-1)"
+    },
+    {
+      "gate": "not mw and not pick and ((role==0 and wood and reqM) or (role==1 and fw))",
+      "name": "immediate_miner_supply",
+      "reward": "where(not reqM,-(a==8),where(role==0 and fw,-(a==10),where(a==10,n_mwQty==1,-1)))"
+    },
+    {
+      "gate": "role==0 and not reserve and not cut and not win",
+      "name": "warrior_first_log",
+      "reward": "where(n_cut or (n_faceL and not faceL),1,where(a==7 or a==10,0,where(n_dl<dl,1,-1)))"
+    }
+  ]
+}

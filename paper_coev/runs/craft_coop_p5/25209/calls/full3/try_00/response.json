@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Greedy swords rose 583 to 788, with 999 iron deliveries and perfect conversion once ready. Double gifts still lost all 143 games, accounting for 61% of losses. exclusive_supply achieved zero clean exchanges in 286 active role-ticks. In 190 both donated and stranded the forge, while 519 shows that sequential replacement works. Reliable mining now makes preserving warrior wood especially valuable. Repeated blocked approaches in 329 and 859 expose a second opportunity for both collectors.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,1,-1)*where(fw or not fc and fReady and df<=2 and not slowM and dt>=2 and t+dm<=11,-1,1)",
+        "where(a==10,-fw,where(near,a==9 or a==0 and not iron,dt-max(0,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))-1)-max(0,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))-1)))",
+        "where(a==10,-fw,a==7 and (t>=6 or mi or pick and faceM))"
+      ],
+      "gate": "role==0 and not win and wood and (reqM or mw or pick)",
+      "name": "wood_priority",
+      "purpose": "Teach the warrior a shared contrast between donating alone and carrying wood toward the forge when the forager can supply. Preserve fast donations during forager delay and miner cooldown pressure.",
+      "reward": "0",
+      "success": "reqM and not mw and not pick and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "where((a==1 or a==2) and where(role==0,lx,mx)==0 or (a==3 or a==4) and where(role==0,ly,my)==0,1,-1)",
+        "(a==1)*where(role==0,wleft,mleft)+(a==2)*where(role==0,wright,mright)+(a==3)*where(role==0,wup,mup)+(a==4)*where(role==0,wdown,mdown)"
+      ],
+      "gate": "not win and (role==0 and not cut and (not reserve or not wood and fc and not fw) and dl>1 and (ly==0 and (where(lx<0,wleft,wright) or ty==0 and tx==sign(lx) or uy==0 and ux==sign(lx)) or lx==0 and (where(ly<0,wup,wdown) or tx==0 and ty==sign(ly) or ux==0 and uy==sign(ly))) or role==2 and pick and mMove and not mi and not iron and dm>1 and (my==0 and (where(mx<0,mleft,mright) or by==0 and bx==sign(mx)) or mx==0 and (where(my<0,mup,mdown) or bx==0 and by==sign(my))))",
+      "name": "blocked_approach",
+      "purpose": "Step sideways when a wall or station blocks the only direct axis to a harvest site. Preserve adjacent facing turns.",
+      "reward": "-(a>=1 and a<=4 and where(role==0,n_lx==lx and n_ly==ly,n_mx==mx and n_my==my))",
+      "success": "where(role==0,n_lx!=0 and n_ly!=0,n_mx!=0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "where(role==0,max(abs(lx),abs(ly))-max(abs(lx+(a==1)-(a==2)),abs(ly+(a==3)-(a==4))),max(abs(mx),abs(my))-max(abs(mx+(a==1)-(a==2)),abs(my+(a==3)-(a==4))))"
+      ],
+      "gate": "not win and (role==0 and not cut and (not reserve or not wood and fc and not fw) and min(abs(lx),abs(ly))==1 and dl>2 or role==2 and pick and mMove and not mi and not iron and min(abs(mx),abs(my))==1 and dm>2)",
+      "name": "clear_corner",
+      "purpose": "After sidestepping, advance along the longer axis before returning to the blocked line, including across miner cooldowns.",
+      "reward": "0",
+      "success": "where(role==0,max(abs(n_lx),abs(n_ly))<max(abs(lx),abs(ly)),max(abs(n_mx),abs(n_my))<max(abs(mx),abs(my)))"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy layouts with the same ability mix, double gifts will fall below 85 and swords will exceed 845.",
+  "revise": [
+    {
+      "gate": "role<2 and reqM and wood and fw and not mw and not pick and not win",
+      "name": "exclusive_supply",
+      "reward": "where(n_mwQty==1 and n_wood,1,-(role==0 and a==10 or role==1 and not n_mw))"
+    },
+    {
+      "gate": "role==0 and not win and not iron and ((mw or pick) and (wood or reqW and fw or not cut and not reserve) or reqM and wood and fw and not mw and not pick)",
+      "name": "B_iron_window",
+      "reward": "n_iron-((t>=6 or n_mi) and not n_iron and not n_reqI)"
+    }
+  ]
+}

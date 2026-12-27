@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "(dx * ex + dy * ey > 0) * sign((ex * dy - ey * dx) * (ey * ax - ex * ay))",
+        "(a != prev) * (dx * ex + dy * ey > 0) * (backup >= 2)",
+        "(dx * ax + dy * ay) * (pressure > 0)",
+        "(dx * ex + dy * ey) * (dist <= 0.42)"
+      ],
+      "gate": "zealot and not lead and friends >= 2 and backup > 0 and foes > 0 and shoot == 0 and dist <= 0.72 and abs(ex) > 0.07 and abs(ey) > 0.07",
+      "name": "OpenSide",
+      "purpose": "When arriving Zealots encounter crowded diagonal approaches, take the forward lane opposite allied congestion. Predict more simultaneous melee attackers before casualties.",
+      "reward": "where(dx * ex + dy * ey <= 0,-0.4,where(dx * ex + dy * ey >= 0.5 * max(abs(ex),abs(ey)) and (ex * dy - ey * dx) * (ey * ax - ex * ay) > 0,0.22,0))",
+      "success": "dx * ex + dy * ey >= 0.5 * max(abs(ex),abs(ey)) and (ex * dy - ey * dx) * (ey * ax - ex * ay) > 0"
+    },
+    {
+      "features": [
+        "(dx * ex + dy * ey) * (backup > 0)",
+        "(dx * ex + dy * ey > 0) * min(1,max(-1,3 * (dx * ax + dy * ay)))",
+        "repeat * (close > 0.52)",
+        "atk * (fragile < 0.8)"
+      ],
+      "gate": "stalker and friends > 0 and foes >= 2 and shoot == 1 and prev >= 6 and pressure == 0 and shield > 0.25 and weak > 0.65",
+      "name": "SecondAngle",
+      "purpose": "After attacking the sole reachable opponent, healthy Stalkers step toward the allied engagement. Predict earlier access to two targets, risking interrupted fire.",
+      "reward": "where(dx * ex + dy * ey > 0.2 and dx * ax + dy * ay > 0,0.2,where(atk,0,-0.35))",
+      "success": "dx * ex + dy * ey > 0.2 and dx * ax + dy * ay > 0"
+    },
+    {
+      "features": [
+        "atk * (th + ts <= weak + 0.05) * (beside >= 2)",
+        "repeat * (beside >= 2)",
+        "atk * (th + ts > weak + 0.05) * (support > 0) * (beside == 0)",
+        "atk * (th + ts <= weak + 0.05) * (allygap > 0.24)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak <= 0.7",
+      "name": "Handoff",
+      "purpose": "When allies surround a wounded opponent, Stalkers redirect spare attacks to another threat. Test fewer redundant orders without delaying kills. Allies may disengage.",
+      "reward": "where(not atk,-0.45,where(th + ts <= weak + 0.05,where(beside >= 2,-0.22,0.28 * (beside == 0) * (prev < 6)),0))",
+      "success": "atk and not repeat and th + ts > weak + 0.05 and support > 0 and beside == 0"
+    }
+  ],
+  "counterexample": "Saved layout 1 advanced instead of firing, with first kill delayed 12\u219213. Loss 0 and win 6 both suffered casualties first. Clearing an already open approach could waste decisive melee contact. Pair fresh layouts within every stratum.",
+  "dependency": "RangeClaim flipped 8/290 active decisions. Updated off\u2192on yielded 13\u219214 wins (one saved, zero lost), unchanged reach and sharing, 11\u219210 intact first kills. Shared PPO confounds cross-round attribution. Removal should preserve most congestion but reduce some advancing opportunities.",
+  "deploy": {
+    "gate": "not lead and t < 12 and shoot == 0 and not (zealot and foes > 0 and backup >= 2 and dist <= 0.55)",
+    "name": "RapidSupport",
+    "reason": "Preserve distant reinforcement and vertical correction while reducing competing approach biases near crowded melee contact. Excessive attenuation could slow first engagement.",
+    "scale": "where(foes > 0 and abs(ey) > abs(ex),0.45,where(zealot and foes > 0 and backup > 0 and dist <= 0.72,0.55,1))"
+  },
+  "diagnosis": "Both rounds reached rear intact 32/32, with zero earlier kills. Sharing rose 26\u219227 but intact first kills fell 13\u219210 (far 1\u21920). Near wins fell 12\u219211, far rose 2\u21923. Congested melee conversion merits testing."
+}

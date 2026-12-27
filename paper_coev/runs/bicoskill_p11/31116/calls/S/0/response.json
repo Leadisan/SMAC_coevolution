@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk * (beside > 0) * (th + ts <= weak + 0.4)",
+        "repeat * (allygap > 0.32)",
+        "atk * (beside == 1) * (support == 1)",
+        "atk * (beside > 0) * (td > close + 0.1)"
+      ],
+      "gate": "stalker and shoot >= 2 and friends >= 1 and weak >= 0.65",
+      "name": "BladeRelay",
+      "purpose": "When a teammate reaches a comparably healthy enemy, Stalkers redirect shots toward that melee contact to accelerate the first elimination.",
+      "reward": "where(atk == 0,-0.45,where(prev >= 6,0,where(beside > 0 and th + ts <= weak + 0.4,0.4,where(allygap > 0.32,-0.15,0))))",
+      "success": "atk and repeat == 0 and beside > 0 and th + ts <= weak + 0.4"
+    },
+    {
+      "features": [
+        "dx * sign(ex) * (abs(3 * ex + ax) >= abs(3 * ey + ay))",
+        "dy * sign(ey) * (abs(3 * ey + ay) > abs(3 * ex + ax))",
+        "(a == prev) * (dy * (ay - ey) < 0)",
+        "dy * sign(ay - ey) * (prev >= 6)"
+      ],
+      "gate": "zealot and shoot == 0 and foes > 0 and friends > 0 and dist <= 0.65 and (prev == 2 or prev == 3 or prev >= 6)",
+      "name": "CutIn",
+      "purpose": "After sidestepping or losing melee contact, Zealots intercept the nearest enemy's anticipated approach toward teammates to regain attack range sooner.",
+      "reward": "where(dx * ex + dy * ey <= 0,-0.5,where((prev >= 6 or dx != 0) and dx * (3 * ex + ax) + dy * (3 * ey + ay) == max(abs(3 * ex + ax),abs(3 * ey + ay)),0.4,0))",
+      "success": "dx * ex + dy * ey > 0 and dx * (3 * ex + ax) + dy * (3 * ey + ay) == max(abs(3 * ex + ax),abs(3 * ey + ay))"
+    },
+    {
+      "features": [
+        "dx * shield",
+        "(a == 4) * (ax > 0)",
+        "(a == 4) * (foes >= 3)",
+        "repeat * (beside > 0)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot == 1 and foes >= 2 and backup >= 1 and close > 0.42 and ex > 0 and weak >= 1",
+      "name": "WidenArc",
+      "purpose": "After an attack command with one legal target, screened Stalkers advance one step east to bring a second opponent into range.",
+      "reward": "where(a == 4,where(shield >= 0.5 and ax > 0,0.35,-0.15),where(atk,where(repeat and beside == 0 and shield >= 0.5 and ax > 0,-0.15,0),-0.35))",
+      "success": "a == 4 and shield >= 0.5 and ax > 0"
+    }
+  ],
+  "counterexample": "Loss 6 stacked three attacks at tick 12. Win 0 split attacks at 14 and killed at 16. Redirecting could abandon a finisher, cutting inward could recreate congestion, and advancing could sacrifice a ready shot.",
+  "dependency": "OpenLane remains untested. Removing it should reduce early flank contacts and downstream gains. Compare next-tick attack availability, intact first kills and paired fresh-layout wins against OpenLane alone within each stratum.",
+  "deploy": {
+    "gate": "lead == 0 and t < 12 and shoot == 0 and not (zealot and prev == 4 and foes > 0 and backup >= 1 and dist <= 0.55 and ex > abs(ey) and abs(ey - ay) > 0.03)",
+    "name": "RearAdvance",
+    "reason": "Let OpenLane choose the sidestep, then strengthen forward closure while preserving ordinary reinforcement behavior. An unnecessary sidestep could still delay contact.",
+    "scale": "where(zealot and (prev == 2 or prev == 3) and foes > 0 and backup >= 1 and dist <= 0.55 and ex > abs(ey),0.55,where(friends == 4 or foes > 0,0.35,1))"
+  },
+  "diagnosis": "Near won 16/16 and far 7/16. All reached rear intact. Far teams shared targets in 14/16 games but reached first kill intact in only 3/16. Ranged commitments may precede effective melee participation."
+}

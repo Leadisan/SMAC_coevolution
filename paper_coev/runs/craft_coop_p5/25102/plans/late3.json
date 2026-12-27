@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Greedy improved from 549 to 731 swords. All 1024 upgraded, 945 mined and 942 delivered, yet 211 deliveries failed. Simultaneous donations stranded wood in all 138 overlaps (245, 534). Preserve both successful supply routes (104, 1020) and the perfect 731/731 timely forge conversion. Earlier upgrades now make bench-side positioning valuable, especially under slowM. Repeated blocked moves still defeat otherwise viable runs (985, 329, 267). Exploring also exposes late replacement requests (90, 230), particularly risky under slowF.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*where(fw,-1,1)",
+        "fw*(1-2*(a==10))",
+        "a==10 and not fw"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick and not win",
+      "name": "D_exclusive_supply",
+      "purpose": "Warrior sends immediately when alone and yields simultaneous availability to the forager, including spare-stock starts.",
+      "reward": "where(fw,where(a==10,-1,n_mwQty==1),2*(a==10 and n_mwQty==1)-1)",
+      "success": "n_mwQty==1 and (a==10)!=fw"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and bx<=0 and not mleft) or (a==2 and mx>0 and bx>=0 and not mright) or (a==3 and my<0 and by<=0 and not mup) or (a==4 and my>0 and by>=0 and not mdown)",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a==0",
+        "a>=1 and a<=4 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "D_bench_position",
+      "purpose": "Use wood transit time to approach or face ore without sacrificing immediate upgrade access. Save scarce post-upgrade moves.",
+      "reward": "where(n_bench,sign(2*(dm-n_dm)+n_faceM-faceM),-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "2*where(prev<=2,a==3 or a==4,a==1 or a==2)-1",
+        "a==prev",
+        "(a==1 and where(role==2,mleft,wleft)) or (a==2 and where(role==2,mright,wright)) or (a==3 and where(role==2,mup,wup)) or (a==4 and where(role==2,mdown,wdown))",
+        "a>=1 and a<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "not win and prev>=1 and prev<=4 and ((role==2 and pick and mMove and not faceM and not mi and not iron and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown) or (bx==(prev==2)-(prev==1) and by==(prev==4)-(prev==3)))) or (role==0 and where(cut or reserve,not near,not faceL) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or (tx==(prev==2)-(prev==1) and ty==(prev==4)-(prev==3)) or (ux==(prev==2)-(prev==1) and uy==(prev==4)-(prev==3)))))",
+      "name": "D_bypass",
+      "purpose": "Teach warrior and miner to turn sideways when continuing their previous direction would hit a wall or station.",
+      "reward": "where(where(prev<=2,a==3 or a==4,a==1 or a==2),2*where(role==2,n_mx!=mx or n_my!=my,n_tx!=tx or n_ty!=ty)-1,0)",
+      "success": "where(prev<=2,a==3 or a==4,a==1 or a==2) and where(role==2,n_mx!=mx or n_my!=my,n_tx!=tx or n_ty!=ty)"
+    },
+    {
+      "features": [
+        "a==6 and not reqW and (fw or faceF) and not (reqI and faceM)",
+        "a==6 and not reqW and not reqI and fReady",
+        "a==7 and reqW and fw and not iron",
+        "a==6 and reqI and mi",
+        "a==7 and reqW and not fw and not mi and not faceM"
+      ],
+      "gate": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not win",
+      "name": "D_replacement",
+      "purpose": "Prepare the donated wood replacement by harvest and switch requests during transfers in either order, adapting to actual forager readiness.",
+      "reward": "(n_fc and not fc and n_reqW) or (a==7 and reqW and fw and n_wood) or (a==6 and reqI and mi and n_iron)",
+      "success": "n_wood and t<=16"
+    }
+  ],
+  "prediction": "After round 3, fresh ordinary greedy evaluation will produce fewer than 70 overlapping donations and at least 800 native swords per 1024 episodes.",
+  "revise": [
+    {
+      "gate": "not win and not pick and not mw and ((role==0 and not (wood and fw)) or (role==1 and fReady and fw))",
+      "name": "B_first_supplier",
+      "reward": "where(role==1,where(reqM,2*(a==10 and n_mw)-1,0),where(reqM and wood,2*(a==10 and n_mwQty==1)-1,0-(a==6)))"
+    }
+  ]
+}

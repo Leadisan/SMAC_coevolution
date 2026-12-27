@@ -1,0 +1,80 @@
+{
+  "diagnosis": "Greedy upgraded 1013 times but mined only 508 times. Exploration also stalled after upgrade in 501 episodes. Earlier mining would give the warrior more time to converge on both stations. Traces 318 and 497 oscillated with both materials, while 567 reached the forge before delivery. All 218 ready states converted. Both wood routes succeeded, but all 119 simultaneous donations failed. Preserve both routes and teach exclusive supply. No previous skill changes have been measured.",
+  "invent": [
+    {
+      "features": [
+        "(a==6 and not mw and not reqM) or (a==11 and mw and bench)",
+        "db-max(0,max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))-1)",
+        "(bench and reqM and not mw and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1)*(sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3)))"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_position",
+      "purpose": "Request early, retain upgrade access and move closer to iron while waiting, especially for a slow miner.",
+      "reward": "where(bench and mw,n_pick-1,db-n_db)",
+      "success": "n_pick"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==5)-1,sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3)))",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or ((a==2)-(a==1)==bx and (a==4)-(a==3)==by)",
+        "sign(mx)*((a==2)-(a==1))*(abs(mx)>abs(my))+sign(my)*((a==4)-(a==3))*(abs(my)>abs(mx))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "reach_iron",
+      "purpose": "Convert upgrades into timely mines using obstacle-aware movement, facing and harvest.",
+      "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM)",
+      "success": "n_mi"
+    },
+    {
+      "features": [
+        "where(role==0,where(faceL,2*(a==5)-1,sign(lx)*((a==2)-(a==1))+sign(ly)*((a==4)-(a==3))),where(faceF,2*(a==5)-1,sign(fx)*((a==2)-(a==1))+sign(fy)*((a==4)-(a==3))))",
+        "where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or ((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy),(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc))",
+      "name": "secure_timber",
+      "purpose": "Finish both necessary harvests despite walls, allowing the warrior to skip its tree with a reserve.",
+      "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL),where(n_fc,1,df-n_df+n_faceF-faceF))",
+      "success": "where(role==0,n_cut,n_fc)"
+    },
+    {
+      "features": [
+        "where(role==0 and fw,-1,1)*(a==10)",
+        "(role==1)*(a==8)"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "purpose": "Let a loaded forager supply the miner directly. Keep immediate warrior donation available when the forager lacks wood.",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mwQty==1),a==10)",
+      "success": "n_mwQty==1"
+    },
+    {
+      "features": [
+        "dt-where(tx==ux,abs(abs(tx+(a==1)-(a==2))-1)+min(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4))),abs(abs(ty+(a==3)-(a==4))-1)+min(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2))))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or ((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy) or (not cut and (a==2)-(a==1)==lx and (a==4)-(a==3)==ly)",
+        "near*(a==0 or a==6 or a==7 or a==9 or a==10)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_position",
+      "purpose": "Approach a valid shared station neighbor from either side, avoid blocked moves and retain position while trading.",
+      "reward": "dt-n_dt-(not near and a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==6)*(not wood and (cut or reserve) and (fw or not fc))",
+        "(a==7)*(not iron and (mi or (pick and dm<=4)) and (wood or (not cut and not reserve) or (fw and reqW)))",
+        "(a==7 and reqW and not wood and not fw and (cut or reserve)) or (a==6 and reqI and mi)"
+      ],
+      "gate": "role==0 and (mw or pick) and not win and (not iron or not wood)",
+      "name": "order_handover",
+      "purpose": "Recover replacement wood after donation and switch to iron as mining approaches, including on the wood transfer tick.",
+      "reward": "0",
+      "success": "(not iron and n_iron) or (not wood and n_wood and fw and not n_fw)"
+    }
+  ],
+  "prediction": "After three batches with these skills, predict over 300 greedy swords per 1024 fresh layouts and over 600 mines. Regression is plausible if the warrior learns to defer donation when the forager is delayed or unavailable.",
+  "priority": [],
+  "route": []
+}

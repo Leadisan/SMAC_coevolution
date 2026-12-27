@@ -1,0 +1,66 @@
+{
+  "diagnosis": "Greedy wins rose from 159 to 325. Reliable upgrades now expose the main bottleneck: 476 of 1020 upgraded miners never mine. Trace 123 oscillates despite a ready warrior, and sampled 632 mines too late. Earlier mining also makes concurrent forge travel more valuable. Of 523 deliveries, 198 fail to convert, including wall stalls in 438 and 266. All 135 double donations lose. Preserve successful replacement trades, iron requests and forge execution, as in 126 and 36.",
+  "invent": [
+    {
+      "features": [
+        "a==11",
+        "(a==0)*bench*(not mw)",
+        "((a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown)) and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1",
+        "(not bench)*(((a==2)-(a==1))*bx+((a==4)-(a==3))*by)"
+      ],
+      "gate": "role==2 and not pick and (reqM or mw)",
+      "name": "miner_preposition",
+      "purpose": "Use supply latency to approach iron within upgrade range. Preserve immediate upgrades, especially before slowM cooldowns begin.",
+      "reward": "where(n_pick,0.75,0.55*(db-n_db)+0.25*(dm-n_dm)+0.25*(n_faceM-faceM)-0.05*(not n_bench))",
+      "success": "not mw and n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*mx+((a==4)-(a==3))*my",
+        "((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(dm==1)*where(faceM,a==5,((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0)",
+        "(a==5)*faceM"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "miner_extract",
+      "purpose": "Spend available moves approaching iron, avoid bench collisions and reversals, turn into the deposit and harvest even on cooldown.",
+      "reward": "where(n_mi,1,0.4*(dm-n_dm)+0.45*(n_faceM-faceM)-0.04-0.2*(dm==n_dm and not n_faceM))",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3))",
+        "((a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1)) and ((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))",
+        "((a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)) and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1))",
+        "((a==1 and not wleft and max(tx,ux)<=0) or (a==2 and not wright and min(tx,ux)>=0) or (a==3 and not wup and max(ty,uy)<=0) or (a==4 and not wdown and min(ty,uy)>=0)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "warrior_clear_route",
+      "purpose": "Complement learned travel with unobstructed approaches and lateral escapes when a wall blocks the direct forge route.",
+      "reward": "-0.55*(a>=1 and a<=4 and tx==n_tx and ty==n_ty)+0.15*(dt-n_dt)",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After three batches, at least 450 of 1024 fresh greedy plays will forge within 18 ticks, up from 325.",
+  "revise": [
+    {
+      "gate": "role<2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "first_available_donor",
+      "reward": "where(role==0 and fw,where(a==10,-1,0.8*(n_mwQty==1 and n_wood)),where(a==10,0.65+0.2*bench,-0.25))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "return_to_forge",
+      "reward": "where(n_win,1,0.35*(dt-n_dt)+0.3*(n_near-near))"
+    },
+    {
+      "gate": "role==0 and not cut and not win and (not reserve or (not wood and not fw and fc))",
+      "name": "warrior_harvest",
+      "reward": "where(n_cut,1,0.25*(dl-n_dl)+0.35*(n_faceL-faceL)-0.4*(a>=1 and a<=4 and lx==n_lx and ly==n_ly and not n_faceL))"
+    }
+  ]
+}

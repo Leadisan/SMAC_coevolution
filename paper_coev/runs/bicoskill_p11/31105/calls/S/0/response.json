@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "min(1,max(-1,(dx*ex+dy*ey)*min(2,foes-shoot)))",
+        "dx*min(1,max(-1,4*ax))",
+        "shield*(0.44*(dx*ex+dy*ey)>=dist*dist-0.128)",
+        "repeat*max(-1,0.5-weak)"
+      ],
+      "gate": "lead==0 and stalker and t<26 and prev>=6 and shoot==1 and foes>1 and friends>0 and pressure==0 and shield>=0.45 and ex>0 and ax>=-0.15",
+      "name": "Stride",
+      "purpose": "After attacking their sole reachable opponent, shielded rear Stalkers advance toward additional visible opposition. Expect more legal targets within two ticks.",
+      "reward": "where(weak<=0.35,-0.45*(atk==0),where(0.44*(dx*ex+dy*ey)>=dist*dist-0.128,0.18,where(atk,0,-0.35)))",
+      "success": "weak>0.35 and 0.44*(dx*ex+dy*ey)>=dist*dist-0.128"
+    },
+    {
+      "features": [
+        "0.44*(dx*ex+dy*ey)>=dist*dist",
+        "dx*(0.44*dx*ex>=dist*dist)",
+        "min(1,0.5*backup)*(0.44*(dx*ex+dy*ey)>dist*dist+0.038)",
+        "(a==prev)*(0.44*(dx*ex+dy*ey)<dist*dist)"
+      ],
+      "gate": "lead==0 and zealot and t<24 and shoot==0 and foes>0 and friends>0 and dist<=0.44 and ex<=0.30",
+      "name": "Hook",
+      "purpose": "After spreading, rear Zealots choose an eastern contact point when reachable, leaving western access open. Expect simultaneous melee legality. Moving enemies can escape.",
+      "reward": "where(0.44*(dx*ex+dy*ey)>=dist*dist,where(0.44*(dx*ex+dy*ey)>dist*dist+0.038,0,(0.12+0.10*(a==4))*(a!=prev)),where(dx*ex+dy*ey==max(abs(ex),abs(ey)),0,-0.4))",
+      "success": "0.44*(dx*ex+dy*ey)>=dist*dist and 0.44*(dx*ex+dy*ey)<=dist*dist+0.038 and a==4"
+    },
+    {
+      "features": [
+        "ranged*(beside==0)*(th+ts<=weak+0.40)",
+        "atk*min(1,4*max(0,allygap-0.24))",
+        "atk*min(1,0.5*beside)*(ts>0)",
+        "repeat*(beside>0)"
+      ],
+      "gate": "stalker and t<26 and shoot>1 and friends>=2 and weak>0.30 and (lead==0 or t>=8 or ax>=-0.38)",
+      "name": "Delegate",
+      "purpose": "With multiple targets and no easy kill, Stalkers leave occupied enemies to allies and attack uncovered Stalkers. Expect earlier ranged kills, risking split damage.",
+      "reward": "where(atk,where(th+ts>weak+0.40,-0.35,where(ranged and beside==0,0.22*(prev<6),-0.10*min(2,beside))),-0.55)",
+      "success": "atk and ranged and beside==0 and th+ts<=weak+0.40"
+    }
+  ],
+  "counterexample": "Layout 1 lost despite killing before its first casualty. Layout 15 won with the reverse sequence. Advancing a Stalker whose weapon is ready could sacrifice a decisive shot. Cooldown is unobserved.",
+  "dependency": "Shoulder remains untested. Removing it may reduce safe advances, flank entries and target delegation. Assume 0.22-sight moves. Compare paired fresh-layout wins within each stratum, independently toggling Shoulder and the selected addition with deployment fixed.",
+  "deploy": {
+    "gate": "lead==0 and hp>0 and t<16 and shoot==0 and not (zealot and foes>0 and backup>=2 and ex>0.30 and abs(ay)>0.02 and abs(ey)<ex and abs(ey-0.17*sign(ay))>ex-0.10)",
+    "name": "Reinforce",
+    "reason": "Yield direct pursuit when Shoulder favors a conflicting lateral move, especially in crowds. Preserve other approaches. An unnecessary detour could delay contact.",
+    "scale": "where(zealot and foes>0 and backup==1 and ex>0.30 and abs(ay)>0.02 and abs(ey)<ex and abs(ey-0.17*sign(ay))>ex-0.10,0.5,1)"
+  },
+  "diagnosis": "All 32 reached rear intact without an earlier kill. Far won 2/16 versus near 9/16. Three shared a target in 14/16 Zealot-lead games, yet only four won. Suspect insufficient access to subsequent opponents."
+}

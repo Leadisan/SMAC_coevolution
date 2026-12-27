@@ -1,0 +1,151 @@
+{
+ "diagnosis": "Only round 0 is measured. Near layouts won 6/8, far layouts 0/8 despite joint attacks in 6/8. Both far examples lost the lead at tick 13 and secured their first kill at 20. Preserve rapid reinforcement and shared focus. Exploit withdrawal follow-up and Zealot relief to shift the fight west, then let depleted units rotate and resume attacking. Excessive retreat risks losing damage. One loss also showed prolonged stopping with a legal target.",
+ "prediction": "For round 3 on 16 fresh, equally balanced layouts, my uncertain forecast is 8 wins, comprising 6 near and 2 far. I expect at least one far victory with the first enemy casualty preceding the first allied loss. The main downside is reduced opening damage if withdrawal lasts too long.",
+ "invent": [
+  {
+   "name": "RallyWindow",
+   "purpose": "Learn when to hold ground or align vertically after withdrawing out of attack range, avoiding an immediate unsupported return east.",
+   "gate": "lead and t>0 and t<7 and shoot==0 and x<0.43 and (friends==0 or ax< -0.25)",
+   "features": [
+    "(a==1)*(foes==0 or x<=0.34)",
+    "-dx*(foes>0 and x>0.34)",
+    "dy*sign(ay)*(abs(ay)>0.16)",
+    "dx*(friends>=2 and ax>= -0.45)",
+    "dx*(prev==5)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "ScreenExchange",
+   "purpose": "Learn to exchange frontline roles along the actual enemy-to-ally direction, including vertically offset engagements. Let healthy units maintain pressure and depleted units take a covered step.",
+   "gate": "friends>0 and foes>0 and ax*ex+ay*ey<0 and weak>0.55",
+   "features": [
+    "(dx*ax+dy*ay>0)*(dx*ex+dy*ey<0)*(prev>=6)",
+    "(dx*ax+dy*ay>0)*(dx*ex+dy*ey<0)*(shield<0.25)",
+    "atk*(shield>0.4)",
+    "atk*(prev>=2 and prev<=5)",
+    "(dx*ex+dy*ey>0)*(shield>0.5)*(shoot==0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "DamageBudget",
+   "purpose": "Learn target arbitration using approximate remaining absolute durability across unit types, including opportunities to finish a target with very little health.",
+   "gate": "shoot>=2",
+   "features": [
+    "atk*(1-where(ranged,0.8*(th+ts),th+0.5*ts))",
+    "atk*(where(ranged,0.8*(th+ts),th+0.5*ts)<=0.26)",
+    "atk*(ts==0 and th<=0.15)",
+    "atk*(ts==0 and a==prev)",
+    "atk*(th+ts<=weak+0.2)*(tx<0.15)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "ResumePressure",
+   "purpose": "Recover attacks after stopping and learn when an isolated survivor should fire or move against a close opponent.",
+   "gate": "shoot>0 and t>=5 and (prev==1 or friends==0)",
+   "features": [
+    "(a==1)",
+    "atk*(prev<6)",
+    "atk*(ranged or td>0.38)",
+    "atk*(melee and td<0.3)",
+    "-3*(dx*ex+dy*ey)*(prev>=6)",
+    "atk*(th+ts<=weak+0.05)"
+   ],
+   "reward": "where(prev==1 and a==1,-0.3,0)"
+  }
+ ],
+ "route": [
+  {
+   "name": "DrawWest",
+   "scale": "where(weak<=0.55 or (friends>=2 and ax>= -0.48),0.35,1)"
+  },
+  {
+   "name": "RapidApproach",
+   "scale": "1"
+  },
+  {
+   "name": "ContactCommit",
+   "scale": "1"
+  },
+  {
+   "name": "SharedFinish",
+   "scale": "1"
+  },
+  {
+   "name": "FrontRotation",
+   "scale": "where(weak<=0.55,0.25,where(stalker and prev>=6 and dist<0.4,0.65,1))"
+  },
+  {
+   "name": "StalkerSpacing",
+   "scale": "where(weak<=0.55,0.3,1)"
+  },
+  {
+   "name": "TurnAfterWithdrawal",
+   "scale": "where(weak<=0.55,0.3,where(lead and t<5 and x<=0.33,0.6,1))"
+  },
+  {
+   "name": "ZealotRelief",
+   "scale": "1"
+  },
+  {
+   "name": "SupportFire",
+   "scale": "where(weak<=0.55,0.3,1)"
+  },
+  {
+   "name": "LatePursuit",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and stalker and t==0 and shoot>0",
+   "score": "0.85*atk"
+  },
+  {
+   "when": "lead and t<5 and x>0.33 and foes>0 and ex>0 and weak>0.55 and (friends==0 or ax< -0.4) and (zealot or shoot==0 or prev>=6 or (prev==5 and (friends==0 or ax< -0.62)))",
+   "score": "-1.22*dx+0.45*dy*ay-0.3*atk"
+  },
+  {
+   "when": "lead and t<5 and x<0.43 and shoot==0 and (friends==0 or ax< -0.4) and (foes==0 or (x<=0.33 and ex>0))",
+   "score": "0.65*(a==1)-0.38*dx+0.6*dy*sign(ay)*(abs(ay)>0.16)"
+  },
+  {
+   "when": "not lead and t<7 and foes==0",
+   "score": "0.9*dx-0.3*(a==1)"
+  },
+  {
+   "when": "foes>0 and shoot==0 and (not lead or t>=5 or (friends>0 and ax>= -0.4) or ex<=0)",
+   "score": "where(zealot,0.7,0.4)*(dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex)))-0.65*(a==1)"
+  },
+  {
+   "when": "shoot>0 and friends>0 and (not lead or t>=5 or ax>= -0.4) and (shield>=0.3 or (zealot and hp>=0.6) or prev<6)",
+   "score": "0.38*atk-0.35*(a==1)"
+  },
+  {
+   "when": "shoot>=2",
+   "score": "atk*(0.2+0.16*(a==prev and th+ts<=weak+0.12)-min(1.1,1.75*(th+ts-weak))-0.32*tx)"
+  },
+  {
+   "when": "shoot>0 and weak<=0.55",
+   "score": "0.78*atk*(th+ts<=weak+0.06)"
+  },
+  {
+   "when": "friends>0 and foes>0 and ex>0 and ax< -0.12 and shield<0.25 and (stalker or hp<0.65) and prev>=6 and weak>0.55 and (not lead or t>=5)",
+   "score": "-0.82*dx+0.6*dy*ay-0.15*atk"
+  },
+  {
+   "when": "stalker and prev>=6 and foes>0 and dist<0.35 and weak>0.55 and (not lead or t>=5) and (friends==0 or ax>= -0.12 or ex<=0 or shield>=0.25)",
+   "score": "-2.5*(dx*ex+dy*ey)+0.35*(dx*ax+dy*ay)-0.1*atk"
+  },
+  {
+   "when": "prev==5 and shoot>0 and friends>=2 and ax>= -0.32 and (zealot or dist>=0.3)",
+   "score": "0.32*atk-0.28*(a==5)"
+  },
+  {
+   "when": "t>=5 and shoot>0 and (friends==0 or prev==1)",
+   "score": "where(zealot or prev<6 or dist>=0.35,0.75,0.08)*atk-1.15*(a==1)"
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+  "diagnosis": "Greedy wins rose from 421 to 834. All 834 opportunities with materials at both stations converted, and 1014 miners delivered iron. The largest remaining loss is simultaneous wood donation, with 146 overlaps and zero wins. Trace 315 shows both trees harvested together, double donation and fruitless request switching. Trace 17 shows the winning staggered handoff. Earlier navigation learning now makes preserving the second wood especially valuable. Traces 155 and 953 expose a smaller blocked-movement failure. Bench positioning differentiated zero greedy ticks, so its benefit under slowdown remains unverified.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5 or a==10)",
+        "a==0 and not fw",
+        "not fw and a>=1 and a<=4",
+        "fw and not near and a>=1 and a<=4",
+        "fw and near and a==0"
+      ],
+      "gate": "role==0 and not win and not mw and not pick and ((not reserve and not cut and not fc and fReady and dl-faceL==df-faceF) or (reqM and wQty==1 and fw))",
+      "name": "harvest_spacing",
+      "purpose": "Let the warrior spend a predicted harvest tie on a request or pause, allowing the forager to supply first. Preserve the last plank if both already hold wood.",
+      "reward": "where(fw,0,where(n_cut and n_fc,-2,n_fc and not n_cut and n_faceL))",
+      "success": "where(fw,n_mwQty==1 and n_wood,n_fc and not n_cut and n_faceL)"
+    },
+    {
+      "features": [
+        "where(where(role==0,ly,my)==0,a==3 or a==4,a==1 or a==2)",
+        "((a==1)-(a==2))*sign(where(role==0,tx+ux,bx))+((a==3)-(a==4))*sign(where(role==0,ty+uy,by))",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl>1 and ((ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))) or (lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))) or (mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my))))))",
+      "name": "lateral_detour",
+      "purpose": "Learn a sideways escape when the direct line to a required resource is blocked, choosing the side away from nearby stations.",
+      "reward": "0",
+      "success": "where(role==0,n_ly!=0 and n_lx!=0,n_my!=0 and n_mx!=0)"
+    }
+  ],
+  "prediction": "With both interventions, I predict at least 870 greedy wins and fewer than 110 overlaps per 1024 fresh comparable layouts. Earlier request timing could regress completion if it delays a long warrior approach or expires before a slowed miner delivers.",
+  "priority": [
+    {
+      "score": "2*((a==1 and (min(tx,ux)<-1 or (tx==0 and ux==0))) or (a==2 and (max(tx,ux)>1 or (tx==0 and ux==0))) or (a==3 and (min(ty,uy)<-1 or (ty==0 and uy==0))) or (a==4 and (max(ty,uy)>1 or (ty==0 and uy==0))))-(a>=1 and a<=4)",
+      "when": "role==0 and (cut or reserve) and not near and not win"
+    },
+    {
+      "score": "-4*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (reserve and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)))))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "2*(a==7)+(a==0)-2*(a>=1 and a<=5)",
+      "when": "role==0 and not reserve and not cut and not fc and fReady and not reqI and dl-faceL==df-faceF"
+    },
+    {
+      "score": "(2*role-1)*(4*(a==10)-2)",
+      "when": "role<=1 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "where(max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))!=1,-2,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "-3*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+      "when": "role==2 and pick and mMove and not mi and not iron"
+    },
+    {
+      "score": "a==6",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and fw and not reqW and not (reqI and mi)"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and (reserve or slowF) and reqM and wood and not fw and not mw and not pick"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and not reqI and (wood or (reqW and fw)) and (mi or (pick and dm<=2))"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and fc and not fw and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "forge_approach",
+      "scale": "where(((a==1 or a==2) and tx==ux and abs(tx)==1) or ((a==3 or a==4) and ty==uy and abs(ty)==1),0,where(reqM and wood and fw and not mw and not pick,2,1))"
+    },
+    {
+      "name": "forge_hold",
+      "scale": "where(wood and (iron or reqI),2,1)"
+    },
+    {
+      "name": "harvest_heading",
+      "scale": "where(role==0 and not fc and fReady and not reqI and dl-faceL==df-faceF,0,where((role==0 and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))) or (role==2 and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))),0,1))"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(a==7 and not pick and not mw and ((not reserve and not cut and not fc and fReady and dl-faceL==df-faceF) or (reqM and wood and fw)),0,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(slowM,1,0)"
+    }
+  ]
+}

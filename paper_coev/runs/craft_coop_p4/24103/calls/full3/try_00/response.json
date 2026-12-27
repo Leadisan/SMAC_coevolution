@@ -1,0 +1,47 @@
+{
+  "diagnosis": "Greedy wins rose from 683 to 1007. All 1024 teams now receive iron, and every team reaching both stations with materials in time forges. The remaining 17 failures expose warrior navigation. In 276, 677 and 79, walls block the nearest approach and the warrior oscillates beside the stations. Successful 14 and 385 reach the forge before delivery. Preserve production and trading, teach the warrior to continue around station ends, and extend obstacle avoidance to local wood collection. Trace 32 demonstrates that local wood can replace delayed supply. Reserve-free performance remains unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "2*where(ty==0 and uy==0,(a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3),where(tx==0 and ux==0,(a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1),(a==1 and not wleft and (min(tx,ux)<-1 or (tx==ux and tx==-1 and where(ty+uy>0,wdown,wup)))) or (a==2 and not wright and (max(tx,ux)>1 or (tx==ux and tx==1 and where(ty+uy>0,wdown,wup)))) or (a==3 and not wup and (min(ty,uy)<-1 or (ty==uy and ty==-1 and where(tx+ux>0,wright,wleft)))) or (a==4 and not wdown and (max(ty,uy)>1 or (ty==uy and ty==1 and where(tx+ux>0,wright,wleft))))))-1",
+        "a==prev and a>=1 and a<=4 and ((ty==0 and uy==0 and a>=3) or (tx==0 and ux==0 and a<=2))",
+        "(a==1 and not cut and ly==0 and lx==-1) or (a==2 and not cut and ly==0 and lx==1) or (a==3 and not cut and lx==0 and ly==-1) or (a==4 and not cut and lx==0 and ly==1)"
+      ],
+      "gate": "role==0 and not win and not near and (reserve or cut) and not (wood and reqM and not mw and not pick and not fw) and not (not cut and not wood and not fw and (fc or faceL or (dl==1 and (slowF or df>=3))))",
+      "name": "forge_bypass",
+      "purpose": "Approach an accessible forge tile, crossing the station centerline without reversing when a wall blocks the closest approach.",
+      "reward": "where(a>=5,0,where(n_near,1,-(n_tx==tx and n_ty==ty)))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "2*((a==1 and lx<=0 and not wleft and (ty!=0 or tx!=-1) and (uy!=0 or ux!=-1)) or (a==2 and lx>=0 and not wright and (ty!=0 or tx!=1) and (uy!=0 or ux!=1)) or (a==3 and ly<=0 and not wup and (tx!=0 or ty!=-1) and (ux!=0 or uy!=-1)) or (a==4 and ly>=0 and not wdown and (tx!=0 or ty!=1) and (ux!=0 or uy!=1)))-1",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==1 and lx<0 and -lx>=abs(ly)) or (a==2 and lx>0 and lx>=abs(ly)) or (a==3 and ly<0 and -ly>=abs(lx)) or (a==4 and ly>0 and ly>=abs(lx))"
+      ],
+      "gate": "role==0 and not win and not cut and not faceL and (not reserve or (not wood and not fw and (fc or (dl==1 and (slowF or df>=3)))))",
+      "name": "tree_access",
+      "purpose": "Let the warrior sidestep walls and stations when local wood is essential or replacement supply is late.",
+      "reward": "where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-2,(n_dl>dl and ((lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))))",
+      "success": "not faceL and n_faceL"
+    }
+  ],
+  "prediction": "After four more batches, fewer than 12 of 1024 greedy episodes on fresh layouts with the same capability mix will end with iron delivered but no sword.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (reserve or cut) and not (wood and reqM and not mw and not pick and not fw) and not (not cut and not wood and not fw and (fc or faceL or (dl==1 and (slowF or df>=3)))) and not (not near and dt==1 and ((ty==0 and uy==0) or (tx==0 and ux==0)))",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(near and wood and iron,-1,where(a>=6 or (a==5 and n_cut),0,where(n_dt<dt,1,where(n_dt>dt or (not near and n_tx==tx and n_ty==ty),-1,0)))))"
+    },
+    {
+      "gate": "role==0 and not win and not near and (reserve or cut) and not (wood and reqM and not mw and not pick and not fw) and not (not cut and not wood and not fw and (fc or faceL or (dl==1 and (slowF or df>=3))))",
+      "name": "forge_clearance",
+      "reward": "-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+    },
+    {
+      "gate": "role==0 and not win and (((mw or pick) and ((not wood and (reserve or cut) and (fw or not fc) and not reqW and (not reqI or fw or iron)) or (not iron and not reqI and (wood or (reqW and fw))))) or (wood and fw and reqM and not mw and not pick and not reqI and not iron))",
+      "name": "order_materials",
+      "reward": "where(a==where(wood or (reqW and fw),7,6),1,-1)"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Wave-2 conversion is the top bottleneck (11/26 W2-4+ losses, mostly 4-kill photo-finishes under Colossus splash), while engage_focus hurt far strata (LOO -1) and weak fwd_pull_link let forward Stalkers die at t=11.",
+  "invent": [
+    {
+      "features": [
+        "where(atk, where(tcol, 1, where(th + ts <= 0.28, 0.75, -0.35)), 0)",
+        "where(atk, min(1, focus * 0.25), 0)",
+        "where(clump > 0, max(-1, min(1, -(dx * ax + dy * ay) * 2)), 0)",
+        "where(shoot == 0, approach, where(clump > 0 and prev >= 6 and (dx != 0 or dy != 0), 0.75, 0))"
+      ],
+      "gate": "ecol > 0 and (zealot or hp >= 0.35 or shield >= 0.10 or friends == 0 or dist >= 0.65)",
+      "name": "w2_colossus_counter",
+      "purpose": "Focus-fire Wave-2 enemy Colossus and de-clump out of splash radius between shots.",
+      "reward": "where(ecol > 0 and (zealot or hp >= 0.35 or shield >= 0.10 or friends == 0 or dist >= 0.65), where(shoot > 0, where(clump > 0 and prev >= 6 and (dx * ax + dy * ay < -0.05), 0.55, where(atk, where(tcol, 0.65 + 0.25 * min(1, focus * 0.25), where(th + ts <= 0.28, 0.55, -0.35)), where(clump > 0 and (dx * ax + dy * ay < -0.05), 0.2, -0.35))), where(clump > 0 and (dx * ax + dy * ay < -0.05) and approach > 0.1, 0.55, where(approach > 0.3, 0.35, -0.4))), 0)"
+    },
+    {
+      "features": [
+        "-approach",
+        "where(ecol > 0 and clump > 0, max(-1, min(1, -(dx * ax + dy * ay) * 2)), max(-1, min(1, (dx * ax + dy * ay) * 2)))",
+        "where(atk, where(th + ts <= 0.22 and dist >= 0.42 and prev < 6, 0.7, -0.8), 0)"
+      ],
+      "gate": "foes > 0 and friends >= 1 and not (lead == 1 and ecol == 0 and t < 12 and friends < 3) and ((ecol == 0 and not zealot and shield < 0.10 and hp < 0.48 and (dist < 0.50 or prev >= 6 or hp < 0.32)) or (ecol == 0 and zealot and shield < 0.08 and hp < 0.28 and dist < 0.32 and t >= 7) or (ecol > 0 and not zealot and shield < 0.10 and hp < 0.35 and dist < 0.65))",
+      "name": "wounded_kite_save",
+      "purpose": "Kite focused low-HP units behind allies to drop aggro and preserve survivors.",
+      "reward": "where(foes > 0 and friends >= 1 and not (lead == 1 and ecol == 0 and t < 12 and friends < 3) and ((ecol == 0 and not zealot and shield < 0.10 and hp < 0.48 and (dist < 0.50 or prev >= 6 or hp < 0.32)) or (ecol == 0 and zealot and shield < 0.08 and hp < 0.28 and dist < 0.32 and t >= 7) or (ecol > 0 and not zealot and shield < 0.10 and hp < 0.35 and dist < 0.65)), where(atk and th + ts <= 0.22 and dist >= 0.42 and prev < 6, 0.7, where(-approach > 0.3, 0.55 + where(ecol > 0 and clump > 0, where(dx * ax + dy * ay < -0.05, 0.25, -0.15), where(dx * ax + dy * ay > 0.05, 0.2, 0)), where(approach > 0.2, -0.75, where(atk, -0.45, -0.25)))), 0)"
+    }
+  ],
+  "prediction": "Boosting early isolated fwd_pull_link, confining engage_focus to healthy Wave-1 focus/march, and adding w2_colossus_counter plus wounded_kite_save should raise W2-4+ survival in far strata and convert Colossus fights into wins.",
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and ecol == 0 and ((not zealot and t < 12 and (friends < 2 or (friends < 3 and (shield < 0.25 or hp < 0.80 or ax < -0.35)))) or (zealot and t < 7 and friends < 2))",
+      "name": "fwd_pull_link"
+    },
+    {
+      "gate": "ecol == 0 and not (lead == 1 and ((not zealot and t < 12 and (friends < 2 or (friends < 3 and (shield < 0.25 or hp < 0.80 or ax < -0.35)))) or (zealot and t < 7 and friends < 2))) and (foes == 0 or (((not zealot and (hp >= 0.48 or shield >= 0.10)) or (zealot and (hp >= 0.28 or shield >= 0.08))) and (shoot > 0 or (zealot and dist > 0.22) or (stalker and dist > 0.60) or (colossus and dist > 0.85))))",
+      "name": "engage_focus"
+    }
+  ],
+  "route": [
+    {
+      "name": "fwd_pull_link",
+      "scale": "where(friends < 2, where(zealot, 1.6, 1.85), where(shield < 0.25 or hp < 0.80, 1.5, 0.9))"
+    },
+    {
+      "name": "engage_focus",
+      "scale": "where(foes == 0, 1.0, 0.8)"
+    }
+  ]
+}

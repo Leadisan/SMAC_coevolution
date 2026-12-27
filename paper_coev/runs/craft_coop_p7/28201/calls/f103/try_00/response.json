@@ -1,0 +1,110 @@
+{
+  "diagnosis": "Greedy wins rose from 356 to 614 to 854. All 1024 upgraded, 1005 delivered iron and every forge-ready team won. Reliable harvesting now exposes a simultaneous supply race. All 113 double sends lost despite existing arbitration. Trace 360 shows matching harvests followed by AA, while 522 and 920 successfully replenish after a solo warrior send. Traces 14 and 589 lose the local tree to request cycling behind stations. Trace 477 shows miner reversal loops. Preserve the successful handoffs and train earlier conflict avoidance plus obstacle recovery.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5)",
+        "(a==0)-(a==5)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and faceL and fReady and faceF and not fc and reqM and not mw and not pick",
+      "name": "StaggerHarvest",
+      "purpose": "Let the forager finish first when both harvests would create competing suppliers. Use the spare tick to request iron or hold position.",
+      "reward": "where(n_fw and n_faceL and not n_cut,1,0-(n_fw and n_cut))",
+      "success": "n_fw and n_faceL and not n_cut"
+    },
+    {
+      "features": [
+        "(a==7)-(a==10)",
+        "near*((a==0)-(a==10))",
+        "(not near)*((a>=1 and a<=4)-(a==10))"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "KeepForgeStock",
+      "purpose": "Give the warrior productive alternatives to sending when the forager can supply immediately. Retain the existing transfer reward.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==prev and a>=1 and a<=4",
+        "where(role==0,sign(abs(ly)-abs(lx)),sign(abs(my)-abs(mx)))*((a==3 or a==4)-(a==1 or a==2))",
+        "role==0 and ((ty==uy and abs(ty)==1 and ty==sign(ly) and tx*ux==0 and ((a==1 and tx+ux>0) or (a==2 and tx+ux<0))) or (tx==ux and abs(tx)==1 and tx==sign(lx) and ty*uy==0 and ((a==3 and ty+uy>0) or (a==4 and ty+uy<0))))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not wood and dl>1) or (role==2 and pick and not mi and not iron and mMove and dm>1)",
+      "name": "DetourRecovery",
+      "purpose": "Learn when to continue around an obstruction instead of immediately undoing a move or repeatedly correcting the shorter axis.",
+      "reward": "0-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "where(role==0,n_dl<dl or n_faceL,n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy plays I predict at least 900 swords and fewer than 60 double sends. Excessive harvest deferral could instead delay upgrades and regress completion, especially with slow mining. Capability-specific gains remain unmeasured.",
+  "priority": [
+    {
+      "score": "where(role==0,2-4*(a==10),4*(a==10)-2)",
+      "when": "reqM and not mw and not pick and fw and wood and (role==0 or role==1)"
+    },
+    {
+      "score": "(a==10)*(1+slowF+slowM+reserve)",
+      "when": "role==0 and reqM and wood and not mw and not pick and not fw"
+    },
+    {
+      "score": "2*(a==7)+(a==0)-2*(a==5)",
+      "when": "role==0 and not reserve and not cut and not wood and faceL and faceF and fReady and not fc and reqM and not mw and not pick"
+    },
+    {
+      "score": "0-(1+fc)*(a==6)",
+      "when": "role==0 and not reserve and not cut and not wood and ((not mw and not pick) or (fc and not fw))"
+    },
+    {
+      "score": "0-2*(a==7)",
+      "when": "role==0 and not wood and (cut or reserve) and reqW and (mw or pick) and not fc"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and reqW and fw and not wood and pick and not iron and (mi or dm<=4-slowM)"
+    },
+    {
+      "score": "0-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))))",
+      "when": "role==0 and not win and (not near or (not reserve and not cut and not wood))"
+    },
+    {
+      "score": "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+      "when": "role==0 and not near and not win and (cut or reserve) and ((ty==0 and uy==0) or (tx==0 and ux==0))"
+    },
+    {
+      "score": "(ty==uy)*sign(tx+ux)*((a==1 and not wleft)-(a==2 and not wright))+(tx==ux)*sign(ty+uy)*((a==3 and not wup)-(a==4 and not wdown))",
+      "when": "role==0 and not reserve and not cut and not wood and dl>1 and ((ty==uy and abs(ty)==1 and ty==sign(ly) and tx*ux==0) or (tx==ux and abs(tx)==1 and tx==sign(lx) and ty*uy==0))"
+    },
+    {
+      "score": "0-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1"
+    }
+  ],
+  "route": [
+    {
+      "name": "ClearStep",
+      "scale": "where(role==0 and near and (wood or cut or reserve),1,2)"
+    },
+    {
+      "name": "LocalTimber",
+      "scale": "where(reserve,faceL,where(faceL and faceF and fReady and not fc and reqM and not mw and not pick,0,1))"
+    },
+    {
+      "name": "SingleSupplier",
+      "scale": "where(fw and wood,2,where(role==0 and (slowF or slowM or reserve),2,1))"
+    },
+    {
+      "name": "BenchPosition",
+      "scale": "where(slowM and not mw,2,1)"
+    },
+    {
+      "name": "IronHandoff",
+      "scale": "where(mi,2,1)"
+    },
+    {
+      "name": "ForgeAccess",
+      "scale": "where(not near and ((wood and fw and reqM and not mw and not pick) or ((cut or reserve) and (ty==0 and uy==0 or tx==0 and ux==0))),2,1)"
+    }
+  ]
+}

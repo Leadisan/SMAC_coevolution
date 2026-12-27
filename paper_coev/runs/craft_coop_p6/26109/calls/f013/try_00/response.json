@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Greedy wins rose from 329 to 793. All 1024 miners upgraded and 989 delivered iron, exposing wood allocation as the main bottleneck. All 146 double donations lost. Traces 271 and 294 strand the warrior without wood, while 106 and 282 demonstrate successful replacement trades. Reliable upgrades also open time for bench-side positioning before movement cooldowns. Preserve both solo supply routes. The main risk is both donors deferring on ties.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,-1,1)*where(a==10,1,-1)",
+        "fw*where(a==10,-1,a>=1 and a<=4)",
+        "fw*where(a==10,-1,(near and a==0) or (t>=6 and a==7))",
+        "fw and a==10"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "retain_forge_wood",
+      "purpose": "Give immediately as sole supplier, including from reserve during forager delay. When both hold wood, let the forager supply the miner and use the warrior's tick for forge travel.",
+      "reward": "where(fw,where(a==10,-1,n_mw and n_wood),0)",
+      "success": "fw and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(a==0,-1,(a==1 and mx<0 and bx<1 and not mleft) or (a==2 and mx>0 and bx>-1 and not mright) or (a==3 and my<0 and by<1 and not mup) or (a==4 and my>0 and by>-1 and not mdown))",
+        "a==0",
+        "dm==1 and ((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM and ((mx!=0 and bx*sign(mx)>=0 and not (by==0 and bx==sign(mx)) and not where(mx<0,mleft,mright)) or (my!=0 and by*sign(my)>=0 and not (bx==0 and by==sign(my)) and not where(my<0,mup,mdown)))",
+      "name": "bench_head_start",
+      "purpose": "Spend otherwise idle supply ticks approaching or facing iron while retaining upgrade access. This saves scarce moves when the miner slows.",
+      "reward": "0-(a==0 or not n_bench)",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "where(a==1 or a==2,1,where(a==3 or a==4,-1,0))*where(where(role==0,lx,mx)==0,1,-1)",
+        "(a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown))",
+        "role==0 and ((a==1 and min(tx,ux)<0) or (a==2 and max(tx,ux)>0) or (a==3 and min(ty,uy)<0) or (a==4 and max(ty,uy)>0))"
+      ],
+      "gate": "(role==0 and not wood and not cut and not reserve and dl>1 and ly*lx==0 and ((ty==sign(ly) and tx==sign(lx)) or (uy==sign(ly) and ux==sign(lx)) or where(lx==0,where(ly<0,wup,wdown),where(lx<0,wleft,wright)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and my*mx==0 and ((by==sign(my) and bx==sign(mx)) or where(mx==0,where(my<0,mup,mdown),where(mx<0,mleft,mright))))",
+      "name": "blocked_approach",
+      "purpose": "Escape aligned walls and stations such as the table blocking tree access in 754. Offset the existing distance penalty for a necessary sidestep.",
+      "reward": "where(role==0,n_ly*n_lx!=0,n_my*n_mx!=0)",
+      "success": "where(role==0,n_ly*n_lx!=0,n_my*n_mx!=0)"
+    }
+  ],
+  "prediction": "Round 3 will produce fewer than 70 double donations per 1024 fresh greedy episodes with the original capabilities, down from 146.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(wood and fw,where(role==1,where(a==10,n_mwQty==1,-1),0),n_mwQty==1)"
+    },
+    {
+      "gate": "role==0 and not win and (mw or pick) and (not wood or not iron)",
+      "name": "request_sequence",
+      "reward": "where(not wood and fw and n_wood and not n_fw,1,0-((a==6 and (wood or (fc and not fw))) or (not wood and fw and not reqW and a!=6) or (a==7 and reqW and not n_wood and (fw or not fc))))"
+    }
+  ]
+}

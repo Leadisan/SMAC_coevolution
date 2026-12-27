@@ -1,0 +1,102 @@
+{
+  "diagnosis": "Greedy wins rose from 630 to 761. All 1024 upgraded and 967 delivered iron. The largest remaining loss is simultaneous wood donation, with 147 overlaps and zero wins. In 187 and 290 both harvested together, then both donated. In 305 and 805 the warrior donated first and received replacement wood. Reliable upgrading now makes earlier supplier arbitration valuable. Repeated blocked moves also strand the miner in 88 and the warrior in 42. All 761 timely forge opportunities converted.",
+  "invent": [
+    {
+      "features": [
+        "a==7 and not fc and max(dl,2-faceL)+(abs(lx)==1 and abs(ly)==1)==max(df,2-faceF)+(abs(fx)==1 and abs(fy)==1)",
+        "a==0 and faceL and faceF",
+        "a==5 and faceL and faceF",
+        "a==5 and fw and not wood",
+        "a==7 and wood and fw",
+        "a>=1 and a<=4 and wood and fw and not near"
+      ],
+      "gate": "role==0 and not pick and not mw and fReady and ((not reserve and not cut and not fc and abs(dl-df)<=1) or (reqM and fw))",
+      "name": "stagger_harvest",
+      "purpose": "Let the warrior spend a predicted harvest tie requesting iron, then harvest while the forager supplies the miner. Preserve warrior wood if both are already ready.",
+      "reward": "where(n_wood and n_fw and not n_mw,-2,(not fw and n_fw and n_reqI and not reqI and not n_wood)+(fw and n_mw and n_wood and n_mwQty==1))",
+      "success": "fw and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and tx==ux and tx==0",
+        "(a==3 or a==4) and ty==uy and ty==0",
+        "(a==1 or a==2) and tx==ux and tx==(a==2)-(a==1)",
+        "(a==3 or a==4) and ty==uy and ty==(a==4)-(a==3)",
+        "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1 and abs(tx-(a==2)+(a==1))+abs(ty-(a==4)+(a==3))>0 and abs(ux-(a==2)+(a==1))+abs(uy-(a==4)+(a==3))>0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick)))",
+      "name": "station_lane",
+      "purpose": "Approach parallel stations along a free neighboring row or column and escape alignment with occupied tiles.",
+      "reward": "((tx==ux and tx==0) or (ty==uy and ty==0))-((n_tx==n_ux and n_tx==0) or (n_ty==n_uy and n_ty==0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by*my>0 and abs(by)<abs(my)))",
+        "(a==3 or a==4) and my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx*mx>0 and abs(bx)<abs(mx)))",
+        "(a==1 or a==2) and mx==bx and mx==(a==2)-(a==1) and by*my>0 and abs(by)<abs(my)",
+        "(a==3 or a==4) and my==by and my==(a==4)-(a==3) and bx*mx>0 and abs(bx)<abs(mx)",
+        "((prev==1 or prev==2) and (a==3 or a==4) and (a==4)-(a==3)==sign(my)) or ((prev==3 or prev==4) and (a==1 or a==2) and (a==2)-(a==1)==sign(mx))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not faceM",
+      "name": "ore_detour",
+      "purpose": "Learn lateral escapes when a wall or bench blocks the direct ore route, including the turn needed to continue around it.",
+      "reward": "0",
+      "success": "n_faceM and not faceM"
+    },
+    {
+      "features": [
+        "(sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3)))*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))<=1)",
+        "a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))>1",
+        "a==0 and dm<i_dm",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and reqM and bench and not pick and not mw",
+      "name": "bench_head_start",
+      "purpose": "Use delivery latency to gain ore distance without losing upgrade eligibility, especially before miner movement cooldowns begin.",
+      "reward": "where(n_bench,dm-n_dm,0)",
+      "success": "n_mw and n_bench and n_dm<i_dm"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 830 greedy wins and fewer than 80 overlaps per 1024 comparable plays. Premature iron requests expiring during slow mining, or unnecessary yielding on unequal routes, could reduce the gain.",
+  "priority": [
+    {
+      "score": "where(a==7,1.25,where(a==0,1,-1.25))",
+      "when": "role==0 and not reserve and not cut and not fc and fReady and not pick and not mw and not reqI and (t==0 or prev!=0) and max(dl,2-faceL)+(abs(lx)==1 and abs(ly)==1)==max(df,2-faceF)+(abs(fx)==1 and abs(fy)==1)"
+    },
+    {
+      "score": "1.25*where(role==0,1-2*(a==10),2*(a==10)-1)",
+      "when": "reqM and not mw and not pick and wood and fw and role<=1"
+    },
+    {
+      "score": "1.25*(a==10)",
+      "when": "role==0 and reqM and not mw and not pick and wood and not fw and (reserve or not fReady)"
+    },
+    {
+      "score": "(a==7)*(mi or dm<=4)-1.25*(a==6)",
+      "when": "role==0 and not iron and fc and not fw and (mw or pick)"
+    },
+    {
+      "score": "1.25*(((a==1 or a==2) and wdir>=3) or ((a==3 or a==4) and wdir<=2))-1.25*(a==wdir)",
+      "when": "role==0 and not win and (not near or (not cut and not reserve)) and (cut or not faceL) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown) or faceT or (ux==(wdir==2)-(wdir==1) and uy==(wdir==4)-(wdir==3)))"
+    },
+    {
+      "score": "1.25*(((a==1 or a==2) and mdir>=3) or ((a==3 or a==4) and mdir<=2))-1.25*(a==mdir)",
+      "when": "role==2 and pick and mMove and not faceM and not mi and not iron and ((mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown) or (bx==(mdir==2)-(mdir==1) and by==(mdir==4)-(mdir==3)))"
+    },
+    {
+      "score": "where(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))>1,-1,sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3)))",
+      "when": "role==2 and slowM and reqM and bench and not mw and not pick"
+    }
+  ],
+  "route": [
+    {
+      "name": "tree_approach",
+      "scale": "where(role==0 and fReady and not fc and not reqI and (t==0 or prev!=0) and max(dl,2-faceL)+(abs(lx)==1 and abs(ly)==1)==max(df,2-faceF)+(abs(fx)==1 and abs(fy)==1),0,1)"
+    },
+    {
+      "name": "avoid_obstacles",
+      "scale": "where(role!=1 and a>=1 and a<=4 and ((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown)) or (role==0 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))) or (role==2 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))),2,1)"
+    }
+  ]
+}

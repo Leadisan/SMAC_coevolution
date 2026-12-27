@@ -1,0 +1,140 @@
+{
+  "diagnosis": "Round 1 greedy wins rose from 258 to 672. All 1024 miners upgraded and 980 delivered iron, opening time for better positioning. Yet 308 deliveries missed the sword and 123 double supplies produced zero wins. Traces 1014 and 42 stall on station approaches, 238 repeats a blocked tree move, and 968 stalls behind a miner wall. Successful 495 and 22 demonstrate both wood allocations. Round 2 is unmeasured. Preserve its clearance and handover work while targeting remaining detours and movement efficiency.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 or a==2) and (wdown-wup)*where(cut or reserve,ty+uy,ly)>0",
+        "(a==3 or a==4) and (wright-wleft)*where(cut or reserve,tx+ux,lx)>0",
+        "a==prev and a>=1 and a<=4",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "not cut and not reserve and a>=1 and a<=4 and ((ty+(a==3)-(a==4)==0 and tx+(a==1)-(a==2)==0) or (uy+(a==3)-(a==4)==0 and ux+(a==1)-(a==2)==0))"
+      ],
+      "gate": "role==0 and not win and (wleft or wright or wup or wdown) and where(cut or reserve,not near,not faceL)",
+      "name": "warrior_wall_detour",
+      "purpose": "Learn when to move perpendicular to a blocked objective and continue around the obstacle before resuming the tree or forge approach.",
+      "reward": "0",
+      "success": "(n_ty!=ty or n_tx!=tx) and where(cut or reserve,n_dt<=dt,n_dl<=dl)"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*where(role==0,sign(abs(ly)-abs(lx)),sign(abs(my)-abs(mx)))",
+        "(a==3 or a==4)*where(role==0,sign(abs(lx)-abs(ly)),sign(abs(mx)-abs(my)))",
+        "where(role==0,(a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1),(a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "role==0 and ((a==1 and lx<0 and max(tx,ux)<0) or (a==2 and lx>0 and min(tx,ux)>0) or (a==3 and ly<0 and max(ty,uy)<0) or (a==4 and ly>0 and min(ty,uy)>0))"
+      ],
+      "gate": "(role==0 and not cut and not reserve and dl>2 and lx!=0 and ly!=0) or (role==2 and pick and mMove and not mi and not iron and dm>2 and mx!=0 and my!=0)",
+      "name": "harvest_alignment",
+      "purpose": "Clear the shorter offset early so the last advance faces the resource. Learn which tree approaches also shorten the warrior's return trip.",
+      "reward": "0",
+      "success": "where(role==0,n_dl<dl and (n_lx==0 or n_ly==0),n_dm<dm and (n_mx==0 or n_my==0))"
+    },
+    {
+      "features": [
+        "a==6 and (wood or fw or faceL or faceF)",
+        "a==0 and bench and (wood or fw)",
+        "a>=1 and a<=4 and bench and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1 and (wood or fw)",
+        "a>=1 and a<=4 and by+(a==3)-(a==4)==0 and bx+(a==1)-(a==2)==0",
+        "bench and a>=1 and a<=4 and abs(my+(a==3)-(a==4))+abs(mx+(a==1)-(a==2))<dm and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1"
+      ],
+      "gate": "role==2 and not pick and not mw",
+      "name": "delivery_position",
+      "purpose": "Anticipate wood arrival and retain upgrade access while banking useful ironward movement before miner cooldowns begin.",
+      "reward": "where(n_mw,where(n_bench,sign(i_dm-n_dm+n_faceM-i_faceM),-1),0)",
+      "success": "n_mw and n_bench and n_dm-n_faceM<i_dm-i_faceM"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and by+(a==3)-(a==4)==0 and bx+(a==1)-(a==2)==0",
+        "(a==1 or a==2) and ((mdown-mup)*my>0 or (bx==0 and by*my>0))",
+        "(a==3 or a==4) and ((mright-mleft)*mx>0 or (by==0 and bx*mx>0))",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and (mleft or mright or mup or mdown or abs(by)+abs(bx)==1)",
+      "name": "ore_detour",
+      "purpose": "Learn to bypass the miner's own table and walls when direct iron progress is obstructed.",
+      "reward": "0",
+      "success": "(n_my!=my or n_mx!=mx) and n_dm<=dm"
+    }
+  ],
+  "prediction": "Combined practice will exceed 750 swords per 1024 fresh greedy plays. The main regression risk is premature miner movement losing bench access, especially when reserve accelerates delivery.",
+  "priority": [
+    {
+      "score": "2-5*(a==10)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-2*(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and (reserve or wood or fw) and not reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reserve and wood and reqM and not fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and (fw or not fc) and not reqW and not (reqI and mi)"
+    },
+    {
+      "score": "0-(a==7)",
+      "when": "role==0 and (cut or reserve) and not wood and reqW and not fw and not fc and not mi"
+    },
+    {
+      "score": "3*((a==1 and not wleft) or (a==2 and not wright))-(a<=4)",
+      "when": "role==0 and (cut or reserve) and not near and tx==0 and ux==0"
+    },
+    {
+      "score": "3*((a==3 and not wup) or (a==4 and not wdown))-(a<=4)",
+      "when": "role==0 and (cut or reserve) and not near and ty==0 and uy==0"
+    },
+    {
+      "score": "2*((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))-(a==0)",
+      "when": "role==0 and (cut or reserve) and not near and (tx!=0 or ux!=0) and (ty!=0 or uy!=0)"
+    },
+    {
+      "score": "0-2*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "2*(a==5)-(a>=1 and a<=4)",
+      "when": "(role==0 and faceL and not cut and not reserve) or (role==2 and pick and faceM and not mi and not iron)"
+    },
+    {
+      "score": "0-3*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+      "when": "role==0 and not win and where(cut or reserve,not near,not faceL)"
+    },
+    {
+      "score": "0-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (by+(a==3)-(a==4)==0 and bx+(a==1)-(a==2)==0))",
+      "when": "role==2 and pick and mMove and not faceM and not mi and not iron"
+    },
+    {
+      "score": "0-2*(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick and (wood or fw)"
+    },
+    {
+      "score": "2*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))",
+      "when": "role==2 and slowM and bench and mw and not pick and dm>1 and (t==1 or t==4 or t==7 or t==10 or t==13)"
+    }
+  ],
+  "route": [
+    {
+      "name": "local_timber",
+      "scale": "where(faceL and a>=1 and a<=4,0,1)"
+    },
+    {
+      "name": "resource_approach",
+      "scale": "where(((role==1 and faceF) or (role==2 and faceM)) and a>=1 and a<=4,0,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(not near and (tx!=0 or ux!=0) and (ty!=0 or uy!=0),2,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and a==10,0,1)"
+    }
+  ]
+}

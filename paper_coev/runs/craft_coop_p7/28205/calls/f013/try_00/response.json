@@ -1,0 +1,87 @@
+{
+  "diagnosis": "Greedy wins rose 331\u2192603\u2192819. Mining now succeeds in 1024 plays and iron arrives in 1022, exposing wood allocation as the main bottleneck. All 143 double transfers lost. In 273 and 717 both suppliers sent wood, whereas 764 preserved the forager's refill. The warrior gave in 140 of 141 sampled ties despite tie_release. Train the forager to defer instead. Repeated blocked approaches also cost harvests in 402 and 713. Only 318 upgrades preserved initial iron distance, making unnecessary retreat especially costly with slowM.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(not reqW)*((a==0)-(a==10))",
+        "reqW*((a==8)-(a==10))"
+      ],
+      "gate": "role==1 and fw and wood and reqM and not mw and not pick",
+      "name": "forager_deference",
+      "purpose": "Resolve simultaneous availability through the forager while retaining the warrior's established transfer behavior.",
+      "reward": "0",
+      "success": "a!=10 and n_mwQty==1 and (n_fw or n_wood)"
+    },
+    {
+      "features": [
+        "(a==3 or a==4)*(ly==0 and (lx*wright>1 or lx*wleft< -1))+(a==1 or a==2)*(lx==0 and (ly*wdown>1 or ly*wup< -1))",
+        "(ly==0)*sign(ty+uy)*((a==4)-(a==3))+(lx==0)*sign(tx+ux)*((a==2)-(a==1))",
+        "(abs(ly)==1 and i_ly==0)*sign(lx)*((a==2)-(a==1))+(abs(lx)==1 and i_lx==0)*sign(ly)*((a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not reserve and not cut",
+      "name": "timber_detour",
+      "purpose": "Leave a blocked tree approach despite the temporary increase in harvest distance, favoring the forge side.",
+      "reward": "2*(((ly==0 and (lx*wright>1 or lx*wleft< -1)) or (lx==0 and (ly*wdown>1 or ly*wup< -1)))-((n_ly==0 and (n_lx*n_wright>1 or n_lx*n_wleft< -1)) or (n_lx==0 and (n_ly*n_wdown>1 or n_ly*n_wup< -1))))",
+      "success": "(ly==0 and (lx*wright>1 or lx*wleft< -1) and n_ly!=0) or (lx==0 and (ly*wdown>1 or ly*wup< -1) and n_lx!=0)"
+    },
+    {
+      "features": [
+        "(a==6)*(fw or faceF)*(not reqW)",
+        "(a==7)*reqW*where(fw,1,-1)",
+        "(a==7)*mi*(not fw)",
+        "slowF*(a==6)*(not fReady)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not wood and (mw or pick) and (fw or not fc) and not win",
+      "name": "refill_timing",
+      "purpose": "Protect the replacement request until the forager can transfer, then exploit simultaneous request replacement.",
+      "reward": "-(reqW and n_reqI and not n_wood and faceF and not mi)",
+      "success": "n_wood and not n_fw and (n_reqI or n_iron)"
+    },
+    {
+      "features": [
+        "(a==0)*(mx*bx<=0 and my*by<=0)",
+        "((a==1 and mx>=0) or (a==2 and mx<=0) or (a==3 and my>=0) or (a==4 and my<=0))*where(slowM,1,-1)",
+        "(a==0)*(dm<=i_dm)*(wood or fw)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and (wood or fw)",
+      "name": "upgrade_distance",
+      "purpose": "Avoid retreat on the wood delivery tick when the current bench position already favors mining.",
+      "reward": "n_mw and n_bench and n_dm<=i_dm",
+      "success": "n_mw and n_bench and n_dm<=i_dm"
+    }
+  ],
+  "prediction": "With revised arbitration, I predict fewer than 60 overlaps and at least 890 greedy wins per 1024 comparable fresh layouts. Regression is plausible if both suppliers defer or delayed forager replenishment causes premature iron requests.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==1 and fw and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and wood and reqM and not mw and not pick and (fw or reserve)"
+    },
+    {
+      "score": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),-2,2*((ly==0 and (a==3 or a==4)) or (lx==0 and (a==1 or a==2))))",
+      "when": "role==0 and not reserve and not cut and ((ly==0 and (lx*wright>1 or lx*wleft< -1)) or (lx==0 and (ly*wdown>1 or ly*wup< -1)))"
+    },
+    {
+      "score": "2*(a==6)*(not reqW)+(a==7)*reqW*where(fw and (mi or dm<=4),1,-1)",
+      "when": "role==0 and (cut or reserve) and not wood and (mw or pick) and (fw or faceF) and not win"
+    },
+    {
+      "score": "(a==0)*(mx*bx<=0 and my*by<=0)-((a==1 and mx>=0) or (a==2 and mx<=0) or (a==3 and my>=0) or (a==4 and my<=0))",
+      "when": "role==2 and slowM and bench and reqM and not mw and not pick and (wood or fw)"
+    }
+  ],
+  "route": [
+    {
+      "name": "tie_release",
+      "scale": "0"
+    },
+    {
+      "name": "home_timber",
+      "scale": "1-((a==prev) and ((a==1 and wleft and lx< -1) or (a==2 and wright and lx>1) or (a==3 and wup and ly< -1) or (a==4 and wdown and ly>1)))"
+    }
+  ]
+}

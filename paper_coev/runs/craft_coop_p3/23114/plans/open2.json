@@ -1,0 +1,33 @@
+{
+  "diagnosis": "Greedy won 312/1024, exploring only 3/1024. In 309 and 722 the forager keeps moving down after the tree is horizontally adjacent. In 482 the miner finishes a straight approach and harvests immediately. Preserve immediate harvest, delivery and crafting. Teach suppliers to finish aligned and turn promptly. In 798 the warrior obtained local wood beside the table while stone arrived remotely, a useful fallback when the forager lags. Round 1 skills remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "((a==right)-(a==left))*where(role==1,fx,mx)+((a==down)-(a==up))*where(role==1,fy,my)==1",
+        "where(role==1,df,dm)==1 and a==prev",
+        "where(role==1,df,dm)==3 and ((a==right)-(a==left))*where(role==1,fx,mx)+((a==down)-(a==up))*where(role==1,fy,my)==2"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF and (df==1 or (df==3 and min(abs(fx),abs(fy))==1))) or (role==2 and not stone and not ms and not faceM and (dm==1 or (dm==3 and min(abs(mx),abs(my))==1))))",
+      "name": "align_final_approach",
+      "purpose": "At offsets of one and two, clear the shorter axis first so the final advancing move establishes facing. At adjacency, turn directly into the resource.",
+      "reward": "-0.3*where(role==1,df==1 and not n_faceF,dm==1 and not n_faceM)",
+      "success": "where(role==1,n_faceF or (df==3 and n_df==2 and (n_fx==0 or n_fy==0)),n_faceM or (dm==3 and n_dm==2 and (n_mx==0 or n_my==0)))"
+    },
+    {
+      "features": [
+        "(a==askS)-(a==askW)",
+        "a==askS and not stone and not reqS and t==7",
+        "not faceL and ((a==right)-(a==left))*sign(lx)+((a==down)-(a==up))*sign(ly)>0",
+        "a==do and faceL and (stone or reqS)",
+        "a==do and faceL and not stone and not reqS"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not fw and t+(not faceL)+(not stone and not reqS)<=8 and ((near and dl==1) or (dl==2 and (ly==0 or lx==0) and abs(ty-sign(ly))<=1 and abs(tx-sign(lx))<=1))",
+      "name": "local_wood_remote_stone",
+      "purpose": "When the forager has no stock and local wood can be harvested within crafting range, request stone and use delivery time to face and cut the tree. Reinforce actual local acquisition only once.",
+      "reward": "0.45*(a==do and n_cut and n_wood and n_near and (n_reqS or n_stone))",
+      "success": "a==do and n_cut and n_wood and n_near and (n_stone or n_reqS)"
+    }
+  ],
+  "prediction": "After the next three PPO batches, greedy supplier harvests will exceed 760/1024 for each role and greedy wins will exceed 420/1024 on fresh layouts.",
+  "revise": []
+}

@@ -1,0 +1,125 @@
+{
+  "diagnosis": "Warm greedy completed 420/1024. Of 881 iron deliveries, 461 failed to become swords. All 420 timely arrivals with materials forged. Traces 901 and 259 show successful parallel preparation, while 735 and 607 waste delivered iron on repeated moves or reversals. All 130 overlapping donations failed. Prior harvest and upgrade reliability opens earlier forge positioning and coordinated replacement orders. Round 1 effects remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4))>0 and abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4))>0",
+        "tx==ux and abs(tx)==1 and ((a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1))",
+        "ty==uy and abs(ty)==1 and ((a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1))",
+        "(tx==ux and abs(tx)==1 and ((a==1 and tx<0) or (a==2 and tx>0))) or (ty==uy and abs(ty)==1 and ((a==3 and ty<0) or (a==4 and ty>0)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_entry",
+      "purpose": "Learn which approach actually enters the shared station neighborhood and which preserves an open approach lane.",
+      "reward": "0",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "((a==1 and not where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and not where(role==0,wright,where(role==1,fright,mright)))) and where(role==0,(wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1),where(role==1,(fup and fy<0) or (fdown and fy>0),(mup and my<0) or (mdown and my>0)))",
+        "((a==3 and not where(role==0,wup,where(role==1,fup,mup))) or (a==4 and not where(role==0,wdown,where(role==1,fdown,mdown)))) and where(role==0,(wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1),where(role==1,(fleft and fx<0) or (fright and fx>0),(mleft and mx<0) or (mright and mx>0)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "not win and ((role==0 and not near and (cut or reserve) and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1) or (wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))) or (role==1 and fReady and not fc and ((fleft and fx<0) or (fright and fx>0) or (fup and fy<0) or (fdown and fy>0))) or (role==2 and pick and mMove and not mi and not iron and ((mleft and mx<0) or (mright and mx>0) or (mup and my<0) or (mdown and my>0))))",
+      "name": "wall_detour",
+      "purpose": "Learn perpendicular escapes when a desired direction is blocked, including after a failed advance.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_df!=df or n_faceF,n_dm!=dm or n_faceM))"
+    },
+    {
+      "features": [
+        "((a==3 and ly<0) or (a==4 and ly>0)) and abs(lx)==1 and lx*(tx+ux-2*lx)<0",
+        "((a==1 and lx<0) or (a==2 and lx>0)) and abs(ly)==1 and ly*(ty+uy-2*ly)<0",
+        "(a==1 and lx<0 and tx+ux<0) or (a==2 and lx>0 and tx+ux>0) or (a==3 and ly<0 and ty+uy<0) or (a==4 and ly>0 and ty+uy>0)"
+      ],
+      "gate": "role==0 and not cut and not reserve and lx!=0 and ly!=0 and not (wood and (mw or pick))",
+      "name": "tree_exit",
+      "purpose": "Choose between equally short warrior harvest approaches using the subsequent forge trip.",
+      "reward": "0",
+      "success": "n_dl==1 and n_dt<=dt"
+    },
+    {
+      "features": [
+        "(a==7)*where(t>=6 or mi or faceM,1,-1)",
+        "a==7 and slowM and not mi and dm>3 and t<6",
+        "a==7 and t>=6 and not near and dm>3",
+        "a==7 and reqW and fw and t>=6"
+      ],
+      "gate": "role==0 and not iron and not reqI and (pick or mw) and (wood or (reqW and fw) or (not cut and not reserve))",
+      "name": "iron_window",
+      "purpose": "Learn to place a durable iron order while traveling, accounting for slower mining and simultaneous wood receipt.",
+      "reward": "0",
+      "success": "a==7 and n_reqI and (n_wood or (not n_cut and not reserve))"
+    }
+  ],
+  "prediction": "With both interventions, predict more than 420 greedy wins per 1024 and fewer than 130 overlapping donations. Excessive detour preference could regress completion by delaying otherwise direct returns.",
+  "priority": [
+    {
+      "score": "where(a==10,-2,1)",
+      "when": "reqM and not mw and not pick and role==0 and wood and fw"
+    },
+    {
+      "score": "where(a==10,2,-1)",
+      "when": "reqM and not mw and not pick and role==1 and fw"
+    },
+    {
+      "score": "a==10",
+      "when": "reqM and not mw and not pick and role==0 and wood and not fw"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or not fc) and (not reqI or mi)"
+    },
+    {
+      "score": "2*(a==7)-(a==6)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and t>=6)) and (wood or (reqW and fw) or (not cut and not reserve))"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and reqI and not iron and not mi and (wood or (not cut and not reserve))"
+    },
+    {
+      "score": "(a==1 and not wleft and min(tx,ux)<-1)+(a==2 and not wright and max(tx,ux)>1)+(a==3 and not wup and min(ty,uy)<-1)+(a==4 and not wdown and max(ty,uy)>1)",
+      "when": "role==0 and not near and (cut or reserve or (wood and (mw or pick)))"
+    },
+    {
+      "score": "2*(a==9)-(a>=1 and a<=4)+(a==0 and (wood or reqW) and (iron or reqI))",
+      "when": "role==0 and near and (cut or reserve or (wood and (mw or pick)))"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))",
+      "when": "role==0 and not near"
+    },
+    {
+      "score": "2*(a==5)",
+      "when": "role==2 and pick and faceM and not mi and not iron"
+    }
+  ],
+  "route": [
+    {
+      "name": "forge_return",
+      "scale": "where(not near and (cut or reserve),2,1)"
+    },
+    {
+      "name": "blocked_moves",
+      "scale": "2"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,0,1)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(mi or (fw and not wood and (mw or pick)),2,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(slowM,2,1)"
+    },
+    {
+      "name": "harvest_approach",
+      "scale": "where(role==0 and wood and (mw or pick),0,1)"
+    }
+  ]
+}

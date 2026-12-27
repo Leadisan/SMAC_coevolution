@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Greedy wins rose from 231 to 549. All 549 timely equipped arrivals forged, so retain forge holding and delivery timing. Earlier supply now exposes 208 upgraded miners that never mine, with bench abandonment in 627 and late mining in sampled 729. Both supply orders work in 533 and 394, but all 133 simultaneous donations lose. Trace 658 shows the stranded wood. Station collisions still defeat tree access in 621 and forge access in 1012. Train the newly eligible miner, separate donor credit, and teach local bypasses. Extend forager harvesting through replacement demand, especially under delay.",
+  "invent": [
+    {
+      "features": [
+        "where(bench and mw,2*(a==11)-1,where(not mw and not reqM,2*(a==6)-1,0))",
+        "((a==2)-(a==1))*sign(where(bench,mx,bx))+((a==4)-(a==3))*sign(where(bench,my,by))",
+        "bench and ((a==1 and bx==1) or (a==2 and bx==-1) or (a==3 and by==1) or (a==4 and by==-1))",
+        "a==0 and bench and reqM and not mw"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "M_bench",
+      "purpose": "Request early, approach iron within bench range while waiting, recover from drift and upgrade immediately. Prepositioning saves moves under cooldown.",
+      "reward": "where(n_pick,1,where(bench and (mw or not n_bench),-1,where(bench,sign(dm-n_dm+n_faceM-faceM),sign(db-n_db))))",
+      "success": "not pick and n_pick and t<=6"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==5)-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1))",
+        "(mx==0 and bx==0 and by*my>by*by and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and by==0 and bx*mx>bx*bx and ((a==3 and not mup) or (a==4 and not mdown)))",
+        "a==0 and mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "M_iron",
+      "purpose": "Use available moves for iron, bypass an intervening bench and harvest immediately even on cooldown. Distance shaping includes the two-step cost of a bench directly in the path.",
+      "reward": "where(n_mi,1,where(n_dm==dm,2*(n_faceM and not faceM)-1,dm-n_dm+2*((bx==0 and mx==0 and by*my>by*by) or (by==0 and my==0 and bx*mx>bx*bx))-2*((n_bx==0 and n_mx==0 and n_by*n_my>n_by*n_by) or (n_by==0 and n_my==0 and n_bx*n_mx>n_bx*n_bx))))",
+      "success": "n_mi and not mi and t<=15"
+    },
+    {
+      "features": [
+        "1-2*(a==10)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "W_yield",
+      "purpose": "When both suppliers are ready, leave the transfer to the forager and preserve warrior wood.",
+      "reward": "where(a==10,-1,n_mwQty==1)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))",
+        "((tx==0 or ux==0) and ((a==1 and not wleft and tx+ux>=0) or (a==2 and not wright and tx+ux<=0))) or ((ty==0 or uy==0) and ((a==3 and not wup and ty+uy>=0) or (a==4 and not wdown and ty+uy<=0)))"
+      ],
+      "gate": "role==0 and not win and ((abs(ty)+abs(tx)==1 and where(cut or reserve,not near,ty*ly+tx*lx>0)) or (abs(uy)+abs(ux)==1 and where(cut or reserve,not near,uy*ly+ux*lx>0)))",
+      "name": "W_bypass",
+      "purpose": "Step around occupied stations obstructing the tree or joint forge approach. Favor the open side of a station pair.",
+      "reward": "0",
+      "success": "(n_ty!=ty or n_tx!=tx) and where(cut or reserve,n_near or n_dt<=dt,n_faceL or n_dl<dl)"
+    }
+  ],
+  "prediction": "After three batches, greedy sword completion will exceed 650 of 1024 fresh plays under the same capability mix.",
+  "revise": [
+    {
+      "gate": "not pick and not mw and ((role==0 and not (wood and fw and reqM)) or (role==1 and fReady and fw))",
+      "name": "B_first_supplier",
+      "reward": "where(reqM and where(role==1,fw,wood),2*(a==10 and n_mw)-1,0-(a==6))"
+    },
+    {
+      "gate": "(role==0 and not reserve and not cut and not win) or (role==1 and fReady and not fc and ((not mw and not pick) or (not wood and (cut or reserve))))",
+      "name": "B_fast_harvest",
+      "reward": "where(a<=5,2*where(role==0,n_cut or n_dl<dl or (n_faceL and not faceL),n_fc or n_df<df or (n_faceF and not faceF))-1,0)"
+    }
+  ]
+}

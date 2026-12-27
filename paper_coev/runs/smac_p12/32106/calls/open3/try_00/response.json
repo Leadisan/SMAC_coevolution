@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Far forward losses cap w2_reach_4p at 3/16 (0/16 wins below 4 alive); Zealots drop 4/8 Wave-2 4+ games. Standing gates over-kite Zealots at 0.88, block Wave-2 kiting via whp>0.72, and conflict engage_spread with wounded_kite and melee Zealots.",
+  "prediction": "Stronger lead-retreat routing lifts far w2_reach_4p; role-calibrated kiting, conflict-free Colossus spreading that keeps melee Zealots slashing at clump==1, and boosted kill/Colossus focus_fire will raise Wave-2 survival and conversion across all four strata.",
+  "revise_gate": [
+    {
+      "gate": "(lead == 1 and t < 14 and (friends <= 1 or (friends == 2 and ax < 0.0) or ax < -0.25)) or (foes == 0 and not (lead == 1 and t < 14 and friends <= 2) and (t < 28 or fx > 0.1 or x < 0.72))",
+      "name": "split_regroup"
+    },
+    {
+      "gate": "shoot > 0 and not (lead == 1 and t < 14 and (friends <= 1 or (friends == 2 and ax < 0.0) or ax < -0.25))",
+      "name": "focus_fire"
+    },
+    {
+      "gate": "foes > 0 and not (lead == 1 and t < 14 and (friends <= 1 or (friends == 2 and ax < 0.0) or ax < -0.25)) and not (friends > 0 and hp + shield < where(zealot == 1, 0.48, 0.92) and hp + shield <= whp + 0.04 and (whp > 0.60 or (whp > 0.40 and hp + shield + 0.20 < whp)) and dist < 0.75 and not (foes == 1 and weak < 0.55)) and (shoot == 0 or (ecol > 0 and (clump >= 2 or (clump == 1 and zealot == 0)) and not (shoot > 0 and weak < 0.30)))",
+      "name": "engage_spread"
+    },
+    {
+      "gate": "foes > 0 and friends > 0 and not (lead == 1 and t < 14 and (friends <= 1 or (friends == 2 and ax < 0.0) or ax < -0.25)) and hp + shield < where(zealot == 1, 0.48, 0.92) and hp + shield <= whp + 0.04 and (whp > 0.60 or (whp > 0.40 and hp + shield + 0.20 < whp)) and dist < where(zealot == 1, 0.58, where(colossus == 1, 0.72, 0.65)) and not (shoot > 0 and weak < 0.30) and not (foes == 1 and weak < 0.55)",
+      "name": "wounded_kite"
+    }
+  ],
+  "route": [
+    {
+      "name": "split_regroup",
+      "scale": "where(lead == 1 and t < 14 and friends <= 1, 1.75, where(lead == 1 and t < 14 and (friends == 2 or ax < -0.25), 1.4, 1.15))"
+    },
+    {
+      "name": "focus_fire",
+      "scale": "where(friends > 0 and hp + shield < where(zealot == 1, 0.48, 0.92) and hp + shield <= whp + 0.04 and (whp > 0.60 or (whp > 0.40 and hp + shield + 0.20 < whp)) and dist < where(zealot == 1, 0.58, where(colossus == 1, 0.72, 0.65)) and weak >= 0.30 and not (foes == 1 and weak < 0.55), 0.2, where(ecol > 0 and clump >= 2 and weak >= 0.30, 0.35, where(ecol > 0 and clump == 1 and zealot == 0 and weak >= 0.30, 0.55, where(weak < 0.35, 1.55, where(ecol > 0 and clump == 0, 1.45, 1.2)))))"
+    },
+    {
+      "name": "engage_spread",
+      "scale": "where(ecol > 0 and clump >= 2, 1.55, where(ecol > 0 and clump == 1 and shoot > 0, 1.25, where(zealot == 1 and shoot == 0, 1.25, 1.1)))"
+    },
+    {
+      "name": "wounded_kite",
+      "scale": "where(hp + shield < 0.52, 1.45, where(t < 30, 1.2, 1.05))"
+    }
+  ]
+}

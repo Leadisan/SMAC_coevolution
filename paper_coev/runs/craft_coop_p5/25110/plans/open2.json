@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Warm-start greedy loses 211 games after upgrade and 423 after iron delivery. In 60 the miner repeatedly pushes into its bench. In 228 early wood waits eight ticks for upgrade. In 450 the equipped warrior oscillates, whereas 147 waits at the forge and wins. The first package should improve supply and positioning. Direct miner training can now convert those earlier deliveries into usable time.",
+  "invent": [
+    {
+      "features": [
+        "a==askW",
+        "a==upgrade",
+        "a>=left and a<=down and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))==1",
+        "((a==right)-(a==left))*sign(bx)*(abs(bx)>1)+((a==down)-(a==up))*sign(by)*(abs(by)>1)",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "ReadyPick",
+      "purpose": "Request immediately, preserve bench access through delivery and upgrade promptly.",
+      "reward": "where(n_pick,1,0-(mw or not n_bench or (not n_mw and not n_reqM)))",
+      "success": "not pick and n_pick and t<=5"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)",
+        "a>=left and a<=down and by==(a==down)-(a==up) and bx==(a==right)-(a==left)",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "dm>1 and ((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up))",
+        "(abs(mx)==1 and mx==(a==right)-(a==left)) or (abs(my)==1 and my==(a==down)-(a==up))",
+        "a==do",
+        "a==wait",
+        "a==giveW"
+      ],
+      "gate": "role==2 and pick and not iron and ((not mi and (mMove or faceM)) or (mi and reqI))",
+      "name": "MineIron",
+      "purpose": "Navigate around the bench and walls, align with the deposit, harvest even during movement cooldowns and dispatch immediately.",
+      "reward": "where(mi,where(n_iron,1,-1),where(n_mi,1,0-(faceM or (n_dm>=dm and not n_faceM))))",
+      "success": "not mi and n_mi and t<=14"
+    },
+    {
+      "features": [
+        "a>=left and a<=down and max(abs(ty+(a==up)-(a==down)),abs(tx+(a==left)-(a==right)))==1 and max(abs(uy+(a==up)-(a==down)),abs(ux+(a==left)-(a==right)))==1",
+        "near and a>=left and a<=down",
+        "near and a==wait",
+        "not near and ((ty==uy and abs(ty)==1 and (a==up or a==down)) or (tx==ux and abs(tx)==1 and (a==left or a==right)))",
+        "a==do and reserve and not wood and not fw",
+        "a==forge"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win and (near or dt<=2)",
+      "name": "ForgeFooting",
+      "purpose": "Complement ReturnToForge with exact final-step geometry and retain a usable square during remote trades.",
+      "reward": "where(n_win,1,0-(near and not n_near))",
+      "success": "not near and n_near and t<=16"
+    }
+  ],
+  "prediction": "On matched fresh greedy layouts, round 2 will increase the fraction mined by tick 12 by at least five percentage points over round 1.",
+  "revise": []
+}

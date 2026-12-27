@@ -1,0 +1,76 @@
+{
+  "diagnosis": "Round 1 reached 548/1024 swords and universal upgrades, but 239 miners never mined and 228 deliveries went unforged. All 170 double sends lost. Wins 525 and 399 support warrior supply followed by forager replacement. Failures 164 and 704 expose oscillation and blocked approaches. Round 2 may have reduced these losses, but remains unmeasured. Preserve supplier priority and exploit early upgrades through straighter ore approaches, usable forge lanes and overlapping requests. The risk is replacing a wood request before its supplier acts.",
+  "invent": [
+    {
+      "features": [
+        "((a==1 and mx==-1 and not mleft) or (a==2 and mx==1 and not mright) or (a==3 and my==-1 and not mup) or (a==4 and my==1 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)) and (pick or dm==1 or max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1)",
+        "mx*my!=0 and ((abs(mx)<=abs(my) and mx*((a==2)-(a==1))>0) or (abs(my)<=abs(mx) and my*((a==4)-(a==3))>0))",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and not win and not iron and not mi and not faceM and ((pick and mMove) or (not pick and bench and reqM and not mw))",
+      "name": "ore_alignment",
+      "purpose": "Finish one coordinate early to avoid a separate facing turn, including while waiting at the bench. This saves scarce movement ticks under slowM.",
+      "reward": "0",
+      "success": "mx*my!=0 and n_mx*n_my==0 and n_dm<dm and (pick or n_bench)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,1-2*where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3))),0)",
+        "(a>=1 and a<=4 and a==prev)-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+        "((a==1 or a==2) and where(role==0,lx==0,mx==0)) or ((a==3 or a==4) and where(role==0,ly==0,my==0))"
+      ],
+      "gate": "not win and ((role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw)) and ((lx!=0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))) or (ly!=0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((mx!=0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))) or (my!=0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))))))",
+      "name": "continue_bypass",
+      "purpose": "Continue an open lateral detour instead of reversing into the same obstruction on the way to wood or iron.",
+      "reward": "0",
+      "success": "where(role==0,n_faceL or n_dl<dl,n_faceM or n_dm<dm)"
+    },
+    {
+      "features": [
+        "where(tx==ux,abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1),abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1))",
+        "(tx==ux and tx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==uy and ty==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "(tx==ux and abs(tx)==1 and ((a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))) or (ty==uy and abs(ty)==1 and ((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright)))"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc))) and (tx==ux or ty==uy)",
+      "name": "forge_lane",
+      "purpose": "Approach alongside the station pair and step off its occupied axis before reaching the blocked end.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "where(reqW,2*(a==7)-1,2*(a==6)-1)",
+        "reqW and mi and a==7",
+        "not reqW and faceF and a==6"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (mw or pick) and ((not reqW and not fc and fReady and faceF) or (reqW and fw and pick and (mi or dm<=4 or t>=7)))",
+      "name": "parallel_requests",
+      "purpose": "Order replacement wood as the forager harvests, then request iron on the actual wood transfer tick when mining is close.",
+      "reward": "where(reqW and a==7,2*(n_wood and n_reqI)-1,0)",
+      "success": "reqW and a==7 and n_wood and n_reqI"
+    }
+  ],
+  "prediction": "At least 680 of the next 1024 fresh greedy plays will forge within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and not iron and not win and ((not mi and (mMove or faceM)) or (mi and reqI))",
+      "name": "mine_and_deliver",
+      "reward": "where(mi,n_iron,where(n_mi,1,max(2,dm)-max(2,n_dm)+(mx*my!=0)-(n_mx*n_my!=0)+n_faceM-faceM))"
+    },
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_head_start",
+      "reward": "where(n_bench,max(2,dm)-max(2,n_dm)+(mx*my!=0)-(n_mx*n_my!=0)+n_faceM-faceM,-1)"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_position",
+      "reward": "where(n_win,1,dt-n_dt+((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0)))"
+    },
+    {
+      "gate": "role==0 and not win and not (reqW and fw and not wood and not iron and pick and (mi or dm<=4 or t>=7))",
+      "name": "warrior_requests",
+      "reward": "where(a==6,2*((mw or pick) and not wood and (fw or not fc))-1,where(a==7,2*((mi or (pick and (dm<=4 or t>=7))) and (wood or (fc and not fw)))-1,0))"
+    }
+  ]
+}

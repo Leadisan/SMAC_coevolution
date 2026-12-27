@@ -1,0 +1,87 @@
+{
+  "diagnosis": "Greedy wins rose from 596 to 839. All 1024 now receive iron, and every timely forge opportunity converts. The remaining bottleneck is wood allocation. All 148 simultaneous donations lose, accounting for 80% of failures. Traces 327, 484 and 968 show synchronized harvests defeating the existing supplier preference. Trace 629 shows the newly viable alternative of harvesting while the forager supplies the miner. Solo warrior supply followed by replenishment also works in 652 of 663 cases. Preserve both sequences and intervene before simultaneous donation becomes likely. Capability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5)",
+        "(a==0)-(a==5)",
+        "(a==6)-(a==5)",
+        "(a==wdir)-(a==5)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and not wood and not cut and not fc and fReady and faceL and faceF and not win",
+      "name": "stagger_harvest",
+      "purpose": "Let the warrior yield one harvest tick when both suppliers are about to collect, allowing the forager to dispatch first.",
+      "reward": "where(n_fw and n_cut,-2,n_fw and n_faceL and not n_cut)",
+      "success": "n_fw and n_faceL and not n_cut"
+    },
+    {
+      "features": [
+        "(a==7)-(a==10)",
+        "(near and a==0)-(a==10)",
+        "((a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1))-(a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick and not win",
+      "name": "retain_forge_stock",
+      "purpose": "Teach the warrior useful alternatives to a second donation when both suppliers already hold wood.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 890 greedy wins and fewer than 80 double donations per 1024 comparable fresh layouts. Regression is possible if delaying warrior harvest creates unnecessary travel or an early iron request expires during slow mining.",
+  "priority": [
+    {
+      "score": "where((a==10)==(role==1),2,-2)",
+      "when": "role<=1 and reqM and not mw and not pick and wood and fw and not win"
+    },
+    {
+      "score": "where(a==0 or a==7 or a==6 or (faceL and a==wdir),2,-2)",
+      "when": "role==0 and reqM and not mw and not pick and not wood and not cut and not fc and fReady and dl==1 and df==1 and faceL==faceF and not win"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "2*((tx==ux)*((tx==0)-(tx==(a==2)-(a==1)))+(ty==uy)*((ty==0)-(ty==(a==4)-(a==3))))-(a==0)",
+      "when": "role==0 and (cut or reserve) and not near and not win and abs(tx-ux)+abs(ty-uy)==1"
+    },
+    {
+      "score": "2*((lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown))))",
+      "when": "role==0 and not reserve and not cut and dl>1 and lx*ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown) or (tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)))"
+    },
+    {
+      "score": "-3*(wleft*(a==1)+wright*(a==2)+wup*(a==3)+wdown*(a==4))",
+      "when": "role==0 and not win and (not near or (not cut and not reserve))"
+    },
+    {
+      "score": "-2*(mleft*(a==1)+mright*(a==2)+mup*(a==3)+mdown*(a==4))",
+      "when": "role==2 and pick and not mi and not iron and mMove and dm>1"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and (reserve or slowM) and not reqM and not mw and not pick and not win"
+    },
+    {
+      "score": "where(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and not (mleft*(a==1)+mright*(a==2)+mup*(a==3)+mdown*(a==4)),2*sign(mx*((a==2)-(a==1))+my*((a==4)-(a==3))),-2)",
+      "when": "role==2 and slowM and reqM and not mw and not pick and bench and dm>1 and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where(reqM and not mw and not pick and not wood and not fc and fReady and dl==1 and df==1 and faceL==faceF,0,where(dl>1 and (wleft*(a==1)+wright*(a==2)+wup*(a==3)+wdown*(a==4) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))),0,1))"
+    },
+    {
+      "name": "warrior_detour",
+      "scale": "where(a==prev and a>=1 and a<=4,2,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(slowM and bench and dm>1 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1,2,1)"
+    }
+  ]
+}

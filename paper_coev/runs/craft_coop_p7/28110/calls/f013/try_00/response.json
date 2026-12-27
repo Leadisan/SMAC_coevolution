@@ -1,0 +1,98 @@
+{
+  "diagnosis": "Greedy wins rose from 407 to 717. All 1024 miners upgraded, opening time for better supply arbitration and obstacle handling. Both suppliers sent wood in 142 games, with zero wins. Trace 955 shows the lost forge log, while 117 and 318 demonstrate both successful supply orders. Repeated blocked moves strand the miner in 88 and warrior in 965 and 783. All 717 timely assemblies succeeded. Preserve forging and concentrate on reaching it.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==10)",
+        "(a>=1 and a<=4)-(a==10)",
+        "(a==0)-(a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "retain_tie_log",
+      "purpose": "Warrior delegates a simultaneous supply opportunity to the forager and uses the freed action for positioning or an iron request.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)-2*where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)",
+        "(a==1 or a==2)*(where(role==2,my*(mdown-mup),where(cut or wood or reserve,(ty+uy)*(wdown-wup),ly*(wdown-wup)))>0)",
+        "(a==3 or a==4)*(where(role==2,mx*(mright-mleft),where(cut or wood or reserve,(tx+ux)*(wright-wleft),lx*(wright-wleft)))>0)",
+        "(a==prev)*where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)"
+      ],
+      "gate": "(role==0 and not win and where(cut or wood or reserve,not near,not faceL) and (wleft or wright or wup or wdown)) or (role==2 and pick and mMove and not mi and not iron and not faceM and (mleft or mright or mup or mdown))",
+      "name": "wall_bypass",
+      "purpose": "Warrior and upgraded miner learn open lateral moves when a wall interrupts their current approach.",
+      "reward": "-1*(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not n_faceL,n_dm==dm and not n_faceM))",
+      "success": "where(role==0,n_tx!=tx or n_ty!=ty,n_dm!=dm)"
+    },
+    {
+      "features": [
+        "2*where(faceM,a==0,((a==2)-(a==1))*mx+((a==4)-(a==3))*my==1)-1",
+        "(a==0)*(2*faceM-1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm==1",
+      "name": "prepare_ore_facing",
+      "purpose": "Miner uses supply waiting time to turn toward adjacent ore and retain that facing through the upgrade, saving a movement opportunity under slowM.",
+      "reward": "0",
+      "success": "not faceM and n_faceM and n_bench"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 780 greedy wins and fewer than 90 overlaps per 1024 comparable fresh starts after round 3. Excessive sidestepping could regress completion on slowM layouts by wasting scarce movement ticks.",
+  "priority": [
+    {
+      "score": "2*(1-2*role)*(1-2*(a==10))",
+      "when": "role<=1 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reserve and wood and reqM and not fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or (fReady and not fc and df<=2))"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (wood or (reqW and fw and (mw or pick))) and (mi or (pick and (faceM or dm<=2)))"
+    },
+    {
+      "score": "-2*((a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown)",
+      "when": "role==0 and not win and where(cut or wood or reserve,not near,not faceL) and (wleft or wright or wup or wdown)"
+    },
+    {
+      "score": "-2*((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)",
+      "when": "role==2 and pick and mMove and not faceM and not mi and not iron"
+    },
+    {
+      "score": "2*where(faceM,a==0,((a==2)-(a==1))*mx+((a==4)-(a==3))*my==1)",
+      "when": "role==2 and slowM and bench and reqM and not mw and not pick and dm==1"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "1+(wood and fw)"
+    },
+    {
+      "name": "tree_access",
+      "scale": "where(role==0 and dl>1 and ((lx==0 and ly*(wdown-wup)>0) or (ly==0 and lx*(wright-wleft)>0)),0,1)"
+    },
+    {
+      "name": "iron_pursuit",
+      "scale": "where(dm>1 and ((mx==0 and my*(mdown-mup)>0) or (my==0 and mx*(mright-mleft)>0)),0,1)"
+    },
+    {
+      "name": "ore_detour",
+      "scale": "1+(mleft or mright or mup or mdown or abs(bx)+abs(by)==1)"
+    },
+    {
+      "name": "forge_entry",
+      "scale": "1+(wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)"
+    },
+    {
+      "name": "incoming_wood_handoff",
+      "scale": "1+(mi or (pick and dm<=3) or t>=8)"
+    }
+  ]
+}

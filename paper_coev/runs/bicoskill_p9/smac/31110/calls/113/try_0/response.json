@@ -1,0 +1,57 @@
+{
+  "diagnosis": "All 16 far teams linked and shared a target, yet only two won. The far Zealot loss showed staggered engagement and an early casualty. Even five-way focus failed near. Reinforcement\u2019s mixed probe suggests improving engagement timing while preserving its opening advance.",
+  "invent": [
+    {
+      "features": [
+        "3 * (dx * ax + dy * ay)",
+        "-3 * (dx * ex + dy * ey)",
+        "atk",
+        "atk * (a == prev)"
+      ],
+      "gate": "friends >= 1 and shoot > 0 and prev >= 6 and shield < 0.35 and weak > 0.45 and ax * ex + ay * ey < 0",
+      "name": "DamageRelief",
+      "purpose": "Learn when an exposed fighter should yield space to healthier allies after attacking.",
+      "reward": "0",
+      "success": "dx * ax + dy * ay > 0 and dx * ex + dy * ey < 0"
+    }
+  ],
+  "prediction": "Expect fewer isolated lead attacks, more allies attacking before the first casualty, and better far conversion. Withdrawing exposed fighters may delay enemy kills and sacrifice some near wins when sustained damage would have finished the fight.",
+  "priority": [
+    {
+      "score": "-0.85 * dx - 0.65 * atk",
+      "when": "lead and t < 7 and (friends == 0 or ax < -0.38) and (zealot or prev >= 6)"
+    },
+    {
+      "score": "0.55 * dx",
+      "when": "not lead and zealot and t < 8 and foes == 0"
+    },
+    {
+      "score": "0.8 * where(abs(ey) > abs(ex),dy * sign(ey),dx * sign(ex))",
+      "when": "not lead and t < 14 and shoot == 0 and foes > 0"
+    },
+    {
+      "score": "0.55 * atk * (th + ts <= weak + 0.03)",
+      "when": "shoot >= 2 and friends >= 2 and weak < 1.9"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead and (friends == 0 or ax < -0.38) and ((stalker and t < 10) or (zealot and t < 7))",
+      "name": "VanguardWithdrawal"
+    }
+  ],
+  "route": [
+    {
+      "name": "VanguardWithdrawal",
+      "scale": "where(zealot,2,1)"
+    },
+    {
+      "name": "RearReinforcement",
+      "scale": "where(foes > 0 and abs(ey) > ex,0.25,1)"
+    },
+    {
+      "name": "MeleeContact",
+      "scale": "where(not lead and t < 12,0.4,1)"
+    }
+  ]
+}

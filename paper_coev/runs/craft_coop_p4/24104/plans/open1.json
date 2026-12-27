@@ -1,0 +1,94 @@
+{
+  "diagnosis": "Greedy upgrades 1022/1024 times, opening a reliable mining opportunity, but mines only 3 times and never requests iron. Trace 226 oscillates after upgrading. In 914 the miner holds iron from tick 4 while the warrior has wood. Exploring 941 completes the chain, while 537 delays forging despite having both materials. Trace 488 wastes both wood deliveries. Preserve rapid upgrades, teach directed harvesting and timely requests, and coordinate wood allocation using observed stocks. Without a reserve both trees are essential.",
+  "invent": [
+    {
+      "features": [
+        "a==6 or a==11 or a==8",
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "a==0 and bench and reqM and not mw"
+      ],
+      "gate": "role==2 and (not pick or (mi and reqI))",
+      "name": "Miner preparation and delivery",
+      "purpose": "Preserve early wood requests and upgrades, recover bench adjacency and transfer mined iron immediately.",
+      "reward": "where(n_pick>pick or n_iron>iron or n_reqM>reqM,1,db-n_db)",
+      "success": "n_pick>pick or n_iron>iron"
+    },
+    {
+      "features": [
+        "where(faceM,a==5,(a==1 and mx<0 and not mleft and (by!=0 or bx!=-1)) or (a==2 and mx>0 and not mright and (by!=0 or bx!=1)) or (a==3 and my<0 and not mup and (bx!=0 or by!=-1)) or (a==4 and my>0 and not mdown and (bx!=0 or by!=1)))",
+        "a==5 and faceM",
+        "(a==1 and (mleft or (by==0 and bx==-1))) or (a==2 and (mright or (by==0 and bx==1))) or (a==3 and (mup or (bx==0 and by==-1))) or (a==4 and (mdown or (bx==0 and by==1)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "Iron approach and extraction",
+      "purpose": "Switch navigation from bench to deposit immediately after upgrading. Turn into adjacent iron and mine even during movement cooldown.",
+      "reward": "where(n_mi or n_faceM>faceM,1,where(n_dm<dm,n_dm>1,-1))",
+      "success": "n_mi>mi"
+    },
+    {
+      "features": [
+        "where(fw,where(reqM and not mw and not pick and not wood,a==10,a==8),where(faceF,a==5,(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown)))",
+        "a==5 and faceF",
+        "a==10 and wood",
+        "a==8 and (mw or pick)"
+      ],
+      "gate": "role==1 and fReady and (not fc or fw)",
+      "name": "Forager harvest and allocation",
+      "purpose": "Harvest promptly after any delay. Supply the miner when the warrior cannot, otherwise retain wood for the warrior.",
+      "reward": "where(fw,where(a==10,1-2*(n_mwQty>1),a==8),where(n_fc or n_faceF>faceF,1,where(n_df<df,n_df>1,-1)))",
+      "success": "fw and not n_fw and n_mwQty<=1"
+    },
+    {
+      "features": [
+        "where(faceL,a==5,(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))",
+        "a==5 and faceL"
+      ],
+      "gate": "role==0 and not cut and (not reserve or (not wood and not fc and (faceL or (dl<=2 and (not fReady or df>=dl)))))",
+      "name": "Warrior local timber",
+      "purpose": "Collect indispensable wood without a reserve and exploit nearby replacement wood while the forager is delayed.",
+      "reward": "where(n_cut or n_faceL>faceL,1,where(n_dl<dl,n_dl>1,-1))",
+      "success": "n_cut>cut"
+    },
+    {
+      "features": [
+        "a==10 or a==9 or (a==7 and pick)",
+        "a==7 and (mi or faceM or wood or (fw and reqW))",
+        "a==9",
+        "a==6 and reqI and not mi"
+      ],
+      "gate": "role==0 and not win and ((wood and reqM and not mw and not pick) or (pick and not iron and (wood or faceM or mi or reqI or (fw and reqW))) or (near and wood and iron))",
+      "name": "Warrior supply and iron order",
+      "purpose": "Connect frequent successful wood donations to the newly available iron request and final forge. Keep iron orders active through delivery.",
+      "reward": "where(n_win or n_iron>iron,1,where(a==10,1-2*(n_mwQty>1),pick*(n_reqI-reqI)))",
+      "success": "n_iron>iron"
+    },
+    {
+      "features": [
+        "a==6",
+        "a==6 and fw"
+      ],
+      "gate": "role==0 and not wood and (reserve or cut) and (mw or pick) and (iron or (mi and reqI) or (not mi and not reqI and not (pick and faceM)))",
+      "name": "Replacement wood order",
+      "purpose": "Request the forager's remaining wood after funding the pick, preserving imminent iron deliveries.",
+      "reward": "n_wood>wood",
+      "success": "n_wood>wood and not (n_cut>cut)"
+    },
+    {
+      "features": [
+        "where(near,a==9,((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1)))",
+        "near and ((a==1 and max(tx,ux)>0) or (a==2 and min(tx,ux)<0) or (a==3 and max(ty,uy)>0) or (a==4 and min(ty,uy)<0))",
+        "a==0 and near and ((reqI and not iron) or (reqW and not wood and not mi))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "a==9 and wood and iron"
+      ],
+      "gate": "role==0 and not win and (reserve or cut)",
+      "name": "Forge positioning and finish",
+      "purpose": "Travel toward the overlap of both stations while trades proceed, maintain adjacency and forge immediately.",
+      "reward": "where(n_win,1,dt-n_dt)",
+      "success": "n_win>win"
+    }
+  ],
+  "prediction": "After four more batches, greedy iron deliveries will reach at least 100/1024 fresh layouts, up from zero.",
+  "revise": []
+}

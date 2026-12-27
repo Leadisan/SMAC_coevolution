@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk*(allygap <= 0.222)",
+        "atk*(beside == 0)*max(0,1-5*abs(allygap-0.26))",
+        "atk*(beside >= 2)",
+        "repeat*(support == 0)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak > 0.45 and t < 24",
+      "name": "Link",
+      "purpose": "When targets overlap, Stalkers accommodate a lone adjacent ally\u2019s limited reach. Predict more joint melee and ranged damage before the first casualty.",
+      "reward": "where(atk == 0,-0.35,where(allygap <= 0.222 and beside == 1,where(prev < 6,0.35,0),where(support == 0,-0.2,0)))",
+      "success": "atk and allygap <= 0.222 and beside == 1"
+    },
+    {
+      "features": [
+        "abs(dx*(ey-ay)-dy*(ex-ax))",
+        "where(abs(ex-ax) >= abs(ey-ay),-dy*sign(ay),-dx*sign(ax))",
+        "where(dx*ex+dy*ey < 0,dist,0)",
+        "repeat*(pressure > 0)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot > 0 and backup > 0 and dist <= 0.5 and ax*ex+ay*ey < 0 and abs(ex*ay-ey*ax) < 0.06 and t < 20",
+      "name": "Slip",
+      "purpose": "After attack orders, Stalkers sidestep across congested approach lanes for arriving Zealots. Predict earlier melee legality if weapons are cooling.",
+      "reward": "where(atk,0,where(abs(dx*(ey-ay)-dy*(ex-ax)) > abs(dx*(ex-ax)+dy*(ey-ay)) and dx*ex+dy*ey >= 0,0.2,-0.35))",
+      "success": "abs(dx*(ey-ay)-dy*(ex-ax)) > abs(dx*(ex-ax)+dy*(ey-ay)) and dx*ex+dy*ey >= 0"
+    },
+    {
+      "features": [
+        "ranged*(beside == 0)",
+        "melee*(beside > 0)",
+        "4*ranged*td",
+        "repeat*ranged"
+      ],
+      "gate": "zealot and friends > 0 and shoot >= 2 and weak > 0.55 and t < 28",
+      "name": "Pin",
+      "purpose": "Upon reaching multiple opponents, Zealots strike unattended enemy Stalkers before they kite. Predict fewer ranged opponents escaping first contact undamaged.",
+      "reward": "where(atk == 0,-0.35,where(ranged and beside == 0 and prev < 6,0.3,where(melee and beside > 0,-0.15,0)))",
+      "success": "atk and ranged and beside == 0"
+    }
+  ],
+  "counterexample": "Fan saved layout 1 with identical event timings but lost layout 0 with first kill delayed 15\u219217 after loss at 14. Splitting lethal damage or skipping a ready shot could worsen this trade.",
+  "dependency": "Initial bank wins rose 11\u219216. Updated Fan flipped 26/378 decisions, saved/lost 1/1, aggregates unchanged. Finish flips 159/2157\u2192450/2272 mix shared PPO and state changes. Removing Fan may reduce Link and Pin opportunities while increasing congestion.",
+  "deploy": {
+    "gate": "zealot and lead == 0 and t < 18 and foes > 0 and shoot == 0 and backup > 0 and abs(ex) >= 0.12 and abs(ey) >= 0.12 and abs(ex*ay-ey*ax) > 0.01 and ax*ax+ay*ay >= 0.0025",
+    "name": "Fan",
+    "reason": "Suppress uncertain side choices near a centered ally group while preserving clearer approaches. Test paired fresh wins per stratum with independent routing and head ablations.",
+    "scale": "where(ax*ax+ay*ay < 0.0225,0.5,1)"
+  },
+  "diagnosis": "Both rounds reached rear intact 32/32 and won 16/32. Sharing fell 31\u219230, five alive entering first kill 12\u219211 (far 0/16). Late melee contribution may constrain conversion, especially with Zealot vanguards."
+}

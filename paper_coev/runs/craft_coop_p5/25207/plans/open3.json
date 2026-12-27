@@ -1,0 +1,45 @@
+{
+  "diagnosis": "Faster mining should expose request timing as the next constraint. Initially 107 greedy episodes ended with mined iron undelivered. Trace 377 asks too late, while 375 combines a refill with an iron request. Preserve the supplier split because all 128 greedy double deliveries failed. Earlier miner positioning should also make waiting for an imminent forager cheaper, even under some movement cooldowns.",
+  "invent": [
+    {
+      "features": [
+        "(a==6)*(not wood and not reqW and (cut or reserve) and (fw or not fc))",
+        "(a==7)*(not iron and not reqI and (wood or (reqW and fw) or (fc and not fw)) and (mi or (pick and faceM) or t>=6))",
+        "(a==7)*reqW*fw",
+        "(a==7)*reqW*(not fw and not fc and not wood)",
+        "(a==6)*reqI*(not wood and (cut or reserve) and (fw or not fc))"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+      "name": "D_orders",
+      "purpose": "Order replacement wood after donating, then reserve the iron request window through the deadline. Switch on the same tick as an available refill. Support recovery after early iron receipt.",
+      "reward": "where(not wood and (cut or reserve) and (fw or not fc) and not reqW,-(a!=6),where(not iron and not reqI and (wood or (reqW and fw) or (fc and not fw)) and (mi or (pick and faceM) or t>=6),-(a!=7),0))",
+      "success": "(n_iron and not iron and t<=16) or (reqW and fw and n_wQty>wQty and n_reqI)"
+    },
+    {
+      "features": [
+        "where(role==0,(a==1)*(lx<0 and not wleft)+(a==2)*(lx>0 and not wright)+(a==3)*(ly<0 and not wup)+(a==4)*(ly>0 and not wdown),(a==1)*(fx<0 and not fleft)+(a==2)*(fx>0 and not fright)+(a==3)*(fy<0 and not fup)+(a==4)*(fy>0 and not fdown))",
+        "role==0 and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "a>=1 and a<=4 and where(role==0,lx,fx)==(a==2)-(a==1) and where(role==0,ly,fy)==(a==4)-(a==3)",
+        "(a==6)*(role==0 and not cut and not reserve and not mw and not pick)"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and not (wood and (mw or pick))) or (role==1 and fReady and not fc))",
+      "name": "D_tree_route",
+      "purpose": "Finish local wood collection on unfamiliar layouts. Couple direction with open movement and distinguish a productive turn from a station collision.",
+      "reward": "where(a>=1 and a<=4 and where(role==0,lx==n_lx and ly==n_ly and not n_faceL,fx==n_fx and fy==n_fy and not n_faceF),-1,0)",
+      "success": "where(role==0,n_cut and not cut,n_fc and not fc)"
+    }
+  ],
+  "prediction": "On fresh ordinary greedy layouts, fewer than 8% of episodes reaching mined iron will end without delivery, down from 107/982 initially.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+      "name": "B_requests",
+      "reward": "where(a==6 and (wood or (fc and not fw)),-1,where(a==7 and reqW and not wood and not fw and not fc,-1,(n_iron>iron) or (reqW and fw and n_wQty>wQty and a!=5)))"
+    },
+    {
+      "gate": "role==0 and wood and reqM and not mw and not pick and not win",
+      "name": "B_keep_wood",
+      "reward": "where(fw, -(a==10),where(not reserve and not near and fReady and not fc and df<=2 and t+df+dm<=10 and (not slowM or (bench and dm<=2)),-(a==10),n_mw))"
+    }
+  ]
+}

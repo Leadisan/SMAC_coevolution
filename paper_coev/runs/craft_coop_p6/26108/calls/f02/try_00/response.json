@@ -1,0 +1,76 @@
+{
+  "diagnosis": "Warm-start greedy reached 1016 upgrades but only 556 mines and 150 swords from 520 deliveries. Trace 68 ran out of mining time, 277 oscillated with materials, and all 124 overlapping donations lost. Wins 812 and 377 validate both supply orders. Round 1 may have improved routing, but no subsequent outcomes are available. Faster arrivals would make bench positioning, station entry and synchronized requests more valuable. Preserve both supply orders and sharpen donor priority.",
+  "invent": [
+    {
+      "features": [
+        "a==where(role==0,wdir,where(role==1,fdir,mdir))",
+        "((a==1 or a==2)-(a==3 or a==4))*sign(where(role==2,abs(mx)-abs(my),where(role==1,abs(fx)-abs(fy),where(cut or reserve,abs(tx+ux)-abs(ty+uy),abs(lx)-abs(ly)))))",
+        "(a==1 or a==2)*where(role==0,wup or wdown,where(role==1,fup or fdown,mup or mdown))+(a==3 or a==4)*where(role==0,wleft or wright,where(role==1,fleft or fright,mleft or mright))",
+        "a==0"
+      ],
+      "gate": "not win and ((role==0 and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1))",
+      "name": "wall_detour",
+      "purpose": "Learn to continue around obstacles and recover the longer travel axis after a sidestep.",
+      "reward": "0",
+      "success": "where(role==2,n_dm<dm,where(role==1,n_df<df,where(cut or reserve,n_dt<dt,n_dl<dl)))"
+    },
+    {
+      "features": [
+        "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0",
+        "dm==1 and not faceM and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0",
+        "a==0",
+        "a==11"
+      ],
+      "gate": "role==2 and bench and not pick and ((reqM and not mw) or (mw and slowM and (t==1 or t==4 or t==7 or t==10 or t==13 or t==16)))",
+      "name": "pick_setup",
+      "purpose": "Use supply delays to obtain a better mining approach within bench reach. Allow a useful final move before upgrading on a slow miner's cooldown.",
+      "reward": "0",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "not near and abs((tx+ux+2*(a==1)-2*(a==2))*(ty+uy+2*(a==3)-2*(a==4)))==2",
+        "abs(tx+ux+2*(a==1)-2*(a==2))+abs(ty+uy+2*(a==3)-2*(a==4))==1",
+        "near and a==0 and (wood or reqW or not fw) and (iron or reqI or not mi)",
+        "near and wood and iron and a==9"
+      ],
+      "gate": "role==0 and not win and (cut or reserve)",
+      "name": "forge_entry",
+      "purpose": "Recognize moves into the shared station neighborhood, distinguish station collisions and retain a useful arrival while supplies travel.",
+      "reward": "0",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "a==7 and not iron and (mi or (pick and faceM)) and (wood or not fw or reqW)",
+        "a==6 and not wood and (fw or (fReady and faceF and not fc)) and (iron or not mi or reqI)",
+        "a==7 and reqW and fw and not wood",
+        "a==6 and reqI and mi and not wood",
+        "(a==7 and reqW and not fw and not wood and not mi) or (a==6 and reqI and not mi and not fw)"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (cut or reserve) and (not wood or not iron)",
+      "name": "request_handoff",
+      "purpose": "Ask as a supplier finishes harvesting and replace a fulfilled request on the transfer tick. Adapt the order to observed readiness.",
+      "reward": "(not mi and n_mi and n_reqI) or (not fw and n_fw and n_reqW and not wood) or (not wood and n_wood and n_reqI and not iron) or (not iron and n_iron and n_reqW and not wood)",
+      "success": "(not wood and n_wood and n_reqI and not iron) or (not iron and n_iron and n_reqW and not wood)"
+    }
+  ],
+  "prediction": "On the next comparable greedy evaluation, over 45% of iron deliveries will become swords, up from 150/520. Earlier positioning and synchronized requests should improve conversion. The main risk is that waiting near stations suppresses necessary requests.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "where(n_mwQty>1,-1,where(role==1 or not fw,where(a==10,1,-1),n_mw))"
+    },
+    {
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_position",
+      "reward": "where(n_pick,1,where(bench and n_bench and (reqM or mw),max(2,dm)-max(2,n_dm)+n_faceM-faceM,db-n_db))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_route",
+      "reward": "where(n_win,1,dt-n_dt+(tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "diagnosis": "Round 2 won 5/16 despite 16 links and 15 joint attacks. Stalker-near recovered to 3/4, but far starts remain 0/24 across evaluations. Both sampled far leads died six or more ticks before the first enemy fell. Preserve rapid reinforcement and shared targeting. The opportunity is to delay isolated exposure, bring offset melee allies into combat sooner and sustain concentrated damage after contact.",
+  "invent": [
+    {
+      "features": [
+        "dx*(friends==0 or ax< -0.45)",
+        "dy*sign(ay)*(abs(ay)>0.15)",
+        "atk*(friends>0 and ax>= -0.35)",
+        "atk*(dist>=0.35)",
+        "-dx*(shield<0.3 and weak>0.5)",
+        "dx*(x<=0.33)"
+      ],
+      "gate": "prev==5 and (foes>0 or (lead and t<8))",
+      "name": "AfterWithdrawal",
+      "purpose": "Learn when to continue withdrawing, correct vertical separation or resume fire after a westward step. Cover the opening Stalker withdrawal gap and later frontline rotations.",
+      "reward": "where(lead and t<5 and x>0.35 and (friends==0 or ax< -0.55) and (foes==0 or ex>0) and weak>0.5,-0.55*(a==4),0)"
+    },
+    {
+      "features": [
+        "atk*min(1,abs(tx-ax)+abs(ty-ay))",
+        "atk*(abs(ty-ay)<0.25)",
+        "atk*(tx<=ex+0.08)",
+        "atk*(th+ts<=weak+0.08)*(abs(ty-ay)<0.35)",
+        "atk*(th<0.45 and ts<0.1)",
+        "atk*(a==prev)*(th+ts>weak+0.25)"
+      ],
+      "gate": "friends>0 and shoot>=2",
+      "name": "ReachConsensus",
+      "purpose": "Learn which legal target is accessible to supporting allies using their visible centroid, while allowing decisive switches to wounded enemies.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "dx*sign(ex)*(abs(ex)>abs(ey)+0.12)",
+        "dy*sign(ey)*(abs(ey)>0.15 and abs(ex)<0.4)",
+        "dy*sign(ey)*(ay*ey>0)",
+        "dx*sign(ex)*(ax*ex>0)",
+        "(a==prev)*(dx*ex+dy*ey>0)",
+        "(a==2 and prev==3) or (a==3 and prev==2)"
+      ],
+      "gate": "zealot and shoot==0 and foes>0 and friends>0 and (not lead or t>=7 or ax>= -0.38) and (shield>=0.25 or hp>=0.75)",
+      "name": "EntryAngle",
+      "purpose": "Learn how a reinforcing Zealot should intercept an enemy from an offset approach, correcting its lane before overshooting and avoiding unnecessary reversals.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "My round 3 forecast is 6/16 wins on comparable fresh layouts, including 1/8 far wins and 5/8 near wins. I expect at least 14 links. The main risks are excessive withdrawal delaying damage and concentrating on an enemy that melee allies cannot reach.",
+  "priority": [
+    {
+      "score": "-1.25*dx-where(friends==0 or ax< -0.62,1.15,0.7)*atk+0.85*dy*ay+where(zealot and shoot==0 and shield>0.75,0.35,-0.4)*(a==1)",
+      "when": "lead and t<7 and x>0.33 and (friends==0 or ax< -0.45) and (foes==0 or ex>0) and weak>0.5 and (zealot or shoot==0 or t>0)"
+    },
+    {
+      "score": "0.55*atk-0.5*(a==4)",
+      "when": "lead and stalker and t==0 and shoot>0"
+    },
+    {
+      "score": "1.25*dx-0.55*(a==1)+0.3*dy*ay",
+      "when": "not lead and t<10 and foes==0 and x<0.5"
+    },
+    {
+      "score": "1.15*(dx*ex+dy*ey)-0.4*(a==1)",
+      "when": "shoot==0 and foes>0 and (not lead or t>=7 or (friends>0 and ax>= -0.45) or ex<=0) and (shield>=0.25 or hp>=0.75 or friends==0)"
+    },
+    {
+      "score": "0.55*where(abs(ey)>abs(ex)+0.08,dy*sign(ey),dx*sign(ex))",
+      "when": "zealot and shoot==0 and foes>0 and friends>0 and (not lead or t>=7 or ax>= -0.38) and (shield>=0.25 or hp>=0.75)"
+    },
+    {
+      "score": "atk*(0.28+0.24*zealot+0.18*(prev<6))-0.4*(a==1)",
+      "when": "shoot>0 and (not lead or t>=7 or (friends>0 and ax>= -0.45) or weak<=0.5 or x<=0.33 or ex<=0)"
+    },
+    {
+      "score": "atk*(0.3*(th+ts<=weak+0.04)-0.9*min(1,th+ts-weak)-0.45*(tx-ex)-0.2*(td-close)+0.08*(a==prev))",
+      "when": "shoot>=2"
+    },
+    {
+      "score": "0.3*atk*(abs(ey-ay)-abs(ty-ay))",
+      "when": "shoot>=2 and friends>0 and weak>0.5"
+    },
+    {
+      "score": "0.6*atk*(th+ts<=weak+0.04)",
+      "when": "weak<=0.5"
+    },
+    {
+      "score": "-1.2*dx+0.65*dy*ay-0.85*atk-0.3*(a==1)",
+      "when": "friends>=1 and foes>0 and ax< -0.1 and ex>0 and shield<0.32 and weak>0.5 and (prev>=6 or (lead and t<15 and hp<0.85 and prev!=5)) and (stalker or hp<0.72 or (lead and t<15))"
+    },
+    {
+      "score": "0.35*atk-0.25*(a==5)",
+      "when": "prev==5 and shoot>0 and friends>=2 and ax>= -0.25 and (not lead or t>=5)"
+    }
+  ],
+  "route": [
+    {
+      "name": "DrawWest",
+      "scale": "where(friends==0,1.35,1.1)"
+    },
+    {
+      "name": "RapidApproach",
+      "scale": "where(foes==0,1.15,where(shield<0.25 and ax< -0.12,0.55,1))"
+    },
+    {
+      "name": "ContactCommit",
+      "scale": "where(shield<0.3 and ax< -0.12 and weak>0.5,0.55,1)"
+    },
+    {
+      "name": "SharedFinish",
+      "scale": "1"
+    },
+    {
+      "name": "FrontRotation",
+      "scale": "where(weak<=0.5,0.3,1)"
+    },
+    {
+      "name": "StalkerSpacing",
+      "scale": "where(weak<=0.5,0.3,1)"
+    }
+  ]
+}

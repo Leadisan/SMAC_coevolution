@@ -1,0 +1,96 @@
+{
+  "diagnosis": "Round 2 reached 18/32 wins (stalker_near 8/8, stalker_far 6/8, zealot_near 4/8, zealot_far 0/8) with three clear near-vs-far offsets in skill_loo and skill_profiles: (1) zealot_vanguard_pullback (delta_near=-1, delta_far=0, saved=0, lost=1) and vanguard_regroup (delta_near=+1, delta_far=0, saved=2, lost=1) suffered a dual failure on Zealots: at t=0..5 when truly isolated, their combined ~+5.16 west-vs-east swing failed to override the pretrained Zealot east-charge (chosen=-0.801/-0.596; leadX jumped 46->51-52 at t=0..2), leaving zealot_far with 0.274 lead HP at link, lead death at t=13 vs first kill at t=22.5, and 0/8 wins; yet after linking in zealot_near, ax stayed ~-0.33 (Stalkers stand 4-5 tiles west of a frontline Zealot), keeping ax<-0.22/-0.18 active for 88-92 steps (~11/game), causing post-link west flips (t=4,6) and locking focus_and_kite off until t=16. (2) rear_reinforce (delta_far=+3, delta_near=0, saved=4, lost=1) is our strongest far-stratum driver, but its \u00b10.60..0.70 east/west logit still allowed rear units to step west at t=0..6 (stalker_far loss, zealot_near). (3) clean_focus_fire (delta_near=-1, delta_far=0, saved=1, lost=2) gave negative mean atk logits (-0.397 to -0.141) vs movement (0.0) via its +/-1 contrast, causing 109 noisy flips and fighting focus_and_kite (delta_total=+1, saved=1, lost=0); stalker_cooldown_kite (LOO=0, 50 steps, 0 flips) is inert dead weight. Plan: silence clean_focus_fire and stalker_cooldown_kite; tighten Zealot pullback gates to friends<3 or ax<-0.38..-0.40 (t<11..12) while routing both pullback skills to 2.0 + 0.85 priority (~+12.3 west-vs-east swing) so Zealot vanguards retreat west from t=0 and fight immediately upon linking; route rear_reinforce up (1.75 when foes==0, 1.5 for closing Zealots) with an anti-west/anti-stop priority; unlock focus_and_kite upon Zealot link (routed 1.25 Stalker / 0.9 Zealot) plus a non-negative weakest-target priority; invent zealot_combat_focus and stalker_execute_kite for zero-retreat Zealot melee commitment and Stalker execute/shield-broken peel.",
+  "invent": [
+    {
+      "features": [
+        "atk",
+        "atk * where(weak < 1.92 and th + ts <= weak + 0.08, 1, 0)",
+        "atk * where(td <= close + 0.08, 1, 0)",
+        "where(shoot == 0, max(-1, min(1, 3 * (dx * ex + dy * ey))), 0)"
+      ],
+      "gate": "zealot == 1 and foes > 0 and (lead == 0 or t >= 12 or x <= 0.14 or (friends >= 3 and ax >= -0.38))",
+      "name": "zealot_combat_focus",
+      "purpose": "Commit post-link Zealots to direct melee gap-closing and strictly non-negative weakest/closest focus fire without defensive west-kiting drift.",
+      "reward": "where(shoot >= 2 and atk == 1 and weak < 1.92, where(th + ts <= weak + 0.08, 0.3, -0.25), where(shoot == 0 and hp + shield > 0.35, 0.25 * max(-1, min(1, 2 * (dx * ex + dy * ey))), 0))"
+    },
+    {
+      "features": [
+        "atk * where(weak < 1.92 and th + ts <= weak + 0.08, 1, 0)",
+        "atk * where(th + ts < 0.65, 1, 0)",
+        "where(atk == 0 and dist < 0.55 and shield < 0.15, max(-1, min(1, -2 * (dx * ex + dy * ey))), 0)",
+        "where(atk == 0 and dist < 0.55 and shield < 0.15 and friends > 0, max(-1, min(1, 2 * (dx * ax + dy * ay))), 0)"
+      ],
+      "gate": "stalker == 1 and shoot > 0 and (lead == 0 or t >= 15 or x <= 0.14 or (friends >= 2 and ax >= -0.20))",
+      "name": "stalker_execute_kite",
+      "purpose": "Coordinate post-link Stalker damaged-target focus fire and low-HP executes without penalizing attacks below movement, while peeling shield-broken Stalkers away from close threats and toward allies.",
+      "reward": "where(shoot >= 2 and atk == 1 and weak < 1.92, where(th + ts <= weak + 0.08, 0.25, -0.2), 0)"
+    }
+  ],
+  "prediction": "On Round 3's 32 greedy dev games: (1) Zealot vanguard retreats west at t=0..5 instead of charging to x=51-52, raising zealot_far mean_lead_hp_at_link from 0.274 to >=0.55, cutting mean_first_kill_tick from 22.5 to <=18.0, and lifting zealot_far wins from 0/8 to >=4/8; (2) turning off Zealot pullback once friends>=3 and ax>=-0.38 eliminates post-link west oscillation and raises zealot_near mean_lead_hp_at_link from 0.684 to >=0.78 and wins from 4/8 to >=6/8; (3) boosted rear_reinforce plus anti-west priority eliminates t=0..6 rear west steps, lifting stalker_far wins from 6/8 to >=7/8 while maintaining stalker_near >=7/8, bringing total dev wins from 18/32 to >=24/32.",
+  "priority": [
+    {
+      "score": "0.85 * (-dx) - 0.85 * atk - 0.5 * where(a == 1, 1, 0) + 0.3 * where(friends > 0, dy * max(-1, min(1, 2 * ay)), dy * max(-1, min(1, 2 * (0.5 - y))))",
+      "when": "lead == 1 and zealot == 1 and t < 11 and x > 0.18 and (friends < 3 or ax < -0.40)"
+    },
+    {
+      "score": "where(dx < 0, -0.85, where(dx > 0, 0.45, where(a == 1, -0.6, 0)))",
+      "when": "lead == 0 and shoot == 0 and foes == 0 and t < 20"
+    },
+    {
+      "score": "0.55 * atk * where(th + ts <= weak + 0.08, 1, 0) + 0.25 * atk * where(th + ts < 0.65, 1, 0)",
+      "when": "shoot >= 2 and weak < 1.92 and (lead == 0 or x <= 0.14 or where(zealot == 1, t >= 12 or (friends >= 3 and ax >= -0.38), t >= 15 or (friends >= 2 and ax >= -0.20)))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and x > 0.14 and where(zealot == 1, t < 12 and (friends < 3 or ax < -0.38), t < 15 and (friends < 2 or ax < -0.20))",
+      "name": "vanguard_regroup"
+    },
+    {
+      "gate": "lead == 1 and zealot == 1 and t < 11 and x > 0.18 and (friends < 3 or ax < -0.40)",
+      "name": "zealot_vanguard_pullback"
+    },
+    {
+      "gate": "lead == 0 and shoot == 0 and (foes == 0 or zealot == 1 or dist > 0.62)",
+      "name": "rear_reinforce"
+    },
+    {
+      "gate": "shoot > 0 and (lead == 0 or x <= 0.14 or where(zealot == 1, t >= 12 or (friends >= 3 and ax >= -0.38), t >= 15 or (friends >= 2 and ax >= -0.20)))",
+      "name": "focus_and_kite"
+    },
+    {
+      "gate": "0",
+      "name": "stalker_cooldown_kite"
+    },
+    {
+      "gate": "0",
+      "name": "clean_focus_fire"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_regroup",
+      "scale": "where(zealot == 1, where(friends < 2 or ax < -0.50, 2.0, 1.5), where(friends == 0 or ax < -0.50, 1.35, 1.0))"
+    },
+    {
+      "name": "zealot_vanguard_pullback",
+      "scale": "where(friends < 2 or ax < -0.52, 2.0, 1.35)"
+    },
+    {
+      "name": "rear_reinforce",
+      "scale": "where(foes == 0, 1.75, where(zealot == 1, 1.5, 1.1))"
+    },
+    {
+      "name": "focus_and_kite",
+      "scale": "where(stalker == 1, 1.25, 0.9)"
+    },
+    {
+      "name": "stalker_cooldown_kite",
+      "scale": "0"
+    },
+    {
+      "name": "clean_focus_fire",
+      "scale": "0"
+    }
+  ]
+}

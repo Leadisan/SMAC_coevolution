@@ -1,0 +1,91 @@
+{
+  "diagnosis": "Greedy wins rose from 442 to 577, with 976 iron deliveries and 577/577 timely forge arrivals converted. Parallel travel now pays off, but simultaneous donations rose to 145 with zero wins. Trace 705 shows successful replacement wood coordination. Traces 760, 657 and 723 show each role repeatedly pushing into obstacles. Preserve early warrior supply when the forager is delayed, give a ready forager exclusive priority, and improve obstacle handling. The main risk is delaying the pick if the forager fails to send on a tie.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "a==7 and (dm<=3 or t>=7)",
+        "a>=1 and a<=4 and not near"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick and not win",
+      "name": "yield_to_forager",
+      "purpose": "Keep the warrior's wood and use the simultaneous donation tick for travel or an iron request.",
+      "reward": "where(a==10,-1,n_mw)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),-1,a>=1 and a<=4)",
+        "((wup or wdown or (tx==0 and ux==0)) and ((a==1 and not wleft) or (a==2 and not wright))) or ((wleft or wright or (ty==0 and uy==0)) and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "(a==prev) and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not wood and not reserve)) and (wleft or wright or wup or wdown or (tx==0 and ux==0) or (ty==0 and uy==0))",
+      "name": "warrior_detour",
+      "purpose": "Learn open sidesteps around walls and the ends of the station pair.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and (n_ty!=ty or n_tx!=tx)"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft and min(tx,ux)<-1 and (ty!=0 or uy!=0)) or (a==2 and not wright and max(tx,ux)>1 and (ty!=0 or uy!=0)) or (a==3 and not wup and min(ty,uy)<-1 and (tx!=0 or ux!=0)) or (a==4 and not wdown and max(ty,uy)>1 and (tx!=0 or ux!=0))",
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)) or (wood and (mw or pick)))",
+      "name": "forge_approach",
+      "purpose": "Combine station geometry with open directions while teammates finish supplying materials.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "where((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),-1,a>=1 and a<=4)",
+        "(((fy<0 and fup) or (fy>0 and fdown)) and ((a==1 and not fleft) or (a==2 and not fright))) or (((fx<0 and fleft) or (fx>0 and fright)) and ((a==3 and not fup) or (a==4 and not fdown)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==1 and fReady and not fc and not faceF and ((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown))",
+      "name": "forager_detour",
+      "purpose": "Escape blocked tree approaches before the warrior runs out of time for replacement wood.",
+      "reward": "where(n_df==df and not n_faceF,-1,0)",
+      "success": "n_df!=df or n_faceF"
+    },
+    {
+      "features": [
+        "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown),-1,a>=1 and a<=4)",
+        "a>=1 and a<=4 and by+(a==3)==(a==4) and bx+(a==1)==(a==2)",
+        "(((my<0 and mup) or (my>0 and mdown)) and ((a==1 and not mleft) or (a==2 and not mright))) or (((mx<0 and mleft) or (mx>0 and mright)) and ((a==3 and not mup) or (a==4 and not mdown)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win and (mleft or mright or mup or mdown or abs(by)+abs(bx)==1)",
+      "name": "miner_detour",
+      "purpose": "Protect scarce movement ticks against walls and bench collisions on the iron journey.",
+      "reward": "where(a>=1 and a<=4 and n_dm==dm and not n_faceM,-1,0)",
+      "success": "n_dm<dm or n_faceM"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and bx<=0 and not mleft and (bx!=-1 or by!=0)) or (a==2 and mx>0 and bx>=0 and not mright and (bx!=1 or by!=0)) or (a==3 and my<0 and by<=0 and not mup and (by!=-1 or bx!=0)) or (a==4 and my>0 and by>=0 and not mdown and (by!=1 or bx!=0))",
+        "dm==1 and ((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "a==0 and (wood or fw)"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick and not faceM",
+      "name": "bench_readiness",
+      "purpose": "Use pre-upgrade waiting time to approach or face iron while retaining bench access, especially for a slow miner.",
+      "reward": "where(n_bench,n_faceM,-1)",
+      "success": "n_bench and (n_faceM or n_dm<dm)"
+    }
+  ],
+  "prediction": "On the next comparable 1024 greedy plays, expect at least 650 swords as fewer double donations and blocked journeys waste successful iron deliveries.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(a==10,1,-1)"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "iron_route",
+      "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM)"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "diagnosis": "Far-start forward deaths block Wave-2 reach, while zealot_near loses half its 4+ Wave-2 games. Current tactics cause multi-unit peeling (whp+0.08), Wave-2 colossus_spread_focus overriding wounded peels, melee Zealot bounce-off when clump==1, and Colossus split-fire.",
+  "prediction": "Stronger early pull/advance routing raises far-stratum 4+ Wave-2 reach; strict single-unit peeling, damped spread during Wave-2 peels and Zealot melee, plus prioritized Colossus focus should sharply lift Wave-2 conversion across all strata.",
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and ecol == 0 and t < 14 and (friends < 2 or ax < -0.28 or (friends == 2 and t < 11))",
+      "name": "fwd_pull_link"
+    },
+    {
+      "gate": "not (lead == 1 and ecol == 0 and t < 14 and (friends < 2 or ax < -0.28 or (friends == 2 and t < 11))) and not (zealot and friends > 0 and foes > 0 and dist < 0.58 and not (shoot > 0 and weak < 0.20) and (hp + shield <= whp or hp + shield < 0.38) and ((ecol == 0 and hp + shield < 0.48) or (ecol > 0 and hp + shield < 0.38))) and (shoot > 0 or foes == 0 or (zealot and dist > 0.22) or (stalker and dist > 0.60) or (colossus and dist > 0.85))",
+      "name": "engage_focus"
+    },
+    {
+      "gate": "not (lead == 1 and ecol == 0 and t < 14 and (friends < 2 or ax < -0.28 or (friends == 2 and t < 11))) and foes > 0 and friends > 0 and not (shoot > 0 and weak < 0.20) and (hp + shield <= whp or hp + shield < 0.38) and (ex * ax + ey * ay < 0.06 or dist < 0.32) and ((ecol == 0 and ((zealot and hp + shield < 0.48 and dist < 0.48) or (stalker and hp + shield < 0.85 and dist < 0.58) or (colossus and hp + shield < 0.90 and dist < 0.82))) or (ecol > 0 and ((zealot and hp + shield < 0.38 and dist < 0.45) or (stalker and hp + shield < 0.65 and dist < 0.58) or (colossus and hp + shield < 0.75 and dist < 0.82))))",
+      "name": "wounded_peel_kite"
+    }
+  ],
+  "route": [
+    {
+      "name": "fwd_pull_link",
+      "scale": "where(friends < 2, 1.35, 1.15)"
+    },
+    {
+      "name": "wounded_peel_kite",
+      "scale": "where(hp + shield < 0.38, 1.35, where(ecol > 0 and clump > 0, 0.85, 1.1))"
+    },
+    {
+      "name": "engage_focus",
+      "scale": "where(ecol > 0 and clump >= 2, 0.2, where(ecol > 0 and clump == 1 and not (zealot and shoot > 0) and not (shoot > 0 and weak < 0.18), where(zealot, 0.8, 0.35), where(foes > 0 and friends > 0 and not (shoot > 0 and weak < 0.20) and (hp + shield <= whp or hp + shield < 0.38) and (ex * ax + ey * ay < 0.06 or dist < 0.32) and ((ecol == 0 and ((stalker and hp + shield < 0.85 and dist < 0.58) or (colossus and hp + shield < 0.90 and dist < 0.82))) or (ecol > 0 and ((stalker and hp + shield < 0.65 and dist < 0.58) or (colossus and hp + shield < 0.75 and dist < 0.82)))), 0.25, where(ecol > 0 and clump == 0 and shoot > 0 and weak >= 0.25, 0.75, where(lead == 0 and foes == 0 and t < 12, 1.2, 1)))))"
+    },
+    {
+      "name": "colossus_spread_focus",
+      "scale": "where(clump >= 2, where(zealot, 1.15, 1.45), where(clump == 1, where(zealot and shoot > 0, 0.35, where(zealot, 0.65, where(shoot > 0 and weak < 0.18, 0.7, 1.2))), where(foes > 0 and friends > 0 and not (shoot > 0 and weak < 0.20) and (hp + shield <= whp or hp + shield < 0.38) and (ex * ax + ey * ay < 0.06 or dist < 0.32) and ((zealot and hp + shield < 0.38 and dist < 0.45) or (stalker and hp + shield < 0.65 and dist < 0.58) or (colossus and hp + shield < 0.75 and dist < 0.82)), where(zealot, 0, 0.15), where(weak >= 0.25, 1.25, 1))))"
+    }
+  ]
+}

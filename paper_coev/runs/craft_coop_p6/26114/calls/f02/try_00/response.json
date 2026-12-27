@@ -1,0 +1,84 @@
+{
+  "diagnosis": "Warm-start greedy upgraded 991/1024 but mined only 483. Another 242 stopped after iron delivery. Exploring shows similar losses. Traces 709 and 748 oscillate, while 652 and 452 win with different suppliers. All 123 greedy double donations fail. Round 1 may have improved direct travel and supply coordination, opening opportunities to prepare the miner earlier, navigate blocked approaches and hold the forge through delivery. No intermediate improvement is measured.",
+  "invent": [
+    {
+      "features": [
+        "(mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my))) and (a==1 or a==2)) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and (a==3 or a==4))",
+        "mx!=0 and my!=0 and ((abs(mx)>abs(my) and ((a==1 and mx<0) or (a==2 and mx>0))) or (abs(my)>abs(mx) and ((a==3 and my<0) or (a==4 and my>0))))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove and dm>1",
+      "name": "ore_corner",
+      "purpose": "Sidestep a wall or bench blocking a straight approach, then favor the longer remaining axis to clear the obstruction.",
+      "reward": "0.55*((((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))))))-((n_mx==0 and (where(n_my<0,n_mup,n_mdown) or (n_bx==0 and n_by==sign(n_my)))) or (n_my==0 and (where(n_mx<0,n_mleft,n_mright) or (n_by==0 and n_bx==sign(n_mx))))))",
+      "success": "n_dm>dm and ((mx==0 and n_mx!=0) or (my==0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "2*where(where(role==0,lx,fx)==0,a==1 or a==2,a==3 or a==4)-1"
+      ],
+      "gate": "(role==0 and not cut and not reserve and dl>1 and ((lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))) or (role==1 and fReady and not fc and df>1 and ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright))))",
+      "name": "tree_detour",
+      "purpose": "Escape blocked straight approaches to required trees without overriding ordinary harvesting.",
+      "reward": "-0.25*where(role==0,n_dl==dl,n_df==df)",
+      "success": "where(role==0,n_lx!=0 and n_ly!=0,n_fx!=0 and n_fy!=0)"
+    },
+    {
+      "features": [
+        "a==0",
+        "faceM and a==0",
+        "dm==1 and not faceM and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "slowM and a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1 and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "prepare_pick",
+      "purpose": "Use wood delivery latency to approach or face iron while retaining immediate upgrade access, especially before movement cooldowns.",
+      "reward": "0",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "role==0 and a==6",
+        "role==1 and ((a==10)-(a==8))"
+      ],
+      "gate": "not mw and not pick and ((role==0 and not wood and not cut and not reserve and not reqW) or (role==1 and fw and reqM and reqW))",
+      "name": "direct_wood",
+      "purpose": "Avoid premature warrior wood requests and route available forager wood directly to the waiting miner.",
+      "reward": "where(role==0,-0.12*(a==6),-0.25*(a==8))",
+      "success": "role==1 and a==10 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "2*where(iron,a==9,where(not reqI and (mi or (pick and (t>=7 or dm<=2))),a==7,a==0))-1",
+        "a>=1 and a<=4 and (max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))>1 or max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))>1)"
+      ],
+      "gate": "role==0 and near and wood and (mw or pick) and not win",
+      "name": "hold_forge",
+      "purpose": "Keep the supplied warrior in range, request iron during the mining window and forge immediately on receipt.",
+      "reward": "where(n_win,0.35,-0.35*(not n_near))",
+      "success": "n_win or (n_iron and not iron and n_near)"
+    }
+  ],
+  "prediction": "After round 2, greedy mining by tick 14 will exceed 600/1024, versus 456 initially. Earlier extraction should overlap with warrior positioning. The main risk is that learned detours waste scarce movement ticks on slowM layouts.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_ready",
+      "reward": "0.45*(db-n_db)+0.21*(dm-n_dm)+0.18*(n_faceM-faceM)+0.4*n_pick"
+    },
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty>1,where(role==0,-1,0),where(n_mw,where(a==10,0.55,0.35),-0.18))"
+    },
+    {
+      "gate": "not iron and not win and ((role==0 and not reqI and (mi or (pick and (t>=7 or dm<=2))) and (wood or (fc and not fw) or (reqW and fw))) or (role==2 and mi and reqI))",
+      "name": "iron_window",
+      "reward": "where(role==2,0.65*n_iron,where(reqW and fw and n_wood and n_reqI,0.35,-0.2*((mi or faceM or near) and not n_reqI)))"
+    },
+    {
+      "gate": "not win and (mw or pick) and not wood and (cut or reserve) and ((role==0 and not reqW and (fw or not fc)) or (role==1 and fw and reqW))",
+      "name": "replace_wood",
+      "reward": "where(n_wood,0.5,-0.18*((fw or (fReady and faceF)) and not n_reqW))"
+    }
+  ]
+}

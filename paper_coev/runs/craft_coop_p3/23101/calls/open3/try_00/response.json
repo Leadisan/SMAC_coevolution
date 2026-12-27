@@ -1,0 +1,26 @@
+{
+  "diagnosis": "Greedy #279 and #536 requested wood on the harvest tick, enabling delivery one tick later. In #376 the forager stocked wood on tick five and never received an order. In #240 the warrior repeatedly replaced unfilled requests. Execute the harvest-tick order immediately and switch during delivery. For PPO, distinguish impending harvests from unavailable suppliers and penalize premature switches. Round-zero evidence cannot establish the effects of earlier skills.",
+  "invent": [
+    {
+      "features": [
+        "where((a==6 and (fw or faceF)) or (a==7 and (ms or faceM)),1,-1)",
+        "(a==6 and faceF and fw==0) or (a==7 and faceM and ms==0)",
+        "(a==6 and reqS and ms and (fw or faceF)) or (a==7 and reqW and fw and (ms or faceM))",
+        "(a==7)-(a==6)"
+      ],
+      "gate": "role==0 and win==0 and t<8 and ((wood==0 and reqW==0 and (fw or faceF) and (reqS==0 or stone or ms)) or (stone==0 and reqS==0 and (ms or faceM) and (reqW==0 or wood or fw)))",
+      "name": "anticipate_harvest",
+      "purpose": "Request a resource while its supplier harvests, including during delivery of the other resource. Learn this timing during travel as well as at the table.",
+      "reward": "where((a==6 and fw==0 and n_fw and n_reqW) or (a==7 and ms==0 and n_ms and n_reqS),0.45,0)",
+      "success": "(a==6 and n_reqW and n_fw and (reqS==0 or n_stone)) or (a==7 and n_reqS and n_ms and (reqW==0 or n_wood))"
+    }
+  ],
+  "prediction": "After three additional PPO batches, greedy wood deliveries will exceed 230/1024 on fresh layouts, up from 170/1024 at round zero.",
+  "revise": [
+    {
+      "gate": "role==0 and win==0",
+      "name": "request_and_finish",
+      "reward": "where((a==6 and reqS and n_stone==0 and n_fw==0) or (a==7 and reqW and n_wood==0 and n_ms==0),-0.6,where(a==9 and n_win,1,where(a==5 and n_cut,0.8,where(t<8 and ((a==6 and n_reqW and (reqS==0 or n_stone)) or (a==7 and n_reqS and (reqW==0 or n_wood))),where(reqW or reqS,0.9,0.55),0))))"
+    }
+  ]
+}

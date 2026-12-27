@@ -1,0 +1,49 @@
+{
+ "diagnosis": "Near strata reached 7/8, but stalker_far stays 1/8 (w2_reach_4p=1/8, fwd_link_alive=4/8): vanguard_pullback had 0 flips (atk=-1.42 still chosen), wounded units die at t=16-17, and focus_engage under-weights col_atk while clumped allies take Wave-2 Colossus splash.",
+ "prediction": "Routing vanguard_pullback to 2.0 activates forward retreat, raising stalker_far and zealot_far w2_reach_4p and 5p; wounded_peel prevents t=16-17 aggro deaths; colossus_counter plus halved Wave-2 focus_engage raises Colossus focus and anti-splash survival, lifting overall wins toward 25-29/32.",
+ "invent": [
+  {
+   "features": [
+    "-approach",
+    "where(atk > 0, -1, where(a == 1, -0.6, 0))",
+    "dx * sign(ax) + dy * sign(ay)"
+   ],
+   "gate": "foes > 0 and friends >= 2 and dist < 0.68 and shield < 0.15 and hp < where(zealot > 0, 0.65, 0.85) and hp + shield <= whp + 0.05",
+   "name": "wounded_peel",
+   "purpose": "Peel the most wounded exposed ally away from nearby enemies toward healthier teammates to drop aggro.",
+   "reward": "where(atk > 0, -0.6, where(a == 1, -0.8, 0.7 * (-approach) + 0.3 * (dx * sign(ax) + dy * sign(ay))))"
+  },
+  {
+   "features": [
+    "where(atk > 0, where(tcol > 0, 1, -0.35), 0)",
+    "where(atk > 0 and tcol > 0, min(1, 0.25 * focus), 0)",
+    "where(clump >= 1, -dx * sign(ax) - dy * sign(ay), 0)",
+    "where(clump >= 2, where(atk > 0, -0.6, where(a == 1, -0.6, 0.5 * (-dx * sign(ax) - dy * sign(ay)))), 0)"
+   ],
+   "gate": "ecol > 0 and not (friends >= 2 and dist < 0.68 and shield < 0.15 and hp < where(zealot > 0, 0.65, 0.85) and hp + shield <= whp + 0.05)",
+   "name": "colossus_counter",
+   "purpose": "Focus fire the Wave-2 enemy Colossus and fan out clumped allies to deny splash damage.",
+   "reward": "where(atk > 0, where(tcol > 0, 0.8 + 0.05 * focus - 0.15 * min(2, clump), 0.1 - 0.15 * min(2, clump)), where(clump >= 2 and (-dx * sign(ax) - dy * sign(ay)) > 0, 0.5, where(shoot == 0, 0.4 * approach + where(clump >= 1, 0.25 * (-dx * sign(ax) - dy * sign(ay)), 0), -0.35)))"
+  }
+ ],
+ "route": [
+  {
+   "name": "vanguard_pullback",
+   "scale": "2.0"
+  },
+  {
+   "name": "focus_engage",
+   "scale": "where(ecol > 0, 0.5, 1.0)"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "lead == 1 and ecol == 0 and t < 14 and (friends < 3 or ax < -0.35)",
+   "name": "vanguard_pullback"
+  },
+  {
+   "gate": "foes > 0 and not (lead == 1 and ecol == 0 and t < 14 and (friends < 3 or ax < -0.35)) and not (friends >= 2 and dist < 0.68 and shield < 0.15 and hp < where(zealot > 0, 0.65, 0.85) and hp + shield <= whp + 0.05)",
+   "name": "focus_engage"
+  }
+ ]
+}

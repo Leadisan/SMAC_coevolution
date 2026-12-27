@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Warm-start greedy lost 625 episodes after upgrade and 200 after delivery. Exploration lost 664 after upgrade. In 447 the miner oscillates while the warrior is ready. In 274 the warrior wastes delivered iron. All 159 timely forge opportunities converted. Train ore navigation directly and improve positioning during supply. Preserve the harvest skills and sharpen donor credit since all 122 overlapping donations failed.",
+  "invent": [
+    {
+      "features": [
+        "where(faceM,a==5,(a==1)*(mx<0)+(a==2)*(mx>0)+(a==3)*(my<0)+(a==4)*(my>0))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)",
+        "(a==5)*faceM",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==0"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_route",
+      "purpose": "Move toward iron, avoid walls and the bench, turn into the deposit and mine immediately, including on movement cooldowns.",
+      "reward": "where(n_mi,1,0.35*(dm-n_dm)+0.4*(n_faceM-faceM)-0.12*(dm==n_dm and n_faceM<=faceM))",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "db-max(0,max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))-1)",
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and dm>abs(my+(a==3)-(a==4))+abs(mx+(a==1)-(a==2))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==0)*bench"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_position",
+      "purpose": "Request promptly, spend waiting moves approaching iron within upgrade range, and upgrade on receipt. This saves scarce post-upgrade moves when the miner is slow.",
+      "reward": "where(n_pick,1,0.45*(db-n_db)+0.2*(dm-n_dm)-0.2*(not n_mw and not n_reqM)-0.25*(mw and bench))",
+      "success": "not pick and n_pick"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))",
+        "(cut or reserve) and a>=1 and a<=4 and ((ty==uy and abs(ty+(a==3)-(a==4))==1) or (tx==ux and abs(tx+(a==1)-(a==2))==1))",
+        "reserve and not cut and a>=1 and a<=4 and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)",
+        "a>=1 and a<=4 and a==prev and a==wdir"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve) or not near)",
+      "name": "warrior_path",
+      "purpose": "Avoid station collisions during harvest and approach the forge along an accessible side. Preserve the existing hold and forge behavior.",
+      "reward": "-0.2*(a>=1 and a<=4 and ty==n_ty and tx==n_tx and n_faceL<=faceL)",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "By the end of round 2, greedy mining completion on 1024 fresh standard layouts will exceed 512, up from 387 at warm start.",
+  "revise": [
+    {
+      "gate": "role<2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "first_available_donor",
+      "reward": "where(role==0 and fw,-1*(a==10),where(a==10 and n_mw,0.7+0.2*bench,-0.2))"
+    }
+  ]
+}

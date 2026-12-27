@@ -1,0 +1,79 @@
+{
+ "diagnosis": "Near layouts won 6/8, far layouts 0/8 despite six early joint attacks. Both sampled far leads died at tick 13, seven ticks before the first kill. Preserve rapid reinforcement and shared targeting. Explore drawing the opening pair west and rotating exposed Stalkers behind allies. Excessive retreat could sacrifice damage and disrupt the successful near opening.",
+ "prediction": "For round 1 on 16 fresh, equally balanced layouts, I forecast 7 wins, including 1/8 far and 6/8 near. I expect at least four far games to get their first kill before tick 20. Confidence is low because the new coefficients start at zero and practice is short.",
+ "invent": [
+  {
+   "name": "draw_pair_west",
+   "purpose": "Let an unsupported lead shorten the reinforcement gap while drawing approaching enemies west. Preserve the initial ranged shot and disengage from this behavior as support arrives.",
+   "gate": "lead and t<5 and foes>0 and 100*x>32 and weak>1 and (friends==0 or (friends<3 and 2*ax< -1))",
+   "features": [
+    "-1*dx",
+    "where(prev>=6,(a==5)-atk,0)",
+    "where(stalker and prev<6,atk,0)",
+    "where(friends>0,2*dy*ay,0)"
+   ],
+   "reward": "where(shoot==0 or (stalker and prev>=6),(a==5)-1,-1*(a==4))"
+  },
+  {
+   "name": "rear_launch",
+   "purpose": "Reduce opening delays among rear units while allowing vertical correction toward visible allies ahead.",
+   "gate": "lead==0 and t<5 and foes==0",
+   "features": [
+    "dx",
+    "(a==4)-(a==1)",
+    "where(ax>0,3*dy*ay,0)"
+   ],
+   "reward": "-1*(a==1 or a==5)"
+  },
+  {
+   "name": "contact_intercept",
+   "purpose": "Turn toward the actual enemy approach as soon as it becomes visible. Help vertically displaced Zealots reach attack range instead of continuing straight east.",
+   "gate": "foes>0 and shoot==0 and (lead==0 or t>=5 or friends>=3)",
+   "features": [
+    "2*(dx*ex+dy*ey)",
+    "where(abs(ey)>abs(ex),dy*sign(ey),dx*sign(ex))",
+    "where(3*abs(ey)>abs(ex),dy*sign(ey),0)",
+    "where(friends>0,2*(dx*ax+dy*ay),0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "stalker_rotation",
+   "purpose": "Allow any threatened Stalker to step away from pressure toward supporting allies after firing, then resume attacks. Repeated movement risks losing firing opportunities.",
+   "gate": "stalker and friends>0 and foes>0 and weak>1 and (2*shield<1 or 5*dist<2) and (5*ax< -1 or friends>=2)",
+   "features": [
+    "-3*(dx*ex+dy*ey)",
+    "3*(dx*ax+dy*ay)",
+    "where(prev>=6,-3*(dx*ex+dy*ey)-atk,0)",
+    "where(prev>=2 and prev<=5,atk,0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "shared_target_choice",
+   "purpose": "Learn a common preference for damaged enemies and targets accessible to nearby allies. Retain an existing target when competitive while allowing switches to better opportunities.",
+   "gate": "shoot>=2",
+   "features": [
+    "atk*where(10*(th+ts-weak)<=1,1,-1)",
+    "atk*where(a==prev and 4*(th+ts-weak)<=1,1,0)",
+    "where(friends>0,3*atk*(abs(ex-ax)+abs(ey-ay)-abs(tx-ax)-abs(ty-ay)),0)",
+    "3*atk*(close-td)",
+    "ranged-melee"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "secure_elimination",
+   "purpose": "Convert exposed low-vitality enemies into an earlier numerical advantage, including when only one target is legal. Avoid rewarding repeated attack commands.",
+   "gate": "shoot>0 and 4*weak<=3",
+   "features": [
+    "atk*(th+ts==weak)",
+    "atk*where(4*th<=1,1,0)",
+    "where(atk,2*(weak-th-ts),0)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [],
+ "priority": []
+}

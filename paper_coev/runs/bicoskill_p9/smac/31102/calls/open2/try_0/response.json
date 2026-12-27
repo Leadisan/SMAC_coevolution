@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Near teams won 13/16. Far teams linked 16/16 yet won 0/16. Six far Stalker leads died by tick 12. Every far Zealot lead shared a target, suggesting damage sustained before reinforcement limits the value of coordinated attacks.",
+  "invent": [
+    {
+      "features": [
+        "a == 5",
+        "-dx * sign(ex) - dy * sign(ey)",
+        "atk",
+        "atk * (a == prev)"
+      ],
+      "gate": "friends >= 2 and ax >= -0.45 and shield < 0.35 and prev >= 6 and shoot > 0 and close < 0.32 and weak > 0.45",
+      "name": "YieldFront",
+      "purpose": "Let damaged units step behind nearby allies after attacking, preserving team damage capacity.",
+      "reward": "0",
+      "success": "dx * ex + dy * ey < 0"
+    }
+  ],
+  "prediction": "Earlier withdrawal should reduce early far Stalker deaths and improve far wins, potentially delaying near first kills. Once allies arrive, wounded units yielding contact should survive longer but attempt fewer consecutive attacks.",
+  "priority": [
+    {
+      "score": "where(a == 5, 0.85, where(a == 4, -0.85, where(atk and friends > 0 and prev < 6, 0, -0.65)))",
+      "when": "lead and t < 9 and (friends == 0 or ax < -0.48) and (t > 0 or shoot == 0)"
+    },
+    {
+      "score": "where(a == 4, 0.85, where(a == 5, -0.85, -0.35))",
+      "when": "not lead and t < 10 and shoot == 0 and foes == 0"
+    },
+    {
+      "score": "0.8 * (dx * ex + dy * ey)",
+      "when": "not lead and t < 14 and shoot == 0 and foes > 0"
+    },
+    {
+      "score": "atk * where(th + ts <= weak + 0.01, 0.55, -0.2)",
+      "when": "shoot >= 2 and weak < 1.99 and (not lead or friends >= 2 or t >= 9)"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead and t < 9 and (friends == 0 or ax < -0.48) and (t > 0 or shoot == 0)",
+      "name": "DrawBack"
+    },
+    {
+      "gate": "not lead and t < 14 and shoot == 0",
+      "name": "Reinforce"
+    }
+  ],
+  "route": []
+}

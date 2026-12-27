@@ -1,0 +1,77 @@
+{
+  "diagnosis": "Round 2 reached 821/1024 greedy wins with every miner upgraded and zero overlapping deliveries. Of 203 failures, 84 stopped before mining and 116 after iron delivery. In 591, 9 and 803 the warrior repeatedly walks into a station. In 284 the miner repeatedly attempts a blocked approach. Successful 463 and 576 show that early positioning and parallel requests already work. Reliable supply now makes obstacle detours worth learning. Direct forager delivery can also save a relay tick under miner cooldowns. The risk is taking unnecessary detours or delaying wood replacement when the forager is slow.",
+  "invent": [
+    {
+      "features": [
+        "2*where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),(a==3 and not wup) or (a==4 and not wdown))-1",
+        "(a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)",
+        "(a==6 and not wood and not reqW and fw) or (a==7 and wood and not reqI and not iron)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick))) and not (wood and reqM and not mw and not pick) and ((tx==0 and ux==0 and (not wleft or not wright)) or (ty==0 and uy==0 and (not wup or not wdown)))",
+      "name": "forge_flank",
+      "purpose": "Approach the free side of the station pair when aligned with its occupied row or column.",
+      "reward": "-8e-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)-2e-1*(a==0)",
+      "success": "n_near or (n_tx!=0 or n_ux!=0) and (n_ty!=0 or n_uy!=0)"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "(mx==0 and (a==1 or a==2)) or (my==0 and (a==3 or a==4))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win and not ((mx!=0 and not where(mx<0,mleft,mright) and (by!=0 or bx!=sign(mx))) or (my!=0 and not where(my<0,mup,mdown) and (bx!=0 or by!=sign(my))))",
+      "name": "iron_bypass",
+      "purpose": "Spend an available miner move escaping a blocked route, including the miner's own bench.",
+      "reward": "where(n_mx==mx and n_my==my,-1,0)",
+      "success": "(n_mx!=mx or n_my!=my) and ((n_mx!=0 and not where(n_mx<0,n_mleft,n_mright) and (n_by!=0 or n_bx!=sign(n_mx))) or (n_my!=0 and not where(n_my<0,n_mup,n_mdown) and (n_bx!=0 or n_by!=sign(n_my))))"
+    },
+    {
+      "features": [
+        "2*(((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)))-1",
+        "(lx==0 and where(ly<0,wup,wdown) and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and where(lx<0,wleft,wright) and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "(a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and not faceL and not win",
+      "name": "tree_bypass",
+      "purpose": "Keep the warrior's local harvest reachable when a wall or station blocks the direct route, especially during forager delay.",
+      "reward": "-6e-1*(a>=1 and a<=4 and n_lx==lx and n_ly==ly and not n_faceL)",
+      "success": "n_faceL and not faceL"
+    },
+    {
+      "features": [
+        "role==1 and a==10",
+        "role==1 and a==8",
+        "role==0 and a==6",
+        "role==0 and faceL and a==5"
+      ],
+      "gate": "not reserve and not wood and not cut and not mw and not pick and reqM and ((role==1 and fw) or (role==0 and (fw or (fReady and df<=2))))",
+      "name": "direct_supply",
+      "purpose": "Let the forager serve an empty miner directly while the warrior collects the second wood. Preserve warrior priority when already carrying wood.",
+      "reward": "where(role==1,where(a==10 and n_mwQty==1,7e-1,where(a==8,-3e-1,0)),-3e-1*(a==6))",
+      "success": "not mw and n_mwQty==1 and fw and not n_fw"
+    }
+  ],
+  "prediction": "After round 3, at least 875 of 1024 fresh greedy plays with the round 2 capability mix will forge by t=17, with fewer than 85 failures after iron delivery.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick))) and not (wood and reqM and not mw and not pick) and not (fw and not wood and not reqW) and not (mi and not iron and not reqI) and not ((tx==0 and ux==0 and (not wleft or not wright)) or (ty==0 and uy==0 and (not wup or not wdown)))",
+      "name": "forge_alignment",
+      "reward": "where(a==6 or a==7,0,where(n_dt<dt,0,where(n_dt==dt,-3e-1,-5e-1)))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick))) and not (wood and reqM and not mw and not pick)",
+      "name": "forge_return",
+      "reward": "5e-1*(dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))+5e-1*n_win"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (faceM or (mMove and ((mx!=0 and not where(mx<0,mleft,mright) and (by!=0 or bx!=sign(mx))) or (my!=0 and not where(my<0,mup,mdown) and (bx!=0 or by!=sign(my))))))",
+      "name": "iron_approach",
+      "reward": "where(n_mi,1,4e-1*(dm-n_dm)+3e-1*(n_faceM-faceM)-5e-2)"
+    },
+    {
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win and ((mx!=0 and not where(mx<0,mleft,mright) and (by!=0 or bx!=sign(mx))) or (my!=0 and not where(my<0,mup,mdown) and (bx!=0 or by!=sign(my))))",
+      "name": "clear_iron_path",
+      "reward": "where(n_faceM,6e-1,where((n_mx==0 and (where(n_my<0,n_mup,n_mdown) or (n_bx==0 and n_by==sign(n_my)))) or (n_my==0 and (where(n_mx<0,n_mleft,n_mright) or (n_by==0 and n_bx==sign(n_mx)))),-8e-1,where(n_dm<dm,2e-1,where(n_dm==dm,-3e-1,-5e-1))))"
+    }
+  ]
+}

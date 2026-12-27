@@ -1,0 +1,43 @@
+{
+  "diagnosis": "Round 1 retained 8/12 compact and 5/12 wide wins. Both panels already achieved paired attacks in every battle. Wide losses show prolonged separate engagements, while some compact losses show Stalkers taking damage before Zealots arrive. The missing capability is coordinating frontline arrival with ranged survival. This should make a favorable first elimination and subsequent cleanup more reachable. Both existing skills receive distinguishable decisions and have learned nonzero weights, whose signs are unknown. Retain shared_target for target selection and extend early_rendezvous to let approaching Zealots use visible enemy direction near the midline.",
+  "invent": [
+    {
+      "features": [
+        "atk",
+        "atk*(prev >= 6)",
+        "-4*(dx*ex+dy*ey)",
+        "3*(dx*ax+dy*ay)",
+        "dy*sign(1-2*y)*(friends < 3)"
+      ],
+      "gate": "stalker and shoot > 0 and foes > 0 and (3*close < 1 or 2*shield < 1 or (friends < 3 and ax < 0))",
+      "name": "stalker_cover",
+      "purpose": "Let exposed Stalkers trade attack persistence against spacing and movement toward support while Zealots close.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "dx*sign(ax)",
+        "dy*sign(ay)",
+        "dx*(foes == 0)",
+        "2*(dx*ex+dy*ey)"
+      ],
+      "gate": "zealot and shoot == 0 and friends > 0 and ax > 0 and t < 20",
+      "name": "zealot_reinforce",
+      "purpose": "Let Zealots without a legal target accelerate toward visible allies ahead and close on nearby threats before the ranged line collapses.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "By round 4, forecast at least 6/12 wide wins and 8/12 compact wins, with more wide battles reaching four simultaneous attackers before the first allied death. Predict higher pooled fresh-map whole-battle win rate than equal-budget PPO continuing the round 1 library unchanged.",
+  "revise": [
+    {
+      "gate": "t < 16 and shoot == 0 and ((friends < 3 and 10*abs(1-2*y) > 1) or (zealot and foes > 0))",
+      "name": "early_rendezvous",
+      "reward": "0"
+    },
+    {
+      "gate": "shoot >= 2",
+      "name": "shared_target",
+      "reward": "0"
+    }
+  ]
+}

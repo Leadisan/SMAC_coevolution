@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Greedy wins rose from 483 to 856. All 1024 miners upgrade, all 962 mined loads arrive, and every timely material-ready warrior forges. The remaining losses split into 62 mining failures and 106 after delivery. Traces 735 and 606 demonstrate successful overlapping replenishment and iron requests. Trace 444 reverses a mining detour, 13 repeatedly hits the table, and 598 pursues wood through a station. Reliable transfers now make parallel harvesting and precise obstacle clearance valuable. Direct forager supply saves warrior actions and scarce slow-miner time, but premature diversion risks leaving the warrior without accessible wood.",
+  "invent": [
+    {
+      "features": [
+        "2*where(ty==uy,where(ty==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and tx+ux<0 and not wleft) or (a==2 and tx+ux>0 and not wright)),where(tx==0,(a==1 and not wleft) or (a==2 and not wright),(a==3 and ty+uy<0 and not wup) or (a==4 and ty+uy>0 and not wdown)))-1",
+        "(ty==uy and ((a==3 and ty==-1) or (a==4 and ty==1))) or (tx==ux and ((a==1 and tx==-1) or (a==2 and tx==1)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick))) and not (wood and reqM and not mw and not pick) and ((ty==uy and abs(ty)<=1) or (tx==ux and abs(tx)<=1))",
+      "name": "forge_flank",
+      "purpose": "Approach the free side of the station pair and avoid stepping back onto its occupied line.",
+      "reward": "5e-1*((ty==0 and uy==0)+(tx==0 and ux==0)-(n_ty==0 and n_uy==0)-(n_tx==0 and n_ux==0))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "2*(where(lx==0,(a==1 and not wleft) or (a==2 and not wright),(a==3 and not wup) or (a==4 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)))-1",
+        "a==6 and fc and not fw"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and dl>1 and (lx==0 or ly==0) and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown) or (tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)))",
+      "name": "tree_bypass",
+      "purpose": "Take an open lateral step when a station or wall blocks the warrior's remaining wood.",
+      "reward": "-7e-1*(n_lx==lx and n_ly==ly and a!=7)",
+      "success": "n_lx!=lx or n_ly!=ly"
+    },
+    {
+      "features": [
+        "2*where(role==2,mx*((a==2)-(a==1))+my*((a==4)-(a==3))>min(abs(mx),abs(my)),lx*((a==2)-(a==1))+ly*((a==4)-(a==3))>min(abs(lx),abs(ly)))-1",
+        "2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))-1",
+        "a>=1 and a<=4 and a==prev"
+      ],
+      "gate": "(role==2 and pick and not mi and not iron and mMove and mx!=0 and my!=0) or (role==0 and not reserve and not cut and not wood and lx!=0 and ly!=0)",
+      "name": "detour_exit",
+      "purpose": "Continue past an obstruction before closing the shorter axis, including after miner cooldowns.",
+      "reward": "-4e-1*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "where(role==2,n_dm<dm and a==prev,n_dl<dl and a==prev)"
+    },
+    {
+      "features": [
+        "2*where(role==1,a==10,a!=6)-1",
+        "role==0 and faceL and a==5",
+        "role==1 and slowM and a==10"
+      ],
+      "gate": "not reserve and not cut and not wood and ((role==1 and fw and reqM and not mw and not pick) or (role==0 and (reqM or (fc and not fw))))",
+      "name": "parallel_wood",
+      "purpose": "Let a ready forager supply the miner directly while the empty warrior completes its own harvest. Avoid requesting exhausted wood.",
+      "reward": "where(role==1,where(a==10 and n_mwQty==1,4e-1,where(a==8,-6e-1,0)),-4e-1*(a==6))",
+      "success": "where(role==1,a==10 and n_mwQty==1,n_cut and not cut)"
+    }
+  ],
+  "prediction": "After round 3, at least 900 of 1024 fresh greedy plays under the round-2 capability mix will forge by t=17.",
+  "revise": []
+}

@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Greedy wins rose from 271 to 704. All 1,024 miners upgraded and 986 delivered iron, opening more time for parallel forge travel. Yet all 157 double donations failed. Trace 774 stranded both logs on the miner, while 748 completed the warrior-first exchange. Traces 471 and 665 repeatedly approached occupied station squares. Preserve reliable harvesting and finishing, strengthen donor coordination and teach lateral approaches. The main risk is a forager waiting when the warrior fails to donate.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1 and wood,(a==0)-(a==10),(a==10)-(a==0))",
+        "(role==1 and wood)*((a==0)-(a==10))",
+        "(role==0 and fw)*((a==10)-(a==0))"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "donor_priority",
+      "purpose": "Make the stocked warrior responsible for simultaneous supply opportunities. Let the forager supply an empty-handed team immediately.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (role==0 or not wood or n_fw)"
+    },
+    {
+      "features": [
+        "(tx==0 and ux==0)*((a==1 and not wleft)+(a==2 and not wright)-(a==3 or a==4))",
+        "(ty==0 and uy==0)*((a==3 and not wup)+(a==4 and not wdown)-(a==1 or a==2))",
+        "(ty!=0 or uy!=0) and ((a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1))",
+        "(tx!=0 or ux!=0) and ((a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_flank",
+      "purpose": "Step sideways when aligned with the station pair and favor unobstructed approaches to their shared neighborhood.",
+      "reward": "0.45*n_near-0.4*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4 and a!=prev)-(a==prev)",
+        "(a>=1 and a<=4) and ((a<=2 and prev>=3) or (a>=3 and prev<=2))"
+      ],
+      "gate": "not win and ((role==0 and not near and (cut or reserve) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown))))",
+      "name": "wall_turn",
+      "purpose": "Break repeated wall-directed movement during forge travel and mining, conserving scarce miner movement ticks.",
+      "reward": "-0.45*(a==prev)",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    },
+    {
+      "features": [
+        "a==7",
+        "(a==7 and (mi or faceM))"
+      ],
+      "gate": "role==0 and reqW and fw and not wood and not iron and (mw or pick) and (mi or faceM or t>=7)",
+      "name": "request_handoff",
+      "purpose": "Switch to iron on the tick a ready forager fulfills the outstanding wood request, saving a tick on delayed deliveries.",
+      "reward": "0.7*(a==7 and n_wood and n_reqI)",
+      "success": "a==7 and n_wood and n_reqI"
+    }
+  ],
+  "prediction": "After round 2, greedy play will forge at least 780 swords in 1,024 fresh layouts at the measured capability settings.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "where(role==1 and wood,where(a==10,-1,0.9*(n_fw and n_mwQty==1)),where(a==10,0.85*(n_mwQty==1),-0.45))"
+    },
+    {
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_position",
+      "reward": "0.75*n_pick+0.4*(a==6 and not reqM and not mw)+0.4*(db-n_db)+(0.35+0.2*slowM)*(dm-n_dm)*bench*n_bench-0.35*(mw and bench and not n_pick)-0.2*(not n_bench and not n_pick)"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "diagnosis": "Greedy wins rose from 258 to 571 to 773. All 1024 miners upgrade and 999 deliver iron, opening room to optimize wood retention and forge access. All 143 double donations failed, including 320, despite parallel_dispatch. Trace 618 successfully overlaps an iron request with wood receipt. Traces 855 and 823 repeatedly hit a wall and furnace respectively. Every timely arrival with materials wins, so preserve finishing behavior.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5)",
+        "a==0",
+        "a==7 and not reqI"
+      ],
+      "gate": "role==0 and faceL and faceF and fReady and not cut and not fc and not wood and not reserve and reqM and not mw and not pick",
+      "name": "stagger_harvest",
+      "purpose": "Let the warrior request iron while the forager harvests, then harvest locally during the miner transfer. This prevents simultaneous donations before they become available.",
+      "reward": "(n_fw and n_faceL and not n_cut)-(n_fw and n_cut)",
+      "success": "n_fw and n_faceL and not n_cut and n_reqI"
+    },
+    {
+      "features": [
+        "(wup or wdown or (tx==0 and ux==0))*((a==1 and not wleft) or (a==2 and not wright))",
+        "(wleft or wright or (ty==0 and uy==0))*((a==3 and not wup) or (a==4 and not wdown))",
+        "(wup or wdown or (tx==0 and ux==0))*((a==2 and not wright)-(a==1 and not wleft))",
+        "(wleft or wright or (ty==0 and uy==0))*((a==4 and not wdown)-(a==3 and not wup))",
+        "(tx==ux and abs(tx)==1 and ((a==2)-(a==1))*tx>0) or (ty==uy and abs(ty)==1 and ((a==4)-(a==3))*ty>0)"
+      ],
+      "gate": "role==0 and not win and not where(cut or reserve or (wood and (mw or pick)),near,faceL) and (wleft or wright or wup or wdown or (tx==0 and ux==0) or (ty==0 and uy==0))",
+      "name": "open_flank",
+      "purpose": "Learn which unobstructed side to take before colliding with a wall or aligned station, including during the warrior's tree approach.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and (n_tx!=tx or n_ty!=ty) and where(cut or reserve or (wood and (mw or pick)),n_near or n_dt<=dt,n_dl<=dl)"
+    }
+  ],
+  "prediction": "With both interventions, predict over 820 greedy wins and fewer than 80 double donations per 1024 comparable plays. Early iron requests expiring during slow mining could offset gains.",
+  "priority": [
+    {
+      "score": "where(a==10,0-2,1+(a==7))",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "4*(a==10)-2",
+      "when": "role==1 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*((a==7)-(a==5))",
+      "when": "role==0 and faceL and faceF and fReady and not cut and not fc and not wood and not reserve and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reserve and wood and reqM and not fw and not mw and not pick"
+    },
+    {
+      "score": "(a==6)*(not reqW)+(a==7)*reqW*fw-(a==7)*reqW*(not fw and not mi)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)"
+    },
+    {
+      "score": "0-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))",
+      "when": "role==0"
+    },
+    {
+      "score": "(tx==0 and ux==0)*((a==1 and not wleft) or (a==2 and not wright))+(ty==0 and uy==0)*((a==3 and not wup) or (a==4 and not wdown))",
+      "when": "role==0 and not near and (cut or reserve or (wood and (mw or pick)))"
+    },
+    {
+      "score": "0-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+      "when": "role==2 and pick and mMove and not mi and not iron"
+    },
+    {
+      "score": "where(faceM,2*(a==0),2*(((a==2)-(a==1))*mx+((a==4)-(a==3))*my))",
+      "when": "role==2 and bench and not pick and not mw and reqM and dm==1"
+    }
+  ],
+  "route": [
+    {
+      "name": "parallel_dispatch",
+      "scale": "2"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "local_log",
+      "scale": "where(faceL and faceF and fReady and not fc and reqM and not mw and not pick,0,1)"
+    },
+    {
+      "name": "blocked_moves",
+      "scale": "where(a==prev,2,1)"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where(slowM and reqM and bench and not mw and dm>1,2,1)"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "diagnosis": "Greedy completes 420/1024 despite 918 iron deliveries. All 420 teams reaching both stations with materials in time forge successfully. Repeated blocked moves strand equipped warriors in 466 and 209. Double donations waste both trees in 118 episodes with zero wins. Successful 754 and 950 show that early warrior donation opens a productive replacement-wood relay. Preserve that relay, protect the second wood, and exploit miner waiting time for positioning.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*(tx+ux)*(max(abs(tx),abs(ux))>1)+((a==4)-(a==3))*(ty+uy)*(max(abs(ty),abs(uy))>1)",
+        "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+        "near*(a>=1 and a<=4)",
+        "(a>=1 and a<=4)*(abs(tx+(a==1)-(a==2))<=1 and abs(ux+(a==1)-(a==2))<=1 and abs(ty+(a==3)-(a==4))<=1 and abs(uy+(a==3)-(a==4))<=1)"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_approach",
+      "purpose": "Learn the joint station approach, including stepping sideways out of a blocked station line and holding the crafting position.",
+      "reward": "sign(dt+(tx==0 and ux==0)+(ty==0 and uy==0)-n_dt-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))",
+        "(role==0 and a>=1 and a<=4)*((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))",
+        "(role==2 and a>=1 and a<=4)*(by==(a==4)-(a==3) and bx==(a==2)-(a==1))"
+      ],
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron))",
+      "name": "obstacle_clearance",
+      "purpose": "Distinguish blocked movement from productive turns toward harvest sites across layouts.",
+      "reward": "-(a>=1 and a<=4 and where(role==0,n_ty==ty and n_tx==tx and not (n_faceL and not faceL and not cut),where(role==1,n_fy==fy and n_fx==fx and not (n_faceF and not faceF),n_my==my and n_mx==mx and not (n_faceM and not faceM))))",
+      "success": "a>=1 and a<=4 and where(role==0,n_ty!=ty or n_tx!=tx,where(role==1,n_fy!=fy or n_fx!=fx,n_my!=my or n_mx!=mx))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+        "(a==5)*faceL",
+        "(a==6)*(fc and not fw)"
+      ],
+      "gate": "role==0 and not cut and (not reserve or (not wood and fc and not fw))",
+      "name": "essential_tree",
+      "purpose": "Secure the warrior tree whenever both harvests are indispensable, even after receiving forager wood.",
+      "reward": "where(n_cut,1,0)",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "where(role==0 and fw,-(a==10),(a==10)-(a==8))",
+        "(a==10)*(role==0 and fw)",
+        "(a==10)*(role==0 and not fw and (slowF or reserve))"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "purpose": "Use the first available donor. When both hold wood, favor the forager supplying the miner and the warrior retaining wood.",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1 and (role==0 or a==10))",
+      "success": "n_mwQty==1 and mwQty==0"
+    },
+    {
+      "features": [
+        "(a==6)*(not wood and (cut or reserve) and (fw or not fc))",
+        "(a==6)*(fc and not fw)",
+        "(a==7)*(mi or (pick and (t>=6 or dm<=3)))*(wood or (fc and not fw) or (reqW and fw))",
+        "(a==7)*(reqW and not wood and not fw and not fc)"
+      ],
+      "gate": "role==0 and not win and (mw or pick or mi or iron)",
+      "name": "replacement_and_iron",
+      "purpose": "Request replacement wood after donation, then time the iron request to survive through delivery without displacing needed wood requests.",
+      "reward": "0",
+      "success": "(not wood and n_wood and reqW) or (not iron and n_iron and reqI)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(a>=1 and a<=4)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Spend wood-request latency moving toward iron while retaining immediate upgrade access, especially before slow miner movement begins.",
+      "reward": "where(n_bench,sign(dm-n_dm),-1)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==5)*faceM",
+        "(a>=1 and a<=4)*faceM"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "iron_finish",
+      "purpose": "Use available post-upgrade moves efficiently and harvest immediately when facing iron, including cooldown ticks.",
+      "reward": "where(n_mi,1,0)",
+      "success": "not mi and n_mi"
+    }
+  ],
+  "prediction": "After three practice batches I predict greedy completion above 480/1024 and fewer than 90 double donations on comparable fresh layouts. Regression is plausible if warriors defer donation when foragers instead send to them, delaying upgrades especially under miner cooldown.",
+  "priority": [],
+  "route": []
+}

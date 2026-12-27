@@ -1,0 +1,50 @@
+{
+  "diagnosis": "Greedy improved from 427 to 808 swords. All 999 mined irons arrive and all 808 timely assemblies convert. The remaining bottleneck is allocation. Both suppliers donated in 154 games with zero wins, including traces 236 and 965. Successful 555 and 971 show that warrior donation before forager readiness works. Reliable transfers now make simultaneous readiness hazardous. Traces 8, 915 and 664 also expose blocked approaches despite learned navigation. Preserve forge positioning and specialize supplier priority, obstacle avoidance and early iron collection.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a>=1 and a<=4 and not near)-(a==10)",
+        "(a==0 and near)-(a==10)",
+        "(a==7)-(a==10)"
+      ],
+      "gate": "role==0 and not win and wood and fw and reqM and not mw and not pick",
+      "name": "retain_on_tie",
+      "purpose": "Let the forager supply the miner when both logs are ready. Use the warrior's freed tick for forge travel or holding position.",
+      "reward": "where(a==10,-1,n_mw and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(role==0,lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))),mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my))))*((a==1 or a==2)-(a==3 or a==4))",
+        "where(role==0,ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))),my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))))*((a==3 or a==4)-(a==1 or a==2))",
+        "(a==1 and where(role==0,lx,mx)<-1) or (a==2 and where(role==0,lx,mx)>1) or (a==3 and where(role==0,ly,my)<-1) or (a==4 and where(role==0,ly,my)>1)"
+      ],
+      "gate": "not win and ((role==0 and not cut and (not reserve or (not wood and fc and not fw)) and dl>1) or (role==2 and pick and not mi and not iron and mMove and dm>1))",
+      "name": "harvest_detour",
+      "purpose": "Step sideways around walls and occupied stations blocking a straight harvest route, then continue along the longer axis. Offset the existing distance penalty for leaving the axis without rewarding repeated returns.",
+      "reward": "where(role==0,(n_lx!=0 and n_ly!=0)-(lx!=0 and ly!=0),(n_mx!=0 and n_my!=0)-(mx!=0 and my!=0))",
+      "success": "where(role==0,(lx==0 or ly==0) and n_lx!=0 and n_ly!=0,(mx==0 or my==0) and n_mx!=0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "where(mi and reqI,a==6,(a==7)-(a==6))",
+        "a==7 and not reqI and (slowF or reserve)",
+        "a==6 and mi and reqI"
+      ],
+      "gate": "role==0 and not win and not iron and not wood and (cut or reserve) and pick and not fc and (mi or faceM) and (not fReady or not faceF or (mi and reqI))",
+      "name": "iron_before_replacement",
+      "purpose": "When mining outpaces an unready forager, arrange iron delivery first and reopen the wood request on the delivery tick. This supports early reserve donation and delayed foragers.",
+      "reward": "where(n_iron,n_reqW,0-(n_mi and not n_reqI))",
+      "success": "n_iron and n_reqW"
+    }
+  ],
+  "prediction": "Round 3 greedy overlap will fall below 100/1024 from 154/1024 as warriors retain wood on ties. The main risk is mutual hesitation if foragers have learned to avoid contested donations.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and wood and reqM and not mw and not pick) or (role==1 and fw and ((reqM and not mw and not pick) or ((mw or pick) and reqW and not wood))))",
+      "name": "single_log",
+      "reward": "where(role==1,where(mw or pick,a==8 and n_wood,a==10 and n_mw),where(fw,where(a==10,-1,n_mw and n_wood),a==10 and n_mw))"
+    }
+  ]
+}

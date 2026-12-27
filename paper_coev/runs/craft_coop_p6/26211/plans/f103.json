@@ -1,0 +1,64 @@
+{
+  "diagnosis": "Measured greedy wins rose from 347 to 596, with 996 iron deliveries. All 596 timely arrivals with materials converted. Trace 673 shows successful replacement wood and iron sequencing. All 129 overlapping supplies failed, while 497 repeatedly hit a station and 67 reversed direction despite holding both materials. Round 2 may have reduced collisions and overlap, but its outcomes are unmeasured. Preserve supplier priority and exploit reliable upgrades to improve warrior routing and miner positioning.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)",
+        "a==prev and ((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown))",
+        "((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy)"
+      ],
+      "gate": "role==0 and not win and prev>=1 and prev<=4 and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))",
+      "name": "continue_detour",
+      "purpose": "Keep the warrior moving around obstacles instead of immediately undoing a sideways step.",
+      "reward": "0-(((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and not n_near and not n_faceL and wleft+wright+wup+wdown<3)",
+      "success": "n_ty!=ty or n_tx!=tx"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "a==0 and wood and iron"
+      ],
+      "gate": "role==0 and not win and not near and dt<=1 and (cut or reserve)",
+      "name": "forge_entry",
+      "purpose": "Recognize a legal final step into both station neighborhoods while deliveries proceed.",
+      "reward": "n_near-near",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "where(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)),((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1)",
+        "dm==1 and not faceM and (a==2)-(a==1)==mx and (a==4)-(a==3)==my",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "bench_lane",
+      "purpose": "Use the wood wait to approach iron through free bench-adjacent tiles before movement cooldowns begin.",
+      "reward": "0-(a>=1 and a<=4 and n_dm==dm and not (n_faceM and not faceM))",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "a==6",
+        "a==6 and fw"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and mi and reqI and (fw or not fc)",
+      "name": "exchange_requests",
+      "purpose": "Use an incoming iron transfer to request replacement wood immediately when foraging is delayed.",
+      "reward": "where(n_iron,n_reqW,0-(a==6))",
+      "success": "n_iron and n_reqW"
+    }
+  ],
+  "prediction": "After round 3, greedy completion will reach at least 720 of 1024 comparable fresh layouts. Earlier positioning should buffer miner cooldowns. The main risk is discouraging necessary backtracking at dead ends.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not cut and (not reserve or (fc and not fw and not wood))",
+      "name": "open_tree_step",
+      "reward": "0-((a==6 or a==7 or a==0) and not mw and not pick and not reserve)"
+    },
+    {
+      "gate": "role==0 and not win and not cut and (not reserve or (not wood and not fw and (fc or (dl==1 and (faceL or not fReady or df>=3)))))",
+      "name": "secure_tree",
+      "reward": "where(n_cut,1,where(dl==1 and n_dl==1,n_faceL-faceL,dl-n_dl))"
+    }
+  ]
+}

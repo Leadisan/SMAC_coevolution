@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Greedy won 53/1024. Suppliers harvested 653 wood and 731 stone, but delivered only 297 and 397. In 539 both suppliers stocked while the warrior repeatedly moved up without asking. In 14 the last delivery came on tick 10. In 167 the warrior successfully switched requests during delivery. Execute that overlap early and preserve local harvesting as in 95. Train the timing explicitly alongside supplier navigation and finishing. New coefficients start at zero, so improvement depends on PPO.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,(a==1 and fx<0 and (df==1 or not fleft)) or (a==2 and fx>0 and (df==1 or not fright)) or (a==3 and fy<0 and (df==1 or not fup)) or (a==4 and fy>0 and (df==1 or not fdown)),(a==1 and mx<0 and (dm==1 or not mleft)) or (a==2 and mx>0 and (dm==1 or not mright)) or (a==3 and my<0 and (dm==1 or not mup)) or (a==4 and my>0 and (dm==1 or not mdown)))",
+        "where(role==1,((a==1 and fx==-1) or (a==2 and fx==1)) and fy!=0 or ((a==3 and fy==-1) or (a==4 and fy==1)) and fx!=0,((a==1 and mx==-1) or (a==2 and mx==1)) and my!=0 or ((a==3 and my==-1) or (a==4 and my==1)) and mx!=0)",
+        "a==0"
+      ],
+      "gate": "(role==1 and not wood and not fw and not faceF) or (role==2 and not stone and not ms and not faceM)",
+      "name": "Supplier approach",
+      "purpose": "Approach along an open axis, align for harvest and turn toward adjacent resources.",
+      "reward": "where(role==1,0.25*n_faceF-0.35*(n_df>=df and not n_faceF),0.25*n_faceM-0.35*(n_dm>=dm and not n_faceM))",
+      "success": "where(role==1,n_faceF,n_faceM)"
+    },
+    {
+      "features": [
+        "a==where(where(role==1,fw,ms),8,5)",
+        "a==8"
+      ],
+      "gate": "(role==1 and not wood and ((faceF and not fw) or (fw and reqW))) or (role==2 and not stone and ((faceM and not ms) or (ms and reqS)))",
+      "name": "Harvest and dispatch",
+      "purpose": "Harvest immediately when facing the resource and give on the first eligible tick, including during request changes.",
+      "reward": "where(role==1,where(fw,n_wood,n_fw),where(ms,n_stone,n_ms))-1",
+      "success": "where(role==1,(a==5 and n_fw) or (a==8 and n_wood),(a==5 and n_ms) or (a==8 and n_stone))"
+    },
+    {
+      "features": [
+        "a==where(wood or reqW or (not stone and not reqS and (faceL or ms or (not fw and (faceM or (not faceF and dm<=df))))),7,6)",
+        "a==6 or a==7",
+        "(a==6 and fw) or (a==7 and ms)",
+        "(a==6 and reqS and ms) or (a==7 and reqW and fw)"
+      ],
+      "gate": "role==0 and t<=7 and not win and ((not stone and not reqS and (not reqW or wood or fw)) or (not wood and not reqW and not faceL and (not reqS or stone or ms)))",
+      "name": "Overlapping requests",
+      "purpose": "Ask early for the closer or stocked supplier, favor stone when local wood is available, and ask for the other material on the current supplier's give tick.",
+      "reward": "where((a==6 and n_reqW) or (a==7 and n_reqS),0.35*((reqS and not stone and n_stone) or (reqW and not wood and n_wood)),-0.55)",
+      "success": "(a==6 and n_reqW and reqS and not stone and n_stone) or (a==7 and n_reqS and reqW and not wood and n_wood)"
+    },
+    {
+      "features": [
+        "(a==1 and tx< -1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty< -1 and not wup) or (a==4 and ty>1 and not wdown)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "near and ((a==1 and tx==1) or (a==2 and tx==-1) or (a==3 and ty==1) or (a==4 and ty==-1))",
+        "(a==6 and reqS and not stone and not ms) or (a==7 and reqW and not wood and not fw)"
+      ],
+      "gate": "role==0 and not win",
+      "name": "Table positioning",
+      "purpose": "Use travel time during pending requests, avoid blocked moves and stay within crafting range.",
+      "reward": "-0.5*(near and not n_near)-0.3*((a==6 and reqS and not stone and not ms) or (a==7 and reqW and not wood and not fw))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "a==where(wood and stone,9,5)",
+        "a==9"
+      ],
+      "gate": "role==0 and not win and ((near and wood and stone) or (faceL and not cut and not wood and not (reqW and fw) and (stone or reqS or reqW or t>=8)))",
+      "name": "Take the available interaction",
+      "purpose": "Cut local wood while stone is pending or held, and craft immediately once ready.",
+      "reward": "where(wood and stone,n_win-1,0.4*(n_cut-cut))",
+      "success": "(a==9 and n_win) or (a==5 and not cut and n_cut and n_wood)"
+    }
+  ],
+  "prediction": "After three batches, greedy plays with both materials by tick nine will rise from 194 to at least 280 per 1024 fresh layouts.",
+  "revise": []
+}

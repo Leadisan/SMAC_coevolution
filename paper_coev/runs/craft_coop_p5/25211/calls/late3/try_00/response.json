@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Greedy wins rose from 637 to 761. All 1024 picks upgraded and all 982 mined irons arrived, exposing forge-stock loss as the largest remaining bottleneck. All 133 simultaneous wood sends lost, including 793. Only 8/200 woodless iron receipts recovered. Preserve both successful routes in 633 and 458, but isolate the warrior's decision when both suppliers are loaded. Repeated blocked approaches in 1007 and 646 suggest another opportunity for the warrior and miner. All 761 fully prepared warriors forged successfully.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a==7)-(a==10)",
+        "(a>=1 and a<=4)-(a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "W_yield_loaded",
+      "purpose": "Let the loaded forager fund the pick while retaining forge wood. Use the saved action for travel or an iron request.",
+      "reward": "where(a==10,-1,n_mw and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(lx==0 and (where(ly>0,wdown,wup) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))),2*(a==1 or a==2)-1,where(ly==0 and (where(lx>0,wright,wleft) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))),2*(a==3 or a==4)-1,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)))",
+        "((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy)",
+        "dl==1 and (a==2)-(a==1)==lx and (a==4)-(a==3)==ly",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL",
+      "name": "W_tree_detour",
+      "purpose": "Escape blocked straight approaches to the compulsory tree, including intervening stations. Learn the required facing turn and discourage immediate reversals.",
+      "reward": "where(n_faceL,1,0-(a>=1 and a<=4 and n_dl==dl))",
+      "success": "n_faceL and not faceL"
+    },
+    {
+      "features": [
+        "where(mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my))),2*(a==1 or a==2)-1,where(my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx))),2*(a==3 or a==4)-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)))",
+        "(a==prev and a>=1 and a<=4)*((a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1",
+      "name": "M_iron_detour",
+      "purpose": "Spend scarce movement ticks sidestepping a wall or bench that obstructs a straight approach. Retain extraction and transfer behavior on cooldown.",
+      "reward": "0",
+      "success": "n_dm==1 and dm>1"
+    }
+  ],
+  "prediction": "On 1024 paired fresh greedy layouts without reserves, including delayed teammates, round three will complete at least 50 more swords than round two.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and fReady))",
+      "name": "B_keep_forge_stock",
+      "reward": "where(role==1,where(a==10,n_mwQty==1,-1),where(fw,0-(a==10),where(not fc and faceF and fReady and (dt>=4 or not bench),0-(a==10),where(a==10 and n_mw,1,-1))))"
+    }
+  ]
+}

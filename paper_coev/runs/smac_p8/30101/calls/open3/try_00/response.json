@@ -1,0 +1,76 @@
+{
+  "diagnosis": "Only Round 0 baseline dev telemetry is present (latest_measured_round=0; no post-round skill_loo or skill_profiles yet), showing 6/32 overall wins with a severe near-vs-far gap: 6/16 near (stalker_near 4/8, zealot_near 2/8; 16/16 link, 0/16 lead_dead_by_12) vs 0/16 far (stalker_far 0/8, zealot_far 0/8; 8/16 link, 7/16 lead_dead_by_12, mean_lead_hp_at_link 0.45/0.199, first kill delayed to t=30.25/25.5 with 3.0-3.5 alive). Baseline traces expose three root failures: (1) isolated vanguard stand-and-shoot (stalker_far) or east-charging (zealot_far/zealot_near), (2) rear units oscillating west/east instead of reinforcing (zealot_near rear Zealots stuck out of sight through t=17; stalker_far rear units stepping west), and (3) split focus fire and vanguard deaths before first kill (stalker_near loss t=9,20). Auditing the existing 4-skill library and standing_tactics before final Round 3 reveals four high-impact defects: (a) rear_reinforce activates for Stalkers on weapon cooldown inside firing range (shoot==0, foes>0, dist<0.62) and rewards/pushes healthy Stalkers toward close enemies into melee instead of stutter-step kiting; (b) rear_reinforce only excluded wounded Stalkers with hp<0.45, causing a direct tug-of-war against wounded_peel_and_transfer on critically wounded Zealots and 0.45<=hp<0.55 Stalkers, while wounded_peel_and_transfer lacked a dist<0.65 cap and could over-flee out of combat range; (c) vanguard_regroup stayed eligible through t<14 on ax thresholds, risking mid-fight near-layout re-triggering at t=10..13 when linked Stalkers kite west behind a tanking vanguard; and (d) priority[1] always favored East (+0.55) over vertical alignment (+0.25) even when visible allies were predominantly north/south, and priority[2] was off during the opening full-HP volley (weak>=1.95).",
+  "invent": [
+    {
+      "features": [
+        "max(-1, min(1, -2 * (dx * ex + dy * ey)))",
+        "where(friends > 0, max(-1, min(1, 2 * (dx * ax + dy * ay))), 0)",
+        "where(x > 0.15, -dx, where(y >= 0.5, -dy, dy))",
+        "where(a == 1, 1, 0)"
+      ],
+      "gate": "stalker == 1 and foes > 0 and shoot == 0 and dist < 0.62 and not (friends > 0 and shield < 0.05 and hp < 0.55 and (foes >= 2 or weak >= 0.45)) and (lead == 0 or t >= 13 or x <= 0.15 or (friends >= 2 and (t >= 10 or (friends >= 3 and ax >= -0.20) or ax >= -0.12)))",
+      "name": "stalker_cooldown_kite",
+      "purpose": "Provide dedicated Stalker stutter-step kiting during weapon cooldowns inside firing range (dist < 0.62) after regrouping, stepping away from close enemies and behind friendly units instead of walking into melee.",
+      "reward": "where(dist < 0.42, 0.25 * max(-1, min(1, -2 * (dx * ex + dy * ey))), 0)"
+    }
+  ],
+  "prediction": "In Round 3 dev evaluation, eliminating rear_reinforce Stalker cooldown suicide-walks, adding stalker_cooldown_kite, resolving wounded_peel_and_transfer gate conflicts, tightening near-vs-far vanguard_regroup handoff, and adding vertical-intercept and opening-volley alignment will raise overall win rate from 6/32 baseline to >=20/32 (>=5/8 each in stalker_near and zealot_near, >=4/8 each in stalker_far and zealot_far). Far-stratum link rate will rise from 4/8 to >=7/8 per stratum with lead_dead_by_12 <=1/8 and mean_lead_hp_at_link >=0.70 (stalker_far) and >=0.55 (zealot_far), mean_first_kill_tick will stay <=18 in near and drop from 25.5-30.25 to <=22 in far, and stalker_cooldown_kite will show positive LOO delta (delta_total > 0, non-negative on both near and far) with positive away-from-enemy movement logits during Stalker cooldown steps.",
+  "priority": [
+    {
+      "score": "0.55 * (-dx) - 0.30 * atk + where(friends > 0 and abs(ay) > 0.25, 0.25 * dy * max(-1, min(1, 2 * ay)), 0)",
+      "when": "lead == 1 and t < 12 and x > 0.18 and (friends == 0 or (friends < 2 and ax < -0.35))"
+    },
+    {
+      "score": "where(friends > 0 and abs(ay) > 0.25 and abs(ay) > ax, 0.55 * dy * sign(ay) + 0.25 * dx * where(ax >= -0.1, 1, -1), 0.55 * dx + 0.25 * dy * where(friends > 0 and ax > 0.1, max(-1, min(1, 2 * ay)), max(-1, min(1, 2 * (0.5 - y)))))",
+      "when": "lead == 0 and foes == 0 and shoot == 0 and t < 20 and x < 0.55"
+    },
+    {
+      "score": "where(weak < 1.95, atk * where(th + ts <= weak + 0.06, 0.55, -0.35), atk * where(td <= close + 0.06, 0.25, -0.10))",
+      "when": "shoot >= 2 and (lead == 0 or t >= 13 or x <= 0.15 or (friends >= 2 and (t >= 10 or (zealot == 1 and ((friends >= 3 and ax >= -0.40) or ax >= -0.25)) or (stalker == 1 and ((friends >= 3 and ax >= -0.20) or ax >= -0.12)))))"
+    },
+    {
+      "score": "where(atk == 0, 0.45 * max(-1, min(1, -2 * (dx * ex + dy * ey))), -0.25)",
+      "when": "stalker == 1 and shield < 0.05 and hp < 0.50 and foes > 0 and dist < 0.48 and friends > 0 and (foes >= 2 or weak >= 0.45) and (shoot == 0 or weak >= 0.25) and (lead == 0 or t >= 13 or x <= 0.15 or (friends >= 2 and (t >= 10 or (friends >= 3 and ax >= -0.20) or ax >= -0.12)))"
+    },
+    {
+      "score": "0.30 * max(-1, min(1, -2 * (dx * ex + dy * ey)))",
+      "when": "stalker == 1 and foes > 0 and shoot == 0 and dist < 0.48 and not (shield < 0.05 and hp < 0.50 and friends > 0 and (foes >= 2 or weak >= 0.45)) and (lead == 0 or t >= 13 or x <= 0.15 or (friends >= 2 and (t >= 10 or (friends >= 3 and ax >= -0.20) or ax >= -0.12)))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and t < 13 and x > 0.15 and (friends < 2 or (t < 10 and ((zealot == 1 and (ax < -0.40 or (friends < 3 and ax < -0.25))) or (stalker == 1 and (ax < -0.20 or (friends < 3 and ax < -0.12))))))",
+      "name": "vanguard_regroup"
+    },
+    {
+      "gate": "shoot == 0 and (foes == 0 or zealot == 1 or dist >= 0.62) and not (friends > 0 and foes > 0 and shield < 0.05 and hp < 0.55 and dist < 0.65 and (foes >= 2 or weak >= 0.45)) and (lead == 0 or t >= 13 or x <= 0.15 or (friends >= 2 and (t >= 10 or (zealot == 1 and ((friends >= 3 and ax >= -0.40) or ax >= -0.25)) or (stalker == 1 and ((friends >= 3 and ax >= -0.20) or ax >= -0.12)))))",
+      "name": "rear_reinforce"
+    },
+    {
+      "gate": "shoot > 0 and (lead == 0 or t >= 13 or x <= 0.15 or (friends >= 2 and (t >= 10 or (zealot == 1 and ((friends >= 3 and ax >= -0.40) or ax >= -0.25)) or (stalker == 1 and ((friends >= 3 and ax >= -0.20) or ax >= -0.12)))))",
+      "name": "focus_and_kite"
+    },
+    {
+      "gate": "friends > 0 and foes > 0 and shield < 0.05 and hp < 0.55 and dist < 0.65 and (foes >= 2 or weak >= 0.45) and (lead == 0 or t >= 13 or x <= 0.15 or (friends >= 2 and (t >= 10 or (zealot == 1 and ((friends >= 3 and ax >= -0.40) or ax >= -0.25)) or (stalker == 1 and ((friends >= 3 and ax >= -0.20) or ax >= -0.12)))))",
+      "name": "wounded_peel_and_transfer"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_regroup",
+      "scale": "where(friends == 0, 1.3, where(friends == 1, 1.1, 0.95))"
+    },
+    {
+      "name": "rear_reinforce",
+      "scale": "where(foes == 0 and t < 16, 1.2, 1.0)"
+    },
+    {
+      "name": "focus_and_kite",
+      "scale": "1.0"
+    },
+    {
+      "name": "wounded_peel_and_transfer",
+      "scale": "1.0"
+    }
+  ]
+}

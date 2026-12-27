@@ -1,0 +1,85 @@
+{
+  "diagnosis": "Greedy sword conversion rose from 386/880 to 600/945 iron deliveries. All 600 forge-ready episodes won. Faster delivery makes wood conservation and obstacle recovery especially valuable. Traces 643 and 968 show both supply routes work, but 149 simultaneous donations produced zero wins, including 538. Trace 719 repeatedly approached a tree through a station, while 505 stalled after upgrading. Preserve both supply routes and specialize their conflict. Reserve use can accelerate upgrades, but relying on delayed forager replacement risks missing the deadline.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,1,-1)",
+        "(a==10)*(wQty==1)",
+        "(a==10)*reqW",
+        "(a==0)*near",
+        "(a>=1 and a<=4)*(not near)"
+      ],
+      "gate": "role<2 and reqM and wood and fw and not mw and not pick",
+      "name": "wood_tiebreak",
+      "purpose": "When both suppliers are ready, train the forager to send and the warrior to retain forge wood.",
+      "reward": "where(role==0,where(a==10,-1,n_mw),where(a==10,0.75,-0.6))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)) and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3)),1,-1)",
+        "(a==prev)*(a>=1 and a<=4)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==1)*(not wleft)*where(cut or reserve,min(tx,ux)<-1,lx<0)+(a==2)*(not wright)*where(cut or reserve,max(tx,ux)>1,lx>0)+(a==3)*(not wup)*where(cut or reserve,min(ty,uy)<-1,ly<0)+(a==4)*(not wdown)*where(cut or reserve,max(ty,uy)>1,ly>0)"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))",
+      "name": "warrior_clear_step",
+      "purpose": "Prefer traversable steps and break repeated collisions and immediate reversals during both journeys.",
+      "reward": "-0.16*(a==0)-0.22*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "a>=1 and a<=4 and (tx!=n_tx or ty!=n_ty)"
+    },
+    {
+      "features": [
+        "(a==1 and lx==0 and not wleft) or (a==2 and lx==0 and not wright) or (a==3 and ly==0 and not wup) or (a==4 and ly==0 and not wdown)",
+        "(a==1 and lx==0 and min(tx,ux)>=0) or (a==2 and lx==0 and max(tx,ux)<=0) or (a==3 and ly==0 and min(ty,uy)>=0) or (a==4 and ly==0 and max(ty,uy)<=0)"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1 and ((ly==0 and (lx*wleft<0 or lx*wright>0 or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))) or (lx==0 and (ly*wup<0 or ly*wdown>0 or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))))",
+      "name": "tree_bypass",
+      "purpose": "Leave a blocked straight approach on the open side of the station pair, accepting a temporary increase in tree distance.",
+      "reward": "-0.45*(n_lx==0 or n_ly==0)",
+      "success": "n_lx!=0 and n_ly!=0"
+    },
+    {
+      "features": [
+        "(tx==0 and ux==0)*((a==1 and not wleft) or (a==2 and not wright))+(ty==0 and uy==0)*((a==3 and not wup) or (a==4 and not wdown))",
+        "(a==1 and not wleft and min(tx,ux)<-1 and (ty!=0 or uy!=0)) or (a==2 and not wright and max(tx,ux)>1 and (ty!=0 or uy!=0)) or (a==3 and not wup and min(ty,uy)<-1 and (tx!=0 or ux!=0)) or (a==4 and not wdown and max(ty,uy)>1 and (tx!=0 or ux!=0))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_lane",
+      "purpose": "Move off the occupied station line early and close the remaining distance through open cells.",
+      "reward": "0.35*n_near",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)",
+        "(a==prev)*(a>=1 and a<=4)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(role==2 and a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))"
+      ],
+      "gate": "(role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and not win and dm>1)",
+      "name": "harvest_recovery",
+      "purpose": "Use available movement ticks to escape wall and bench stalls without suppressing useful harvest turns.",
+      "reward": "-0.75*(a>=1 and a<=4)*where(role==1,fx==n_fx and fy==n_fy,mx==n_mx and my==n_my)-0.12*(a==0)",
+      "success": "where(role==1,n_df<df,n_dm<dm)"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy layouts with baseline abilities, simultaneous wood donations will fall below 90 episodes, from 149.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_wood_supplier",
+      "reward": "0.45*(a==10 and n_mw)-0.2*(a!=10)"
+    },
+    {
+      "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+      "name": "warrior_obstacles",
+      "reward": "-0.75*(a>=1 and a<=4 and ty==n_ty and tx==n_tx and not (n_faceL and not faceL and not cut))"
+    },
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_preposition",
+      "reward": "0.16*(dm-n_dm+n_faceM-faceM)+0.38*(db-n_db)-0.4*(mw and bench and not n_pick)-0.22*(reqM and bench and not n_bench)"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "diagnosis": "1006 upgrade, but 489 stop there. Miner reversals waste ticks in #74. Simultaneous suppliers strand the warrior without wood in #47 despite iron delivery. All 122 overlaps fail. In #734, forager supply lets the warrior harvest and forge.",
+  "invent": [
+    {
+      "features": [
+        "2*where(faceM,a==do,(a==left and mx<0) or (a==right and mx>0) or (a==up and my<0) or (a==down and my>0))-1",
+        "(a==left and (mleft or (by==0 and bx==-1))) or (a==right and (mright or (by==0 and bx==1))) or (a==up and (mup or (bx==0 and by==-1))) or (a==down and (mdown or (bx==0 and by==1)))",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)",
+        "(a==left or a==right)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "extract_iron",
+      "purpose": "Approach and face iron after upgrading, avoiding bench collisions and reversals.",
+      "reward": "where(n_mi,1,0.24*(dm-n_dm)+0.35*(n_faceM-faceM)-0.04)",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "where(role==0 and fw,-1,1)*(2*(a==giveM)-1)",
+        "where(cut and not wood,1,-1)*(2*(a==askW)-1)",
+        "where((mw or pick or mi) and (wood or not cut),1,-1)*(2*(a==askI)-1)",
+        "where(mw or pick or not reqM,1,-1)*(2*(a==giveW)-1)"
+      ],
+      "gate": "not win and ((role==0 and (not iron or not wood)) or (role==1 and fw))",
+      "name": "split_supply",
+      "purpose": "Give ready foragers precedence, use warrior wood during delays, and time replacement wood and iron requests.",
+      "reward": "where(role==1,0.7*(a==giveM)+0.6*(a==giveW and (mw or pick)),where(mwQty==0 and n_mwQty>1,-1,0.5*(not mw and n_mw))+0.5*(cut and not wood and n_wood)+0.3*(not mi and n_mi and n_reqI)+0.6*(not iron and n_iron))",
+      "success": "(mwQty==0 and n_mwQty==1) or (cut and not wood and n_wood) or (not iron and n_iron)"
+    },
+    {
+      "features": [
+        "dt-max(0,max(abs(ty+(a==up)-(a==down)),abs(uy+(a==up)-(a==down)))-1)-max(0,max(abs(tx+(a==left)-(a==right)),abs(ux+(a==left)-(a==right)))-1)",
+        "(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (abs(ty+(a==up)-(a==down))+abs(tx+(a==left)-(a==right))==0) or (abs(uy+(a==up)-(a==down))+abs(ux+(a==left)-(a==right))==0)",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)",
+        "where(near,a==wait or a>=do,a>=left and a<=down)"
+      ],
+      "gate": "role==0 and not win and (cut or wQty>1 or (wood and (mw or pick)))",
+      "name": "return_to_forge",
+      "purpose": "Reach the intersection of both station neighborhoods while trades proceed and stay available to forge.",
+      "reward": "where(n_win,1,0.23*(dt-n_dt)+0.35*(n_near-near)-0.03*(not near))",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "I expect mining above 55% and sword completion above 22% on fresh layouts. Forager precedence should reduce overlap below 9% while reducing warrior-to-miner transfers below 70%. Delayed foragers should retain more warrior deliveries than immediate starters.",
+  "priority": [],
+  "revise_gate": [],
+  "route": []
+}

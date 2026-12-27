@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Wins rose from 374 to 716. Sole warrior deliveries won 570/664 and sole forager deliveries 146/210, but duplicate deliveries lost 149/149. Station positioning saved 285 versus four losses in probes, yet warrior 280 abandoned forge range before iron arrived.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1,-1)*(1-2*(a==giveM))",
+        "fw*((a==askI)-(a==giveM))",
+        "fw*((a>=left and a<=down)-(a==giveM))"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "single_supplier",
+      "purpose": "Dispatch warrior wood promptly when alone and defer to a loaded forager on ties.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (not fw or a!=giveM)"
+    },
+    {
+      "features": [
+        "a>=left and a<=down and ((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)))",
+        "near*((a==left)*(max(tx,ux)>0)*(1-wleft)+(a==right)*(min(tx,ux)<0)*(1-wright)+(a==up)*(max(ty,uy)>0)*(1-wup)+(a==down)*(min(ty,uy)<0)*(1-wdown))",
+        "near*(a==forge)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_footing",
+      "purpose": "Recognize station obstructions during approach and distinguish safe moves from departures while awaiting iron.",
+      "reward": "-1*(near and not n_near and not n_win)",
+      "success": "n_win or (n_near and n_iron>iron and n_wood)"
+    }
+  ],
+  "prediction": "Expect fewer duplicate deliveries, fewer departures from forge range and more swords on fresh layouts. Warriors will substitute earlier iron requests for some duplicate sends, increasing expired requests on long routes with slow miners.",
+  "priority": [
+    {
+      "score": "where(fw,1,-1)*(1-2*(a==giveM))",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==giveM)-1",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "a==askW",
+      "when": "role==0 and (mw or pick) and (cut or reserve) and not wood and not reqW and (fw or not fc) and not (reqI and mi)"
+    },
+    {
+      "score": "a==askI",
+      "when": "role==0 and pick and not iron and not reqI and (wood or (reqW and fw))"
+    },
+    {
+      "score": "(a==forge)-(a==left)*(max(tx,ux)>0)*(1-wleft)-(a==right)*(min(tx,ux)<0)*(1-wright)-(a==up)*(max(ty,uy)>0)*(1-wup)-(a==down)*(min(ty,uy)<0)*(1-wdown)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "-1*((a==left)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==right)*where(role==0,wright,where(role==1,fright,mright))+(a==up)*where(role==0,wup,where(role==1,fup,mup))+(a==down)*where(role==0,wdown,where(role==1,fdown,mdown)))",
+      "when": "(role==0 and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and mMove)"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "station_position",
+      "scale": "where(role==0 and not near,2,where(role==0 and wood and fw and reqM and not mw and not pick and a>=left and a<=down,0,1))"
+    }
+  ]
+}

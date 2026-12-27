@@ -1,0 +1,119 @@
+{
+  "diagnosis": "Greedy completed 345/1024. Of 1018 upgrades, 291 stalled before mining, 92 after mining and 290 after delivery. All 345 reaching both stations with materials in time forged. Early supply now makes parallel ore pursuit and forge positioning valuable. Wins 231 and 327 demonstrate both wood allocations. Failure 55 shows duplicate supply, with zero wins across 123 greedy overlaps. Traces 183 and 660 expose movement oscillation. Exploring also lost 66 upgrades after receipt. Preserve both suppliers, stabilize bench use and learn obstacle-aware movement and timed requests. Capability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "a==6 and not mw and not reqM",
+        "a==11",
+        "a==0 and bench and not mw",
+        "((a==2)-(a==1))*sign(bx)+((a==4)-(a==3))*sign(by)",
+        "(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_preparation",
+      "purpose": "Keep the miner ready to upgrade while using supply latency to move toward ore within bench range.",
+      "reward": "-1*(bench and not n_bench)",
+      "success": "n_pick and t<=6"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1 and mx<0 or a==2 and mx>0 or a==3 and my<0 or a==4 and my>0)*(dm==1)",
+        "a==5 and faceM",
+        "a==0 and mMove",
+        "slowM*((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "ore_pursuit",
+      "purpose": "Convert upgrades into timely mining, using every available movement tick and harvesting even during movement cooldown.",
+      "reward": "where(n_mi,t<=15,n_faceM-faceM)",
+      "success": "n_mi and t<=15"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+        "(dl==1)*(a==1 and lx<0 or a==2 and lx>0 or a==3 and ly<0 or a==4 and ly>0)",
+        "a==5 and faceL",
+        "slowF*(a==5 or (a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0))"
+      ],
+      "gate": "role==0 and not cut and (not reserve or (not wood and fc and not fw))",
+      "name": "local_timber",
+      "purpose": "Obtain the warrior tree when both trees are needed or the reserve has been exhausted without replacement.",
+      "reward": "where(n_cut,1,n_faceL-faceL)",
+      "success": "n_cut"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+        "(df==1)*(a==1 and fx<0 or a==2 and fx>0 or a==3 and fy<0 or a==4 and fy>0)",
+        "a==5 and faceF",
+        "a==0"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_approach",
+      "purpose": "Recover harvest failures and shorten the supply delay once the forager can act.",
+      "reward": "where(n_fc,1,n_faceF-faceF)",
+      "success": "n_fc"
+    },
+    {
+      "features": [
+        "(a==10)*(1-2*(role==0 and fw))",
+        "(a==8)*(1-2*(reqM and not mw and not pick))",
+        "a==10 and role==0 and reserve and not fw",
+        "a==10 and role==0 and slowF and not fw"
+      ],
+      "gate": "(role==0 and wood and reqM and not mw and not pick) or (role==1 and fw and (reqM or reqW))",
+      "name": "single_supplier",
+      "purpose": "Let either available supplier serve the miner, favoring the forager on simultaneous availability so the warrior retains forge wood.",
+      "reward": "where(a==10,1-2*(role==0 and fw),a==8 and (mw or pick))",
+      "success": "(a==10 and n_mwQty==1) or (a==8 and n_wood and (mw or pick))"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (mw or pick) and (fw or not fc)",
+        "a==6 and (fc and not fw or wood and (mw or pick))",
+        "a==7 and pick and dm<=4 and (wood or (fc and not fw) or (fw and reqW))",
+        "a==7 and mi",
+        "a==7 and reqW and not wood and not fw and not fc",
+        "a==7 and not pick",
+        "a==7 and slowM and dm>4"
+      ],
+      "gate": "role==0 and not win and (not iron or not wood)",
+      "name": "request_handover",
+      "purpose": "Recover replacement wood after supplying the miner and switch to iron close enough to mining to avoid request expiry.",
+      "reward": "(not mi and n_mi and n_reqI)+(not wood and n_wood and fw and reqW)",
+      "success": "not iron and n_iron and t<=16"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1))",
+        "((a==3 or a==4) and ty==0 and uy==0) or ((a==1 or a==2) and tx==0 and ux==0)",
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))<=1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))<=1",
+        "a==0 and near",
+        "near and a>=1 and a<=4",
+        "a==5 and reserve and (wood or fw or not fc)"
+      ],
+      "gate": "role==0 and (cut or (reserve and (wood or not fc or fw))) and not win and not (near and wood and iron)",
+      "name": "forge_position",
+      "purpose": "Approach the intersection of both station neighborhoods during mining, sidestep aligned stations and hold a valid forging position. Use reserve wood to skip unnecessary harvesting.",
+      "reward": "n_near-near",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and ((a+prev==3) or (a+prev==7))",
+        "role==0 and a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))",
+        "role==2 and a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)"
+      ],
+      "gate": "(role==0 and not (near and (cut or reserve))) or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and (not pick or mMove))",
+      "name": "navigation_recovery",
+      "purpose": "Learn to avoid walls, blocked station approaches and immediate reversals while preserving deliberate turns into harvest targets.",
+      "reward": "-1*(a>=1 and a<=4 and where(role==0,n_ty==ty and n_tx==tx and not (n_faceL and not cut),where(role==1,n_fy==fy and n_fx==fx and not n_faceF,n_my==my and n_mx==mx and not (pick and n_faceM))))",
+      "success": "a>=1 and a<=4 and where(role==0,n_ty!=ty or n_tx!=tx,where(role==1,n_fy!=fy or n_fx!=fx,n_my!=my or n_mx!=mx))"
+    }
+  ],
+  "prediction": "After three batches I predict greedy completion above 420/1024 on comparable fresh layouts, with fewer than 250 upgraded-but-unmined episodes. Regression is plausible if movement biases suppress necessary detours or reserve-based routing leaves the warrior waiting too long for delayed forager wood.",
+  "priority": [],
+  "route": []
+}

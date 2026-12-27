@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk * (beside == 1)",
+        "atk * (beside == 1 and support <= 2)",
+        "atk * max(0,1 - 2 * allygap)",
+        "repeat * (beside == 0)"
+      ],
+      "gate": "stalker and shoot >= 2 and friends >= 2 and weak > 0.24",
+      "name": "WingVolley",
+      "purpose": "When several enemies are attackable, Stalkers reinforce a lone ally's newly accessible target before its separate engagement becomes costly.",
+      "reward": "where(not atk,-0.12,where(prev >= 6,0,where(beside == 1 and support <= 2 and th + ts <= weak + 0.30,0.10,where(beside == 0,-0.04,0))))",
+      "success": "atk and beside == 1 and support <= 2 and th + ts <= weak + 0.30"
+    },
+    {
+      "features": [
+        "max(0,dx * ex + dy * ey) * (dx * ax + dy * ay > 0)",
+        "(dx * ex + dy * ey > 0) * (dx * ax + dy * ay <= 0)",
+        "repeat * (beside >= 1)",
+        "atk * (support == 0)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot == 1 and foes >= 2 and friends >= 1 and dist >= 0.48 and shield > 0.30 and ax * ex + ay * ey > 0.025",
+      "name": "FollowStep",
+      "purpose": "After attacking their sole legal target, screened Stalkers advance behind approaching allies to bring additional visible enemies into firing range.",
+      "reward": "where(dx * ex + dy * ey >= 0.32 and dx * ax + dy * ay > 0,0.06,where(atk,0,-0.10))",
+      "success": "dx * ex + dy * ey >= 0.32 and dx * ax + dy * ay > 0"
+    },
+    {
+      "features": [
+        "ranged * (beside == 0)",
+        "ranged * min(1,allygap)",
+        "melee * (beside >= 1)",
+        "repeat * ranged"
+      ],
+      "gate": "zealot and shoot >= 2 and friends >= 1 and weak > 0.32",
+      "name": "ShooterTag",
+      "purpose": "When a flank opens multiple melee targets, Zealots exploit scarce access to an unattended enemy Stalker while teammates occupy other opponents.",
+      "reward": "where(not atk,-0.12,where(prev >= 6,0,where(ranged and beside == 0 and th + ts <= weak + 0.45,0.10,where(melee and beside >= 1,-0.04,0))))",
+      "success": "atk and ranged and beside == 0 and th + ts <= weak + 0.45"
+    }
+  ],
+  "counterexample": "A nearby ally could be a reloading Stalker. Redirecting fire could spare a dangerous opponent, advancing could expose a shooter, and attacking an unmarked Stalker could squander a nearly completed melee kill.",
+  "dependency": "SideEntry remains untested. If it creates separate contacts, expect more Stalker shots supporting lone allies and more first kills with five alive. Removing SideEntry should attenuate both gains. Compare paired fresh-layout wins equally across strata.",
+  "deploy": {
+    "gate": "zealot and foes > 0 and shoot == 0 and friends >= 2 and backup >= 1 and min(abs(ex),abs(ey)) >= 0.12 and abs(ex * ay - ey * ax) > 0.01 and (dist > 0.42 or abs(abs(ex) - abs(ey)) <= 0.10)",
+    "name": "SideEntry",
+    "reason": "Favor separation when both approaches make similar progress. Suppress close, asymmetric detours that could postpone the first strike. Preserve longer approaches.",
+    "scale": "where(abs(abs(ex) - abs(ey)) <= 0.06,1.25,1)"
+  },
+  "diagnosis": "All 32 reached rear intact. Winning layout 2 and losing layout 1 both concentrated attacks. Far Zealot leads won 1/8, with zero intact first kills. Newly opened melee contacts may lack timely ranged support."
+}

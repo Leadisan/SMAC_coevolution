@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "sign(ey * ax - ex * ay) * (dy * ex - dx * ey)",
+        "max(-1,min(1,-3 * (dx * ax + dy * ay)))",
+        "where(abs(ex) >= abs(ey),abs(dy),abs(dx)) * min(1,0.5 * backup)",
+        "where(a == prev,min(1,2 * dist),0)"
+      ],
+      "gate": "zealot and not lead and t < 18 and friends >= 2 and backup > 0 and foes > 0 and shoot == 0 and dist <= 0.70",
+      "name": "OpenShoulder",
+      "purpose": "After ranged contact begins, approaching rear Zealots take the less occupied side of a nearby opponent to establish simultaneous melee contact.",
+      "reward": "where(dx * ex + dy * ey < 0.70 * max(abs(ex),abs(ey)),-0.65,where(min(abs(ex),abs(ey)) >= 0.70 * max(abs(ex),abs(ey)),0.4 * sign((ey * ax - ex * ay) * (dy * ex - dx * ey)),0))",
+      "success": "dx * ex + dy * ey >= 0.70 * max(abs(ex),abs(ey)) and (ey * ax - ex * ay) * (dy * ex - dx * ey) > 0"
+    },
+    {
+      "features": [
+        "ranged * min(1,2 * allygap)",
+        "melee * min(1,beside)",
+        "ranged * (beside == 0) * (th + ts <= weak + 0.35)",
+        "repeat * min(1,0.5 * support) * (beside > 0)"
+      ],
+      "gate": "stalker and not lead and friends >= 2 and shoot >= 2 and weak >= 0.45 and weak < 1.85 and t < 32",
+      "name": "ReachSplit",
+      "purpose": "When several wounded opponents become accessible, rear Stalkers cover exposed enemy Stalkers while nearby allies retain responsibility for comparable melee targets.",
+      "reward": "where(not atk,-0.6,where(th + ts > weak + 0.35,-0.45,where(ranged and beside == 0,where(prev < 6,0.35,0),where(melee and beside > 0,-0.2,0))))",
+      "success": "atk and ranged and beside == 0 and th + ts <= weak + 0.35"
+    },
+    {
+      "features": [
+        "where(dist * dist - 0.4 * (dx * ex + dy * ey) + 0.04 * (abs(dx) + abs(dy)) <= 0.36,1,0)",
+        "max(-1,min(1,3 * (dx * ax + dy * ay)))",
+        "(dx * ex + dy * ey) * min(1,2 * (dist - 0.60))",
+        "where(dx * ax + dy * ay < 0,abs(dx) + abs(dy),0)"
+      ],
+      "gate": "stalker and not lead and prev >= 6 and shoot == 0 and foes > 0 and friends > 0 and t < 32",
+      "name": "RangeBridge",
+      "purpose": "Immediately after losing their legal shot, rear Stalkers cross the next opponent's range boundary while maintaining proximity to advancing teammates.",
+      "reward": "where(dist * dist - 0.4 * (dx * ex + dy * ey) + 0.04 * (abs(dx) + abs(dy)) <= 0.36,0.7,where(dx * ex + dy * ey >= max(abs(ex),abs(ey)),0.25,-0.55))",
+      "success": "dist * dist - 0.4 * (dx * ex + dy * ey) + 0.04 * (abs(dx) + abs(dy)) <= 0.36"
+    }
+  ],
+  "counterexample": "Layout 5 benefited from withdrawal while 29 lost despite earlier contact opportunities. Premature commitment, splitting damage before a kill, or advancing into reinforcements could each reverse gains. Compare paired fresh-layout wins across all four strata.",
+  "dependency": "OpeningVolley is untested. Earlier shield damage could increase the value of timely melee contact, selective ranged coverage and immediate reacquisition. Removing it should weaken those conversions, especially the first, although geometry benefits may persist.",
+  "deploy": {
+    "gate": "lead and zealot and t < 7 and x > 0.30 and (friends == 0 or ax < -0.30) and not (shoot > 0 and backup > 0 and weak < 2 and shield > 0)",
+    "name": "ZealotWithdrawal",
+    "reason": "Preserve isolated pulls but reduce missed swings once support appears. Nearby allies may still be unable to attack. Independent westward priority remains fixed.",
+    "scale": "where(shoot > 0 and friends >= 3 and hp >= 0.8,0.5,2)"
+  },
+  "diagnosis": "Stalker leads won 16/16. Zealot leads won 5/8 near and 3/8 far. Despite 15/16 sharing targets, only 7/16 retained everyone through first-kill tick start. Delayed melee participation may waste opening damage."
+}

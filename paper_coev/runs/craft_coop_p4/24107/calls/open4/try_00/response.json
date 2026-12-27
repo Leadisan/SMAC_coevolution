@@ -1,0 +1,39 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy miners upgraded in 1024 games but mined in five. Earlier skills target extraction and orders, making approach geometry more valuable. Pre-upgrade movement still rewards entering a line blocked by the bench. A straight final approach saves a turning tick, especially valuable under slowM. Trace 276 stalls against a station, while 597 receives iron away from the forge. Preserve both replacement wood routes demonstrated by wins 497 and 902.",
+  "invent": [
+    {
+      "features": [
+        "2*(((a==2)-(a==1)==where(role==2,mx,fx)) or ((a==4)-(a==3)==where(role==2,my,fy)))-1"
+      ],
+      "gate": "(role==2 and pick and mMove and not (mi or iron or win) and dm==3 and mx*my!=0 and not ((bx==mx and by*my>=0) or (by==my and bx*mx>=0))) or (role==1 and fReady and not (fc or win) and df==3 and fx*fy!=0)",
+      "name": "straight_approach",
+      "purpose": "Eliminate the short axis first at distance three so the final advance also faces the resource.",
+      "reward": "-where(role==2,n_dm==2 and n_mx*n_my!=0,n_df==2 and n_fx*n_fy!=0)",
+      "success": "where(role==2,n_dm==2 and n_mx*n_my==0,n_df==2 and n_fx*n_fy==0)"
+    },
+    {
+      "features": [
+        "2*where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),(a==3 and not wup) or (a==4 and not wdown))-1",
+        "not cut and where(tx==0 and ux==0,(a==1 or a==2) and lx==(a==2)-(a==1) and (ly==0 or ly==sign(ty)),(a==3 or a==4) and ly==(a==4)-(a==3) and (lx==0 or lx==sign(tx)))"
+      ],
+      "gate": "role==0 and not (near or win) and dt==1 and ((tx==0 and ux==0) or (ty==0 and uy==0)) and (cut or (reserve and (wood or fw or dl>2+slowF))) and where(mw or pick,where(wood,iron or reqI,reqW and (not fw or iron)),not (wood and reqM))",
+      "name": "station_bypass",
+      "purpose": "Choose an open flank when the direct approach ends against a station. Anticipate an uncut tree obstructing the next step.",
+      "reward": "-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "not ((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0)) and n_dt<=dt"
+    }
+  ],
+  "prediction": "After round 4, at least 200 of 1024 fresh greedy episodes will forge by t=17, compared with zero at round 0.",
+  "revise": [
+    {
+      "gate": "role==2 and bench and reqM and not (mw or pick or faceM) and not ((mx==0 and bx==0 and by*(my-by)>0) or (my==0 and by==0 and bx*(mx-bx)>0))",
+      "name": "advance_before_upgrade",
+      "reward": "where(n_bench,dm-n_dm+n_faceM,-1)"
+    },
+    {
+      "gate": "role==2 and not (mi or iron or faceM or win) and ((pick and mMove) or (not pick and bench and reqM and not mw and ((mx==bx and by*(my-by)>0) or (my==by and bx*(mx-bx)>0))))",
+      "name": "iron_detour",
+      "reward": "where(not pick and not n_bench,-1,((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by*(my-by)>0))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx*(mx-bx)>0))))-((n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown) or (n_bx==0 and n_by*(n_my-n_by)>0))) or (n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright) or (n_by==0 and n_bx*(n_mx-n_bx)>0)))))"
+    }
+  ]
+}

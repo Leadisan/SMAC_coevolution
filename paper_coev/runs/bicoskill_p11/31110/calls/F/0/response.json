@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk * (beside == 1)",
+        "atk * (beside >= 2)",
+        "atk * (beside == 1) * (support <= 2)",
+        "repeat * (beside != 1)"
+      ],
+      "gate": "stalker and shoot >= 2 and friends >= 2 and weak >= 0.65 and t < 26",
+      "name": "WingLink",
+      "purpose": "When a flank opens, Stalkers redirect fire toward enemies beside exactly one ally. Predict more isolated engagements converted before allied losses.",
+      "reward": "where(not atk,-0.18,where(beside == 1,where(prev < 6,0.08,0),where(beside >= 2,-0.05,-0.02)))",
+      "success": "atk and beside == 1"
+    },
+    {
+      "features": [
+        "max(0,dx * ex + dy * ey) * sign(dx * ax + dy * ay)",
+        "min(1,4 * max(0,dx * ex + dy * ey - 0.25))",
+        "atk * (allygap <= 0.24)",
+        "atk * (support == 0)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot == 1 and foes >= 2 and friends >= 2 and pressure == 0 and hp + shield > 1.2 and weak > 0.7 and max(ax * sign(ex),ay * sign(ey)) > 0.04",
+      "name": "StepIn",
+      "purpose": "After firing at one peripheral target, healthy Stalkers advance toward forward allies to unlock additional targets. An available shot could be sacrificed.",
+      "reward": "where(atk,0,where(dx * ex + dy * ey >= 0.3 and dx * ax + dy * ay > 0.04,0.05,-0.15))",
+      "success": "dx * ex + dy * ey >= 0.3 and dx * ax + dy * ay > 0.04"
+    },
+    {
+      "features": [
+        "min(dx * ex + dy * ey,dx * ax + dy * ay)",
+        "max(0,dx * ex + dy * ey) * (dx * ax + dy * ay < 0)",
+        "(dx * ax + dy * ay > 0) * (backup == 0)",
+        "(dx * ex + dy * ey >= 0.5 * max(abs(ex),abs(ey))) * (dx * ax + dy * ay > 0)"
+      ],
+      "gate": "zealot and prev >= 6 and shoot == 0 and foes > 0 and friends >= 1 and abs(ax) + abs(ay) > 0.1",
+      "name": "Rejoin",
+      "purpose": "After losing attack access, Zealots close toward the next enemy through the allied formation. Predict faster supported reacquisition unless the opponent escapes.",
+      "reward": "where(dx * ex + dy * ey >= 0.5 * max(abs(ex),abs(ey)) and dx * ax + dy * ay > 0,0.08,where(dx * ex + dy * ey > 0,0,-0.16))",
+      "success": "dx * ex + dy * ey >= 0.5 * max(abs(ex),abs(ey)) and dx * ax + dy * ay > 0"
+    }
+  ],
+  "counterexample": "Layout 11 became a win despite unchanged loss/kill ticks 13/20. In loss 1, first kill slipped 14\u219215. Redirecting shots toward isolated contacts could prolong another enemy's survival. These small samples cannot establish causality.",
+  "dependency": "SideEntry removal (61/497 flips) changed early kills 4\u21923, sharing 28\u219229, intact first kills 17\u219217, wins 21\u219220. Updated disabled versus initial changed these +3,+3,0,\u22121, respectively. Shared PPO confounds attribution. Removal may reduce isolated contacts.",
+  "deploy": {
+    "gate": "zealot and foes > 0 and shoot == 0 and friends >= 2 and backup >= 1 and min(abs(ex),abs(ey)) >= 0.12 and abs(ex * ay - ey * ax) > 0.01 and (dist > 0.42 or max(abs(ex),abs(ey)) <= 2 * min(abs(ex),abs(ey)) or (abs(ex) - abs(ey)) * ex * ey * (ey * ax - ex * ay) <= 0)",
+    "name": "SideEntry",
+    "reason": "Preserve open approaches and efficient flanks. Reduce close-range outward turns sacrificing substantial closing speed, accepting occasional congestion to secure earlier melee access.",
+    "scale": "where(dist <= 0.5 and max(abs(ex),abs(ey)) > 1.4 * min(abs(ex),abs(ey)) and (abs(ex) - abs(ey)) * ex * ey * (ey * ax - ex * ay) > 0,0.5,1)"
+  },
+  "diagnosis": "All 32 reached rear intact both rounds. Updated wins were Snear 8/8, Sfar 7/8, Znear 5/8, Zfar 1/8. Zfar shared targets 5/8 yet retained five through first-kill onset 0/8. Flank conversion deserves testing."
+}

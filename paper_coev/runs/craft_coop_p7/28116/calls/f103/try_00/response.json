@@ -1,0 +1,118 @@
+{
+  "diagnosis": "Greedy wins rose from 223 to 614 to 901. All 1024 now receive iron, and all 901 ready at both stations forge. Reliable simultaneous harvesting exposed a coordination failure: 96 double donations produced zero wins (859, 831), despite existing donor arbitration. Staggered harvests succeed (18), as does requesting iron during wood receipt (361). Another 26 never cut their tree, including repeated station collisions in 14 and 492. Preserve extraction and handover, teach earlier donor separation and station detours, and protect bench access during delayed supply (458).",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-where(wood,a==10,a==5)",
+        "(a==7)-where(wood,a==10,a==5)",
+        "wood*((not near and a>=1 and a<=4)-(a==10))"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and ((wood and fw) or (not wood and not cut and faceL and fReady and faceF and not fc))",
+      "name": "harvest_stagger",
+      "purpose": "Let the warrior defer a synchronized harvest by one tick or retain timber when both suppliers are ready.",
+      "reward": "-(not wood and n_cut and n_fw)",
+      "success": "where(wood,n_mwQty==1 and n_wood,n_fw and n_faceL and not n_cut)"
+    },
+    {
+      "features": [
+        "(ty==uy and ty*ly>0 and tx*ux<=0)*sign((2*lx-tx-ux)*((a==2)-(a==1)))+(tx==ux and tx*lx>0 and ty*uy<=0)*sign((2*ly-ty-uy)*((a==4)-(a==3)))",
+        "(ty==uy and tx*ux>0 and ly*((a==4)-(a==3))>0) or (tx==ux and ty*uy>0 and lx*((a==2)-(a==1))>0)",
+        "near and ((ty==uy and ty*ly>0 and (a==1 or a==2)) or (tx==ux and tx*lx>0 and (a==3 or a==4)))"
+      ],
+      "gate": "role==0 and not cut and dl>1 and (not reserve or (not wood and not fw and i_dl<=2+slowF)) and min(max(abs(ty),abs(tx)),max(abs(uy),abs(ux)))<=1",
+      "name": "tree_bypass",
+      "purpose": "Reach timber behind adjacent stations by choosing an outside end and turning around it.",
+      "reward": "-(a>=1 and a<=4 and n_dl==dl)",
+      "success": "(ty==uy and ty*ly>0 and n_ty==0) or (tx==ux and tx*lx>0 and n_tx==0)"
+    }
+  ],
+  "prediction": "With both interventions, predict at least 945 wins and fewer than 50 double donations per 1024 fresh greedy plays under the measured abilities. Regression is plausible if premature harvest deferral delays supply or bench retention sacrifices too much ore progress under miner cooldown.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==0 or a==7)-2*(a==5)",
+      "when": "role==0 and reqM and not mw and not pick and not wood and not cut and faceL and fReady and faceF and not fc"
+    },
+    {
+      "score": "(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==10)*(1+slowF+reserve)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or (not fc and fReady and df<=3))"
+    },
+    {
+      "score": "2*(a==7)-(a==6)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and (dm<=3 or t>=8))) and (wood or (fc and not fw) or (reqW and fw) or (mi and not fw))"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and fc and not fw and not win"
+    },
+    {
+      "score": "-3*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and min(abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4)),abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4)))==0))",
+      "when": "role==0 and not win and ((not near and (cut or reserve or dl>1)) or (not cut and dl>1))"
+    },
+    {
+      "score": "(ty==uy and ty*ly>0)*sign((2*lx-tx-ux)*((a==2)-(a==1)))+(tx==ux and tx*lx>0)*sign((2*ly-ty-uy)*((a==4)-(a==3)))",
+      "when": "role==0 and near and not cut and dl>1 and (not reserve or (not wood and not fw and i_dl<=2+slowF))"
+    },
+    {
+      "score": "-(a>=1 and a<=4 and (a+prev==3 or a+prev==7))",
+      "when": "role==0 and not near and (cut or (reserve and (wood or fw))) and prev>=1 and prev<=4"
+    },
+    {
+      "score": "(a==9)-(a>=1 and a<=4)",
+      "when": "role==0 and near and wood and not win"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick and (wood or fw or slowF or slowM)"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0))",
+      "when": "role==2 and pick and mMove and dm>1 and not mi and not iron"
+    }
+  ],
+  "route": [
+    {
+      "name": "pick_position",
+      "scale": "1"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "where(mMove and dm>1,2,1)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where((reserve and (fw or wood)) or (reqM and not mw and not pick and faceL and fReady and faceF and not fc and not wood) or (near and dl>1 and ((ty==uy and ty*ly>0) or (tx==ux and tx*lx>0))),0,1)"
+    },
+    {
+      "name": "forager_access",
+      "scale": "1"
+    },
+    {
+      "name": "single_donor",
+      "scale": "where(fw,2,1)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(mi and not reqI,2,1)"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "where(not near and (cut or dl>1),2,1)"
+    },
+    {
+      "name": "forge_arrival",
+      "scale": "where(near or (a>=1 and a<=4 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))),2,1)"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "diagnosis": "Greedy wins rose from 345 to 600. Reliable upgrades (1023) and iron deliveries (880) expose two major losses. All 151 double deliveries failed, and only 4 of 168 plays receiving iron without wood recovered. Trace 91 wastes both trees, while 857 and 648 demonstrate successful alternative supply routes. Traces 143 and 696 stall approaching the forge despite delivery. Miner stalls still cost 116 upgraded plays. Preserve both supply routes and improve arbitration, obstacle avoidance and use of pre-upgrade travel time. Capability shifts remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "a==8 and reqW",
+        "a==7 and t>=6",
+        "role==0 and ((near and a==0) or (not near and a>=1 and a<=4))"
+      ],
+      "gate": "(role==0 or role==1) and wood and fw and reqM and not mw and not pick",
+      "name": "contested_delivery",
+      "purpose": "Learn complementary decisions when both suppliers can serve the miner, preserving one wood for forging.",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and abs(tx+(a==1)-(a==2))==1 and abs(ux+(a==1)-(a==2))==1",
+        "(a==3 or a==4) and abs(ty+(a==3)-(a==4))==1 and abs(uy+(a==3)-(a==4))==1",
+        "(a==1 or a==2) and ((tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))",
+        "(a==3 or a==4) and ((ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1))",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_clearance",
+      "purpose": "Learn approaches that keep a free lane alongside both stations and avoid repeatedly pushing into either station.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and ((my<0 and (mup or (by==-1 and bx==0))) or (my>0 and (mdown or (by==1 and bx==0))))",
+        "(a==3 or a==4) and ((mx<0 and (mleft or (bx==-1 and by==0))) or (mx>0 and (mright or (bx==1 and by==0))))",
+        "a==prev and a>=1 and a<=4",
+        "(a==1 or a==2) and bx==(a==2)-(a==1) and by*my>0 and abs(by)<abs(my)",
+        "(a==3 or a==4) and by==(a==4)-(a==3) and bx*mx>0 and abs(bx)<abs(mx)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1 and (mleft or mright or mup or mdown or abs(by)+abs(bx)==1)",
+      "name": "ore_bypass",
+      "purpose": "Learn perpendicular escapes when a wall or bench obstructs a direct ore approach, conserving scarce movement ticks.",
+      "reward": "0",
+      "success": "n_dm<dm or n_faceM"
+    }
+  ],
+  "prediction": "With both interventions, next-round greedy completion should exceed 650/1024 and double deliveries fall below 80. Excessive warrior deferral or premature iron requests could instead delay upgrades or replacement wood, especially with slowF.",
+  "priority": [
+    {
+      "score": "where(a==10,-2,2)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and reqM and fw and wood and not mw and not pick"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF)"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and not wood and (mw or pick) and (fw or not fc) and not reqW and not mi"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and ((fc and not fw) or (wood and (mw or pick)))"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and t>=7 and (wood or (reqW and fw))))"
+    },
+    {
+      "score": "(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1 and (by!=(a==4)-(a==3) or bx!=(a==2)-(a==1)))*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+      "when": "role==2 and bench and reqM and not mw and not pick and dm>1"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))))",
+      "when": "role==0 and not near and (cut or reserve)"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1"
+    }
+  ],
+  "route": [
+    {
+      "name": "navigation_recovery",
+      "scale": "where(a==prev or (role==0 and cut) or (role==2 and pick),2,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near,2,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and a==10,0,1)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(a==6 and fc and not fw,0,1)"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "diagnosis": "Greedy wins rose from 194 to 515. All 1024 upgraded, opening a larger mining bottleneck: 183 never mined, including repeated moves in 381. Of 808 iron deliveries, 293 failed to convert. All 136 double donations lost, while 86 shows the warrior-first relay works. Preserve that relay, give the forager priority on ties, and address forge approach oscillation in 117. Forge itself converted 515/515 ready states.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "db-max(0,abs(bx+(a==1)-(a==2))-1)-max(0,abs(by+(a==3)-(a==4))-1)",
+        "bench and reqM and not mw and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and ((a==2)-(a==1)!=bx or (a==4)-(a==3)!=by)",
+        "a==0 and bench and reqM and not mw"
+      ],
+      "gate": "role==2 and not win and not pick",
+      "name": "B_bench",
+      "purpose": "Request immediately, use supply delays to approach iron within bench range, and upgrade promptly. Prepositioning saves scarce moves under slowM.",
+      "reward": "where(n_pick,1,where(not mw and not reqM,2*n_reqM-1,where(not bench,db-n_db,where(mw or not n_bench,-1,dm-n_dm+n_faceM-faceM))))",
+      "success": "not pick and n_pick"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a>=1 and a<=4 and (a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "dm==1 and (a==2)-(a==1)==mx and (a==4)-(a==3)==my",
+        "a==5",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "B_mine",
+      "purpose": "Navigate around walls and the bench, turn into adjacent iron, then mine even on movement cooldown.",
+      "reward": "where(n_mi,1,where(n_dm==dm and not (n_faceM and not faceM),-1,dm-n_dm+n_faceM-faceM))",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "(2*(a==10)-1)*(1-2*fw)"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick and not win",
+      "name": "B_single_sender",
+      "purpose": "Use frequent solo donations to train the opposite warrior decision when the forager is stocked. Retain immediate reserve and slowF supply.",
+      "reward": "0",
+      "success": "n_mwQty==1 and ((a==10 and not fw) or (a!=10 and fw))"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1)) and ((a==2)-(a==1)!=tx or (a==4)-(a==3)!=ty) and ((a==2)-(a==1)!=ux or (a==4)-(a==3)!=uy)",
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve and (wood or fw or not fc))",
+      "name": "B_forge_path",
+      "purpose": "Prefer unobstructed progress to both stations, sidestep aligned stations and break repeated reversals while awaiting iron.",
+      "reward": "-(n_dt>=dt and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "The next 1024 fresh greedy plays will produce at least 600 swords, up from 515.",
+  "revise": [
+    {
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "A_early_supply",
+      "reward": "where(role==1 or not fw,2*(a==10)-1,where(a==10,-1,n_mwQty==1))"
+    }
+  ]
+}

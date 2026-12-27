@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Greedy swords rose from 515 to 678. All 1024 upgraded, 923 mined and 919 delivered. Delivery now exposes the wood conflict more often. All 128 double donations failed, and 153 deliveries lacked wood. In 811 and 902 both suppliers send together. Preserve both successful supply orders seen in 122 and 330. The remaining navigation failures include repeated blocked approaches in 402, 875 and 248. Direct progress rewards discourage the sideways moves needed to escape. Forging itself converted 678/678 ready states.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,-1,1)",
+        "not near and a>=1 and a<=4",
+        "near and a==0"
+      ],
+      "gate": "role==0 and not win and reqM and not mw and not pick and wood and fw",
+      "name": "C_protect_log",
+      "purpose": "Make the warrior retain wood when the forager can supply immediately. Preserve immediate warrior supply during forager delay.",
+      "reward": "where(a==10,-1,n_wood and n_mwQty==1)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(tx==ux and tx==0)-(tx==ux and tx==(a==2)-(a==1))+(ty==uy and ty==0)-(ty==uy and ty==(a==4)-(a==3))",
+        "where(tx==ux and tx==0,(a==1 or a==2)-(a==3 or a==4),where(ty==uy and ty==0,(a==3 or a==4)-(a==1 or a==2),0))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve and (wood or not fc or fw))",
+      "name": "C_forge_side",
+      "purpose": "Approach the accessible side of the station pair. Leave their shared centerline before walking into a station.",
+      "reward": "0",
+      "success": "(tx==ux and tx==0 and n_tx!=0) or (ty==uy and ty==0 and n_ty!=0)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,1-2*where(role==0,(a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown or (a==2)-(a==1)==tx and (a==4)-(a==3)==ty or (a==2)-(a==1)==ux and (a==4)-(a==3)==uy),(a==1 and fleft or a==2 and fright or a==3 and fup or a==4 and fdown)),0)",
+        "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3",
+        "a==prev and (a==1 and where(role==0,wleft,fleft) or a==2 and where(role==0,wright,fright) or a==3 and where(role==0,wup,fup) or a==4 and where(role==0,wdown,fdown))"
+      ],
+      "gate": "not win and (role==0 and (not cut and not reserve and not faceL or (cut or reserve) and not near) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1) or role==1 and fReady and not fc and not faceF and (fleft or fright or fup or fdown))",
+      "name": "C_open_step",
+      "purpose": "Give both wood suppliers an explicit preference for traversable moves near obstacles and discourage immediate reversals. Preserve deliberate tree-facing turns.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,n_fx!=fx or n_fy!=fy)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,1-2*(a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown or (a==2)-(a==1)==bx and (a==4)-(a==3)==by),0)",
+        "my==0 and (where(mx<0,mleft,mright) or by==0 and bx==sign(mx)) and (a==3 or a==4)",
+        "mx==0 and (where(my<0,mup,mdown) or bx==0 and by==sign(my)) and (a==1 or a==2)",
+        "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not win and dm>1",
+      "name": "C_ore_detour",
+      "purpose": "Let the upgraded miner spend a movement opportunity sidestepping an aligned wall or bench. Correct the distance reward symmetrically so returning to the obstruction cannot earn a cycle bonus.",
+      "reward": "2*((my==0 and (where(mx<0,mleft,mright) or by==0 and bx==sign(mx)) or mx==0 and (where(my<0,mup,mdown) or bx==0 and by==sign(my)))-(n_dm>1 and (n_my==0 and (where(n_mx<0,n_mleft,n_mright) or n_by==0 and n_bx==sign(n_mx)) or n_mx==0 and (where(n_my<0,n_mup,n_mdown) or n_bx==0 and n_by==sign(n_my)))))",
+      "success": "(my==0 and (where(mx<0,mleft,mright) or by==0 and bx==sign(mx)) and n_my!=0) or (mx==0 and (where(my<0,mup,mdown) or bx==0 and by==sign(my)) and n_mx!=0)"
+    }
+  ],
+  "prediction": "After this round, fewer than 64 of 1024 fresh greedy layouts without reserve will have simultaneous wood donations, down from 128.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (cut or reserve and (wood or not fc or fw))",
+      "name": "A_forge_return",
+      "reward": "dt-n_dt+(tx==ux and tx==0 or ty==uy and ty==0)-(n_tx==n_ux and n_tx==0 or n_ty==n_uy and n_ty==0)-(not near and a==0)"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Greedy wins rose from 612 to 787, with 1003 iron deliveries and 787/787 conversions when positioned and supplied. The remaining bottleneck is wood conservation and access. All 129 overlapping transfers lost. Trace 590 strands both logs, while 484 and 754 demonstrate successful complementary supply orders. Traces 492 and 760 repeatedly walk into stations while pursuing the tree. Reliable mining now makes these recoveries especially valuable.",
+  "invent": [
+    {
+      "features": [
+        "where(wQty+(not cut)+(not fc)-(a==10)>0,1,-1)",
+        "(a==10)*(not fw)*(not fReady or slowM or reserve)",
+        "(a==10)*faceF*(not fc)"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "wood_budget",
+      "purpose": "Learn when spending the warrior log leaves enough recoverable wood, accounting for imminent forager harvest and changed abilities.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wQty+(not n_cut)+(not n_fc)+n_fw>0"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*(((tx==0 and ty*(ly-ty)>0) or (ux==0 and uy*(ly-uy)>0))-((tx==(a==2)-(a==1) and ty*(ly-ty)>=0) or (ux==(a==2)-(a==1) and uy*(ly-uy)>=0)))",
+        "(a==3 or a==4)*(((ty==0 and tx*(lx-tx)>0) or (uy==0 and ux*(lx-ux)>0))-((ty==(a==4)-(a==3) and tx*(lx-tx)>=0) or (uy==(a==4)-(a==3) and ux*(lx-ux)>=0)))",
+        "(ty==uy and abs(ty)==1 and ty*ly>0)*((a==2)-(a==1))*sign(tx+ux)+(tx==ux and abs(tx)==1 and tx*lx>0)*((a==4)-(a==3))*sign(ty+uy)"
+      ],
+      "gate": "role==0 and not cut and not reserve and not faceL and not (wood and (mw or pick))",
+      "name": "tree_passage",
+      "purpose": "Learn to leave a blocked approach and pass the station pair on its open side before turning back toward the tree.",
+      "reward": "((tx==0 and ty*(ly-ty)>0) or (ux==0 and uy*(ly-uy)>0) or (ty==0 and tx*(lx-tx)>0) or (uy==0 and ux*(lx-ux)>0))-((n_tx==0 and n_ty*(n_ly-n_ty)>0) or (n_ux==0 and n_uy*(n_ly-n_uy)>0) or (n_ty==0 and n_tx*(n_lx-n_tx)>0) or (n_uy==0 and n_ux*(n_lx-n_ux)>0))",
+      "success": "not faceL and n_faceL"
+    }
+  ],
+  "prediction": "With both interventions, predict at least 830/1024 greedy swords and fewer than 70 overlaps next evaluation. Regression is plausible if stronger supplier arbitration delays sole-warrior transfers when the forager is delayed, especially with slow mining.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==1 and fw and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and wood and not fw and reqM and not mw and not pick and (not fReady or slowM or reserve)"
+    },
+    {
+      "score": "2*((a==3 and not wup and min(ty,uy)>=0) or (a==4 and not wdown and max(ty,uy)<=0))-2*(((a==2)-(a==1))*sign(lx)>0)",
+      "when": "role==0 and not cut and not reserve and not faceL and ((ty==0 and abs(tx)==1 and tx*lx>0) or (uy==0 and abs(ux)==1 and ux*lx>0))"
+    },
+    {
+      "score": "2*((a==1 and not wleft and min(tx,ux)>=0) or (a==2 and not wright and max(tx,ux)<=0))-2*(((a==4)-(a==3))*sign(ly)>0)",
+      "when": "role==0 and not cut and not reserve and not faceL and ((tx==0 and abs(ty)==1 and ty*ly>0) or (ux==0 and abs(uy)==1 and uy*ly>0))"
+    },
+    {
+      "score": "(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)*((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+      "when": "role==2 and bench and reqM and not mw and not pick and not faceM and (slowF or slowM)"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "parallel_handoff",
+      "scale": "where(wood and fw and reqM and not mw and not pick,2,1)"
+    },
+    {
+      "name": "avoid_obstacles",
+      "scale": "where(role==0 and not cut and not reserve and near,2,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(bench and reqM and not mw and slowM,2,1)"
+    }
+  ]
+}

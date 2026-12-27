@@ -1,0 +1,53 @@
+{
+  "diagnosis": "All 27 teams linked and shared a target. Far Zealots won 3/6 versus 6/7 elsewhere. At tick 15 their example win had five attackers and a kill. The loss had two attackers, no kill and a dead lead.",
+  "invent": [
+    {
+      "features": [
+        "atk * (th + ts <= weak + 0.01)",
+        "atk * (weak - th - ts)",
+        "atk * (a == prev)",
+        "ranged"
+      ],
+      "gate": "shoot >= 2 and weak < 1.95",
+      "name": "finish_wounded",
+      "purpose": "Concentrate damage when multiple legal targets compete for attention.",
+      "reward": "where(atk,max(-1,weak - th - ts),0)",
+      "success": "atk and th + ts <= weak + 0.01"
+    }
+  ],
+  "prediction": "Expect more far-Zealot battles with four attackers by tick 15 and better conversion to wins. Earlier turns toward enemies may slow eastward progress. Concentrating attacks on wounded targets may increase overkill.",
+  "priority": [
+    {
+      "score": "where(a == 5,0.85,-0.85)",
+      "when": "lead and zealot and t < 9 and (friends == 0 or ax < -0.32)"
+    },
+    {
+      "score": "where(a == 4,0.85,-0.85)",
+      "when": "lead == 0 and t < 10 and foes == 0"
+    },
+    {
+      "score": "where(dx * ex + dy * ey >= max(abs(ex),abs(ey)),0.75,where(dx * ex + dy * ey > 0,0.25,-0.75))",
+      "when": "lead == 0 and stalker and t < 12 and foes > 0 and shoot == 0"
+    },
+    {
+      "score": "where(dx * ex + dy * ey >= max(abs(ex),abs(ey)),0.85,where(dx * ex + dy * ey > 0,0.2,-0.85))",
+      "when": "lead == 0 and zealot and t < 18 and foes > 0 and shoot == 0"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead and t < 9 and (friends == 0 or (zealot and ax < -0.32) or (stalker and t > 0 and ax < -0.4))",
+      "name": "lead_fallback"
+    }
+  ],
+  "route": [
+    {
+      "name": "lead_fallback",
+      "scale": "where(zealot,2,1)"
+    },
+    {
+      "name": "rear_advance",
+      "scale": "where(zealot and foes > 0 and abs(ey) > ex,0.25,1)"
+    }
+  ]
+}

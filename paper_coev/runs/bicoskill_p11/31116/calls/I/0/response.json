@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "dy * sign(ey - ay)",
+        "dy * sign(ey - ay) * (backup >= 2)",
+        "dx * (dist < 0.34)",
+        "dy * sign(ey) * (abs(ey) > 0.08)"
+      ],
+      "gate": "zealot and prev == 4 and foes > 0 and shoot == 0 and backup >= 1 and dist <= 0.55 and ex > abs(ey) and abs(ey - ay) > 0.03",
+      "name": "OpenLane",
+      "purpose": "After advancing into a crowded approach, Zealots take an outside step to reach melee range alongside teammates sooner.",
+      "reward": "where(dy * (ey - ay) > 0 and dy * ey >= -0.05,0.45,where(a == 4,where(dist < 0.34,0.25,0),-0.5))",
+      "success": "dy * (ey - ay) > 0 and dy * ey >= -0.05"
+    },
+    {
+      "features": [
+        "dx * min(1,0.5 * (foes - shoot))",
+        "dx * (ax > 0)",
+        "atk * (beside > 0)",
+        "atk * (ts == 0)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot == 1 and foes >= 2 and friends >= 1 and shield >= 0.5 and pressure == 0 and ex > 0 and weak > 0.5",
+      "name": "ExtendReach",
+      "purpose": "After an attack order with only one reachable enemy, shielded Stalkers step east to bring additional visible opponents into firing range.",
+      "reward": "where(a == 4,0.4,where(atk,0,-0.5))",
+      "success": "a == 4"
+    },
+    {
+      "features": [
+        "atk * (th + ts == weak) * (beside >= 2)",
+        "atk * (th + ts == weak) * (allygap > 0.24)",
+        "atk * (th + ts > weak) * (support >= 1)",
+        "repeat * (beside >= 2)"
+      ],
+      "gate": "stalker and shoot >= 2 and friends >= 2 and weak <= 0.25",
+      "name": "YieldFinish",
+      "purpose": "When two allies surround a nearly defeated opponent, Stalkers leave the finishing blow to them and begin damaging another reachable enemy.",
+      "reward": "where(atk,where(th + ts == weak,where(beside >= 2,-0.55,where(beside == 0,0.55,0)),0),-0.8)",
+      "success": "atk and th + ts > weak"
+    }
+  ],
+  "counterexample": "Loss 6 had three attackers at rear versus four in win 0, a weak clue. Sidesteps waste clear lanes, advancing exposes Stalkers, and adjacent allies may fail to finish. Cooldowns remain unobserved.",
+  "dependency": "VanguardReturn enables regrouping and FinishTogether exploits overlapping range. Test for four attackers before first loss, additional legal targets, and earlier follow-up damage. Compare paired fresh-layout wins with the addition disabled, weighting all four strata equally.",
+  "diagnosis": "Near won 16/16, far 7/16 despite 14/16 sharing a target. All reached rear intact, yet only three far teams started their first kill tick intact. Delayed access to effective attacks is a plausible bottleneck."
+}

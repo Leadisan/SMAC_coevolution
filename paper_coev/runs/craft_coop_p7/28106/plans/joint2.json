@@ -1,0 +1,112 @@
+{
+  "diagnosis": "Greedy wins rose from 127 to 422/1024. All 422 forge-ready episodes converted. Reliable upgrades (1020) expose 273 mining failures, including oscillation beside ore in 41. Only 36/3323 bench ticks advanced toward ore while retaining access. Of 720 deliveries, 298 failed to forge. Trace 298 reverses near the stations. Simultaneous donations stranded wood in 959 and sampled 118, with 0/130 greedy overlap wins. Successful 880 and sampled 322 demonstrate the warrior-first relay worth preserving.",
+  "invent": [
+    {
+      "features": [
+        "where(faceM,a==0,a==where(mx==0,where(my<0,3,4),where(mx<0,1,2)))",
+        "(a>=1 and a<=4)*(not pick)"
+      ],
+      "gate": "role==2 and dm==1 and not mi and not iron and not win and mMove and ((pick and not faceM) or (bench and reqM and not mw and not pick))",
+      "name": "ore_turn",
+      "purpose": "Learn the final facing move independently of distance progress, including turns while awaiting wood.",
+      "reward": "n_faceM-1",
+      "success": "not faceM and n_faceM"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(bx+sign(mx-bx))+((a==4)-(a==3))*sign(by+sign(my-by))",
+        "(a>=1 and a<=4)*(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1)",
+        "(a==0)*(slowM or not fReady)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm>1 and not win",
+      "name": "bench_launch",
+      "purpose": "Position on the ore-facing edge of the bench before delivery, saving scarce upgraded movement ticks.",
+      "reward": "(n_mw and n_bench and n_dm<i_dm)-(not n_bench)",
+      "success": "n_mw and n_bench and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "(tx==ux)*(abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1))+(ty==uy)*(abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1))",
+        "(tx!=ux)*((a==1)*(max(tx,ux)<0)+(a==2)*(min(tx,ux)>0))+(ty!=uy)*((a==3)*(max(ty,uy)<0)+(a==4)*(min(ty,uy)>0))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve)",
+      "name": "forge_lane",
+      "purpose": "Approach an unoccupied shared-neighborhood tile beside the station pair and avoid oscillating along its centerline.",
+      "reward": "dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(not near)",
+        "(a==0)*near",
+        "(a==7)*(not reqI)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and fw and wQty==1 and not win",
+      "name": "donor_yield",
+      "purpose": "Teach the warrior to spend a simultaneous donor opportunity advancing toward the forge while the forager supplies the miner.",
+      "reward": "where(n_mwQty>1,-1,n_mw and n_wood and (n_near or n_dt<dt))",
+      "success": "n_mwQty==1 and n_wood"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 500/1024 greedy swords next round and fewer than 80 overlapping donations. Premature bench departures could instead delay upgrades and reduce completion, especially with slowM.",
+  "priority": [
+    {
+      "score": "where(a==10,where(role==0 and fw,-2,2),where(role==0 and fw,2,0))",
+      "when": "reqM and not mw and not pick and ((role==0 and wood and (fw or reserve or not fReady)) or (role==1 and fw))"
+    },
+    {
+      "score": "where(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-2)",
+      "when": "role==2 and reqM and bench and not mw and not pick and dm>1"
+    },
+    {
+      "score": "where(a==where(mx==0,where(my<0,3,4),where(mx<0,1,2)),2,-2)",
+      "when": "role==2 and dm==1 and not faceM and not mi and not iron and mMove and (pick or (reqM and bench and not mw))"
+    },
+    {
+      "score": "where(tx==ux,(a==1 or a==2)*where(tx==0,2,-2),(a==3 or a==4)*where(ty==0,2,-2))",
+      "when": "role==0 and (cut or reserve) and not near and ((tx==ux and abs(tx)<=1) or (ty==uy and abs(ty)<=1))"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and dm<=3)) and (wood or (reqW and fw) or (not cut and not reserve))"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick or mi or iron) and not reqW and (fw or (not fc and fReady and df<=3)) and not (mi and reqI and not fw)"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and fc and not fw"
+    }
+  ],
+  "route": [
+    {
+      "name": "ore_approach",
+      "scale": "where(dm>1,2,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(a==0,1,2)"
+    },
+    {
+      "name": "exclusive_supply",
+      "scale": "where(role==0 and fw,0,1)"
+    },
+    {
+      "name": "warrior_harvest",
+      "scale": "where(near or (fc and not fw),2,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near or (tx==0 and ux==0) or (ty==0 and uy==0),1,2)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(a==7 and (mi or (reqW and fw)),2,1)"
+    },
+    {
+      "name": "obstacle_recovery",
+      "scale": "where((role==2 and dm==1) or (role==0 and not cut and dl==1),0,where(role==1,1,2))"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "diagnosis": "Wins rose from 404 to 780. Forager-to-warrior deliveries won 621/666, but simultaneous donations lost all 139 episodes. SingleDonation changed zero greedy choices. ForgeReturn saved 39 wins and lost four. Repeated blocked moves and premature bench departures also stranded teams.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1,-1)*where(a==giveM,-1,1)",
+        "fw*where(a==giveM,-1,a==askI)",
+        "fw*where(a==giveM,-1,a>=left and a<=down)",
+        "fw*where(a==giveM,-1,(a==left and min(tx,ux)<-1) or (a==right and max(tx,ux)>1) or (a==up and min(ty,uy)<-1) or (a==down and max(ty,uy)>1))"
+      ],
+      "gate": "role==0 and wood and reqM and not (mw or pick)",
+      "name": "WoodAllocation",
+      "purpose": "Learn opposite donation preferences for solo and simultaneous suppliers, preserving the final wood.",
+      "reward": "where(n_mwQty>1,-1,n_mw)",
+      "success": "fw and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "max(abs(bx+(a==left)-(a==right)),abs(by+(a==up)-(a==down)))>1",
+        "(a==left)*(mx<0)+(a==right)*(mx>0)+(a==up)*(my<0)+(a==down)*(my>0)",
+        "(a==left)*(mx>0)+(a==right)*(mx<0)+(a==up)*(my>0)+(a==down)*(my<0)"
+      ],
+      "gate": "role==2 and bench and reqM and not (mw or pick)",
+      "name": "BenchPosition",
+      "purpose": "Use delivery delays to approach iron without losing upgrade access, especially before miner cooldowns begin.",
+      "reward": "where(n_bench,0.2*(dm-n_dm),-0.7)",
+      "success": "n_mw and n_bench"
+    },
+    {
+      "features": [
+        "(a==up or a==down)*where(role==0,(lx<0 and wleft) or (lx>0 and wright),(mx<0 and mleft) or (mx>0 and mright))",
+        "(a==left or a==right)*where(role==0,(ly<0 and wup) or (ly>0 and wdown),(my<0 and mup) or (my>0 and mdown))",
+        "(a==prev)*((a==left)*where(role==0,wleft,mleft)+(a==right)*where(role==0,wright,mright)+(a==up)*where(role==0,wup,mup)+(a==down)*where(role==0,wdown,mdown))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not faceL) or (role==2 and pick and mMove and not mi and not faceM)",
+      "name": "HarvestDetour",
+      "purpose": "Learn perpendicular moves around walls obstructing essential warrior wood or upgraded miner iron.",
+      "reward": "0",
+      "success": "where(role==0,n_cut,n_mi)"
+    }
+  ],
+  "prediction": "On 1024 fresh layouts, expect fewer than 90 overlapping donations and over 810 wins. More sole forager deliveries to miners should reduce warrior donations. Miners should retain bench access more often while waiting, at the cost of more stationary ticks.",
+  "priority": [
+    {
+      "score": "where(a==giveM,-0.85,0.85)",
+      "when": "role==0 and reqM and wood and fw and not (mw or pick)"
+    },
+    {
+      "score": "where(a==giveM,0.85,-0.85)",
+      "when": "role==1 and reqM and wood and fw and not (mw or pick)"
+    },
+    {
+      "score": "where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (a>=left and a<=down and ((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)))), -0.85,0.85)",
+      "when": "role==0 and not reserve and not cut and not faceL"
+    },
+    {
+      "score": "where((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or (a>=left and a<=down and bx==(a==right)-(a==left) and by==(a==down)-(a==up)),-0.85,0.85)",
+      "when": "role==2 and pick and mMove and not mi and not faceM"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "role==0 and not win and (cut or (wood and (mw or pick or wQty>1 or (reqM and fw))) or (reserve and not wood and (mw or pick) and (fw or not fc)))",
+      "name": "ForgeReturn"
+    }
+  ],
+  "route": [
+    {
+      "name": "SingleDonation",
+      "scale": "where(role==0,2,0)"
+    },
+    {
+      "name": "WarriorHarvest",
+      "scale": "where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown),0,1)"
+    }
+  ]
+}

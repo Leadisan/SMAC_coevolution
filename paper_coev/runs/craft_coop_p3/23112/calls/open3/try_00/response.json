@@ -1,0 +1,31 @@
+{
+  "diagnosis": "In 296 all three agents repeatedly hit walls despite having an open approach on the other axis. The current directional skills exclude these diagonal positions. In 113 the warrior also had an adjacent tree available while the miner stocked stone. Preserve the successful request switches from 169 and 1009 for immediate execution. For learning, extend the existing route weights to blocked diagonal approaches and teach a local wood fallback.",
+  "invent": [
+    {
+      "features": [
+        "2*where(faceL,a==do,a==where(lx==0,where(ly<0,up,down),where(lx<0,left,right)))-1",
+        "a==askS and not stone and not reqS and (ms or faceM)",
+        "a==do and reqS and ms",
+        "a==askW"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and dl==1 and not fw and not faceF and (faceL or df>=3 or (fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright))) and t+dt+2-faceL+(not stone and not reqS)<=9",
+      "name": "local_wood_fallback",
+      "purpose": "Turn toward adjacent local wood and harvest when remote wood is delayed. Reserve time for stone delivery and crafting.",
+      "reward": "0.4*(a==do and n_cut>cut and n_wood>wood)",
+      "success": "a==do and n_cut>cut and n_wood>wood"
+    }
+  ],
+  "prediction": "After round 3, greedy play will craft at least 360 swords per 1024 fresh layouts, compared with 279 at round 0.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and abs(ty)>1 and (abs(tx)<=1 or ((where(tx<0,wleft,wright) or prev==where(tx<0,right,left)) and not where(ty<0,wup,wdown)))) or (role==1 and not wood and not fw and not faceF and fy!=0 and (fx==0 or ((where(fx<0,fleft,fright) or prev==where(fx<0,right,left)) and not where(fy<0,fup,fdown)))) or (role==2 and not stone and not ms and not faceM and my!=0 and (mx==0 or ((where(mx<0,mleft,mright) or prev==where(mx<0,right,left)) and not where(my<0,mup,mdown)))))",
+      "name": "vertical_route",
+      "reward": "0"
+    },
+    {
+      "gate": "not win and ((role==0 and abs(tx)>1 and (abs(ty)<=1 or ((where(ty<0,wup,wdown) or prev==where(ty<0,down,up)) and not where(tx<0,wleft,wright)))) or (role==1 and not wood and not fw and not faceF and fx!=0 and (fy==0 or ((where(fy<0,fup,fdown) or prev==where(fy<0,down,up)) and not where(fx<0,fleft,fright)))) or (role==2 and not stone and not ms and not faceM and mx!=0 and (my==0 or ((where(my<0,mup,mdown) or prev==where(my<0,down,up)) and not where(mx<0,mleft,mright)))))",
+      "name": "horizontal_route",
+      "reward": "0"
+    }
+  ]
+}

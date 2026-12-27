@@ -1,0 +1,73 @@
+{
+  "diagnosis": "Warm-start greedy delivered 916 irons but forged 271 swords. All 271 timely arrivals with materials succeeded. Trace 35 stalls after delivery, 321 repeatedly hits a station, and 484 succeeds by traveling during mining. No later measurements are available. Earlier donor coordination and harvesting skills should make shorter return routes and miner positioning more valuable. Preserve both supply routes. The main risk is penalizing reversals that a genuine detour requires.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0,((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)) and min(abs(ty+(a==3)-(a==4))+abs(tx+(a==1)-(a==2)),abs(uy+(a==3)-(a==4))+abs(ux+(a==1)-(a==2)))>0,where(role==1,(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown),((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and abs(by+(a==3)-(a==4))+abs(bx+(a==1)-(a==2))>0))",
+        "((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+        "a==0"
+      ],
+      "gate": "not win and ((role==0 and not cut and dl>1 and (not reserve or (fc and not fw and not wood))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1))",
+      "name": "open_approach",
+      "purpose": "Choose unobstructed resource approaches and continue around obstacles after a sidestep.",
+      "reward": "-0.42*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))-0.28*(a==0)",
+      "success": "where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm))"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0 and not wleft and tx+ux<0) or (a==2 and lx>0 and not wright and tx+ux>0) or (a==3 and ly<0 and not wup and ty+uy<0) or (a==4 and ly>0 and not wdown and ty+uy>0)",
+        "(a==1 and lx<0 and tx+ux>0) or (a==2 and lx>0 and tx+ux<0) or (a==3 and ly<0 and ty+uy>0) or (a==4 and ly>0 and ty+uy<0)"
+      ],
+      "gate": "role==0 and not win and not cut and not reserve and abs(lx)==1 and abs(ly)==1",
+      "name": "short_return",
+      "purpose": "When either axis reaches the warrior tree equally quickly, favor harvesting from the forge side.",
+      "reward": "0.32*(n_dl==1)*(dt-n_dt)",
+      "success": "n_dl==1 and n_dt<=dt"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft and (tx+ux< -2 or (tx==0 and ux==0))) or (a==2 and not wright and (tx+ux>2 or (tx==0 and ux==0))) or (a==3 and not wup and (ty+uy< -2 or (ty==0 and uy==0))) or (a==4 and not wdown and (ty+uy>2 or (ty==0 and uy==0)))",
+        "a>=1 and a<=4 and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+        "a>=1 and a<=4 and (reqI or iron or (reqW and not fw))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_stride",
+      "purpose": "Combine legal movement with station geometry so the warrior advances between trades, including when reserve wood permits immediate travel.",
+      "reward": "-0.38*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))-0.3*(a==0)",
+      "success": "n_dt<dt or n_near"
+    },
+    {
+      "features": [
+        "a==0",
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "a>=1 and a<=4 and abs(my+(a==3)-(a==4))+abs(mx+(a==1)-(a==2))>dm",
+        "faceM and a==0"
+      ],
+      "gate": "role==2 and not win and not pick and bench and reqM and not mw",
+      "name": "hold_bench",
+      "purpose": "Keep useful pre-upgrade positioning during long wood waits, conserving movement for slow miners.",
+      "reward": "-0.48*(not n_bench)-0.28*(n_dm>dm)-0.3*(faceM and not n_faceM)",
+      "success": "n_mw and n_bench and n_dm<=dm"
+    },
+    {
+      "features": [
+        "a==6 or a==7",
+        "a==10 and reqM and wood and not fw",
+        "a==10 and reqM and wood and not fw and (slowF or reserve or slowM)"
+      ],
+      "gate": "role==0 and not win and not mw and not pick",
+      "name": "supply_commitment",
+      "purpose": "Avoid premature warrior requests while the pick still needs funding. Release stocked warrior wood promptly when the forager is unavailable.",
+      "reward": "-0.38*(a==6 or a==7)+0.35*(a==10 and n_mwQty==1 and not fw)",
+      "success": "a==10 and n_mwQty==1"
+    }
+  ],
+  "prediction": "After round 3, greedy play will forge at least 460 swords in 1024 fresh layouts with warm-start capability settings.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not cut and (not reserve or (fc and not fw and not wood)) and dl>1 and ((lx==0 and (ly*wup<0 or ly*wdown>0 or (tx==0 and abs(ty)==1 and ty*ly>0) or (ux==0 and abs(uy)==1 and uy*ly>0))) or (ly==0 and (lx*wleft<0 or lx*wright>0 or (ty==0 and abs(tx)==1 and tx*lx>0) or (uy==0 and abs(ux)==1 and ux*lx>0))))) or (role==1 and fReady and not fc and df>1 and ((fx==0 and (fy*fup<0 or fy*fdown>0)) or (fy==0 and (fx*fleft<0 or fx*fright>0)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (my*mup<0 or my*mdown>0 or (bx==0 and abs(by)==1 and by*my>0))) or (my==0 and (mx*mleft<0 or mx*mright>0 or (by==0 and abs(bx)==1 and bx*mx>0))))))",
+      "name": "wall_detour",
+      "reward": "-0.62*(a<=4 and where(role==0,n_lx==0 or n_ly==0,where(role==1,n_fx==0 or n_fy==0,n_mx==0 or n_my==0)))"
+    }
+  ]
+}

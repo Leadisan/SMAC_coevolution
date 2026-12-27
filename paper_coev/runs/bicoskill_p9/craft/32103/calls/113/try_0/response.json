@@ -1,0 +1,73 @@
+{
+  "diagnosis": "Overlap fell from 149 to zero. Of 970 iron deliveries, 855 became swords. Warrior 237 reached both stations early, while 92 repeatedly pushed into the furnace. In 58 and 906, the warrior and miner respectively persisted against walls.",
+  "invent": [
+    {
+      "features": [
+        "(tx==0 and ux==0)*(a==left or a==right)+(ty==0 and uy==0)*(a==up or a==down)",
+        "(tx==ux and abs(tx)==1)*sign(tx)*((a==right)-(a==left))+(ty==uy and abs(ty)==1)*sign(ty)*((a==down)-(a==up))",
+        "(tx==ux and abs(tx)==1)*sign(ty+uy)*((a==down)-(a==up))+(ty==uy and abs(ty)==1)*sign(tx+ux)*((a==right)-(a==left))",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown"
+      ],
+      "gate": "role==0 and (wood or cut) and not near and not win",
+      "name": "forge_flank",
+      "purpose": "Approach beside aligned stations and avoid entering their occupied centerline.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "n_near and t<17"
+    },
+    {
+      "features": [
+        "where(role==0,(lx==0)*(a==left or a==right)+(ly==0)*(a==up or a==down),(mx==0)*(a==left or a==right)+(my==0)*(a==up or a==down))",
+        "where(role==0,(abs(lx)>abs(ly))*sign(lx)*((a==right)-(a==left))+(abs(ly)>abs(lx))*sign(ly)*((a==down)-(a==up)),(abs(mx)>abs(my))*sign(mx)*((a==right)-(a==left))+(abs(my)>abs(mx))*sign(my)*((a==down)-(a==up)))",
+        "where(role==0,(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown,(a==left)*mleft+(a==right)*mright+(a==up)*mup+(a==down)*mdown)",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "not win and ((role==0 and not wood and not cut and not faceL) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "resource_detour",
+      "purpose": "Let warriors and upgraded miners sidestep obstructions and continue past them before realigning.",
+      "reward": "0-(a>=left and a<=down)*where(role==0,n_lx==lx and n_ly==ly and not n_faceL,n_mx==mx and n_my==my and not n_faceM)",
+      "success": "where(role==0,n_faceL,n_faceM)"
+    }
+  ],
+  "prediction": "I expect sword completion above 855/1024 and fewer than 115 failures after iron delivery. More temporary moves away from resources should resolve blocked approaches, with occasional deadline losses from unnecessary detours, especially for slow miners.",
+  "priority": [
+    {
+      "score": "2*(a==giveM)-1",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "1-2*(a==giveM)",
+      "when": "role==1 and fw and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==askW)-1",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or not fc)"
+    },
+    {
+      "score": "2*(a==askI)-1",
+      "when": "role==0 and not iron and not reqI and (wood or (reqW and fw)) and (mi or (pick and dm<=3))"
+    },
+    {
+      "score": "(a==left)*((mx<0)-2*mleft)+(a==right)*((mx>0)-2*mright)+(a==up)*((my<0)-2*mup)+(a==down)*((my>0)-2*mdown)-2*(by==(a==down)-(a==up) and bx==(a==right)-(a==left))",
+      "when": "role==2 and pick and not mi and not iron and not faceM and mMove"
+    },
+    {
+      "score": "2*((tx==ux)*(a==left or a==right)+(ty==uy)*(a==up or a==down))-(a>=left and a<=down)-2*((a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown)",
+      "when": "role==0 and (wood or cut) and not near and ((tx==0 and ux==0 and min(abs(ty),abs(uy))==1) or (ty==0 and uy==0 and min(abs(tx),abs(ux))==1))"
+    },
+    {
+      "score": "(ly==0)*(a==up or a==down)+(lx==0)*(a==left or a==right)-2*((a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown)",
+      "when": "role==0 and not wood and not cut and not faceL and ((ly==0 and ((lx>0 and wright) or (lx<0 and wleft))) or (lx==0 and ((ly>0 and wdown) or (ly<0 and wup))))"
+    },
+    {
+      "score": "(my==0)*(a==up or a==down)+(mx==0)*(a==left or a==right)",
+      "when": "role==2 and pick and mMove and not mi and not iron and not faceM and ((my==0 and ((mx>0 and mright) or (mx<0 and mleft))) or (mx==0 and ((my>0 and mdown) or (my<0 and mup))))"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "forge_alignment",
+      "scale": "where((tx==0 and ux==0 and min(abs(ty),abs(uy))==1) or (ty==0 and uy==0 and min(abs(tx),abs(ux))==1),0,1)"
+    }
+  ]
+}

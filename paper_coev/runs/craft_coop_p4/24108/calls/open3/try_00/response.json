@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy upgraded 1024/1024 but mined 7, delivered 0 and won 0. Exploration won 3/4 when both materials reached the forge in time. Trace 582 stranded delivered iron without wood, 898 held both materials away from the forge, and 868 won through a simultaneous request switch. The new mining and harvesting skills should make supplier readiness more predictable. Exploit that opportunity through earlier orders, reliable final actions and open forge routes. Retain both wood routes for capability changes.",
+  "invent": [
+    {
+      "features": [
+        "2*where(wood or mi or (pick and not iron and dm<=2 and not fw),a==7,a==6)-1",
+        "(a==7 and (mi or faceM)) or (a==6 and (fw or faceF))"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and not reqW and not reqI and ((not wood and (fw or (fReady and not fc and df<=2))) or (not iron and (mi or (pick and dm<=2))))",
+      "name": "orders",
+      "purpose": "Fill an empty request slot before the next supplier finishes, prioritizing available iron and adapting to delayed harvesting.",
+      "reward": "0.35*((n_reqI and n_mi) or (n_reqW and n_fw))-0.22*(a!=6 and a!=7)",
+      "success": "(n_reqI and n_mi) or (n_reqW and n_fw)"
+    },
+    {
+      "features": [
+        "2*where(not wood,a==5,where(near and iron,a==9,a==10))-1"
+      ],
+      "gate": "role==0 and not win and ((wood and reqM and not mw and not pick) or (near and wood and iron) or (not wood and not cut and faceL and (not reserve or (not fw and not reqW))))",
+      "name": "commit",
+      "purpose": "Transfer learning from frequent warrior shipments to immediate local harvest and rare terminal forging decisions.",
+      "reward": "0.45*((a==10 and n_mwQty==1) or n_cut>cut or n_win)-0.5*(a==10 and n_mwQty>1)",
+      "success": "(a==10 and n_mwQty==1) or n_cut>cut or n_win"
+    },
+    {
+      "features": [
+        "not near and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3)) and ((a==1 and not wleft and (ty!=0 or uy!=0) and (min(tx,ux)<-1 or (tx==0 and ux==0))) or (a==2 and not wright and (ty!=0 or uy!=0) and (max(tx,ux)>1 or (tx==0 and ux==0))) or (a==3 and not wup and (tx!=0 or ux!=0) and (min(ty,uy)<-1 or (ty==0 and uy==0))) or (a==4 and not wdown and (tx!=0 or ux!=0) and (max(ty,uy)>1 or (ty==0 and uy==0))))",
+        "not near and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+        "near and a==0 and (wood or reqW) and (iron or reqI) and not (wood and iron)"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (cut or wood or (reserve and (not slowF or fw or dl>3 or t>=8)))",
+      "name": "forgepath",
+      "purpose": "Select unobstructed progress toward both stations and preserve position while awaiting remote transfers.",
+      "reward": "-0.35*(near and not n_near and not n_win)-0.2*(not near and a>=1 and a<=4 and tx==n_tx and ty==n_ty)",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "After round 3, at least 64 of 1024 fresh greedy plays will complete the native iron sword within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role==0 and not win",
+      "name": "dispatch",
+      "reward": "0.45*(a==7 and not reqI and n_reqI and (not reqW or n_wood>wood) and (n_mi or (n_pick and (n_dm<=2 or t>=8))))+0.35*(a==6 and not reqW and n_reqW and n_fw and (not reqI or n_iron>iron))-0.4*((a==6 and reqI and n_iron==iron and not fw) or (a==7 and reqW and n_wood==wood and not mi))"
+    }
+  ]
+}

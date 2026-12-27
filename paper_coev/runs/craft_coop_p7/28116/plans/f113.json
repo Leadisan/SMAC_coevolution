@@ -1,0 +1,144 @@
+{
+  "diagnosis": "Greedy delivered iron 1024/1024 but forged 968. The 56 losses comprise 32 double donations (200, 258) and 24 missed warrior harvests. In 492 the warrior repeatedly pushes into a station while already near both, disabling the learned detour. Successful 588 preserves warrior wood during simultaneous supply, and all 655 forager-to-warrior transfers won. Reliable delivery now makes wood conservation decisive. The 499 negative bench-staging outcomes also expose avoidable travel under miner cooldown.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10 or a==6,-1,where(wood,a==7 and 2*dm+slowM*dm<=16,faceL and a==5))",
+        "where(a==10,-1,where(wood,near and a==0,sign(lx*((a==2)-(a==1))+ly*((a==4)-(a==3)))))",
+        "where(a==10,-1,wood and a>=1 and a<=4 and abs(tx+ux+2*(a==1)-2*(a==2))+abs(ty+uy+2*(a==3)-2*(a==4))<abs(tx+ux)+abs(ty+uy))"
+      ],
+      "gate": "role==0 and fw and reqM and not mw and not pick and not win",
+      "name": "forager_commitment",
+      "purpose": "Use visible forager possession to protect the warrior's wood or continue harvesting during miner supply.",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1 and not n_fw and (n_wood or n_dl<dl or (n_faceL and not faceL)))",
+      "success": "n_mwQty==1 and not n_fw and (n_wood or n_dl<dl or n_faceL)"
+    },
+    {
+      "features": [
+        "(ty==uy and ty*ly>0 and abs(ty)<abs(ly))*((tx==0 or ux==0)-(tx==(a==2)-(a==1) or ux==(a==2)-(a==1)))",
+        "(tx==ux and tx*lx>0 and abs(tx)<abs(lx))*((ty==0 or uy==0)-(ty==(a==4)-(a==3) or uy==(a==4)-(a==3)))",
+        "ty==uy and abs(ty)==1 and ty*ly>0 and (tx==0 or ux==0) and ((a==1 and not wleft) or (a==2 and not wright))",
+        "tx==ux and abs(tx)==1 and tx*lx>0 and (ty==0 or uy==0) and ((a==3 and not wup) or (a==4 and not wdown))",
+        "near and a>=1 and a<=4 and min(abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4)),abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4)))==0"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1 and (near or abs(ty)+abs(tx)==1 or abs(uy)+abs(ux)==1)",
+      "name": "tree_station_bypass",
+      "purpose": "Clear the end of a station pair blocking the indispensable warrior tree, including from inside forge range.",
+      "reward": "-(a>=1 and a<=4 and n_ly==ly and n_lx==lx)",
+      "success": "n_dl<dl or (ty==uy and ty*ly>0 and (tx==0 or ux==0) and n_tx!=0 and n_ux!=0) or (tx==ux and tx*lx>0 and (ty==0 or uy==0) and n_ty!=0 and n_uy!=0)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and mx*((a==2)-(a==1))+my*((a==4)-(a==3))<0",
+        "a==0 and abs(bx)==1 and abs(by)==1 and mx*bx<=0 and my*by<=0",
+        "where(faceM,a==0,dm==1 and mx*((a==2)-(a==1))+my*((a==4)-(a==3))>0)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and (wood or fw)",
+      "name": "delivery_position",
+      "purpose": "Avoid retreating from ore on the incoming wood tick and preserve an already usable mining orientation.",
+      "reward": "0",
+      "success": "n_mw and n_bench and n_dm<=dm and (not faceM or n_faceM)"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 980/1024 greedy wins and fewer than 16 double donations on comparable fresh layouts. Slow-miner performance could regress if staging suppresses a necessary sideways move around the bench.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==10)*(1+slowF+reserve)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or (not fc and fReady and df<=3))"
+    },
+    {
+      "score": "2*(a==7)-(a==6)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and (dm<=3 or t>=8))) and (wood or (fc and not fw) or (reqW and fw))"
+    },
+    {
+      "score": "-2*(a==6)+(faceL and a==5)",
+      "when": "role==0 and not cut and not reserve and fc and not fw"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and min(abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4)),abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4)))==0))",
+      "when": "role==0 and not win and ((not near and (cut or reserve or dl>1)) or (not cut and not reserve and dl>1))"
+    },
+    {
+      "score": "((a==1 and not wleft)-(a==2 and not wright))*sign(tx+ux)",
+      "when": "role==0 and not cut and not reserve and dl>1 and ty==uy and abs(ty)==1 and ty*ly>0 and (tx==0 or ux==0)"
+    },
+    {
+      "score": "((a==3 and not wup)-(a==4 and not wdown))*sign(ty+uy)",
+      "when": "role==0 and not cut and not reserve and dl>1 and tx==ux and abs(tx)==1 and tx*lx>0 and (ty==0 or uy==0)"
+    },
+    {
+      "score": "-(a>=1 and a<=4 and (a+prev==3 or a+prev==7))",
+      "when": "role==0 and prev>=1 and prev<=4 and ((not near and (cut or (reserve and (wood or fw)))) or (not reserve and not cut and dl>1))"
+    },
+    {
+      "score": "(a==9)-(a>=1 and a<=4)",
+      "when": "role==0 and near and wood and not win"
+    },
+    {
+      "score": "(a==0)-2*(mx*((a==2)-(a==1))+my*((a==4)-(a==3))<0)",
+      "when": "role==2 and slowM and reqM and bench and not mw and not pick and (wood or fw)"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0))",
+      "when": "role==2 and pick and mMove and dm>1 and not mi and not iron"
+    }
+  ],
+  "route": [
+    {
+      "name": "pick_position",
+      "scale": "1"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "where(mMove and dm>1,2,1)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where(reserve and (fw or wood),0,where(dl==1,2,where(near and not reserve,1,1)))"
+    },
+    {
+      "name": "forager_access",
+      "scale": "1"
+    },
+    {
+      "name": "single_donor",
+      "scale": "where(fw,2,1)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(mi and not reqI,2,1)"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "where((not cut and not reserve and dl>1) or (not near and (cut or dl>1)),2,1)"
+    },
+    {
+      "name": "forge_arrival",
+      "scale": "where(near or (a>=1 and a<=4 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))),2,1)"
+    },
+    {
+      "name": "forge_sides",
+      "scale": "where(fw and wood and reqM and not mw and not pick,2,1)"
+    },
+    {
+      "name": "parallel_donation",
+      "scale": "2"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where(slowM and (wood or fw),2,1)"
+    }
+  ]
+}

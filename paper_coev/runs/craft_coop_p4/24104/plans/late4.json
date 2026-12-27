@@ -1,0 +1,58 @@
+{
+  "diagnosis": "Greedy iron delivery rose from 460 to 1024, and all 988 teams ready to forge succeeded. Replacement wood is now the main bottleneck. Of 36 losses, 32 received iron before wood. Trace 320 successfully exchanges orders, while 1001 repeats a blocked move and 345 receives wood one tick too late. Harvest alignment can undo necessary detours. Exploring 249 demonstrates the local timber alternative. Only 41 of 1024 greedy mining preparation ticks differentiated actions, leaving upgrade timing vulnerable when supply changes.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(fx==0 and (fy<0 and fup or fy>0 and fdown) and (a==1 and not fleft or a==2 and not fright)) or (fy==0 and (fx<0 and fleft or fx>0 and fright) and (a==3 and not fup or a==4 and not fdown))"
+      ],
+      "gate": "role==1 and fReady and not fc and not faceF",
+      "name": "Forager wall bypass",
+      "purpose": "Take an open perpendicular step around a blocking wall and avoid immediately reversing it. Correct the existing distance reward for obstructed approaches.",
+      "reward": "2*((fx==0 and (fy<0 and fup or fy>0 and fdown) or fy==0 and (fx<0 and fleft or fx>0 and fright))-(n_fx==0 and (n_fy<0 and n_fup or n_fy>0 and n_fdown) or n_fy==0 and (n_fx<0 and n_fleft or n_fx>0 and n_fright)))",
+      "success": "(fx==0 and (fy<0 and fup or fy>0 and fdown) and n_fx!=0) or (fy==0 and (fx<0 and fleft or fx>0 and fright) and n_fy!=0)"
+    },
+    {
+      "features": [
+        "a==0 and (wood or fw)",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1 and (mx!=(a==2)-(a==1) or my!=(a==4)-(a==3))",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "Retain upgrade access",
+      "purpose": "Stay within upgrade range during incoming wood transfers while preserving useful preparation moves, especially before miner cooldowns.",
+      "reward": "0",
+      "success": "n_mw and n_bench"
+    },
+    {
+      "features": [
+        "max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "not cut and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not win and not near and dt==1 and (cut or (reserve and (wood or fw or dl>2)))",
+      "name": "Enter forge adjacency",
+      "purpose": "Recognize a single move into a usable square beside both stations, excluding their occupied tiles.",
+      "reward": "0",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "After four more batches, at most 25 of 1024 fresh greedy plays with reserve=1, slowF=1 and slowM=0 will receive iron without forging by tick 17, down from 36.",
+  "revise": [
+    {
+      "gate": "(role==2 and pick and mMove and not mi and not iron and dm>2 and min(abs(mx),abs(my))==1) or (role==1 and fReady and not fc and df>2 and min(abs(fx),abs(fy))==1 and not (prev==1 and fx==1 or prev==2 and fx==-1 or prev==3 and fy==1 or prev==4 and fy==-1)) or (role==0 and not reserve and not cut and dl>2 and min(abs(lx),abs(ly))==1)",
+      "name": "Align before harvesting",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and not cut and (not reserve or ((t==0 or not wood) and not fw and (fc or faceL or (not fReady and dl<=2))))",
+      "name": "Warrior local timber",
+      "reward": "where(n_cut or n_faceL>faceL,1,where(a==6 or a==7 or a==10,0,where(n_dl<dl,n_dl>1,-1)))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and ((wood and t>0) or fw or (not fc and not faceL and (fReady or dl>2)))))",
+      "name": "Forge positioning and finish",
+      "reward": "where(n_win,1,dt-n_dt+((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0)))"
+    }
+  ]
+}

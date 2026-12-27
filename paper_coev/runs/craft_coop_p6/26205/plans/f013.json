@@ -1,0 +1,50 @@
+{
+  "diagnosis": "Greedy wins rose from 400 to 753, with 1006 iron deliveries and perfect conversion in all 753 timely forge-ready states. Simultaneous donations still lost 161/161 plays. Traces 133 and 169 show both logs stranded on the miner, while 515 shows the profitable forager-first handoff. Better harvesting makes donor arbitration especially valuable. Traces 44, 979 and 268 expose repeated blocked moves. Preserve request timing, miner staging and forging. The main risk is delaying supply when only the warrior can donate.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*where(role==0 and fw,-1,1)",
+        "role==0 and fw and a>=1 and a<=4",
+        "role==0 and fw and near and a==0",
+        "role==1 and wood and a==10"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "donor_priority",
+      "purpose": "Teach complementary decisions from both solo and contested supply states. Keep the warrior moving toward the forge when the forager can supply the miner.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (not (wood and fw) or n_wood)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(1-2*((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown))))",
+        "a==prev and ((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown)))",
+        "a==prev and a>=1 and a<=4 and where(role==0,(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),bx==(a==2)-(a==1) and by==(a==4)-(a==3))"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve))) or (role==2 and pick and not mi and not iron and mMove)",
+      "name": "clear_step",
+      "purpose": "Distinguish unobstructed movement from collisions across warrior routes and scarce upgraded miner moves.",
+      "reward": "where(role==0 and not cut and not reserve,((lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright))))-((n_lx==0 and ((n_ly<0 and n_wup) or (n_ly>0 and n_wdown))) or (n_ly==0 and ((n_lx<0 and n_wleft) or (n_lx>0 and n_wright)))),0)",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    },
+    {
+      "features": [
+        "2*((where(cut or reserve,tx==0 and ux==0,lx==0) and ((a==1 and not wleft) or (a==2 and not wright))) or (where(cut or reserve,ty==0 and uy==0,ly==0) and ((a==3 and not wup) or (a==4 and not wdown))))-1",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and (((cut or reserve) and not near and ((tx==0 and ux==0) or (ty==0 and uy==0))) or (not cut and not reserve and ((lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright))))))",
+      "name": "side_entry",
+      "purpose": "Share the perpendicular escape learned at station ends with blocked approaches to the warrior tree. Reserve carriers can use the station route immediately.",
+      "reward": "0",
+      "success": "where(cut or reserve,n_near or (tx==0 and ux==0 and n_tx!=0) or (ty==0 and uy==0 and n_ty!=0),(lx==0 and n_lx!=0) or (ly==0 and n_ly!=0))"
+    }
+  ],
+  "prediction": "After round 3, greedy sword completions will reach at least 810/1024 on fresh standard layouts.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "where(role==1,where(a==10,1,-1),where(fw,where(a==10,-1,n_mwQty==1 and n_wood),where(a==10,1,-1)))"
+    }
+  ]
+}

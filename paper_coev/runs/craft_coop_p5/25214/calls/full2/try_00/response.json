@@ -1,0 +1,80 @@
+{
+  "diagnosis": "Greedy wins rose from 266 to 540, with 984 iron deliveries and perfect conversion in all 540 ready states. Delivery now exposes two costly failures. Both donors send in 129 games with zero wins (838), and warriors lose forge position or repeat blocked moves (603, 733, 837). Successful 427 and 312 show both supply routes work. Preserve both, give a loaded forager priority, and improve navigation. Miner training can now exploit the wait for wood to shorten extraction, especially under slowM. Keep the reliable request and replacement skills.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a>=1 and a<=4) and not near"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "donor_priority",
+      "purpose": "Let the loaded forager supply the miner while the warrior keeps moving with forge wood.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4) and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))==1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))==1",
+        "(a==1 or a==2)*(tx==ux and abs(tx)==1)+(a==3 or a==4)*(ty==uy and abs(ty)==1)",
+        "(a==1 or a==2)*(ty==0 and uy==0 and min(abs(tx),abs(ux))==1)+(a==3 or a==4)*(tx==0 and ux==0 and min(abs(ty),abs(uy))==1)",
+        "a==0"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_lane",
+      "purpose": "Enter a valid square beside both stations and avoid crossing back onto their blocked axis.",
+      "reward": "-(a==0)",
+      "success": "n_near and t<17"
+    },
+    {
+      "features": [
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==0 and not win and ((not cut and not reserve) or not near)) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron and not win)",
+      "name": "obstacle_escape",
+      "purpose": "Distinguish blocked moves and immediate reversals from useful detours, preserving turns toward harvest sites.",
+      "reward": "-((a>=1 and a<=4) and where(role==0,n_lx==lx and n_ly==ly and (cut or reserve or not n_faceL),where(role==1,n_fx==fx and n_fy==fy and not n_faceF,n_mx==mx and n_my==my and not n_faceM)))",
+      "success": "(a>=1 and a<=4) and where(role==0,n_lx!=lx or n_ly!=ly,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a>=1 and a<=4) and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1",
+        "(a==0)*bench",
+        "(a>=1 and a<=4) and abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0"
+      ],
+      "gate": "role==2 and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Use pending wood requests to approach iron within upgrade range before movement cooldowns begin.",
+      "reward": "where(bench and n_bench,dm-n_dm,db-n_db)",
+      "success": "n_mw and n_bench and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(dm==1 and not faceM)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(a==5)*faceM",
+        "(a>=1 and a<=4) and abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0",
+        "(a==0)*mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "iron_approach",
+      "purpose": "Spend available upgraded moves efficiently, turn toward adjacent iron and mine even on a movement cooldown.",
+      "reward": "where(n_mi,1,where(dm==1 and n_dm==1,n_faceM-faceM,dm-n_dm))",
+      "success": "n_mi and t<=15"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy standard layouts, simultaneous double donations will fall below 75 while sword completions exceed 600.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "retain_forge_wood",
+      "reward": "where(wood and fw,where(role==0,-(a==10),where(a==10,1,-1)),where(role==0 and n_fw and not reserve and not slowM and dt>=3 and t+dm<=11,n_wood-wood,n_mw))"
+    },
+    {
+      "gate": "role==0 and not reserve and not cut and not win",
+      "name": "warrior_harvest",
+      "reward": "where(n_cut,1,dl-n_dl+2*((ly==0 and (lx<0 and wleft or lx>0 and wright) or lx==0 and (ly<0 and wup or ly>0 and wdown))-(n_ly==0 and (n_lx<0 and n_wleft or n_lx>0 and n_wright) or n_lx==0 and (n_ly<0 and n_wup or n_ly>0 and n_wdown))))"
+    }
+  ]
+}

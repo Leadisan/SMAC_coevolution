@@ -1,0 +1,34 @@
+{
+  "diagnosis": "In #15 the forager repeatedly walked left into a wall two squares from its tree. The existing approach feature gives every move the same score there, and its reward penalizes the necessary sidestep. In #376 the warrior reached the table with wood available but never requested it. Execute an open perpendicular move immediately when blocked, then resume approach without retracing it. For PPO, teach that detour and the timely interactions demonstrated by #44 and #279. No new measurements establish whether the previous skills worked yet.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,(a==1 and fleft==0 and fx<=0) or (a==2 and fright==0 and fx>=0) or (a==3 and fup==0 and fy<=0) or (a==4 and fdown==0 and fy>=0),(a==1 and mleft==0 and mx<=0) or (a==2 and mright==0 and mx>=0) or (a==3 and mup==0 and my<=0) or (a==4 and mdown==0 and my>=0))",
+        "where(role==1,(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "where(role==1,((a==1 and fleft==0) or (a==2 and fright==0)) and fx==0 and ((fy<0 and fup) or (fy>0 and fdown)) or ((a==3 and fup==0) or (a==4 and fdown==0)) and fy==0 and ((fx<0 and fleft) or (fx>0 and fright)),((a==1 and mleft==0) or (a==2 and mright==0)) and mx==0 and ((my<0 and mup) or (my>0 and mdown)) or ((a==3 and mup==0) or (a==4 and mdown==0)) and my==0 and ((mx<0 and mleft) or (mx>0 and mright)))"
+      ],
+      "gate": "win==0 and ((role==1 and wood==0 and fw==0 and df>1) or (role==2 and stone==0 and ms==0 and dm>1))",
+      "name": "supplier_detour",
+      "purpose": "Distinguish open sidesteps from wall collisions and discourage immediately undoing a detour.",
+      "reward": "where(where(role==1,n_df==df,n_dm==dm),-1,where(((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and where(role==1,n_df>1,n_dm>1),-0.25,0))",
+      "success": "where(role==1,(fy==0 and n_fy!=0 and ((fx<0 and fleft) or (fx>0 and fright))) or (fx==0 and n_fx!=0 and ((fy<0 and fup) or (fy>0 and fdown))),(my==0 and n_my!=0 and ((mx<0 and mleft) or (mx>0 and mright))) or (mx==0 and n_mx!=0 and ((my<0 and mup) or (my>0 and mdown))))"
+    },
+    {
+      "features": [
+        "where(a==9 or a==5 or (a==6 and wood==0 and reqW==0) or (a==7 and stone==0 and reqS==0),1,-1)",
+        "(a==6 and (stone or (reqS and ms))) or (a==7 and (wood or (reqW and fw)))",
+        "(a==6 and fw) or (a==7 and ms)",
+        "a==9",
+        "wood==0 and cut==0 and dl==1 and faceL==0 and ((a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1))"
+      ],
+      "gate": "role==0 and win==0 and near and ((wood and stone) or (t<8 and ((wood==0 and reqW==0 and (reqS==0 or stone or ms)) or (stone==0 and reqS==0 and (reqW==0 or wood or fw)))))",
+      "name": "table_dispatch",
+      "purpose": "Use table time to open a missing order, switch during delivery or craft immediately. Preserve useful turns toward local wood.",
+      "reward": "where(a<=4 and (wood or cut or faceL or n_faceL==0),-0.6,0)",
+      "success": "n_win or (n_near and (wood==0 or stone==0) and (n_wood or n_reqW) and (n_stone or n_reqS) and (a==6 or a==7 or a==5))"
+    }
+  ],
+  "prediction": "After three additional PPO batches, greedy forager harvests will exceed 700/1024 on fresh layouts, compared with 626/1024 at round zero.",
+  "revise": []
+}

@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Greedy won 776/1024 versus 813 exploring. In 411, 354 and 386 the miner repeatedly walks into a wall. In 931 the warrior does the same despite receiving both materials by tick 5. In successful 63 the miner moves down around a blocked leftward route. Immediately favor open sidesteps followed by forward movement. For PPO, suspend conflicting directional preferences when blocked and penalize collisions and premature reversals. Preserve successful delivery timing and finishing.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==left and not where(role==1,fleft,mleft) and where(role==1,fx,mx)<=0) or (a==right and not where(role==1,fright,mright) and where(role==1,fx,mx)>=0) or (a==up and not where(role==1,fup,mup) and where(role==1,fy,my)<=0) or (a==down and not where(role==1,fdown,mdown) and where(role==1,fy,my)>=0))-1",
+        "2*(((a==left or a==right) and where(role==1,fx,mx)==0) or ((a==up or a==down) and where(role==1,fy,my)==0))-1",
+        "(a==left)*where(role==1,fleft,mleft)+(a==right)*where(role==1,fright,mright)+(a==up)*where(role==1,fup,mup)+(a==down)*where(role==1,fdown,mdown)"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and df>1 and ((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown))) or (role==2 and not stone and not ms and dm>1 and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown))))",
+      "name": "supplier_wall_detour",
+      "purpose": "Use an open approach axis when possible. When directly obstructed, step sideways to get around the wall.",
+      "reward": "-0.95*where(role==1,n_df==df,n_dm==dm)-0.4*where(role==1,n_df>df and (n_fx==0 or n_fy==0),n_dm>dm and (n_mx==0 or n_my==0))",
+      "success": "where(role==1,n_df<df or ((fx==0 or fy==0) and n_fx!=0 and n_fy!=0),n_dm<dm or ((mx==0 or my==0) and n_mx!=0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "2*(((a==right)-(a==left))*where(role==1,fx,mx)+((a==down)-(a==up))*where(role==1,fy,my)>1)-1",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and ((abs(fx)>1 and ((prev==up)-(prev==down))*fy==1 and not where(fx>0,fright,fleft)) or (abs(fy)>1 and ((prev==left)-(prev==right))*fx==1 and not where(fy>0,fdown,fup)))) or (role==2 and not stone and not ms and ((abs(mx)>1 and ((prev==up)-(prev==down))*my==1 and not where(mx>0,mright,mleft)) or (abs(my)>1 and ((prev==left)-(prev==right))*mx==1 and not where(my>0,mdown,mup)))))",
+      "name": "continue_past_wall",
+      "purpose": "After stepping off the target axis, advance alongside the obstacle before returning to alignment.",
+      "reward": "-0.8*((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up))",
+      "success": "where(role==1,n_df<df and n_fx!=0 and n_fy!=0,n_dm<dm and n_mx!=0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "2*((a==left and not wleft and tx<=0) or (a==right and not wright and tx>=0) or (a==up and not wup and ty<=0) or (a==down and not wdown and ty>=0))-1",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown",
+        "((a==left or a==right) and abs(tx)<=1) or ((a==up or a==down) and abs(ty)<=1)",
+        "(a==askS or a==askW) and not (wood and stone)"
+      ],
+      "gate": "role==0 and not win and not near and ((tx>1 and wright) or (tx< -1 and wleft) or (ty>1 and wdown) or (ty< -1 and wup))",
+      "name": "warrior_wall_detour",
+      "purpose": "Route around a blocked table approach while allowing requests during travel. Exploit the table's diagonal crafting range.",
+      "reward": "-0.95*((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown))-0.4*(a==wait)",
+      "success": "n_dt<dt or (n_dt==dt and (n_tx!=tx or n_ty!=ty) and ((n_tx>1 and not n_wright) or (n_tx< -1 and not n_wleft) or (n_ty>1 and not n_wdown) or (n_ty< -1 and not n_wup)))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy wins will exceed 820/1024 on fresh layouts, with fewer than 60 failures holding both materials.",
+  "revise": [
+    {
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF and (df==1 or (fx<0 and not fleft) or (fx>0 and not fright) or (fy<0 and not fup) or (fy>0 and not fdown))) or (role==2 and not stone and not ms and not faceM and (dm==1 or (mx<0 and not mleft) or (mx>0 and not mright) or (my<0 and not mup) or (my>0 and not mdown))))",
+      "name": "approach_and_face",
+      "reward": "0.35*where(role==1,df-n_df+n_faceF,dm-n_dm+n_faceM)"
+    },
+    {
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF and (df==1 or (df==3 and ((fx==1 and not fright and prev!=left) or (fx==-1 and not fleft and prev!=right) or (fy==1 and not fdown and prev!=up) or (fy==-1 and not fup and prev!=down))))) or (role==2 and not stone and not ms and not faceM and (dm==1 or (dm==3 and ((mx==1 and not mright and prev!=left) or (mx==-1 and not mleft and prev!=right) or (my==1 and not mdown and prev!=up) or (my==-1 and not mup and prev!=down))))))",
+      "name": "align_final_approach",
+      "reward": "-0.3*where(role==1,df==1 and not n_faceF,dm==1 and not n_faceM)"
+    },
+    {
+      "gate": "role==0 and not win and not (near and wood and stone) and (near or (tx>1 and not wright) or (tx< -1 and not wleft) or (ty>1 and not wdown) or (ty< -1 and not wup))",
+      "name": "table_and_request_retention",
+      "reward": "0.35*(dt-n_dt)-0.25*((a==askW and reqS and not stone and not ms and (n_ms or not n_fw)) or (a==askS and reqW and not wood and not fw and (n_fw or not n_ms)))"
+    }
+  ]
+}

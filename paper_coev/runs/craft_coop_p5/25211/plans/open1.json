@@ -1,0 +1,84 @@
+{
+  "diagnosis": "B receives wood in 1010/1024 greedy plays, upgrades in 1005 and mines in 935. Its stronger post-upgrade navigation opens a much larger delivery opportunity. Of 731 iron deliveries, 458 fail to convert. Only 5/189 plays receiving iron without wood win. Trace 123 shows successful direct forager supply and local harvest, 302 wastes both woods, and 627 leaves the forge before delivery. Prioritize protected forge stock, early iron requests and stable positioning. All 273 fully prepared plays win.",
+  "invent": [
+    {
+      "features": [
+        "where(faceL,2*(a==5)-1,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "a==6",
+        "(mw or pick)*(a==5)"
+      ],
+      "gate": "(role!=2) and (role==0 and not reserve and not cut and not win)",
+      "name": "B_secure_wood",
+      "purpose": "Secure the compulsory local tree even when the miner is already funded. Suppress unnecessary wood requests that displace harvesting.",
+      "reward": "where(n_cut,1,dl-n_dl-(a==6))",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "where(faceF,2*(a==5)-1,((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy))",
+        "(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown"
+      ],
+      "gate": "(role!=2) and (role==1 and fReady and not fc and not win)",
+      "name": "B_forager_supply",
+      "purpose": "Maintain dependable direct supply across layouts and delayed starts.",
+      "reward": "where(n_fc,1,df-n_df)",
+      "success": "n_fc and not fc"
+    },
+    {
+      "features": [
+        "where(role==0 and fw,1-2*(a==10),2*(a==10)-1)",
+        "(role==0 and not fc and faceF and fReady and (dt>=4 or not bench))*(1-2*(a==10))",
+        "a==8"
+      ],
+      "gate": "(role!=2) and (reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and fReady)))",
+      "name": "B_keep_forge_stock",
+      "purpose": "Give the forager priority when carrying. If it faces a ready harvest and the warrior has a long return or the miner is off bench, let the warrior advance instead of paying and requesting replacement. Otherwise supply immediately.",
+      "reward": "where(n_mwQty>1,-1,where(role==0 and not fc and faceF and fReady and (dt>=4 or not bench),n_fw*(n_dt<dt),n_mw))",
+      "success": "n_mwQty==1 and mwQty==0"
+    },
+    {
+      "features": [
+        "(a==6)+(a==8)",
+        "(a==7)*(not fw)",
+        "fw*(a==8)"
+      ],
+      "gate": "(role!=2) and ((mw or pick) and (cut or reserve) and not wood and (fw or not fc) and (role==0 or (role==1 and fw and reqW and fReady)))",
+      "name": "B_replace_wood",
+      "purpose": "If the warrior funded the pick, recover the remaining wood before switching requests. Avoid the woodless delivery failure in 750.",
+      "reward": "where(n_wood,1,0-(not n_reqW))",
+      "success": "n_wood and not wood"
+    },
+    {
+      "features": [
+        "(a==7)-(a==6)",
+        "(dm<=2 or mi)*(a==7)",
+        "reqI*(a==6)",
+        "(fw and reqW)*(a==7)"
+      ],
+      "gate": "(role!=2) and (role==0 and not iron and (mi or (pick and (dm<=2 or t>=6))) and (wood or (fw and reqW) or (fc and not fw and not cut)))",
+      "name": "B_prebook_iron",
+      "purpose": "Use predictable mining progress to request iron before extraction. Preserve a pending wood transfer and renew expired iron requests.",
+      "reward": "where(n_iron,1,0-(not n_reqI))",
+      "success": "n_iron and not iron"
+    },
+    {
+      "features": [
+        "(a==1)*((min(tx,ux)<-1)-(max(tx,ux)>0))+(a==2)*((max(tx,ux)>1)-(min(tx,ux)<0))+(a==3)*((min(ty,uy)<-1)-(max(ty,uy)>0))+(a==4)*((max(ty,uy)>1)-(min(ty,uy)<0))",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "(((a==2)-(a==1)==tx) and ((a==4)-(a==3)==ty)) or (((a==2)-(a==1)==ux) and ((a==4)-(a==3)==uy))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "near*(a>=1 and a<=4)",
+        "near*wood*reqI*(not iron)*(a==0)",
+        "near*wood*iron*(a==9)"
+      ],
+      "gate": "(role!=2) and (role==0 and (cut or reserve) and not win)",
+      "name": "B_meet_delivery",
+      "purpose": "Approach both stations during mining, avoid blocked moves and reversals, and hold a valid forge tile through the delivery tick.",
+      "reward": "where(n_win,1,dt-n_dt-(not near and a>=1 and a<=4 and n_ty==ty and n_tx==tx))",
+      "success": "n_near and n_wood and n_iron and not (near and wood and iron)"
+    }
+  ],
+  "prediction": "After three frozen-miner batches, I predict B's package beats transferred A by about 2 percentage points on fresh native sword success, with fewer woodless iron receipts and more warriors already near both stations at delivery. Waiting for an imminent forager can hurt if its harvest stalls.",
+  "revise": []
+}

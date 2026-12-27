@@ -1,0 +1,68 @@
+{
+  "diagnosis": "Greedy swords rose from 436 to 656, with all 1024 miners upgrading and mining. The main opportunity is now preserving forge wood. Overlap increased from 123 to 154 with zero wins despite SingleSupplier. Traces 289 and 431 waste both logs, while 515 and 632 demonstrate successful complementary supply. Traces 786 and 516 expose persistent warrior collisions and missed harvests. Reliable upgrades also make safe movement before pickup valuable under miner cooldowns. The risk is delaying supply if both donors defer.",
+  "invent": [
+    {
+      "features": [
+        "(a!=10)-(a==10)",
+        "(a==7)-(a==10 and not reqI)",
+        "(a==0 and near)-(a==10 and near)",
+        "(a>=1 and a<=4 and not near)-(a==10 and not near)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "KeepForgeWood",
+      "purpose": "Make the warrior yield to a ready forager and use the tick for positioning or requesting iron.",
+      "reward": "where(a==10,-1,where(n_mwQty==1 and n_wood,1,-0.25))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(faceL,(a==5)-(a!=5),((a==2)-(a==1))*lx+((a==4)-(a==3))*ly)",
+        "faceL*(a>=1 and a<=4)",
+        "(a==5)-(a==6 or a==7)"
+      ],
+      "gate": "role==0 and not cut and not reserve and dl==1 and not (wood and (mw or pick))",
+      "name": "FinishLocalTree",
+      "purpose": "Convert adjacent tree approaches into turns and immediate harvests before remote supply is exhausted.",
+      "reward": "where(n_cut,0.8,where(faceL,-0.6,0.3*(n_faceL-faceL)))",
+      "success": "not cut and n_cut"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)) and (ty!=(a==4)-(a==3) or tx!=(a==2)-(a==1)) and (uy!=(a==4)-(a==3) or ux!=(a==2)-(a==1))",
+        "not cut and not reserve and (((a==1 or a==2) and lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or ((a==3 or a==4) and ly==0 and ((lx<0 and wleft) or (lx>0 and wright))))",
+        "(cut or reserve)*(((a==1 or a==2) and tx==ux)*((tx==0)-(abs(tx)==1))+((a==3 or a==4) and ty==uy)*((ty==0)-(abs(ty)==1)))",
+        "(a==prev and a>=1 and a<=4)*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near)) and (wleft or wright or wup or wdown or abs(ty)+abs(tx)==1 or abs(uy)+abs(ux)==1 or (tx==0 and ux==0) or (ty==0 and uy==0))",
+      "name": "WarriorDetour",
+      "purpose": "Escape blocked approaches and step sideways when aligned with the occupied station row or column.",
+      "reward": "-0.75*(a>=1 and a<=4 and ty==n_ty and tx==n_tx and not (n_faceL and not faceL))",
+      "success": "a>=1 and a<=4 and (ty!=n_ty or tx!=n_tx)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and abs(by-(a==4)+(a==3))<=1 and abs(bx-(a==2)+(a==1))<=1 and (by!=(a==4)-(a==3) or bx!=(a==2)-(a==1)) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "a>=1 and a<=4 and (abs(by-(a==4)+(a==3))>1 or abs(bx-(a==2)+(a==1))>1)",
+        "(a==0)-(a>=1 and a<=4 and slowM)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM",
+      "name": "AdvanceAtBench",
+      "purpose": "Spend wood delivery latency approaching ore while retaining immediate upgrade access, saving scarce upgraded moves when slowM is active.",
+      "reward": "where(not n_bench,-0.6,0.25*(dm-n_dm)+0.2*(n_faceM-faceM))",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    }
+  ],
+  "prediction": "After round 2, greedy evaluation on 1024 comparable fresh layouts will show fewer than 100 simultaneous wood donations.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "SingleSupplier",
+      "reward": "where(a==10,where(n_mwQty==1,0.55,0),-0.3)"
+    },
+    {
+      "gate": "role==0 and not win and not (wood and iron)",
+      "name": "MaterialRequests",
+      "reward": "0.35*(not iron and n_iron)+0.35*(fw and not n_fw and not wood and n_wood and cut==n_cut)-0.45*(a==6 and fc and not fw)-0.25*(a==7 and reqW and not wood and not fw and not fc and (cut or reserve) and fReady and df<=2 and not mi)-0.15*(mi and not reqI and a!=7 and not (fw and reqW))"
+    }
+  ]
+}

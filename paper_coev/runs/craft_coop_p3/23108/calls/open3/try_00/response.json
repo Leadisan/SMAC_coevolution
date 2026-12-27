@@ -1,0 +1,33 @@
+{
+  "diagnosis": "Greedy miners harvested 724 times but delivered only 223 times. In 631 the warrior already had local wood and table access when the miner harvested on tick 8. Asking for stone that tick would allow delivery on tick 9 and crafting on tick 10. Winning 865 already demonstrates this timing. In 294 and 353 the local tree also lay directly along a shortest table route. Execute early requests and immediate crafting now. Train anticipation of harvest and deliberate use of trees along the route. No intermediate results are available.",
+  "invent": [
+    {
+      "features": [
+        "2*where(not stone and not reqS and (ms or (faceM and (wood or reqW or not fw))),a==7,a==6)-1",
+        "(a==7 and faceM and not ms) or (a==6 and faceF and not fw)",
+        "(a==7 and reqW and fw) or (a==6 and reqS and ms)",
+        "(a==7 and ms) or (a==6 and fw)"
+      ],
+      "gate": "role==0 and not win and t<=7 and ((not stone and not reqS and (ms or faceM) and (wood or not reqW or fw)) or (not wood and not reqW and (fw or faceF) and (stone or not reqS or ms)))",
+      "name": "request_on_harvest",
+      "purpose": "Request a resource while its supplier harvests, preserving any outstanding request that cannot yet be fulfilled. Prefer stocked supplies and break simultaneous harvest ties toward stone.",
+      "reward": "0",
+      "success": "(a==7 and not ms and n_ms and n_reqS) or (a==6 and not fw and n_fw and n_reqW)"
+    },
+    {
+      "features": [
+        "2*where(not stone and not reqS,a==7,where(faceL,a==5,(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)))-1",
+        "dl>=3 and ((a==1 and lx==0-1 and not wleft) or (a==2 and lx==1 and not wright) or (a==3 and ly==0-1 and not wup) or (a==4 and ly==1 and not wdown))",
+        "a==5 and faceL",
+        "a==7 and not stone and not reqS"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not fw and not reqW and (stone or reqS or not faceF) and dl+max(0,abs(ty-ly)-1)+max(0,abs(tx-lx)-1)==dt and t+dt+2+(not stone and not reqS)<=10",
+      "name": "wood_on_table_route",
+      "purpose": "When the local tree occupies a shortest route to table range, order stone and approach the tree along that route. Align early to save a turning tick, harvest, then resume ordinary table travel.",
+      "reward": "where(a==5 and n_cut and n_wood,1,0)",
+      "success": "a==5 and n_cut and n_wood and (reqS or stone)"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 200 of 1024 fresh greedy episodes will craft by tick 10, compared with 88 at baseline.",
+  "revise": []
+}

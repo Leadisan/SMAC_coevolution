@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Greedy wins rose from 646 to 920. All miners upgraded and mined, and 1023 delivered iron. The remaining losses concentrate on warrior wood and navigation. All 35 double sends lost (670), and all 42 missed warrior harvests lost. Traces 136 and 384 repeatedly walk into walls, while 368 oscillates near the forge. Successful 356 and 792 support retaining fast warrior supply followed by replacement. Bench positioning never produced a closer upgrade in 1024 plays. Capability variants remain unverified.",
+  "invent": [
+    {
+      "features": [
+        "(a==1)*(1-wleft)+(a==2)*(1-wright)+(a==3)*(1-wup)+(a==4)*(1-wdown)",
+        "(lx==0)*((a==1)*(1-wleft)+(a==2)*(1-wright))+(ly==0)*((a==3)*(1-wup)+(a==4)*(1-wdown))",
+        "sign(tx+ux)*((a==2)*(1-wright)-(a==1)*(1-wleft))+sign(ty+uy)*((a==4)*(1-wdown)-(a==3)*(1-wup))",
+        "a==prev and a>0 and a<5"
+      ],
+      "gate": "role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw)) and not ((lx<0 and not wleft) or (lx>0 and not wright) or (ly<0 and not wup) or (ly>0 and not wdown))",
+      "name": "B_tree_detour",
+      "purpose": "Teach the warrior to step sideways when every direct tree approach is blocked, choosing the side that also helps the return trip.",
+      "reward": "-0.6*(a>0 and a<5 and n_dl==dl and not n_faceL)",
+      "success": "n_dl>dl and ((n_lx<0 and not n_wleft) or (n_lx>0 and not n_wright) or (n_ly<0 and not n_wup) or (n_ly>0 and not n_wdown))"
+    },
+    {
+      "features": [
+        "where(a==10,-1,1)",
+        "where(near,a==0,a>0 and a<5)",
+        "(a==1)*(min(tx,ux)<-1)*(1-wleft)+(a==2)*(max(tx,ux)>1)*(1-wright)+(a==3)*(min(ty,uy)<-1)*(1-wup)+(a==4)*(max(ty,uy)>1)*(1-wdown)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "B_stocked_handoff",
+      "purpose": "Give the warrior a dedicated alternative to double sending when both suppliers are stocked. Keep moving toward the forge or hold position while the forager dispatches.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(ty==uy and ((tx+ux<0 and wleft) or (tx+ux>0 and wright)))*((a==3)*(ty<0)*(1-wup)+(a==4)*(ty>0)*(1-wdown))",
+        "(tx==ux and ((ty+uy<0 and wup) or (ty+uy>0 and wdown)))*((a==1)*(tx<0)*(1-wleft)+(a==2)*(tx>0)*(1-wright))",
+        "a==prev and ((ty==0 and uy==0 and (a==3 or a==4)) or (tx==0 and ux==0 and (a==1 or a==2)))",
+        "a>0 and a<5 and max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and (cut or (reserve and (wood or fw or not fc))) and not near and not win",
+      "name": "B_forge_detour",
+      "purpose": "Cross the station axis to reach the opposite approach when a wall blocks the current lane. Recognize a final unobstructed step into joint adjacency.",
+      "reward": "-0.2*(a>0 and a<5 and prev>0 and prev<5 and (a+prev==3 or a+prev==7) and not n_near)",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "After three batches, fresh standard-layout greedy play will exceed 950 swords per 1024, with fewer than 15 double sends and fewer than 20 missed warrior harvests.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick",
+      "name": "B_bench_position",
+      "reward": "n_bench-bench-0.25*(n_dm>dm)+0.25*(n_faceM-faceM)"
+    },
+    {
+      "gate": "role==0 and not cut and not win and (not reserve or (not wood and fc and not fw))",
+      "name": "B_local_wood",
+      "reward": "0.35*(dl-n_dl)+0.25*(n_faceL-faceL)+0.85*n_cut"
+    },
+    {
+      "gate": "role==0 and not cut and not faceL and not win and (not reserve or (not wood and fc and not fw))",
+      "name": "B_tree_entry",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and (cut or (reserve and (wood or fw or not fc))) and not win",
+      "name": "B_forge_route",
+      "reward": "0.4*(dt-n_dt)+0.55*(n_near-near)+0.1*((tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))"
+    },
+    {
+      "gate": "role==0 and (cut or (reserve and (wood or fw or not fc))) and not near and not win",
+      "name": "B_joint_approach",
+      "reward": "0"
+    }
+  ]
+}

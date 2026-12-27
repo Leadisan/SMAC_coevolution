@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Upgrades rose from 715 to 1017, opening reliable practice after the upgrade. Yet 974 greedy episodes stopped there. Miner 937 reversed repeatedly between cooldowns, while 323 and 782 mined and completed the sword. The old stall feature also flags useful repeated moves. Warrior 954 and 995 repeatedly walked into stations. Preserve the successful supply chain, including the alternative forager-to-miner route in exploratory win 810. Greedy forged in all 29 episodes that reached both stations with materials in time.",
+  "invent": [
+    {
+      "features": [
+        "2*where(faceM,a==5,(a==1 and mx<0 and not mleft and (by!=0 or bx!= -1)) or (a==2 and mx>0 and not mright and (by!=0 or bx!=1)) or (a==3 and my<0 and not mup and (bx!=0 or by!= -1)) or (a==4 and my>0 and not mdown and (bx!=0 or by!=1)))-1",
+        "where(faceM,2*(a==5)-1,sign(mx*((a==2)-(a==1))+my*((a==4)-(a==3))))",
+        "2*where(faceM,a==5,(a==1 and mx<=0 and not mleft and (by!=0 or bx!= -1)) or (a==2 and mx>=0 and not mright and (by!=0 or bx!=1)) or (a==3 and my<=0 and not mup and (bx!=0 or by!= -1)) or (a==4 and my>=0 and not mdown and (bx!=0 or by!=1)))-1",
+        "where(dm==1,2*where(faceM,a==5,(a==1 and mx== -1) or (a==2 and mx==1) or (a==3 and my== -1) or (a==4 and my==1))-1,0)",
+        "where(faceM,0,(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "iron_extraction",
+      "purpose": "Learn directed travel, facing and immediate extraction separately from the already reliable upgrade. Exploit every available movement tick and mine even during movement cooldown.",
+      "reward": "where(n_mi,1,where(faceM,-1,where(n_faceM or n_dm<dm,1,-1)))",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==0)-1,where(a==0,0,2*((a==1 and mx<0 and not mleft and (dm==1 or bx<1) and (by!=0 or bx!= -1)) or (a==2 and mx>0 and not mright and (dm==1 or bx> -1) and (by!=0 or bx!=1)) or (a==3 and my<0 and not mup and (dm==1 or by<1) and (bx!=0 or by!= -1)) or (a==4 and my>0 and not mdown and (dm==1 or by> -1) and (bx!=0 or by!=1)))-1))",
+        "slowM*where(a==0,0,sign(mx*((a==2)-(a==1))+my*((a==4)-(a==3))))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_position",
+      "purpose": "Use spare wood-request ticks to approach or face iron while retaining upgrade access. This saves movement after a slow miner upgrades.",
+      "reward": "where(not n_bench,-1,where(faceM and not n_faceM,-1,where(n_faceM and not faceM,1,sign(dm-n_dm))))",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "2*((a==1 and min(tx,ux)< -1 and not wleft and (ty!=0 or tx!= -1) and (uy!=0 or ux!= -1)) or (a==2 and max(tx,ux)>1 and not wright and (ty!=0 or tx!=1) and (uy!=0 or ux!=1)) or (a==3 and min(ty,uy)< -1 and not wup and (tx!=0 or ty!= -1) and (ux!=0 or uy!= -1)) or (a==4 and max(ty,uy)>1 and not wdown and (tx!=0 or ty!=1) and (ux!=0 or uy!=1)))-1",
+        "(a==1 and max(tx,ux)<=0 and not wleft) or (a==2 and min(tx,ux)>=0 and not wright) or (a==3 and max(ty,uy)<=0 and not wup) or (a==4 and min(ty,uy)>=0 and not wdown)",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)))",
+        "a==0 or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve) and (wood or reqW) and (not wood or not pick or iron or reqI) and not (wood and reqM and not mw and not pick and not fw)",
+      "name": "forge_access",
+      "purpose": "Approach the intersection of station neighborhoods and sidestep occupied station tiles. Leave supply and request decisions to the existing sequence.",
+      "reward": "where(n_near,1,where(a<=4 and ty==n_ty and tx==n_tx,-1,sign(dt-n_dt)))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "where(role==1,(a==1 and fx<=0 and not fleft) or (a==2 and fx>=0 and not fright) or (a==3 and fy<=0 and not fup) or (a==4 and fy>=0 and not fdown),(a==1 and lx<=0 and not wleft) or (a==2 and lx>=0 and not wright) or (a==3 and ly<=0 and not wup) or (a==4 and ly>=0 and not wdown))",
+        "a==0 or where(role==1,(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "role==0 and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "not win and ((role==1 and fReady and not fc and df>1) or (role==0 and not reserve and not cut and dl>1))",
+      "name": "tree_detour",
+      "purpose": "Give both harvesters an open sideways alternative when a wall blocks direct travel. Preserve straight runs and adjacent facing turns.",
+      "reward": "-1*(a<=4 and where(role==1,n_df==df,n_dl==dl))",
+      "success": "where(role==1,n_df<df,n_dl<dl)"
+    }
+  ],
+  "prediction": "After four more batches, at least 100 of 1024 fresh greedy episodes will forge within 18 ticks, up from 29.",
+  "revise": [
+    {
+      "gate": "0",
+      "name": "avoid_stalls",
+      "reward": "0"
+    }
+  ]
+}

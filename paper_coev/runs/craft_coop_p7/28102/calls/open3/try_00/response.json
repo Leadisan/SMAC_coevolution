@@ -1,0 +1,166 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy upgraded 1018 times but mined 727, delivered 635 and forged 345. All 123 overlapping supplies failed. Traces 660 and 221 oscillate after delivery, while 231 and 327 finish from valid forge positions. Earlier supply and navigation practice may now expose more opportunities to steer around the bench, approach the forge from an open side and overlap requests with transfers. Straight approaches can undo obstacle detours. Preserve both successful supply paths.",
+  "invent": [
+    {
+      "features": [
+        "(ty==uy and (a==3 or a==4))*(abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1))",
+        "(tx==ux and (a==1 or a==2))*(abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1))",
+        "(ty==uy and abs(ty)==1)*((a==2)-(a==1))*sign(tx+ux)+(tx==ux and abs(tx)==1)*((a==4)-(a==3))*sign(ty+uy)",
+        "(ty==uy and ty==0 and (a==3 and not wup or a==4 and not wdown)) or (tx==ux and tx==0 and (a==1 and not wleft or a==2 and not wright))"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_lanes",
+      "purpose": "Learn the open approach lanes beside the two stations and follow them to a forging tile.",
+      "reward": "0",
+      "success": "n_near and t<=16"
+    },
+    {
+      "features": [
+        "(a==3 or a==4) and by==(a==4)-(a==3) and bx*mx>0 and abs(bx)<abs(mx)",
+        "(a==1 or a==2) and bx==(a==2)-(a==1) and by*my>0 and abs(by)<abs(my)",
+        "(abs(by)==1 and bx*mx>0 and abs(bx)<abs(mx))*((a==2)-(a==1))*sign(mx)",
+        "(abs(bx)==1 and by*my>0 and abs(by)<abs(my))*((a==4)-(a==3))*sign(my)"
+      ],
+      "gate": "role==2 and not mi and not iron and dm>1 and ((pick and mMove) or (bench and reqM and not mw))",
+      "name": "bench_clearance",
+      "purpose": "Choose an ore approach that passes the bench without stepping back into its blocking line, including during supply latency.",
+      "reward": "0",
+      "success": "n_dm<dm and (pick or n_bench) and not ((n_by==0 and n_bx*n_mx>0 and abs(n_bx)<abs(n_mx)) or (n_bx==0 and n_by*n_my>0 and abs(n_by)<abs(n_my)))"
+    },
+    {
+      "features": [
+        "(role==0)*(((prev==1 and lx>0 or prev==2 and lx<0)*((a==4)-(a==3))*sign(ly))+((prev==3 and ly>0 or prev==4 and ly<0)*((a==2)-(a==1))*sign(lx)))",
+        "(role==1)*(((prev==1 and fx>0 or prev==2 and fx<0)*((a==4)-(a==3))*sign(fy))+((prev==3 and fy>0 or prev==4 and fy<0)*((a==2)-(a==1))*sign(fx)))",
+        "(role==2)*(((prev==1 and mx>0 or prev==2 and mx<0)*((a==4)-(a==3))*sign(my))+((prev==3 and my>0 or prev==4 and my<0)*((a==2)-(a==1))*sign(mx)))"
+      ],
+      "gate": "prev>=1 and prev<=4 and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron))",
+      "name": "detour_continuation",
+      "purpose": "After stepping sideways away from a resource axis, learn to advance along the other axis before turning back.",
+      "reward": "0",
+      "success": "where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm)) and ((prev<=2 and (a==3 or a==4)) or (prev>=3 and (a==1 or a==2)))"
+    },
+    {
+      "features": [
+        "a==7 and (mi or (pick and faceM)) and not fw and (not fReady or not faceF)",
+        "a==6 and reqI and mi",
+        "a==7 and reqW and fw and (mi or faceM or t>=7)",
+        "a==6 and reqI and not mi and (fw or faceF)",
+        "a==7 and reqW and faceF and not mi"
+      ],
+      "gate": "role==0 and not wood and not iron and (mw or pick) and (fw or not fc)",
+      "name": "successive_receipts",
+      "purpose": "When both materials are missing, learn either delivery order and request the second material on the first transfer tick.",
+      "reward": "(n_iron and n_reqW)+(n_wood and n_reqI and (mi or n_mi or t>=7))",
+      "success": "(n_iron and n_reqW) or (n_wood and n_reqI)"
+    }
+  ],
+  "prediction": "After round 3 I predict greedy completion above 500/1024, with fewer than 60 overlapping supplies. A plausible regression is overcommitting to a forge approach blocked by a wall or replacing a wood request before a delayed forager transfers.",
+  "priority": [
+    {
+      "score": "(a==6)*(1+reserve)",
+      "when": "role==2 and not pick and not mw and not reqM"
+    },
+    {
+      "score": "2*(a==11)",
+      "when": "role==2 and bench and mw and not pick"
+    },
+    {
+      "score": "-1*(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)",
+      "when": "role==2 and bench and not pick and not mw and reqM"
+    },
+    {
+      "score": "where(fw,-2,1)*(a==10)",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==8)",
+      "when": "role==1 and fw and reqW and (mw or pick) and not wood"
+    },
+    {
+      "score": "(a==6)*(1+fw+mi)",
+      "when": "role==0 and not wood and (mw or pick) and (fw or not fc) and not reqW and (not reqI or mi) and not (mi and not reqI and not fw)"
+    },
+    {
+      "score": "(a==7)*(1+mi)",
+      "when": "role==0 and not iron and not reqI and (wood or (fw and reqW and (mw or pick)) or (fc and not fw)) and (mi or (pick and (dm<=3 or (near and t>=6))))"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and not wood and not fw and not fc and (mi or (pick and faceM and not faceF))"
+    },
+    {
+      "score": "-1*(a==7)",
+      "when": "role==0 and reqW and not wood and not fw and not fc and not mi and not (pick and faceM and not faceF)"
+    },
+    {
+      "score": "-1*(a>=1 and a<=4)+(a==9)",
+      "when": "role==0 and near and (cut or (reserve and (wood or fw or not fc))) and not win"
+    },
+    {
+      "score": "(ty==uy and (a==3 or a==4))*((ty==0)-(abs(ty)==1))+(tx==ux and (a==1 or a==2))*((tx==0)-(abs(tx)==1))",
+      "when": "role==0 and not near and (cut or (reserve and (wood or fw or not fc)))"
+    },
+    {
+      "score": "2*((ty==uy and abs(ty+(a==3)-(a==4))==1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1) or (tx==ux and abs(tx+(a==1)-(a==2))==1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1))*(a==1 and not wleft or a==2 and not wright or a==3 and not wup or a==4 and not wdown)",
+      "when": "role==0 and dt==1 and not near and (cut or (reserve and (wood or fw or not fc)))"
+    },
+    {
+      "score": "2*(a==5)",
+      "when": "role==2 and pick and faceM and not mi and not iron"
+    },
+    {
+      "score": "2*(a==8)",
+      "when": "role==2 and mi and reqI"
+    }
+  ],
+  "route": [
+    {
+      "name": "bench_preparation",
+      "scale": "where(mw and bench and a==11,2,1)"
+    },
+    {
+      "name": "bench_headstart",
+      "scale": "1+slowM"
+    },
+    {
+      "name": "ore_pursuit",
+      "scale": "1+(slowM or dm<=2)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "1+(slowF and not reserve)"
+    },
+    {
+      "name": "forager_approach",
+      "scale": "1+slowF"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "1+(fw and wood and reqM and not mw and not pick)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "1+(mi or (fw and not wood and (mw or pick)))"
+    },
+    {
+      "name": "forge_position",
+      "scale": "1+(near or iron or dt==1)"
+    },
+    {
+      "name": "navigation_recovery",
+      "scale": "where(a>=1 and a<=4 and ((role==0 and dl==1 and not cut and (a==1 and lx<0 or a==2 and lx>0 or a==3 and ly<0 or a==4 and ly>0)) or (role==1 and df==1 and (a==1 and fx<0 or a==2 and fx>0 or a==3 and fy<0 or a==4 and fy>0)) or (role==2 and pick and dm==1 and (a==1 and mx<0 or a==2 and mx>0 or a==3 and my<0 or a==4 and my>0))),0,1+(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)))"
+    },
+    {
+      "name": "straight_finish",
+      "scale": "where(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7),0,1)"
+    },
+    {
+      "name": "obstacle_bypass",
+      "scale": "1+(role==2 and pick and slowM)"
+    }
+  ]
+}

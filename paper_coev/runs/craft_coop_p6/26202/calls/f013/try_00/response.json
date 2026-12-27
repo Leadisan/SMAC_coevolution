@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Greedy swords rose from 685 to 776, with 1016 iron deliveries. Double sends still explain 157 of 248 losses, including trace 353. Trace 835 shows that letting the forager supply the miner while the warrior keeps wood works. Reliable harvesting now makes this allocation practical whenever both suppliers are ready. Traces 754 and 180 also expose blocked approaches before and after harvest. Preserve solo supply, miner positioning and request handoffs. Use observed readiness to accommodate delays and reserves. The main risk is both suppliers hesitating during the priority change.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,1,-1)*(2*(a==10)-1)",
+        "role==0 and a==7 and not reqI and (dm<=4 or t>=5)",
+        "role==0 and not near and a>=1 and a<=4",
+        "role==0 and near and a==0"
+      ],
+      "gate": "reqM and not mw and not pick and wood and fw and fReady and (role==0 or role==1)",
+      "name": "forager_priority",
+      "purpose": "When both suppliers hold wood, send the forager's log directly to the miner and retain warrior wood, eliminating a replacement trade.",
+      "reward": "where(role==1,where(a==10 and n_mw,1,-1),where(a==10,-1,n_mw and n_wood))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(1-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))))",
+        "((a==3 and not wup) or (a==4 and not wdown)) and ((ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1) or (wleft and where(cut or reserve,min(tx,ux)<-1,lx<0)) or (wright and where(cut or reserve,max(tx,ux)>1,lx>0)))",
+        "((a==1 and not wleft) or (a==2 and not wright)) and ((tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1) or (wup and where(cut or reserve,min(ty,uy)<-1,ly<0)) or (wdown and where(cut or reserve,max(ty,uy)>1,ly>0)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and ((not reserve and not cut and not faceL) or ((cut or reserve) and not near)) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "warrior_detour",
+      "purpose": "Select open lateral steps around walls and stations when approaching the required tree or forge. Discourage freezing and immediate reversals.",
+      "reward": "0-(a==0)",
+      "success": "(not cut and n_faceL) or (not near and n_near)"
+    }
+  ],
+  "prediction": "On 1024 comparable fresh greedy layouts after round 3, simultaneous double sends will fall below 100 episodes, from 157.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_wood_supplier",
+      "reward": "a==10 and n_mwQty==1"
+    }
+  ]
+}

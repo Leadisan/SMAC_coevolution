@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Greedy wins reached 824/1024. In 292, 180 and 890 the forager repeatedly pushed left into a wall. In 513 the miner repeatedly pushed up. Supplier stalls were more frequent in greedy play than exploration (1587 versus 717). Immediately take an open perpendicular step when the direct route is blocked, then advance past the wall before turning back. Preserve the simultaneous delivery and request seen in 747. In 446 requesting stone during wood delivery on tick 7 would have left time to craft. Train these specific decisions while retaining the reliable dispatch and crafting skills.",
+  "invent": [
+    {
+      "features": [
+        "where(a>=1 and a<=4,2*((a==3 and not where(role==0,wup,where(role==1,fup,mup))) or (a==4 and not where(role==0,wdown,where(role==1,fdown,mdown))))-1,0)",
+        "sign(where(role==0,tx,where(role==1,fx,mx)))*((a==2)-(a==1))",
+        "a==prev and (a==1 or a==2)",
+        "role==0 and ty*((a==4)-(a==3))>0"
+      ],
+      "gate": "not win and ((role==1 and not fw and not wood and fy==0 and abs(fx)>1 and ((fx<0 and fleft) or (fx>0 and fright))) or (role==2 and not ms and not stone and my==0 and abs(mx)>1 and ((mx<0 and mleft) or (mx>0 and mright))) or (role==0 and abs(ty)<=1 and ((tx< -1 and wleft) or (tx>1 and wright))))",
+      "name": "horizontal_bypass",
+      "purpose": "Step vertically around a wall blocking the only horizontal approach, including on the warrior's route to crafting range.",
+      "reward": "0.65*where(role==0,n_ty!=ty and t+dt==i_dt,where(role==1,n_fy!=fy and t+df==i_df,n_my!=my and t+dm==i_dm))",
+      "success": "where(role==0,n_ty!=ty,where(role==1,n_fy!=fy,n_my!=my))"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,2*((a==1 and not where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and not where(role==0,wright,where(role==1,fright,mright))))-1,0)",
+        "sign(where(role==0,ty,where(role==1,fy,my)))*((a==4)-(a==3))",
+        "a==prev and (a==3 or a==4)",
+        "role==0 and tx*((a==2)-(a==1))>0"
+      ],
+      "gate": "not win and ((role==1 and not fw and not wood and fx==0 and abs(fy)>1 and ((fy<0 and fup) or (fy>0 and fdown))) or (role==2 and not ms and not stone and mx==0 and abs(my)>1 and ((my<0 and mup) or (my>0 and mdown))) or (role==0 and abs(tx)<=1 and ((ty< -1 and wup) or (ty>1 and wdown))))",
+      "name": "vertical_bypass",
+      "purpose": "Step horizontally around a wall blocking the only vertical approach. Reward the first detour from a shortest route so cycling cannot earn repeated bonuses.",
+      "reward": "0.65*where(role==0,n_tx!=tx and t+dt==i_dt,where(role==1,n_fx!=fx and t+df==i_df,n_mx!=mx and t+dm==i_dm))",
+      "success": "where(role==0,n_tx!=tx,where(role==1,n_fx!=fx,n_mx!=mx))"
+    },
+    {
+      "features": [
+        "where(prev<=2,where(role==1,(a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown),(a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)),where(role==1,(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright),(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright)))",
+        "(prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3)",
+        "a==prev"
+      ],
+      "gate": "not win and ((role==1 and not fw and not wood and fx!=0 and fy!=0) or (role==2 and not ms and not stone and mx!=0 and my!=0)) and where(role==1,fx,mx)*((prev==2)-(prev==1))+where(role==1,fy,my)*((prev==4)-(prev==3))<0",
+      "name": "continue_around_wall",
+      "purpose": "After a supplier moves away from one target axis, advance along the other open axis instead of immediately reversing the detour.",
+      "reward": "0",
+      "success": "where(role==1,where(prev<=2,abs(n_fy)<abs(fy),abs(n_fx)<abs(fx)),where(prev<=2,abs(n_my)<abs(my),abs(n_mx)<abs(mx)))"
+    },
+    {
+      "features": [
+        "2*((a==7 and reqW) or (a==6 and reqS))-1",
+        "(t+dt>=7 or t>=7) and ((a==7 and reqW) or (a==6 and reqS))",
+        "fw and ms and ((a==7 and reqW) or (a==6 and reqS))"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and ((reqW and fw and (ms or faceM)) or (reqS and ms and (fw or faceF)))",
+      "name": "delivery_deadline",
+      "purpose": "Use the current supplier's delivery tick to request the second ready material when little travel or crafting time remains.",
+      "reward": "-0.55*(t+dt>=8 or t>=7)*((n_wood and not n_reqS) or (n_stone and not n_reqW))",
+      "success": "(a==7 and n_wood and n_reqS) or (a==6 and n_stone and n_reqW)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy sword completions by tick 10 will reach at least 860/1024 fresh layouts.",
+  "revise": []
+}

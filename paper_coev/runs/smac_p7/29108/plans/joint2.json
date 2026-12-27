@@ -1,0 +1,105 @@
+{
+ "diagnosis": "Round 1 won 4/16 versus 6/16 previously. All eight far leads linked and seven achieved joint fire, yet none won and five died by tick 12. Both far examples fought east of their starting position and lost the lead eight or nine ticks before the first kill. Rear approach and shared fire remain useful. The opportunity is to move the opening fight west, then sustain concentrated damage while exposed units yield space. Excessive retreat risks surrendering the near team's existing advantage.",
+ "prediction": "For round 2 with this plan, I forecast 6/16 wins on a comparable fresh sample, including 1/8 far and 5/8 near, with at most three far leads dead by tick 12. Confidence is low. Fewer early deaths without more wins would weaken the case for emphasizing withdrawal.",
+ "invent": [
+  {
+   "name": "RallyTurn",
+   "purpose": "Learn when to continue withdrawing after a westward step and when nearby reinforcements justify resuming fire. Cover isolated Stalkers even when an attack remains legal.",
+   "gate": "lead and t<10 and foes>0 and ex>0 and weak>0.5",
+   "features": [
+    "-dx*(shoot>0 and prev<6 and friends==0)",
+    "-dx*(prev==5 and (friends==0 or ax< -0.48))",
+    "atk*(prev==5 and friends>0 and ax>= -0.48)",
+    "atk*(friends>=2 and abs(ay)<0.28)",
+    "dy*sign(ay)*(abs(ay)>0.32 and prev==5)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "CommonReach",
+   "purpose": "Prefer vulnerable enemies accessible to the visible allied formation. Learn when switching away from a previous target improves collective access.",
+   "gate": "shoot>=2 and friends>0",
+   "features": [
+    "atk*min(1,abs(tx-ax)+abs(ty-ay))",
+    "atk*(abs(tx-ax)+abs(ty-ay)<0.65 and th+ts<=weak+0.12)",
+    "atk*abs(ty-ay)",
+    "atk*(a!=prev and prev>=6 and th+ts<=weak+0.03)",
+    "atk*(a==prev and th+ts>weak+0.25)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "ScreenExchange",
+   "purpose": "Let healthier units advance into contact and depleted units move behind support as the battle changes direction. Use the relative positions of allies and enemies to identify exposure independently of starting role.",
+   "gate": "friends>0 and foes>0 and weak>0.5",
+   "features": [
+    "(dx*ex+dy*ey)*(shield>0.55 and ax*ex+ay*ey>0.04)",
+    "atk*(shield>0.55 and ax*ex+ay*ey>0.04)",
+    "2*(dx*ax+dy*ay)*(shield<0.25 and ax*ex+ay*ey< -0.04)",
+    "atk*(shield<0.25 and ax*ex+ay*ey< -0.04)",
+    "atk*(prev<6 and ax*ex+ay*ey>=0)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "DrawWest",
+   "scale": "where(friends==0,1.2,1)"
+  },
+  {
+   "name": "RapidApproach",
+   "scale": "where(foes>0 and shield<0.25 and ax< -0.12,0.6,1)"
+  },
+  {
+   "name": "ContactCommit",
+   "scale": "where(shield<0.25 and ax< -0.12 and weak>0.5,0.65,1)"
+  },
+  {
+   "name": "SharedFinish",
+   "scale": "1"
+  },
+  {
+   "name": "FrontRotation",
+   "scale": "where(weak<=0.5,0.35,1)"
+  },
+  {
+   "name": "StalkerSpacing",
+   "scale": "where(weak<=0.5,0.35,1)"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and t<6 and x>0.33 and (friends==0 or ax< -0.48) and (foes==0 or ex>0) and weak>0.5 and (zealot or shoot==0 or t>0)",
+   "score": "-1.25*dx-where(friends==0,1.05,0.65)*atk-0.45*(a==1)+0.4*dy*ay"
+  },
+  {
+   "when": "lead and stalker and t==0 and shoot>0",
+   "score": "0.55*atk-0.4*(a==4)"
+  },
+  {
+   "when": "not lead and t<10 and foes==0 and x<0.5",
+   "score": "1.05*dx-0.45*(a==1)+0.35*dy*ay"
+  },
+  {
+   "when": "shoot==0 and foes>0 and (not lead or t>=6 or (friends>0 and ax>= -0.48)) and (shield>=0.25 or hp>=0.75 or friends==0)",
+   "score": "1.1*(dx*ex+dy*ey)-0.35*(a==1)"
+  },
+  {
+   "when": "shoot>0 and (not lead or t>=6 or (friends>0 and ax>= -0.48) or weak<=0.5)",
+   "score": "atk*(0.25+0.22*zealot+0.2*(prev<6))-0.35*(a==1)"
+  },
+  {
+   "when": "shoot>=2",
+   "score": "atk*(0.32*(th+ts<=weak+0.04)-0.85*min(1,th+ts-weak)-0.35*tx-0.2*(td-close)+0.08*(a==prev))"
+  },
+  {
+   "when": "weak<=0.5",
+   "score": "0.55*atk*(th+ts<=weak+0.04)"
+  },
+  {
+   "when": "friends>=1 and foes>0 and ax< -0.12 and ex>0 and shield<0.28 and weak>0.5 and prev>=6 and (stalker or hp<0.75 or (lead and t<14))",
+   "score": "-1.1*dx+0.6*dy*ay-0.7*atk"
+  }
+ ]
+}

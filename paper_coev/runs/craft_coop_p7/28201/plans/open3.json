@@ -1,0 +1,114 @@
+{
+  "diagnosis": "Only warm-start outcomes are available. Greedy delivered iron 893 times but forged just 356 swords. All 356 timely forge-ready states converted. Trace 667 oscillates after delivery, 206 repeatedly drives into obstacles, and 811 wastes both wood supplies. All 121 greedy overlaps failed. Successful 913 shows that early warrior supply and replenishment can work. I expect two rounds of navigation and supplier learning to expose opportunities for precise forge approaches, obstacle bypasses and better use of upgrade timing.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(tx+ux)*(abs(ty+uy)==1 or abs(ty+uy)==2)+((a==4)-(a==3))*sign(ty+uy)*(abs(tx+ux)==1 or abs(tx+ux)==2)",
+        "(a==1 or a==2)*(abs(tx+ux)==2)+(a==3 or a==4)*(abs(ty+uy)==2)",
+        "(a==1 or a==2)*(abs(tx+ux)==1)+(a==3 or a==4)*(abs(ty+uy)==1)"
+      ],
+      "gate": "role==0 and not win and not near and (wood or cut or reserve)",
+      "name": "ForgeLine",
+      "purpose": "Complete the remaining approach along an already aligned row or column without drifting off it.",
+      "reward": "0",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and where(role==0,(tx==0 and abs(ty)==1 and ty*ly>0) or (ux==0 and abs(uy)==1 and uy*ly>0),bx==0)",
+        "(a==3 or a==4) and where(role==0,(ty==0 and abs(tx)==1 and tx*lx>0) or (uy==0 and abs(ux)==1 and ux*lx>0),by==0)",
+        "where(role==0,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly),((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and not wood and ((abs(ty)+abs(tx)==1 and ty*ly+tx*lx>0) or (abs(uy)+abs(ux)==1 and uy*ly+ux*lx>0))) or (role==2 and mMove and not mi and not iron and (pick or (reqM and not mw)) and abs(by)+abs(bx)==1 and by*my+bx*mx>0))",
+      "name": "StationBypass",
+      "purpose": "Take a perpendicular step around a station obstructing the warrior's tree or the miner's deposit, including during supply latency.",
+      "reward": "0",
+      "success": "where(role==0,n_ty!=ty or n_tx!=tx,(n_by!=by or n_bx!=bx) and (pick or n_bench))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0",
+        "dm==1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my==1",
+        "a==11"
+      ],
+      "gate": "role==2 and slowM and bench and mw and not pick and not faceM and (t==4 or t==7 or t==10 or t==13)",
+      "name": "UpgradeWindow",
+      "purpose": "Use the last movement before a slow miner cooldown to improve position within bench range, leaving the cooldown tick for upgrading.",
+      "reward": "where(n_pick,0,where(n_bench and (n_dm<dm or n_faceM),1,-1))",
+      "success": "n_bench and not n_pick and (n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 500 wins per 1024 comparable fresh greedy plays and fewer than 80 overlaps. Delaying warrior supply when the forager is about to harvest could regress completion if the forager stalls or mining takes longer than expected.",
+  "priority": [
+    {
+      "score": "(a==10)*where(role==0 and (fw or (not reserve and fReady and faceF and not fc and not slowM and dt>=dm+2)),-1,1)-(a==8)",
+      "when": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))"
+    },
+    {
+      "score": "(a==6)*where(not wood and (cut or reserve) and (mw or pick) and (fw or (not fc and fReady)),1,-1)",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and (mi or (pick and dm<=5-slowM)) and (wood or (reqW and fw) or (not reserve and not cut and fc and not fw))"
+    },
+    {
+      "score": "0-(a==7)",
+      "when": "role==0 and reqW and not wood and (cut or reserve) and not fw and not fc"
+    },
+    {
+      "score": "(a==9)-(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (wood or cut or reserve)"
+    },
+    {
+      "score": "a==11",
+      "when": "role==2 and bench and mw and not pick and not (slowM and not faceM and (t==4 or t==7 or t==10 or t==13))"
+    },
+    {
+      "score": "a>=1 and a<=4 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0 and (dm==1 or max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1)",
+      "when": "role==2 and bench and mw and not pick and slowM and not faceM and (t==4 or t==7 or t==10 or t==13)"
+    },
+    {
+      "score": "a==8",
+      "when": "role==1 and fw and reqW and (mw or pick) and not wood"
+    }
+  ],
+  "route": [
+    {
+      "name": "ClearStep",
+      "scale": "2"
+    },
+    {
+      "name": "ForgeAccess",
+      "scale": "where(near or (cut and not wood),2,1)"
+    },
+    {
+      "name": "ForgeLanding",
+      "scale": "where(not near and dt<=2,2,1)"
+    },
+    {
+      "name": "SingleSupplier",
+      "scale": "where(wood and fw,2,where(role==0 and not reserve and fReady and faceF and not fc and not slowM and dt>=dm+2,0,1))"
+    },
+    {
+      "name": "Replenish",
+      "scale": "where(not wood and (cut or reserve),2,1)"
+    },
+    {
+      "name": "BenchPosition",
+      "scale": "where(slowM and mw and bench and not faceM and (t==4 or t==7 or t==10 or t==13),1,where(slowM and (mw or not bench),2,1))"
+    },
+    {
+      "name": "IronApproach",
+      "scale": "where(slowM and mMove,2,1)"
+    },
+    {
+      "name": "IronHandoff",
+      "scale": "where(mi or (reqW and fw and pick and dm<=5-slowM),2,1)"
+    },
+    {
+      "name": "StraightFinish",
+      "scale": "where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),0,1)"
+    }
+  ]
+}

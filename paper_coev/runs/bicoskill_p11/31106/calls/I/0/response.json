@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "dy * min(1,max(-1,6 * ay))",
+        "dx * min(1,4 * ax)",
+        "dy * sign(ay) * where(backup >= 3,1,-1)",
+        "dx * min(1,6 * abs(ay))"
+      ],
+      "gate": "zealot and not lead and t < 13 and foes == 0 and friends == 4 and ax > 0 and abs(ay) > 0.055 and (prev == -1 or prev == 4)",
+      "name": "EarlyTurn",
+      "purpose": "Before enemies appear, rear Zealots correct lateral alignment toward visible teammates. A dispersed rear formation could misrepresent the vanguard's direction.",
+      "reward": "where(dy * ay > 0,0.55,where(dx > 0,-0.08,-0.65))",
+      "success": "dy * ay > 0"
+    },
+    {
+      "features": [
+        "dx * min(1,5 * (close - 0.42))",
+        "dx * sign(ax)",
+        "dx * where(backup >= 2,1,-1)",
+        "repeat * (1 - shield)"
+      ],
+      "gate": "stalker and t < 24 and prev >= 6 and shoot > 0 and foes > shoot and pressure == 0 and ex > 0.22 and friends > 0 and shield > 0.25",
+      "name": "Stride",
+      "purpose": "After attacking at range with additional enemies visible beyond reach, Stalkers advance for wider target access. Moving could interrupt an unfinished attack.",
+      "reward": "where(dx > 0,0.4,where(atk,-0.08,where(dy * ey > 0,0,-0.55)))",
+      "success": "dx > 0"
+    },
+    {
+      "features": [
+        "ranged * (beside == 0)",
+        "melee * min(1,beside)",
+        "ranged * min(1,allygap)",
+        "repeat * melee * (support >= 2)"
+      ],
+      "gate": "stalker and t < 28 and shoot >= 2 and weak > 0.55 and friends > 0",
+      "name": "RangeTax",
+      "purpose": "When several healthy targets become available, Stalkers engage unattended enemy Stalkers while allies occupy melee opponents. Divided damage could prolong the opening fight.",
+      "reward": "where(atk,where(ranged and beside == 0,where(prev < 6,0.35,0),where(melee and beside > 0,-0.12,0)),-0.5)",
+      "success": "atk and ranged and beside == 0"
+    }
+  ],
+  "counterexample": "Layout 1 won with one shooter at rear following an early kill. Geometry may confound these associations. Validate the ranking through fresh paired wins, toggling only the addition and equally weighting all four strata.",
+  "dependency": "ZealotRally buys approach time and MeleeArrival guides visible pursuit. Test whether earlier alignment increases melee access before rear, advancing expands Stalker target choices, or role allocation removes enemy ranged damage sooner. Keep existing deployments unchanged.",
+  "diagnosis": "Stalker leads won 16/16, Zealots 3/8 same-offset and 7/8 opposite. All teams reached rear intact and shared a target. Layout 7 had three units moving south at rear and lost its lead before killing."
+}

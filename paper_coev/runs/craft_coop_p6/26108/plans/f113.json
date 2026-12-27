@@ -1,0 +1,66 @@
+{
+  "diagnosis": "Greedy wins rose from 399 to 765. All 1024 upgrade, 962 deliver iron, and all 765 timely forge-ready states convert. The largest remaining loss is simultaneous donation. All 167 overlaps lose, including traces 129 and 977. The existing shared penalty can discourage both suppliers. Wins 975 and 617 demonstrate both successful supply orders. Faster mining now makes retained wood and timely request replacement especially valuable. Traces 438 and 728 expose repeated blocked moves despite improved navigation.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "(2*fw-1)*((a>=1 and a<=4)-(a==10))",
+        "fw*((a==7 or a==0)-(a==10))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick and not win",
+      "name": "donor_priority",
+      "purpose": "Train the warrior to supply immediately when alone and yield decisively when both suppliers are ready.",
+      "reward": "where(fw,where(a==10,-1,n_mw and n_wood),2*(a==10)-1)",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "where((a==1 and (wleft or (ty==0 and tx==-1) or (uy==0 and ux==-1))) or (a==2 and (wright or (ty==0 and tx==1) or (uy==0 and ux==1))) or (a==3 and (wup or (tx==0 and ty==-1) or (ux==0 and uy==-1))) or (a==4 and (wdown or (tx==0 and ty==1) or (ux==0 and uy==1))),-1,a>=1 and a<=4)",
+        "((ty==0 and uy==0) or (wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1))*((a==3 and not wup)+(a==4 and not wdown)-(a==1 or a==2))",
+        "((tx==0 and ux==0) or (wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))*((a==1 and not wleft)+(a==2 and not wright)-(a==3 or a==4))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve)",
+      "name": "forge_clearance",
+      "purpose": "Break approaches that repeatedly collide with a station or wall by learning accessible perpendicular moves.",
+      "reward": "0",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "where((a==1 and (mleft or (bx==-1 and by==0))) or (a==2 and (mright or (bx==1 and by==0))) or (a==3 and (mup or (by==-1 and bx==0))) or (a==4 and (mdown or (by==1 and bx==0))),-1,(a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))",
+        "(my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and abs(bx)==1 and bx*mx>0)))*((a==3 and not mup)+(a==4 and not mdown)-(a==1 or a==2))",
+        "(mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and abs(by)==1 and by*my>0)))*((a==1 and not mleft)+(a==2 and not mright)-(a==3 or a==4))"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win",
+      "name": "mine_clearance",
+      "purpose": "Escape aligned obstructions on scarce miner movement ticks and discourage returning to the same obstruction.",
+      "reward": "2*((my==0 and ((mx<0 and mleft) or (mx>0 and mright)))+(mx==0 and ((my<0 and mup) or (my>0 and mdown)))-(n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright)))-(n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown))))",
+      "success": "n_faceM and not faceM"
+    },
+    {
+      "features": [
+        "(a==7)*where((reqW and fw and pick) or (not fw and (mi or faceM)),1,-1)",
+        "(a==6)*where((reqI and mi) or (not reqI and (fw or not mi)),1,-1)",
+        "(a==6 and reqI and not mi) or (a==7 and reqW and not fw and not mi)"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "request_handoff",
+      "purpose": "Order outstanding requests by actual supplier readiness after warrior donation, including delayed foragers and early iron.",
+      "reward": "0",
+      "success": "(reqW and fw and n_wood and n_reqI) or (reqI and mi and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "Next-round greedy completion will reach at least 825/1024 with fewer than 90 overlapping donations. Explicit donor priority should preserve forge wood, though excessive yielding could delay upgrades when the forager is unavailable.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "where(role==1,2*(a==10)-1,where(fw,where(a==10,-1,n_mw and n_wood),2*(a==10)-1))"
+    },
+    {
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "yield_to_forager",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)"
+    }
+  ]
+}

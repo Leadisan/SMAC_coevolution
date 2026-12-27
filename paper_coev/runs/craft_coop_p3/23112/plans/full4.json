@@ -1,0 +1,25 @@
+{
+  "diagnosis": "Greedy won 1023/1024. In 553 the forager pressed down four consecutive times, harvested on tick 9 and delivered too late. Exploring 1006 also spent a turn facing the tree after approaching diagonally. Train the forager to finish along a straight line and harvest immediately. For immediate execution, preserve the delivery handoff seen in 837. Extend harvest-aware requests beyond table range to cover the missed stone harvest in 1006.",
+  "invent": [
+    {
+      "features": [
+        "where(faceF,2*(a==do)-1,2*((a==left and fx== -1 and not fleft) or (a==right and fx==1 and not fright) or (a==up and fy== -1 and not fup) or (a==down and fy==1 and not fdown))-1)",
+        "faceF and a==fdir",
+        "faceF and a==do"
+      ],
+      "gate": "role==1 and not win and not wood and not fw and (faceF or (df==3 and min(abs(fy),abs(fx))==1))",
+      "name": "forager_straight_finish",
+      "purpose": "At a two-by-one offset, clear the shorter axis first so the next step can face the tree. Harvest immediately when facing it.",
+      "reward": "where(faceF,where(n_fw,0.35,-0.4),0.35*(n_df==2 and ((n_fx==0 and not where(n_fy>0,n_fdown,n_fup)) or (n_fy==0 and not where(n_fx>0,n_fright,n_fleft)))))",
+      "success": "n_fw>fw and t<=7"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play will craft at least 1022 swords in 1024 fresh layouts.",
+  "revise": [
+    {
+      "gate": "role==0 and (near or (t>=5 and dt<=2)) and not win and not wood and not stone and not fw and not ms and (faceF or faceM)",
+      "name": "hold_through_harvest",
+      "reward": "where(n_fw or n_ms,where((n_fw and n_reqW) or (n_ms and n_reqS),0.8,-0.8),0)"
+    }
+  ]
+}

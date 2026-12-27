@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Greedy won 1014/1024. In 396 and 935, the warrior repeatedly pushed into its uncut tree after receiving wood. Immediately sidestep toward the table\u2019s other coordinate. In 627, switching away during stone harvest delayed wood until tick 10. Successful 937 switched during delivery instead. In 553 and exploring 235, the forager harvested one tick too late. Train these exceptions while preserving the existing skills.",
+  "invent": [
+    {
+      "features": [
+        "where(abs(ty)>1,(a==left and not wleft and tx<=0) or (a==right and not wright and tx>=0),(a==up and not wup and ty<=0) or (a==down and not wdown and ty>=0))",
+        "where(abs(ty)>1,((a==left and not wleft) or (a==right and not wright))-((a==up and ty<0) or (a==down and ty>0)),((a==up and not wup) or (a==down and not wdown))-((a==left and tx<0) or (a==right and tx>0)))"
+      ],
+      "gate": "role==0 and not win and min(abs(tx),abs(ty))<=1 and ((ty< -1 and wup) or (ty>1 and wdown) or (tx< -1 and wleft) or (tx>1 and wright) or (not cut and dl==1 and (wood or (reqW and fw)) and (ly*ty>1 or lx*tx>1)))",
+      "name": "TreeBypass",
+      "purpose": "Learn the same sideways escape for walls and unnecessary local trees blocking the last required table axis.",
+      "reward": "-0.85*(not cut and dl==1 and (wood or (reqW and fw)) and a>=left and a<=down and n_tx==tx and n_ty==ty)",
+      "success": "n_dt==dt and (n_tx!=tx or n_ty!=ty)"
+    },
+    {
+      "features": [
+        "where(fw or ms,(reqW and a==askS) or (reqS and a==askW),where(faceF,a==askW or (reqW and a!=askS),a==askS or (reqS and a!=askW)))",
+        "where(fw or ms,(reqW and a==askS) or (reqS and a==askW),-1*((reqW and faceF and a==askS) or (reqS and faceM and a==askW)))"
+      ],
+      "gate": "role==0 and near and not win and not wood and not stone and ((not fw and not ms and faceF!=faceM) or (reqW and fw) or (reqS and ms))",
+      "name": "DeliverySequence",
+      "purpose": "At the table, preserve the request through an imminent harvest and switch during the subsequent transfer. Share a coefficient across both phases.",
+      "reward": "0",
+      "success": "where(fw or ms,(n_wood and n_reqS) or (n_stone and n_reqW),(n_fw and n_reqW) or (n_ms and n_reqS))"
+    },
+    {
+      "features": [
+        "where((a==left and fleft) or (a==right and fright) or (a==up and fup) or (a==down and fdown),-1,(a==left and fx<0) or (a==right and fx>0) or (a==up and fy<0) or (a==down and fy>0))",
+        "df==1 and ((a==left and fx<0) or (a==right and fx>0) or (a==up and fy<0) or (a==down and fy>0))"
+      ],
+      "gate": "role==1 and not win and not wood and not fw and not faceF and t+df==7",
+      "name": "ForagerDeadline",
+      "purpose": "When every remaining approach step is needed to leave time for harvest, delivery and crafting, reinforce open progress and the final facing turn.",
+      "reward": "-0.45*(n_df>=df and not n_faceF)",
+      "success": "n_df<df or n_faceF"
+    }
+  ],
+  "prediction": "After three batches, at most two of 1024 fresh greedy teams will have both materials by tick nine and fail to craft, down from four.",
+  "revise": []
+}

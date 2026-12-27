@@ -1,0 +1,34 @@
+{
+  "diagnosis": "In 421 and 912 the warrior harvested local wood but never requested stone. Winner 328 combined an early stone request with local wood. Greedy also converted only 1 of 29 episodes holding both materials by tick nine. Immediately pair convenient local harvests with stone requests and craft whenever eligible. For PPO, share an action feature between frequent material interactions and rare crafting decisions so both train the same coefficient. Earlier skill effects remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "a==7 and not stone and not reqS",
+        "a==6",
+        "(stone or reqS) and not faceL and ((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))",
+        "a==5 and faceL",
+        "a==5 and faceL and (stone or reqS)"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not reqW and not fw and (dl==1 or (dl<=3 and dl<=df and dl+max(0,abs(ty-ly)-1)+max(0,abs(tx-lx)-1)<=dt+2))",
+      "name": "local_wood_stone_order",
+      "purpose": "Recognize a convenient local tree before facing it, reserve the request for stone and collect wood while the miner works.",
+      "reward": "0.4*(a==5 and n_cut and n_wood and (stone or reqS))",
+      "success": "a==5 and n_cut and n_wood and (n_stone or n_reqS)"
+    },
+    {
+      "features": [
+        "a==9 or (a==7 and not stone and not reqS) or (a==6 and not wood and not reqW and not faceL) or (a==5 and faceL and not wood and not reqW)",
+        "a==9 or (a==7 and ms and not stone and not reqS) or (a==6 and fw and not wood and not reqW)",
+        "near and a<=4",
+        "(a==7 and reqW and fw) or (a==6 and reqS and ms)"
+      ],
+      "gate": "role==0 and not win and ((near and wood and stone) or (t<=7 and ((not stone and not reqS and (wood or (reqW and fw))) or (not wood and not reqW and (stone or (reqS and ms))))) or (t==8 and stone and not wood and faceL and not cut))",
+      "name": "complete_next_interaction",
+      "purpose": "Share learning across requesting the last material, harvesting available wood and crafting. Include requests issued simultaneously with the first delivery.",
+      "reward": "0.35*((a==7 and n_reqS and not wood and n_wood) or (a==6 and n_reqW and not stone and n_stone))-0.25*(near and a<=4)",
+      "success": "(a==9 and n_win) or (a==7 and n_reqS and n_wood) or (a==6 and n_reqW and n_stone) or (a==5 and n_wood and n_stone)"
+    }
+  ],
+  "prediction": "After round 3, greedy play will craft at least 40 swords in 1024 fresh layouts.",
+  "revise": []
+}

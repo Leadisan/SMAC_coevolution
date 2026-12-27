@@ -1,0 +1,81 @@
+{
+  "diagnosis": "Round 2 delivered iron in 1021/1024 plays but forged only 779. Double supply rose from 129 to 163, with zero wins. Trace 112 wastes both logs, while 816 and 626 demonstrate successful complementary routes. Reliable upgrading makes wood retention and forge positioning the main opportunities. Traces 318 and 245 show stalled warrior harvesting, and 32 shows blocked mining. All 779 timely forge arrivals succeeded. Yielding only when the forager actually holds wood protects delayed teams. The risk is hesitation if both suppliers yield.",
+  "invent": [
+    {
+      "features": [
+        "(a!=10)-(a==10)",
+        "(a>=1 and a<=4 and not near)-(a==10)",
+        "(a==0 and near)-(a==10)",
+        "(a==7)-(a==10)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "retain_on_tie",
+      "purpose": "Give the warrior a separate decision when both suppliers are ready. Preserve the forge log while the forager supplies the miner.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a==5)-(faceL and a>=1 and a<=4)",
+        "((a==2)-(a==1)==lx and (a==4)-(a==3)==ly)*(1-2*faceL)",
+        "(a==5)-(a==6 or a==7)"
+      ],
+      "gate": "role==0 and not cut and dl==1 and (not reserve or (fc and not fw and not wood))",
+      "name": "finish_tree",
+      "purpose": "Separate turning toward the mandatory tree from harvesting it, especially after the forager has supplied the miner.",
+      "reward": "where(faceL,2*n_cut-1,2*n_faceL-1)",
+      "success": "n_cut"
+    },
+    {
+      "features": [
+        "max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)))==1 and max(abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))==1",
+        "near and a>=1 and a<=4",
+        "near and a==0 and ((wood and reqI) or (iron and reqW))",
+        "near and ((a==7 and not iron and wood) or (a==6 and not wood and (fw or not fc)))"
+      ],
+      "gate": "role==0 and not win and dt<=1 and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_footing",
+      "purpose": "Recognize legal standing positions adjacent to both stations and preserve them during remote trades.",
+      "reward": "n_near-near",
+      "success": "n_near and (not near or n_iron>iron or n_wood>wood or n_win)"
+    },
+    {
+      "features": [
+        "where(where(role==0,lx,mx)==0,a==1 or a==2,a==3 or a==4)",
+        "where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown)",
+        "a==prev and a>=1 and a<=4",
+        "(role==0)*(((a==1)-(a==2))*sign(tx+ux)*(lx==0)+((a==3)-(a==4))*sign(ty+uy)*(ly==0))"
+      ],
+      "gate": "(role==0 and not cut and (not reserve or (fc and not fw and not wood)) and dl>1 and ly*lx==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown) or (ty==sign(ly) and tx==sign(lx)) or (uy==sign(ly) and ux==sign(lx)))) or (role==2 and pick and mMove and not mi and not iron and not win and dm>1 and my*mx==0 and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown) or (by==sign(my) and bx==sign(mx))))",
+      "name": "blocked_axis",
+      "purpose": "Allow a perpendicular escape when a wall or station obstructs the direct resource approach. Protect scarce upgraded miner movement ticks.",
+      "reward": "where(a>=1 and a<=4,where(where(role==0,n_ly*n_lx,n_my*n_mx)!=0,1,-1),0)",
+      "success": "where(role==0,n_ly*n_lx!=0,n_my*n_mx!=0)"
+    },
+    {
+      "features": [
+        "(a==6)-(a==0)",
+        "(a==6)-(a>=1 and a<=4)",
+        "a==6 and (reserve or slowM)"
+      ],
+      "gate": "role==2 and bench and not reqM and not mw and not pick and (wood or fw or (faceL and not cut) or (faceF and fReady and not fc))",
+      "name": "ready_supplier_request",
+      "purpose": "Request immediately when a supplier has wood or can harvest now, exploiting reserve and preserving time before mining cooldowns.",
+      "reward": "2*n_reqM-1",
+      "success": "n_reqM and n_bench"
+    }
+  ],
+  "prediction": "After round 3, greedy completion will exceed 840/1024 on fresh layouts with the round-2 capability mix.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "a==10"
+    },
+    {
+      "gate": "role==0 and not cut and not wood and not faceL and (not reserve or (fc and not fw)) and ((not mw and not pick) or (fc and not fw and not mi and dm>2))",
+      "name": "defer_requests",
+      "reward": "0-(a==6 or a==7)"
+    }
+  ]
+}

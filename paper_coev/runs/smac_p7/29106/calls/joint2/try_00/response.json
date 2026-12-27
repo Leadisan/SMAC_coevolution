@@ -1,0 +1,88 @@
+{
+  "diagnosis": "Wins stayed at 8/16. Stalker leads improved from 6/8 to 7/8, while Zealot leads fell from 2/8 to 1/8 despite seven joint attacks. Both illustrated Zealot losses opened east to x=0.51 and lost the lead at tick 13 before the first kill. The near Zealot win secured a kill at 13 before trading at 14. Preserve Stalker withdrawal and concentrated fire. Give melee leads a stronger westward opening, then let fresh teammates take contact. Excessive retreat could surrender damage and delay the first kill.",
+  "invent": [
+    {
+      "features": [
+        "where(x>0.30 and (friends==0 or ax< -0.18),-dx,dx*sign(ex)+dy*sign(ey))",
+        "atk*where(friends>0 and ax>= -0.18,1,-1)",
+        "dy*sign(ay)*(abs(ay)>0.18)",
+        "(a==1)*(x<=0.30)*(friends==0 or ax< -0.18)",
+        "(prev==5)*(a==5)*(x<=0.30 or (friends>0 and ax>= -0.18))"
+      ],
+      "gate": "lead and zealot and t<11 and (foes>0 or prev==5)",
+      "name": "DrawAndTurn",
+      "purpose": "Learn when the melee lead should reverse its withdrawal, align vertically with arriving allies and resume combat. Separate the decision to turn from the original westward rally.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "4*(dx*ax+dy*ay)",
+        "-dx*sign(ex)-dy*sign(ey)",
+        "(dx*sign(ax)+dy*sign(ay))*(ax*ex+ay*ey<0)",
+        "atk*(a==prev)",
+        "atk*(foes>friends)",
+        "atk*(weak<1)"
+      ],
+      "gate": "zealot and friends>=2 and foes>0 and prev>=6 and shield<0.2 and hp<0.85 and dist<0.45 and weak>0.45",
+      "name": "ZealotRelief",
+      "purpose": "Allow a depleted melee fighter to yield contact briefly toward nearby support after attacking. Preserve the option to stay and finish a productive engagement. Any Zealot can assume this role.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(weak<1.1)",
+        "atk*(ax>= -0.12)",
+        "atk*(a==prev)",
+        "atk*(prev>=6 and a!=prev)",
+        "atk*(1-2*(abs(tx-ax)+abs(ty-ay)))",
+        "(dx*sign(ex)+dy*sign(ey))*(dist>0.35)",
+        "(dx*sign(ax)+dy*sign(ay))*(ax< -0.2)"
+      ],
+      "gate": "shoot==1 and friends>=2 and foes>0",
+      "name": "SingleTargetSupport",
+      "purpose": "Learn whether to commit to the sole legal victim immediately or improve position for the next engagement. This covers attack decisions outside FinishTogether, including the arrival of reinforcements and target transitions after a kill.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 2 with both proposals, I forecast 9\u201311 wins on a fresh balanced set of 16, including 3\u20134 Zealot-lead wins and 6\u20137 Stalker-lead wins. I expect at least four of eight Zealot leads to be west of x=0.40 by tick 4. If withdrawal increases without improving Zealot wins, the timing of reengagement is the next suspect. These are uncertain forecasts from small samples.",
+  "priority": [
+    {
+      "score": "where(a==5,1.25,-1.25)",
+      "when": "lead and zealot and t<8 and x>0.30 and (t<3 or friends==0 or ax< -0.18)"
+    },
+    {
+      "score": "0.55*dy*sign(ay)+0.3*(a==1)-0.45*abs(dx)",
+      "when": "lead and zealot and t<8 and x<=0.30 and shoot==0 and (friends==0 or ax< -0.18)"
+    },
+    {
+      "score": "0.45*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))+0.25*(dx*ex+dy*ey)",
+      "when": "zealot and t<15 and shield>0.35 and friends>0 and foes>0 and shoot==0 and (lead==0 or (t>=3 and ax>= -0.18))"
+    },
+    {
+      "score": "0.45*atk",
+      "when": "lead and zealot and t>=3 and t<12 and friends>=2 and ax>= -0.18 and shoot>0"
+    },
+    {
+      "score": "atk*where(th+ts<=weak+0.06,0.28,-0.12)",
+      "when": "shoot>=2 and friends>0 and weak<=1.2"
+    }
+  ],
+  "route": [
+    {
+      "name": "ZealotRally",
+      "scale": "where(x<=0.30,0,1.15)"
+    },
+    {
+      "name": "MeleeIntercept",
+      "scale": "where(lead and t<8 and x>0.30 and (t<3 or friends==0 or ax< -0.18),0,1)"
+    },
+    {
+      "name": "FinishTogether",
+      "scale": "1"
+    },
+    {
+      "name": "CoveredStep",
+      "scale": "1"
+    }
+  ]
+}

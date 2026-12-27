@@ -1,0 +1,37 @@
+{
+  "diagnosis": "Greedy iron delivery rose from 978 to 1024, opening a clear opportunity to improve forge access. All 69 remaining losses missed the forge neighborhood. In 502 and 549 the warrior repeatedly pushes toward a station, while 538 oscillates beside a wall. The existing approach feature can favor occupied destinations. Successful 543 and 15 demonstrate reliable holding and flexible delivery order. Preserve those skills and train obstacle avoidance that also transfers to compulsory warrior harvesting without a reserve.",
+  "invent": [
+    {
+      "features": [
+        "2*(((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)) and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3)))-1",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not win and ((not wood and not cut and dl>1 and (not reserve or (fc and not fw) or (not reqW and not fw and dl<=2+slowF))) or (not near and (mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and (cut or reserve) and (iron or (not fw and not mi))))))",
+      "name": "warrior_clear_step",
+      "purpose": "Learn unobstructed movement without immediate reversal during forge travel and essential tree approaches.",
+      "reward": "where(n_tx==tx and n_ty==ty,-1,where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,0))",
+      "success": "n_tx!=tx or n_ty!=ty"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not wleft and (min(tx,ux)<-1 or (tx==0 and ux==0))) or (a==2 and not wright and (max(tx,ux)>1 or (tx==0 and ux==0))) or (a==3 and not wup and (min(ty,uy)<-1 or (ty==0 and uy==0))) or (a==4 and not wdown and (max(ty,uy)>1 or (ty==0 and uy==0)))) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)) and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3)))-1",
+        "2*(((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))==1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))==1 and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3)))-1",
+        "(tx==0 and ux==0 and ((a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1))) or (ty==0 and uy==0 and ((a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)))"
+      ],
+      "gate": "role==0 and not win and not near and ((wood and not reqM and not mw and not pick) or ((mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and (cut or reserve) and (iron or (not fw and not mi))))))",
+      "name": "forge_sidestep",
+      "purpose": "Approach an accessible standing square beside both stations and step sideways when aligned with their occupied row or column.",
+      "reward": "where(n_near,1,where(n_tx==tx and n_ty==ty,-1,(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)))",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "After round 4, at least 980 of 1024 greedy dev episodes will complete the sword by tick 17, up from 955.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not near and (tx!=0 or ux!=0) and (ty!=0 or uy!=0) and (mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and not fc and not mi and (cut or reserve)))",
+      "name": "forge_access",
+      "reward": "0"
+    }
+  ]
+}

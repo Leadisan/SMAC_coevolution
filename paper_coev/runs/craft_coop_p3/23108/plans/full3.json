@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Greedy wins reached 884/1024. Preserve 499\u2019s overlapping handoff and 228\u2019s local harvest. In 263 the forager repeatedly walked down into a wall. In 276, 127 and 12 the warrior repeatedly hit a wall despite receiving both materials. Immediately sidestep an obstructed approach, then advance along the longer axis. For learning, suppress conflicting straight-line preferences when no reducing move is open and reward escaping blocked alignments with a reversible potential.",
+  "invent": [
+    {
+      "features": [
+        "2*((((a==1 and not fleft and fx<=0) or (a==2 and not fright and fx>=0)) and (fx!=0 or where(fy<0,fup,fdown))) or (((a==3 and not fup and fy<=0) or (a==4 and not fdown and fy>=0)) and (fy!=0 or where(fx<0,fleft,fright))))-1",
+        "2*((a==1 and not fleft and 0-fx>abs(fy)) or (a==2 and not fright and fx>abs(fy)) or (a==3 and not fup and 0-fy>abs(fx)) or (a==4 and not fdown and fy>abs(fx)))-1"
+      ],
+      "gate": "role==1 and not win and not wood and not fw and df>1",
+      "name": "forager_bypass",
+      "purpose": "Allow an open sideways step when aligned behind a wall, then favor the longer unobstructed axis.",
+      "reward": "1*((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))-(n_df>1 and ((n_fx==0 and where(n_fy<0,n_fup,n_fdown)) or (n_fy==0 and where(n_fx<0,n_fleft,n_fright))))",
+      "success": "(fx==0 and where(fy<0,fup,fdown) and n_fx!=0 and not where(fy<0,n_fup,n_fdown)) or (fy==0 and where(fx<0,fleft,fright) and n_fy!=0 and not where(fx<0,n_fleft,n_fright))"
+    },
+    {
+      "features": [
+        "2*((((a==1 and not mleft and mx<=0) or (a==2 and not mright and mx>=0)) and (mx!=0 or where(my<0,mup,mdown))) or (((a==3 and not mup and my<=0) or (a==4 and not mdown and my>=0)) and (my!=0 or where(mx<0,mleft,mright))))-1",
+        "2*((a==1 and not mleft and 0-mx>abs(my)) or (a==2 and not mright and mx>abs(my)) or (a==3 and not mup and 0-my>abs(mx)) or (a==4 and not mdown and my>abs(mx)))-1"
+      ],
+      "gate": "role==2 and not win and not stone and not ms and dm>1",
+      "name": "miner_bypass",
+      "purpose": "Route around an aligned obstruction early enough to preserve a delivery and crafting tick.",
+      "reward": "1*((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)))-(n_dm>1 and ((n_mx==0 and where(n_my<0,n_mup,n_mdown)) or (n_my==0 and where(n_mx<0,n_mleft,n_mright))))",
+      "success": "(mx==0 and where(my<0,mup,mdown) and n_mx!=0 and not where(my<0,n_mup,n_mdown)) or (my==0 and where(mx<0,mleft,mright) and n_my!=0 and not where(mx<0,n_mleft,n_mright))"
+    },
+    {
+      "features": [
+        "2*((((a==1 and not wleft and tx<=0) or (a==2 and not wright and tx>=0)) and (abs(tx)>1 or (abs(ty)>1 and where(ty<0,wup,wdown)))) or (((a==3 and not wup and ty<=0) or (a==4 and not wdown and ty>=0)) and (abs(ty)>1 or (abs(tx)>1 and where(tx<0,wleft,wright)))))-1",
+        "2*((a==1 and not wleft and 0-tx>abs(ty)) or (a==2 and not wright and tx>abs(ty)) or (a==3 and not wup and 0-ty>abs(tx)) or (a==4 and not wdown and ty>abs(tx)))-1",
+        "(a==5 and faceL and not wood and not cut) or (a==6 and reqS and ms) or (a==7 and reqW and fw)"
+      ],
+      "gate": "role==0 and not win and not near",
+      "name": "table_bypass",
+      "purpose": "Use the width of the table's crafting neighborhood to bypass walls while deliveries proceed.",
+      "reward": "1*((abs(tx)<=1 and where(ty<0,wup,wdown)) or (abs(ty)<=1 and where(tx<0,wleft,wright)))-(not n_near and ((abs(n_tx)<=1 and where(n_ty<0,n_wup,n_wdown)) or (abs(n_ty)<=1 and where(n_tx<0,n_wleft,n_wright))))",
+      "success": "(abs(tx)<=1 and where(ty<0,wup,wdown) and n_tx!=tx and not where(ty<0,n_wup,n_wdown)) or (abs(ty)<=1 and where(tx<0,wleft,wright) and n_ty!=ty and not where(tx<0,n_wleft,n_wright))"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 920 of 1024 fresh greedy episodes will craft by tick 10.",
+  "revise": [
+    {
+      "gate": "role==1 and not win and not wood and (not fw or reqW) and (fw or df<=1 or (fx!=0 and not where(fx<0,fleft,fright)) or (fy!=0 and not where(fy<0,fup,fdown)))",
+      "name": "forager_fulfil",
+      "reward": "where(a==8 and n_wood,1,0-((fw or faceF) and a<5))"
+    },
+    {
+      "gate": "role==2 and not win and not stone and (not ms or reqS) and (ms or dm<=1 or (mx!=0 and not where(mx<0,mleft,mright)) or (my!=0 and not where(my<0,mup,mdown)))",
+      "name": "miner_fulfil",
+      "reward": "where(a==8 and n_stone,1,0-((ms or faceM) and a<5))"
+    },
+    {
+      "gate": "role==0 and not win and ((wood and stone and not near) or (reqW and not wood and (stone or (not fw and not ms))) or (reqS and not stone and (wood or (not fw and not ms)))) and (near or (faceL and not cut and not wood) or (abs(tx)>1 and not where(tx<0,wleft,wright)) or (abs(ty)>1 and not where(ty<0,wup,wdown)))",
+      "name": "travel_during_supply",
+      "reward": "0-((near and not n_near) or (not near and a==0) or a==6 or a==7)"
+    }
+  ]
+}

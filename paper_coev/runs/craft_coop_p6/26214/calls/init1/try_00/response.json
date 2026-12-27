@@ -1,0 +1,73 @@
+{
+  "diagnosis": "Warm-start mining succeeds in 990/1024 greedy plays, opening time for parallel forge positioning. Only 375/870 iron deliveries convert, yet all 375 ready-at-forge states win. Traces 908 and 919 wander after delivery, while 113 reaches both stations and finishes. All 122 overlapping donations lose. Coordinate one donor, preserve the warrior's wood, and navigate during mining. Early miner positioning can offset slower movement. The main risk is delaying supply when both donors defer.",
+  "invent": [
+    {
+      "features": [
+        "(a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1)",
+        "(a==1)*(wleft or (tx==-1 and ty==0) or (ux==-1 and uy==0))+(a==2)*(wright or (tx==1 and ty==0) or (ux==1 and uy==0))+(a==3)*(wup or (ty==-1 and tx==0) or (uy==-1 and ux==0))+(a==4)*(wdown or (ty==1 and tx==0) or (uy==1 and ux==0))",
+        "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "near*(a==0)",
+        "near*wood*iron*(a==9)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_route",
+      "purpose": "Reach the intersection of both station neighborhoods while teammates work, then stay available to forge.",
+      "reward": "dt-n_dt",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==10)*(1-2*(role==0 and fw))",
+        "(a==10)*(role==0 and fw)",
+        "(a==8)*reqW"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "purpose": "Give the ready forager priority when both hold wood. Let the warrior supply immediately when the forager is still gathering or delayed.",
+      "reward": "where(n_mwQty>1,-1,(n_mwQty==1)*where(role==1,a==10,(a==10)!=fw))",
+      "success": "n_mwQty==1 and mwQty==0"
+    },
+    {
+      "features": [
+        "(a==6)*(not wood and (cut or reserve))",
+        "(a==6)*reqI",
+        "(a==7)*(wood or (not cut and not reserve) or (reqW and fw))*(mi or t>=7 or (pick and dm<=3))",
+        "(a==7)*(not wood and (cut or reserve) and not fw and not mi)",
+        "(a==7)*mi"
+      ],
+      "gate": "role==0 and (mw or pick) and not win",
+      "name": "request_sequence",
+      "purpose": "Replace donated wood when needed and request iron before mining finishes, including on the same tick as an expected wood transfer.",
+      "reward": "0",
+      "success": "(not iron and n_iron) or (not wood and n_wood)"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(where(role==0,lx,where(role==1,fx,mx)))+((a==4)-(a==3))*sign(where(role==0,ly,where(role==1,fy,my)))",
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==5)*where(role==0,faceL,where(role==1,faceF,faceM))"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "resource_approach",
+      "purpose": "Reduce blocked moves and reversals on necessary harvest routes. Skip the warrior's tree requirement with reserve and respect movement cooldowns.",
+      "reward": "where(role==0,dl-n_dl,0)",
+      "success": "where(role==0,n_cut,where(role==1,n_fc,n_mi))"
+    },
+    {
+      "features": [
+        "(a==1)*(mx<0)*(bx<=0)*(1-mleft)+(a==2)*(mx>0)*(bx>=0)*(1-mright)+(a==3)*(my<0)*(by<=0)*(1-mup)+(a==4)*(my>0)*(by>=0)*(1-mdown)",
+        "(a==1)*(bx>0)+(a==2)*(bx<0)+(a==3)*(by>0)+(a==4)*(by<0)",
+        "(a==0)*(dm<=1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Use wood-request waiting time to approach iron without losing immediate upgrade access, especially for a slow miner.",
+      "reward": "where(n_bench,dm-n_dm,-1)",
+      "success": "n_bench and n_dm<dm"
+    }
+  ],
+  "prediction": "After this round, more than half of greedy iron deliveries will convert to swords on comparable fresh layouts, up from 375/870.",
+  "revise": []
+}

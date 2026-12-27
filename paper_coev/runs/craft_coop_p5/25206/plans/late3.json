@@ -1,0 +1,54 @@
+{
+  "diagnosis": "Greedy wins rose from 561 to 684. All 1024 miners upgraded and all 972 mined deposits yielded deliveries, opening more chances to finish. Yet 137 double donations produced zero wins. Trace 644 loses both logs, while 475 and 26 demonstrate both viable donor routes. Trace 595 stalls against a station and 86 against a wall. All 684 timely arrivals with materials succeed. Preserve harvesting, replacement and delivery skills. Make donor priority depend on wood already held, and teach unobstructed approaches.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1,-1)*where(a==10,-1,1)",
+        "fw*((a>=1 and a<=4)-(a==10))",
+        "fw*near*((a==0)-(a==10))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "yield_to_ready_forager",
+      "purpose": "Keep warrior wood on ties. Send immediately when the forager is still gathering, including spare and delayed-forager starts.",
+      "reward": "0",
+      "success": "n_mwQty==1 and ((fw and n_wood) or (not fw and a==10))"
+    },
+    {
+      "features": [
+        "where(a==10,-1,where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),where(ty==0 and uy==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1))))",
+        "((a==1 or a==2) and tx==ux and abs(tx)==1) or ((a==3 or a==4) and ty==uy and abs(ty)==1)",
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))==1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc))) and (fw or mw or pick or not reqM)",
+      "name": "forge_approach",
+      "purpose": "Leave the station line before getting trapped, preserve a usable approach lane and start returning immediately when the forager can supply the miner.",
+      "reward": "-0.45*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "where(role==0,((a==1 and not wleft) or (a==2 and not wright))*((ly<0 and wup) or (ly>0 and wdown))+((a==3 and not wup) or (a==4 and not wdown))*((lx<0 and wleft) or (lx>0 and wright)),((a==1 and not mleft) or (a==2 and not mright))*((my<0 and mup) or (my>0 and mdown))+((a==3 and not mup) or (a==4 and not mdown))*((mx<0 and mleft) or (mx>0 and mright)))",
+        "a==prev and where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "role==0 and a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))"
+      ],
+      "gate": "(role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw))) or (role==2 and pick and mMove and not faceM and not mi and not iron and not win)",
+      "name": "harvest_detour",
+      "purpose": "Take an open perpendicular step when the direct harvest route meets a wall. Avoid wasting scarce miner movement ticks.",
+      "reward": "-0.55*(a>=1 and a<=4 and where(role==0,n_lx==lx and n_ly==ly and not n_faceL,n_mx==mx and n_my==my and not n_faceM))",
+      "success": "where(role==0,n_faceL,n_faceM)"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy layouts with the same capability mix, simultaneous double donations will fall below 100 from 137.",
+  "revise": [
+    {
+      "gate": "role<2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "where(role==1,0.65*(a==10 and n_mwQty==1)-0.45*(a!=10),where(fw,where(a==10,-1,n_mw and n_wood),0.65*(a==10 and n_mwQty==1)))"
+    },
+    {
+      "gate": "role==0 and (cut or (reserve and (wood or fw or not fc))) and not win",
+      "name": "return_to_forge",
+      "reward": "where(n_win,1,0.35*(dt-n_dt)+0.3*(n_near-near)+0.4*(((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))))"
+    }
+  ]
+}

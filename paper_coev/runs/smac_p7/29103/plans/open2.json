@@ -1,0 +1,101 @@
+{
+ "diagnosis": "Round 0 won 8/16 despite linking and jointly attacking in all 16 games. Stalker leads won 6/8, Zealot leads 2/8. Preserve the Stalker's opening withdrawal, rear advance and concentrated first volley. The exposed Zealot often fought east of support and exhausted its shields before reinforcement. Recall opens an opportunity to turn together, rotate damaged melee units and concentrate again after each kill. Round 1 effects remain unmeasured.",
+ "prediction": "For round 2 on 16 fresh balanced layouts, I forecast 9 wins, including 3/8 Zealot leads and 6/8 Stalker leads. I expect at most one Zealot lead death by tick 12. Excessive retreat or missed finishing attacks could erase the survival benefit.",
+ "invent": [
+  {
+   "name": "ZealotTurn",
+   "purpose": "Learn when a recalled vanguard should reverse direction and engage alongside approaching allies. Turning too late gives opponents free attacks.",
+   "gate": "lead and zealot and t >= 2 and t < 14 and friends > 0 and foes > 0 and (ax >= -0.32 or t >= 7 or x <= 0.26)",
+   "features": [
+    "atk",
+    "atk*(friends>=3)",
+    "(dx*ex+dy*ey)*(shoot==0)",
+    "dy*sign(ay)*(abs(ay)>0.18)",
+    "-dx*(ax < -0.15)*(shoot==0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "FrontSelection",
+   "purpose": "Learn a common western target preference across different viewing positions, especially when several opponents are equally healthy. Allow vulnerable or ranged targets to override that preference.",
+   "gate": "friends > 0 and shoot > 1",
+   "features": [
+    "-tx",
+    "-tx*(weak>1.8)",
+    "ranged*(th+ts<=weak+0.2)",
+    "atk*(th<0.4)*(ts<0.1)",
+    "atk*(a!=prev)*(th+ts<=weak+0.05)*(weak<1.5)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "ZealotRelief",
+   "purpose": "Allow any depleted melee fighter to yield briefly after attacking while nearby allies maintain pressure. Avoid abandoning an immediate finish.",
+   "gate": "zealot and friends >= 2 and shoot > 0 and shield < 0.25 and prev >= 6 and weak > 0.4",
+   "features": [
+    "-3*(dx*ex+dy*ey)",
+    "2*(dx*ax+dy*ay)",
+    "atk*(hp>0.55)",
+    "atk*(a==prev)",
+    "-dx*(ax < -0.12)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "MeleeAccess",
+   "purpose": "Learn lateral approaches around crowded allies when a nearby enemy remains outside melee reach. Excessive flanking risks delayed damage.",
+   "gate": "zealot and friends > 0 and foes > 0 and shoot == 0 and dist < 0.65 and (lead == 0 or t >= 7 or ax >= -0.32)",
+   "features": [
+    "2*(dy*ex-dx*ey)*sign(ax*ey-ay*ex)",
+    "3*(dx*ex+dy*ey)",
+    "-2*(dx*ax+dy*ay)",
+    "(a==prev)*(dx*ex+dy*ey>0)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "ZealotRecall",
+   "scale": "where(t<3,1.2,1)"
+  },
+  {
+   "name": "MeleeArrival",
+   "scale": "1"
+  },
+  {
+   "name": "SharedFinish",
+   "scale": "where(lead and stalker and t<8,0.4,1)"
+  },
+  {
+   "name": "StalkerRelief",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and zealot and t < 7 and x > 0.26 and (t < 2 or friends == 0 or ax < -0.32)",
+   "score": "-1.25*dx-1.1*atk+0.55*dy*sign(ay)*(abs(ay)>0.22)"
+  },
+  {
+   "when": "zealot and t < 18 and foes > 0 and shoot == 0 and (lead == 0 or t >= 7 or (t >= 2 and friends > 0 and ax >= -0.32))",
+   "score": "0.65*(dx*ex+dy*ey)+0.2*(dx*sign(ex)+dy*sign(ey))"
+  },
+  {
+   "when": "lead and zealot and t >= 2 and t < 13 and friends >= 2 and ax >= -0.32 and shoot > 0 and shield > 0.25",
+   "score": "0.45*atk"
+  },
+  {
+   "when": "friends > 0 and shoot > 1 and (lead == 0 or t >= 8)",
+   "score": "atk*(0.52*(weak<1.95)*(th+ts<=weak+0.06)+0.24*min(1,2-th-ts)+0.14*(a==prev)*(th+ts<=weak+0.2)+0.16-0.3*tx)"
+  },
+  {
+   "when": "shoot > 0 and weak < 0.4 and (lead == 0 or t >= 7 or friends >= 2)",
+   "score": "0.48*atk*(th+ts<=weak+0.04)"
+  },
+  {
+   "when": "stalker and friends >= 2 and shield < 0.3 and dist < 0.4 and prev >= 6 and weak > 0.55 and t >= 8",
+   "score": "-0.8*(dx*ex+dy*ey)+0.3*(dx*ax+dy*ay)-0.22*atk"
+  }
+ ]
+}

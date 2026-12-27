@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy play delivered iron 861 times but forged 400 swords. Trace 527 stalls against a station, 142 leaves the forge, and 175 duplicates donations. Earlier donor and positioning training may expose more opportunities for precise forge entry and concurrent requests. Preserve donor priority and extend request timing to exploit transfers already in flight. The risk is abandoning a needed wood request before the forager supplies it.",
+  "invent": [
+    {
+      "features": [
+        "where(tx==ux,abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1),0)+where(ty==uy,abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1),0)",
+        "a>=1 and a<=4 and abs(tx+ux+2*((a==1)-(a==2)))==1+(tx==ux) and abs(ty+uy+2*((a==3)-(a==4)))==1+(ty==uy)",
+        "not cut and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)",
+        "a==5 and faceL"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Choose the accessible side of paired stations early and recognize moves directly into forging range.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((role==0 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))) or (role==2 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+        "where(role==0,dl,where(role==1,df,dm))>1 and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+        "((a==1 or a==2) and where(role==0,lx,where(role==1,fx,mx))==0) or ((a==3 or a==4) and where(role==0,ly,where(role==1,fy,my))==0)"
+      ],
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and mMove)",
+      "name": "resource_access",
+      "purpose": "Recognize intervening stations and avoid immediately undoing a detour toward a resource.",
+      "reward": "0",
+      "success": "where(role==0,n_faceL>faceL,where(role==1,n_faceF>faceF,n_faceM>faceM))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "bench and reqM and not mw and not faceM and a>=1 and a<=4 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "slowM and bench and faceM and a==0"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_access",
+      "purpose": "Recover upgrade range and use supply waits to face adjacent iron before miner cooldowns begin.",
+      "reward": "where(bench and n_bench and reqM and not mw,n_faceM-faceM,0)",
+      "success": "n_pick and n_faceM"
+    }
+  ],
+  "prediction": "After round 2, at least 55% of iron deliveries will become swords in 1024 fresh standard greedy plays, up from 400/861 at warm start.",
+  "revise": [
+    {
+      "gate": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not (reqW and fw) and not (mi and not reqI and not fc and df>=2)",
+      "name": "replace_log",
+      "reward": "where(n_wood,1,where(n_reqW,0,-1))"
+    },
+    {
+      "gate": "role==0 and not iron and (((wood or (fc and not fw) or (reqW and fw)) and (mi or (pick and (t>=7 or dm<=2)))) or (mi and not reqI and not fc and df>=2))",
+      "name": "iron_window",
+      "reward": "where(n_iron,1,where(n_reqI,0,-1))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(near,where(n_near,0,-1),where(a>=1 and a<=4 and n_ty==ty and n_tx==tx,-1,dt-n_dt)))"
+    }
+  ]
+}

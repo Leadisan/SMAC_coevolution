@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Only warm-start outcomes are available. Greedy lost 380 runs after upgrade and 252 after iron delivery. Trace 511 reverses repeatedly en route to iron, 606 stalls beside the stations, and 698 stages early and wins. Round 1 may now make bench positioning and parallel forge travel reliable enough to refine movement and request timing. Early warrior requests can still divert forager wood, as in 321. Preserve single-supplier priority. The main risk is discouraging necessary backtracking around walls.",
+  "invent": [
+    {
+      "features": [
+        "where(a==0,0,where(not faceM and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0 and (dm==1 or max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1) and not (a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown),1,-1))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "Bench hold",
+      "purpose": "Use waiting moves to approach or face iron without losing immediate upgrade access.",
+      "reward": "n_faceM-faceM",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3"
+      ],
+      "gate": "prev>=1 and prev<=4 and (role==2 and pick and not mi and not iron and mMove and not faceM or role==0 and (cut or reserve) and not near and not win)",
+      "name": "Avoid reversals",
+      "purpose": "Break repeated movement reversals during mining and forge travel while retaining learned exceptions for detours.",
+      "reward": "0",
+      "success": "role==2 and (n_dm<dm or n_faceM>faceM) or role==0 and n_dt<dt"
+    },
+    {
+      "features": [
+        "where(tx==0 and ux==0,a==1 and not wleft or a==2 and not wright,where(ty==0 and uy==0,a==3 and not wup or a==4 and not wdown,a==1 and tx+ux<0-2 and not wleft or a==2 and tx+ux>2 and not wright or a==3 and ty+uy<0-2 and not wup or a==4 and ty+uy>2 and not wdown))",
+        "not cut and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)",
+        "a==5 and faceL and not wood"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "Station bypass",
+      "purpose": "Step beside aligned stations before advancing along their shared side. Favor clear moves and avoid an uncut reserve-layout tree.",
+      "reward": "0",
+      "success": "n_near or n_dt<dt"
+    },
+    {
+      "features": [
+        "a==6 or a==7"
+      ],
+      "gate": "role==0 and not mw and not pick and not win",
+      "name": "Miner first",
+      "purpose": "Keep warrior requests from diverting the first available wood or wasting harvest and travel ticks before miner supply.",
+      "reward": "0-(a==6 or a==7)",
+      "success": "n_mwQty==1 and not n_reqW"
+    }
+  ],
+  "prediction": "After round 2, more than 65% of greedy iron deliveries will convert to swords on fresh layouts, versus 276 of 528 at warm start.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "Iron approach",
+      "reward": "where(n_mi,1,0.4*(dm-n_dm+n_faceM-faceM)-0.06)"
+    },
+    {
+      "gate": "role==0 and not cut and (not reserve or faceL and not wood and not near)",
+      "name": "Warrior harvest",
+      "reward": "where(n_cut,1,0.35*(dl-n_dl+n_faceL-faceL)-0.04*(a<=4))"
+    }
+  ]
+}

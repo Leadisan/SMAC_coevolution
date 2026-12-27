@@ -1,0 +1,70 @@
+{
+ "diagnosis": "Round 1 stayed at 8/16 wins. Stalker leads improved from 6/8 to 8/8, preserving the westward withdrawal and concentrated attacks. Zealot leads fell from 2/8 to 0/8 despite seven joint attacks. Both illustrated Zealots charged east and died at tick 13 before the first enemy fell. The clearest opportunity is earlier withdrawal followed by timely reengagement. Excessive retreat risks wasting melee damage, and the small sample leaves the apparent Stalker improvement uncertain.",
+ "prediction": "With the proposed tactics, I forecast 9–11 wins on another balanced set of 16 fresh layouts in round 2, including at least two Zealot-lead wins and at least six Stalker-lead wins. I expect fewer opening eastward charges by Zealot leads. Persistent charging or delayed reengagement would undermine this forecast.",
+ "invent": [
+  {
+   "name": "ZealotTurn",
+   "purpose": "Learn when to continue withdrawing, correct vertical separation, or commit to melee as support arrives. Distinguish an unsupported opening charge from a supported return to combat.",
+   "gate": "lead and zealot and t < 12",
+   "features": [
+    "(dx>0)*(shoot==0)*(friends==0 or ax < -0.24)",
+    "(a==5)*(prev==5)*(x>0.29)*(friends==0 or ax < -0.24)",
+    "dy*sign(ay)*(abs(ay)>0.24)*(shoot==0)",
+    "atk*(friends>=2)*(ax>=-0.24)",
+    "atk*(prev>=6)*(friends==0 or ax < -0.35)",
+    "(dx>0)*(prev==5)*(friends>=2)*(ax>=-0.24)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "CoveringVolley",
+   "purpose": "Teach rear Stalkers to enter firing range promptly and exploit their first available shots while healthy. Allow different decisions after an attack or when enemies enter close range.",
+   "gate": "stalker and lead==0 and t < 16 and foes>0 and shield>0.45",
+   "features": [
+    "(dx*ex+dy*ey)*(shoot==0)",
+    "dy*sign(ey)*(abs(ey)>abs(ex))*(shoot==0)",
+    "atk*(prev<6)*(dist>0.3)",
+    "(dx<0)*(shoot>0)*(prev<6)",
+    "atk*(shoot==1)*(friends>0)",
+    "atk*(th+ts<=weak+0.05)*(td<=close+0.12)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "ZealotRecall",
+   "scale": "where(x<=0.29,0,where(t<3,1.5,1))"
+  },
+  {
+   "name": "MeleeArrival",
+   "scale": "1"
+  },
+  {
+   "name": "SharedFinish",
+   "scale": "1"
+  },
+  {
+   "name": "StalkerRelief",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and zealot and t<7 and x>0.29 and (t<2 or friends==0 or ax < -0.24)",
+   "score": "where(a==5,1.25,-1.25)"
+  },
+  {
+   "when": "lead and zealot and t>=2 and t<9 and shoot==0 and friends>0 and (x<=0.29 or ax>=-0.24) and abs(ay)>0.25",
+   "score": "0.85*dy*sign(ay)-0.35*abs(dx)"
+  },
+  {
+   "when": "lead and zealot and t>=2 and t<11 and friends>=2 and ax>=-0.24 and shoot>0",
+   "score": "0.65*atk+0.25*atk*(th+ts<=weak+0.05)-0.3*(a==5)"
+  },
+  {
+   "when": "stalker and lead==0 and t<15 and friends>0 and shoot>1 and weak<1.55 and shield>0.45",
+   "score": "0.35*atk*(th+ts<=weak+0.05)-0.3*atk*(th+ts>weak+0.4)"
+  }
+ ]
+}

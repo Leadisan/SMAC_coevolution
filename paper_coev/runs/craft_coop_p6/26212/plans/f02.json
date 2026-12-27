@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Warm-start greedy play delivered iron 897 times but forged only 352 swords. Every timely arrival with materials converted. Trace 1014 stalls despite delivery, while 925 succeeds by positioning during mining. Round 1 may have reduced the 134 double sends, opening more opportunities for parallel travel, but no improvement is measured yet. The existing forge feature misses the final approach when station offsets are 1 and 2. Miner prepositioning also creates a risk of leaving the bench before wood arrives, especially costly under movement cooldown.",
+  "invent": [
+    {
+      "features": [
+        "a==1 and not wleft and min(tx,ux)<-1 or a==2 and not wright and max(tx,ux)>1 or a==3 and not wup and min(ty,uy)<-1 or a==4 and not wdown and max(ty,uy)>1",
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1",
+        "a>=1 and a<=4 and (tx==(a==2)-(a==1) and ty==(a==4)-(a==3) or ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "(a==1 and not wleft or a==2 and not wright) and tx==0 and ux==0 or (a==3 and not wup or a==4 and not wdown) and ty==0 and uy==0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve and (wood or fw or not fc))",
+      "name": "forge_entry",
+      "purpose": "Complete the approach to both stations, including the last offset missed by forge_position, and distinguish blocked station tiles from useful moves.",
+      "reward": "0.25*n_near-0.15*(a==0)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a==6 and not mw and not reqM",
+        "a==11",
+        "bench and reqM and not mw and (a==1 and mx<0 and bx<=0 and not mleft or a==2 and mx>0 and bx>=0 and not mright or a==3 and my<0 and by<=0 and not mup or a==4 and my>0 and by>=0 and not mdown)",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "not bench and (a==1 and bx<-1 and not mleft or a==2 and bx>1 and not mright or a==3 and by<-1 and not mup or a==4 and by>1 and not mdown)"
+      ],
+      "gate": "role==2 and not win and not pick",
+      "name": "bench_readiness",
+      "purpose": "Approach iron within upgrade range while waiting for either supplier, recover from bench departures and upgrade immediately when wood arrives.",
+      "reward": "0.3*(db-n_db)+0.5*n_pick-0.25*(mw and not n_pick)",
+      "success": "n_pick"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (fw or fReady and df<=2 and not fc) and (not reqI or mi)",
+        "a==7 and not iron and (mi or pick and faceM) and (not reqW or fw or fc)",
+        "a==7 and reqW and fw or a==6 and reqI and mi"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (not wood or not iron)",
+      "name": "trade_handoff",
+      "purpose": "Use observable supplier readiness to request missing materials and switch requests on the transfer tick without interrupting forge travel.",
+      "reward": "0.4*(not mi and n_mi and n_reqI)+0.4*(not fw and n_fw and n_reqW and not n_wood)+0.35*((a==7 and reqW and fw and n_wood) or (a==6 and reqI and mi and n_iron))",
+      "success": "not iron and n_iron or not wood and n_wood and reqW"
+    }
+  ],
+  "prediction": "After round 2, at least 50% of greedy iron deliveries on fresh layouts with warm-start flags will convert to swords within 18 ticks, versus 352 of 897 initially.",
+  "revise": []
+}

@@ -1,0 +1,75 @@
+{
+  "diagnosis": "Round 1 fell from 8/32 to 7/32 wins (7/16 near, 0/16 far), exposing a sharp near-vs-far offset in skill_loo: all three existing skills had delta_far=0, while in near focus_fire_micro lost 4 wins (delta_near=-4, saved=0, lost=4), vanguard_regroup lost 2 wins (delta_near=-2, saved=1, lost=3), and only rear_rapid_rally was net positive (delta_near=+1, saved=2, lost=1). skill_profiles pinpoints three root causes: (1) vanguard_regroup inverted its movement sign across all four strata (east +0.78 to +1.21, west -0.78 to -1.21, atk -0.79 to -0.95), actively flipping lead Stalkers east into melee (13 flips in stalker_far, 15 in stalker_near), dropping stalker_far links from 5/8 to 3/8 and keeping lead_dead_by_12 at 7/8; without an initial priority bias and with only +/-0.35 reward (0.028/step), PPO correlated east actions with near wins. (2) focus_fire_micro learned a broad positive attack bias (atk +0.41 to +0.56, east/west ~0.00, 13-31 flips/stratum) with conflicting closest-vs-weakest features, disrupting pretrained combat micro for -4 near wins and 0 saves. (3) rear_rapid_rally drove rear allies east effectively (+1.24 to +1.46 east, -1.24 to -1.46 west), but its foes>0 branch pushes on-cooldown Stalkers east into enemy Zealots (1 lost game) and scale 1.0 still permitted tick-0 rear west-stepping in stalker_far. In both far strata, unretreated vanguards arrive at 0.30-0.39 HP and die around tick 11-12 long before first kill (ticks 20-26), forcing 4v5 losses.",
+  "invent": [
+    {
+      "features": [
+        "where(friends >= 2 or ax > 0.10, dx * sign(ax), -dx)",
+        "where(friends > 0 and abs(ay) > 0.20, dy * sign(ay), 0)",
+        "where(atk or a == 1, -1, 0)",
+        "where(foes > 0, max(-1, min(1, -2.0 * (dx * ex + dy * ey))), -dx)"
+      ],
+      "gate": "lead == 1 and t < 10 and x > 0.20 and (friends < 2 or ax < -0.40 or abs(ay) > 0.45)",
+      "name": "vanguard_pullback",
+      "purpose": "Pull the isolated vanguard west and vertically toward approaching rear allies during the opening ticks until linked with 2+ allies within 3.6 tiles, preventing 1v2 trades and dragging the enemy vanguard into a 5v2 counter-engagement across both near and far strata.",
+      "reward": "where(friends >= 2 or ax > 0.10, where(abs(ay) > 0.45 and abs(ay) > abs(ax), dy * sign(ay) + 0.35 * where(ax < -0.15, -dx, 0), dx * sign(ax) + 0.35 * where(abs(ay) > 0.25, dy * sign(ay), 0)), -dx + 0.35 * where(friends > 0 and abs(ay) > 0.25, dy * sign(ay), 0)) - where(atk or a == 1, 1, 0)"
+    },
+    {
+      "features": [
+        "max(-1, min(1, -2.5 * (dx * ex + dy * ey)))",
+        "where(friends > 0, max(-1, min(1, 2.0 * (dx * ax + dy * ay))), -dx)",
+        "where(a == 1, -1, 0)",
+        "where(dist < 0.35 or shield < 0.15, -dx, 0)"
+      ],
+      "gate": "stalker == 1 and foes > 0 and shoot == 0 and (dist <= 0.52 or (shield < 0.15 and hp < 0.70 and dist <= 0.64)) and (lead == 0 or t >= 10 or x <= 0.20 or (friends >= 2 and ax >= -0.40 and abs(ay) <= 0.45))",
+      "name": "stalker_cooldown_kite",
+      "purpose": "Step Stalkers away from close enemies during weapon cooldown (shoot == 0) instead of stopping or walking east into melee, preserving firing uptime while keeping ranged units alive behind Zealots.",
+      "reward": "0.30 * max(-1, min(1, -2.5 * (dx * ex + dy * ey))) - 0.20 * where(a == 1, 1, 0)"
+    },
+    {
+      "features": [
+        "where(atk, where(th + ts <= weak + 0.05, 1, -1), 0)",
+        "where(atk, max(-1, min(1, (weak - (th + ts)) * 3.0 + 0.5)), 0)",
+        "where(atk, where(th + ts < 0.75 and th + ts <= weak + 0.08, 1, 0), 0)"
+      ],
+      "gate": "shoot >= 2 and weak < 1.85 and (lead == 0 or t >= 10 or x <= 0.20 or (friends >= 2 and ax >= -0.40 and abs(ay) <= 0.45))",
+      "name": "finish_damaged_target",
+      "purpose": "Tie-break target choice toward the weakest already-damaged legal enemy when 2+ targets are in range, using zero shaped reward so PPO learns clean kill-finishing without an indiscriminate attack bias.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "In Round 2, silencing focus_fire_micro and vanguard_regroup while gating rear_rapid_rally off on-cooldown Stalkers and boosting early rear rally (1.55x) will lift combined near wins from 7/16 to >=11/16. Bootstrapping west retreat via priority plus vanguard_pullback (full [-1,1] reward, tighter link-up gate) will yield a positive west and negative east logit profile for vanguard_pullback across all four strata, raise stalker_far links from 3/8 to >=6/8, raise far mean_lead_hp_at_link above 0.60 (from 0.39/0.30), cut stalker_far lead_dead_by_12 from 7/8 to <=3/8, and achieve >=4/16 far wins (>=15/32 total). stalker_cooldown_kite and finish_damaged_target will each avoid net negative LOO (delta_total >= 0).",
+  "priority": [
+    {
+      "score": "where(friends >= 2 or ax > 0.10, where(abs(ay) > 0.45 and abs(ay) > abs(ax), 0.85 * dy * sign(ay) + 0.35 * where(ax < -0.15, -dx, 0) - 0.85 * where(atk or a == 1, 1, 0), 0.85 * dx * sign(ax) + 0.35 * where(abs(ay) > 0.25, dy * sign(ay), 0) - 0.85 * where(atk or a == 1, 1, 0)), -0.85 * dx + 0.35 * where(friends > 0 and abs(ay) > 0.25, dy * sign(ay), 0) - 0.85 * where(atk or a == 1, 1, 0))",
+      "when": "lead == 1 and t < 10 and x > 0.20 and (friends < 2 or ax < -0.40 or abs(ay) > 0.45)"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "0",
+      "name": "vanguard_regroup"
+    },
+    {
+      "gate": "0",
+      "name": "focus_fire_micro"
+    },
+    {
+      "gate": "lead == 0 and shoot == 0 and (foes == 0 or zealot or dist > 0.64) and ((t < 18 and x < 0.75) or foes > 0)",
+      "name": "rear_rapid_rally"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_regroup",
+      "scale": "0"
+    },
+    {
+      "name": "focus_fire_micro",
+      "scale": "0"
+    },
+    {
+      "name": "rear_rapid_rally",
+      "scale": "where(t < 12 and foes == 0, 1.55, 1.0)"
+    }
+  ]
+}

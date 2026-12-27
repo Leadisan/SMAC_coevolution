@@ -1,0 +1,94 @@
+{
+  "diagnosis": "Warm-start greedy lost 322 episodes after upgrading and 327 after iron delivery. All 303 timely forge opportunities converted. Traces 63 and 126 succeeded with different suppliers, whereas 924 missed the forge and all 136 overlapping supplies lost. Later outcomes are unmeasured. Earlier navigation and delivery skills should make approach direction, advance positioning and simultaneous request replacement more valuable. The main risk is cancelling a live request before a delayed teammate can deliver.",
+  "invent": [
+    {
+      "features": [
+        "where(role==2,a==6,0-(a==6 or a==7))",
+        "(a==6 and role==2 and (wood or fw or reserve))"
+      ],
+      "gate": "not mw and not pick and ((role==2 and not reqM) or role==0)",
+      "name": "wood_opening",
+      "purpose": "Expose the miner's request immediately, especially when reserve permits a first-tick transfer. Avoid premature warrior requests.",
+      "reward": "where(role==2,n_reqM,0-(a==6 or a==7))",
+      "success": "where(role==2,n_reqM,n_mwQty==1)"
+    },
+    {
+      "features": [
+        "db-max(0,abs(by+(a==3)-(a==4))-1)-max(0,abs(bx+(a==1)-(a==2))-1)",
+        "(a==11)",
+        "(a==0 and not bench)"
+      ],
+      "gate": "role==2 and mw and not pick",
+      "name": "bench_return",
+      "purpose": "Recover from leaving upgrade range and spend received wood promptly.",
+      "reward": "where(n_pick,1,db-n_db-(a==0 and not bench))",
+      "success": "n_pick"
+    },
+    {
+      "features": [
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "dm>1 and a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))<dm",
+        "(a==11 and slowM)"
+      ],
+      "gate": "role==2 and bench and not pick and not faceM and (reqM or mw) and (not mw or (slowM and (t==1 or t==4 or t==7 or t==10 or t==13)))",
+      "name": "prepare_mining",
+      "purpose": "Face adjacent iron before upgrading and use the last unrestricted movement opportunity before a slow miner cooldown.",
+      "reward": "where(n_pick,0,where(n_bench,n_faceM,0-1))",
+      "success": "n_bench and n_faceM and not n_pick"
+    },
+    {
+      "features": [
+        "a==6 and reqI and mi",
+        "a==6 and not reqI and (fw or (fReady and df<=3))",
+        "(a==6 and reqI and not mi and not iron) or (a==7 and reqW and not fw and not mi)",
+        "a==7 and reqW and fw"
+      ],
+      "gate": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not win",
+      "name": "request_handoff",
+      "purpose": "Request replacement wood during iron receipt and protect outstanding requests while suppliers are still approaching.",
+      "reward": "(a==6 and reqI and mi and n_iron and n_reqW)-((a==6 and reqI and not mi and not iron) or (a==7 and reqW and not fw and not mi))",
+      "success": "n_iron and n_reqW and not iron"
+    },
+    {
+      "features": [
+        "(lx*((a==2)-(a==1))+ly*((a==4)-(a==3))>0)*sign((tx+ux)*((a==2)-(a==1))+(ty+uy)*((a==4)-(a==3)))",
+        "(dl==2 and ((a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0)))*(dt-max(0,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))-1)-max(0,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))-1))"
+      ],
+      "gate": "role==0 and not reserve and not cut and lx!=0 and ly!=0",
+      "name": "harvest_exit",
+      "purpose": "Break ties between tree approaches in favor of a shorter subsequent warrior trip to the forge.",
+      "reward": "0",
+      "success": "n_dl<dl and n_dt<dt"
+    },
+    {
+      "features": [
+        "where(tx==ux,(tx==0)-(tx+(a==1)-(a==2)==0),(ty==0)-(ty+(a==3)-(a==4)==0))",
+        "where(tx==ux,abs(tx)==1 and ((a==3 and max(ty,uy)<=0) or (a==4 and min(ty,uy)>=0)),abs(ty)==1 and ((a==1 and max(tx,ux)<=0) or (a==2 and min(tx,ux)>=0)))",
+        "a==0"
+      ],
+      "gate": "role==0 and not near and not win and abs(tx-ux)+abs(ty-uy)==1 and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_lane",
+      "purpose": "Account for the occupied central line of adjacent stations and stay on a usable approach lane.",
+      "reward": "dt-n_dt+((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))-(a==0)",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "After round 3, at least 70% of iron deliveries will convert into swords on 1024 fresh greedy layouts with warm-start capabilities, versus 303 of 630 initially.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,0-(a==10),where(a==10,n_mw,0-1))"
+    },
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm>1",
+      "name": "bench_position",
+      "reward": "where(n_bench,dm-n_dm,0-1)"
+    },
+    {
+      "gate": "role==0 and (mw or pick) and not win and not (reqI and not mi and not iron) and not (mi and not fw and not iron and not reqI) and not (reqW and not fw and not wood and not mi and (cut or reserve))",
+      "name": "request_sequence",
+      "reward": "0"
+    }
+  ]
+}

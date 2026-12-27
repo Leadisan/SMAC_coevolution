@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Greedy mining reached 1023/1024 and iron delivery 1018, yet 218 runs stopped after delivery. All 161 double wood transfers lost. In 231 and 138 both suppliers send together, exhausting forge wood. In 682 and 777 staggered transfers preserve it. Reliable mining makes exclusive supply the largest opportunity. In 754 and 586 the warrior repeatedly walks into an obstruction while the remaining tree is essential. All 800 timely forge opportunities converted. Capability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a>=1 and a<=4 and not near)-(a==10)",
+        "(a==7)-(a==10)",
+        "(near and a==0)-(a==10)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "retain_forge_wood",
+      "purpose": "When both suppliers are ready, let the forager supply the miner while the warrior travels or prepares the iron request.",
+      "reward": "where(a==10,0-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "sign(lx)*((a==2)-(a==1))+sign(ly)*((a==4)-(a==3))",
+        "a==prev and a>=1 and a<=4",
+        "(a>=1 and a<=4) and ((tx==sign(lx)+(a==2)-(a==1) and ty==sign(ly)+(a==4)-(a==3)) or (ux==sign(lx)+(a==2)-(a==1) and uy==sign(ly)+(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and not cut and not reserve and dl>1 and lx*ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown) or (abs(tx)+abs(ty)==1 and tx*lx+ty*ly>0) or (abs(ux)+abs(uy)==1 and ux*lx+uy*ly>0))",
+      "name": "tree_detour",
+      "purpose": "Break repeated blocked approaches by stepping sideways around walls or stations before resuming harvest.",
+      "reward": "0-(a==6 and fc and not fw)",
+      "success": "n_lx!=0 and n_ly!=0 and n_dl==dl+1"
+    },
+    {
+      "features": [
+        "2*(a==6)-1",
+        "(a==6) and fw",
+        "(a==6) and reqI and mi"
+      ],
+      "gate": "role==0 and (mw or pick) and not wood and (cut or reserve) and not reqW and (fw or (not fc and fReady and df<=2)) and (not reqI or mi) and (fw or not mi)",
+      "name": "replacement_window",
+      "purpose": "Request replacement wood as the forager approaches readiness, including during an incoming iron transfer. Avoid displacing an outstanding iron request prematurely.",
+      "reward": "a==6 and reqI and mi and n_iron and n_reqW",
+      "success": "n_reqW and (n_fw or (n_iron and not iron))"
+    },
+    {
+      "features": [
+        "dm==1 and not faceM and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "(a==0) and faceM",
+        "(a>=1 and a<=4) and abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))>dm",
+        "(a==0) and slowM and dm==2 and mx*my==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm<=2",
+      "name": "bench_alignment",
+      "purpose": "Use spare pre-upgrade ticks to face adjacent iron or hold a good mining position before movement cooldowns begin.",
+      "reward": "where(not n_bench or (faceM and not n_faceM),0-1,n_mw and n_faceM)",
+      "success": "n_mw and n_bench and n_faceM"
+    }
+  ],
+  "prediction": "After round 3, greedy play on 1024 comparable fresh layouts will produce fewer than 80 double wood transfers. Retaining warrior wood should improve completion, though simultaneous deferral could delay upgrades.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,0,a==10 and n_mw)"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve and not (dl>1 and lx*ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown) or (abs(tx)+abs(ty)==1 and tx*lx+ty*ly>0) or (abs(ux)+abs(uy)==1 and ux*lx+uy*ly>0)))) or (role==1 and fReady and not fc)",
+      "name": "tree_approach",
+      "reward": "where(role==0,n_cut,n_fc)"
+    }
+  ]
+}

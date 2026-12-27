@@ -1,0 +1,127 @@
+{
+  "diagnosis": "Greedy wins rose from 554 to 896. All 1,024 miners upgraded and 1,017 delivered iron. Both suppliers sent together in 97 episodes, with zero wins, accounting for most of the 128 losses. Traces 490 and 23 show synchronized harvests preceding this collision. Faster harvesting has made earlier supplier arbitration valuable. Traces 351 and 17 show successful replacement wood and iron requests on the same tick. Preserve that handover. Traces 404 and 592 expose residual station and wall stalls. Delayed teammates and reserve remain prospective cases.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5)",
+        "(a==0 and reqI)-(a>=1 and a<=4)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and not wood and not cut and faceL and fReady and not fc and faceF",
+      "name": "stagger_harvest",
+      "purpose": "Let the forager secure the miner trade first when both harvests are ready. Use the spare warrior tick to request iron.",
+      "reward": "where(n_fw and n_cut,-1,n_fw and not n_cut and n_faceL and n_reqI)",
+      "success": "n_fw and not n_cut and n_faceL and n_reqI"
+    },
+    {
+      "features": [
+        "(a==7 and not reqI)-(a==10)",
+        "near and a==0",
+        "not near and a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "not near and (((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy)>0)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "depart_on_transfer",
+      "purpose": "Give the warrior productive alternatives to a duplicate shipment while the loaded forager supplies the miner.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(lx==0)*((a==1)-(a==2))*sign(tx+ux)+(ly==0)*((a==3)-(a==4))*sign(ty+uy)",
+        "abs(ly)==1 and ((ty==ly and tx*lx>0) or (uy==ly and ux*lx>0)) and ((a==2)-(a==1))*sign(lx)>0",
+        "abs(lx)==1 and ((tx==lx and ty*ly>0) or (ux==lx and uy*ly>0)) and ((a==4)-(a==3))*sign(ly)>0",
+        "(ly+(a==3)-(a==4)==0 and ((ty==ly and tx*lx>0) or (uy==ly and ux*lx>0))) or (lx+(a==1)-(a==2)==0 and ((tx==lx and ty*ly>0) or (ux==lx and uy*ly>0)))"
+      ],
+      "gate": "role==0 and not cut and not wood and not reserve and not faceL and dl>1 and (min(abs(tx)+abs(ty),abs(ux)+abs(uy))<=2)",
+      "name": "tree_station_bypass",
+      "purpose": "Choose the open end of a station pair blocking the warrior tree and continue past it before returning to the tree axis.",
+      "reward": "0",
+      "success": "n_faceL or (n_dl<dl and n_tx!=tx) or (n_dl<dl and n_ty!=ty)"
+    }
+  ],
+  "prediction": "On 1,024 fresh standard greedy plays, predict at least 925 wins and fewer than 65 double sends. Delaying the warrior harvest could regress completion if the forager misses its transfer or slow mining outlasts an early iron request.",
+  "priority": [
+    {
+      "score": "a==6",
+      "when": "role==2 and not reqM and not mw and not pick"
+    },
+    {
+      "score": "0-(a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+      "when": "role==2 and slowM and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*where(reqI,a==0,a==7)-2*(a==5 or (a>=1 and a<=4))",
+      "when": "role==0 and reqM and not mw and not pick and not wood and not cut and faceL and fReady and not fc and faceF"
+    },
+    {
+      "score": "where(role==0,2-4*(a==10),4*(a==10)-2)",
+      "when": "reqM and not mw and not pick and wood and fw and (role==0 or role==1)"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (slowF or reserve or not fReady)"
+    },
+    {
+      "score": "(a==6 and not reqW)-(a==7 and not (reqW and fw))",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc)"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and reqW and fw and (mw or pick) and not wood and not iron"
+    },
+    {
+      "score": "0-(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (wood or cut or (reserve and (fw or not fc)))"
+    },
+    {
+      "score": "0-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4))==0 or abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4))==0)",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "where(lx==0,(a==1 and tx>=0 and ux>=0) or (a==2 and tx<=0 and ux<=0),(a==3 and ty>=0 and uy>=0) or (a==4 and ty<=0 and uy<=0))",
+      "when": "role==0 and not cut and not wood and not reserve and dl>1 and (lx==0 or ly==0) and min(abs(tx-sign(lx))+abs(ty-sign(ly)),abs(ux-sign(lx))+abs(uy-sign(ly)))==0"
+    },
+    {
+      "score": "0-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0)",
+      "when": "role==2 and not mi and not iron and mMove"
+    },
+    {
+      "score": "where(mx==0,a==1 or a==2,a==3 or a==4)",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))))"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "forge_return",
+      "scale": "where(not near and ((tx==0 and ux==0) or (ty==0 and uy==0) or (wood and fw and reqM and not mw and not pick)),2,1)"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "where(fw and not wood,2,1)"
+    },
+    {
+      "name": "break_oscillation",
+      "scale": "where((role==0 and faceL) or (role==1 and faceF) or (role==2 and faceM),0,1)"
+    },
+    {
+      "name": "tree_access",
+      "scale": "where(reqM and not mw and not pick and not wood and not cut and faceL and fReady and not fc and faceF,where(role==0,0,2),1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(slowM and bench and reqM and not mw and not pick,2,1)"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "where(dm>1 and ((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))))),0,1)"
+    }
+  ]
+}

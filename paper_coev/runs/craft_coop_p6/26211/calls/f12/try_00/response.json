@@ -1,0 +1,81 @@
+{
+  "diagnosis": "Greedy wins rose from 347 to 596 and iron deliveries from 880 to 996. Reliable upgrades now leave warrior routing and wood allocation as the main bottlenecks. All 129 double supplies failed. Trace 851 shows simultaneous sends, 497 repeats a station collision, and 942 leaves forge range during delivery. Trace 673 demonstrates successful replacement wood and iron sequencing. All 596 timely arrivals with materials converted.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "a>=1 and a<=4",
+        "a==0",
+        "a==7"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "retain_shared_wood",
+      "purpose": "Teach the warrior to retain wood when the forager can satisfy the miner simultaneously.",
+      "reward": "where(n_mwQty>1,-1,n_wood and n_mw)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy),-1,(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))",
+        "faceL*((a==5)-(a>=1 and a<=4))",
+        "a==6 and not mw and not pick"
+      ],
+      "gate": "role==0 and not win and not cut and (not reserve or (fc and not fw and not wood))",
+      "name": "open_tree_step",
+      "purpose": "Prioritize unobstructed tree approaches and immediate harvest before unnecessary wood requests.",
+      "reward": "0",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "1-2*(a==prev)",
+        "prev<=2 and ((a==3 and not wup) or (a==4 and not wdown))",
+        "prev>=3 and ((a==1 and not wleft) or (a==2 and not wright))",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown"
+      ],
+      "gate": "role==0 and not win and prev>=1 and prev<=4 and (not near or (not cut and not reserve)) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or faceT or ((prev==2)-(prev==1)==ux and (prev==4)-(prev==3)==uy))",
+      "name": "turn_at_obstacle",
+      "purpose": "Break repeated warrior collisions and learn perpendicular detours around walls and stations.",
+      "reward": "0-(a==prev and n_ty==ty and n_tx==tx)",
+      "success": "n_ty!=ty or n_tx!=tx or n_cut>cut"
+    },
+    {
+      "features": [
+        "(ty!=0 or uy!=0) and ((a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1))",
+        "(tx!=0 or ux!=0) and ((a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1))",
+        "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+        "near and a>=1 and a<=4",
+        "near and a==7 and wood and not iron",
+        "a==6 and fc and not fw"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (not fc or fw or wood)))",
+      "name": "forge_approach",
+      "purpose": "Learn clear approaches to both stations, sidestep their occupied line, and stay through remote deliveries.",
+      "reward": "0-(near and not n_near)",
+      "success": "n_near and n_wood and n_iron and not (near and wood and iron)"
+    }
+  ],
+  "prediction": "Next-round greedy completion will reach at least 680 of 1024 comparable fresh layouts. Preventing double supply should preserve more forge wood. The main risk is premature iron requests interrupting delayed replacement wood.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,where(n_mwQty>1,-1,n_wood and n_mw),a==10)"
+    },
+    {
+      "gate": "role==0 and not win and not wood and (mw or pick) and (fw or not fc) and (iron or fw or not mi) and not (fw and reqW and pick and (mi or faceM or t>=7))",
+      "name": "replace_wood",
+      "reward": "(n_reqW or n_wood)-reqW"
+    },
+    {
+      "gate": "role==0 and not win and not iron and pick and ((wood or (fc and not fw) or (mi and not fw)) and (mi or t>=7 or dm<=4) or (fw and reqW and (mi or faceM or t>=7)))",
+      "name": "queue_iron",
+      "reward": "where(fw and reqW and not wood,where(n_wood,n_reqI,0-n_reqI),(n_reqI or n_iron)-reqI)"
+    },
+    {
+      "gate": "role==2 and not pick and not mw and reqM",
+      "name": "bench_position",
+      "reward": "dm-n_dm+3*(db-n_db)+n_faceM-faceM"
+    }
+  ]
+}

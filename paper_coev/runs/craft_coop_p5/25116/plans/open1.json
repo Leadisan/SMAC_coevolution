@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Greedy upgraded 1022 but mined only 556, versus A's 975. Trace 858 shows repeated miner reversals after upgrade. Exploring also loses 519 episodes between upgrade and mining. Earlier single-source supply gives this miner more attempts, although it cannot repair persistent navigation errors. Warrior positioning remains the largest directly recoverable loss, with 241 deliveries unconverted. All 127 overlaps lost. Trace 815 shows an early forager donation supporting a fast finish.",
+  "invent": [
+    {
+      "features": [
+        "(a==1)*(min(tx,ux)<-1)*(1-wleft)+(a==2)*(max(tx,ux)>1)*(1-wright)+(a==3)*(min(ty,uy)<-1)*(1-wup)+(a==4)*(max(ty,uy)>1)*(1-wdown)",
+        "(a==2)-(a==1)==tx and (a==4)-(a==3)==ty",
+        "(a==2)-(a==1)==ux and (a==4)-(a==3)==uy",
+        "near*(a==0)",
+        "near*(a>=1 and a<=4)"
+      ],
+      "gate": "(role!=2) and (role==0 and (cut or reserve) and not win and not (near and wood and iron))",
+      "name": "B_forge_position",
+      "purpose": "Reach both stations during the miner's longer search and hold position so even late iron can become a sword.",
+      "reward": "dt-n_dt-(near and not n_near)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1)*where(role==0,wleft,fleft)+(a==2)*where(role==0,wright,fright)+(a==3)*where(role==0,wup,fup)+(a==4)*where(role==0,wdown,fdown)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(role==1 or (not cut and not reserve))*(((a==2)-(a==1))*sign(where(role==0,lx,fx))+((a==4)-(a==3))*sign(where(role==0,ly,fy)))"
+      ],
+      "gate": "(role!=2) and ((role==0 and not win and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc))",
+      "name": "B_clear_route",
+      "purpose": "Accelerate the first available harvest and escape wall collisions or reversals on the subsequent forge approach.",
+      "reward": "where(role==1,df-n_df+n_faceF-faceF+2*n_fc,where(not cut and not reserve,dl-n_dl+n_faceL-faceL+2*n_cut,0))-(a>=1 and a<=4 and where(role==0,ty==n_ty and tx==n_tx and not n_faceL,fy==n_fy and fx==n_fx and not n_faceF))",
+      "success": "(role==0 and not cut and n_cut) or (role==1 and not fc and n_fc)"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 and fw,-1,1)",
+        "(a==10)*(role==0 and not fw)",
+        "a==8"
+      ],
+      "gate": "(role!=2) and (role<2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw)))",
+      "name": "B_first_supplier",
+      "purpose": "Feed the miner on the first available tick, including warrior reserve. Give the forager priority only when already holding wood. Waiting for an imminent harvest risks losing a mining opportunity.",
+      "reward": "where(n_mwQty>1,role-1,2*n_mw-1)",
+      "success": "n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a==6)*(not wood)",
+        "(a==7)*(wood or (reqW and fw))",
+        "(a==7)*(mi or (pick and faceM) or t>=6)",
+        "(a==7)*(t<6 and not mi and not faceM)",
+        "a==8"
+      ],
+      "gate": "(role!=2) and ((mw or pick) and not win and ((role==0 and (not wood or not iron)) or (role==1 and fw and reqW and not wood)))",
+      "name": "B_late_delivery",
+      "purpose": "Recover donated wood immediately and establish iron coverage through the last useful transfer tick. Use actual mining readiness for earlier requests because proximity alone can persist through oscillations.",
+      "reward": "n_wood-wood+n_iron-iron+(not mi and n_mi and n_reqI)-(n_fw and not n_wood and not n_reqW)-(n_mi and n_wood and not n_reqI)",
+      "success": "not iron and n_iron and n_wood"
+    }
+  ],
+  "prediction": "With the miner frozen, predict B's package beats transferred A by about 1 percentage point on fresh greedy sword success. Expect earlier upgrades and fewer late missed iron transfers, with little improvement on persistent miner oscillations.",
+  "revise": []
+}

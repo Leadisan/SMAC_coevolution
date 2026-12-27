@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Only warm-start outcomes are available. Greedy upgraded 1020 miners and delivered 884 iron, yet made 427 swords. Trace 504 wasted both logs, 511 and 822 oscillated beside the forge, and 923 repeatedly walked into walls. Successful 892 and 269 demonstrate both supply routes. If earlier skills improved allocation and bench positioning, iron can now arrive before replacement wood, especially with slowF. Existing distance rewards still discourage necessary detours.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and where(role==0,where(a<=2,lx==0,ly==0),where(role==1,where(a<=2,fx==0,fy==0),where(a<=2,mx==0,my==0)))",
+        "(a==1 and not where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and not where(role==0,wright,where(role==1,fright,mright))) or (a==3 and not where(role==0,wup,where(role==1,fup,mup))) or (a==4 and not where(role==0,wdown,where(role==1,fdown,mdown)))"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and dl>1 and ((ly==0 and ((lx<0 and wleft) or (lx>0 and wright))) or (lx==0 and ((ly<0 and wup) or (ly>0 and wdown))))) or (role==1 and fReady and not fc and df>1 and ((fy==0 and ((fx<0 and fleft) or (fx>0 and fright))) or (fx==0 and ((fy<0 and fup) or (fy>0 and fdown))))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((my==0 and ((mx<0 and mleft) or (mx>0 and mright))) or (mx==0 and ((my<0 and mup) or (my>0 and mdown))))))",
+      "name": "wall_detour",
+      "purpose": "Permit a sideways escape when the direct harvest route is blocked. Offset the existing distance penalty for leaving that alignment.",
+      "reward": "where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))",
+      "success": "where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*where(role==0,lx,where(role==1,fx,mx))+((a==4)-(a==3))*where(role==0,ly,where(role==1,fy,my))>1",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and dl>1) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1))",
+      "name": "corner_progress",
+      "purpose": "Continue around obstacles after a sidestep and suppress immediate returns that collect distance reward repeatedly.",
+      "reward": "0-(((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and where(role==0,n_dl<dl and n_dl>1,where(role==1,n_df<df and n_df>1,n_dm<dm and n_dm>1)))",
+      "success": "where(role==0,n_dl<dl and n_lx!=0 and n_ly!=0,where(role==1,n_df<df and n_fx!=0 and n_fy!=0,n_dm<dm and n_mx!=0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "((a==7)-(a==6))*sign(where(fw,0,df+1-faceF+max(0,4*slowF-t))-where(mi,0,dm+1-faceM+(not pick)*(1+db)+slowM*(dm>2)+slowM*(dm>4)))",
+        "(a==6 and reqI and mi) or (a==7 and reqW and fw)",
+        "(a==6 and reqI and not mi and not fw) or (a==7 and reqW and not fw and not mi)",
+        "a==7 and slowF and not fReady and pick"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "delivery_order",
+      "purpose": "After warrior donation, compare supplier readiness and switch requests during the first transfer. Account for delayed harvesting and miner cooldowns.",
+      "reward": "where(n_iron,n_reqW,where(n_wood,n_reqI and (mi or t>=7 or (pick and dm<=4)),0-((a==6 and reqI and mi) or (a==7 and reqW and fw))))",
+      "success": "(n_iron and n_reqW) or (n_wood and n_reqI)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "a>=1 and a<=4 and not cut and lx+(a==1)-(a==2)==0 and ly+(a==3)-(a==4)==0"
+      ],
+      "gate": "role==0 and not win and not near and dt<=1 and (cut or (reserve and (wood or not fc or fw)))",
+      "name": "forge_entry",
+      "purpose": "Recognize a legal final step into both station neighborhoods even when the distance estimate favors an occupied tile.",
+      "reward": "0",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "After round 3, at least 65% of greedy iron deliveries will become swords, versus 48.3% initially. Coordinating request order should reduce stranded iron, but inaccurate arrival estimates could cause premature request replacement.",
+  "revise": []
+}

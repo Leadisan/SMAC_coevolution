@@ -1,0 +1,101 @@
+{
+  "diagnosis": "Greedy mined in 999/1024 but stalled 143 times before delivery and 525 times afterward. All 331 ready warriors forged. Trace 73 shows missed station access, 9 a missing iron request, and 43 successful parallel preparation. All 110 overlapping wood transfers lost. Reliable upgrading opens earlier miner positioning and lets the warrior prepare the forge during mining. Reserve removes the need for a local harvest, while slow teammates increase the value of early supply and short routes. Capability effects remain forecasts.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+        "(a==5)*faceL",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "(a>=1 and a<=4) and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))"
+      ],
+      "gate": "role==0 and not reserve and not cut",
+      "name": "home_timber",
+      "purpose": "Acquire the indispensable second wood even when the forager supplies the miner first.",
+      "reward": "where(n_cut,1,dl-n_dl+n_faceL-faceL)",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)<-1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)<-1))",
+        "((a==1 or a==2)-(a==3 or a==4))*((tx==0 and ux==0)-(ty==0 and uy==0))",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "(a>=1 and a<=4) and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))",
+        "near*(a>=1 and a<=4)",
+        "near*wood*reqI*(a==0)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_access",
+      "purpose": "Reach the shared station neighborhood, detour around aligned stations and remain there through delivery.",
+      "reward": "dt-n_dt+(ty==0 and uy==0)+(tx==0 and ux==0)-(n_ty==0 and n_uy==0)-(n_tx==0 and n_ux==0)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 or not wood,1,-1)",
+        "(a==8)*where(wood,1,-1)",
+        "(a==0)*(role==1 and wood)"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "wood_assignment",
+      "purpose": "Let the first available supplier feed the miner. Give the warrior precedence on ties and preserve the forager's wood for replenishment.",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1)",
+      "success": "not mw and n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a==6)*where((cut or reserve) and not wood and (mw or pick),1,-1)",
+        "(a==7)*where((wood or (not cut and not reserve)) and (mi or (pick and (t>=6 or dm<=2))),1,-1)",
+        "(a==7)*mi*wood",
+        "(a==6)*reqI*wood"
+      ],
+      "gate": "role==0 and not win and (not iron or not wood)",
+      "name": "request_handover",
+      "purpose": "Request replacement wood after supplying the miner, then keep an iron request live across mining and delivery.",
+      "reward": "(not mi and n_mi and n_reqI) or (not wood and n_wood and fw and not n_fw)",
+      "success": "not iron and n_iron"
+    },
+    {
+      "features": [
+        "(a==6)*(not mw and not reqM)",
+        "a==11",
+        "((a==2)-(a==1))*((bx>1)-(bx< -1))+((a==4)-(a==3))*((by>1)-(by< -1))",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "bench*(a>=1 and a<=4)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)",
+        "(a==0)*bench*(not mw)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_position",
+      "purpose": "Use the wait for wood to approach iron within upgrade range, especially before miner movement cooldowns begin.",
+      "reward": "where(bench and not n_bench,-1,dm-n_dm)",
+      "success": "n_pick and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==5)*faceM",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a>=1 and a<=4) and by==(a==4)-(a==3) and bx==(a==2)-(a==1)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "iron_approach",
+      "purpose": "Spend available movement ticks approaching and facing iron while avoiding the miner's table.",
+      "reward": "0",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+        "(a==5)*faceF",
+        "(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_approach",
+      "purpose": "Reduce missed harvests and recover movement time after a delayed start.",
+      "reward": "where(n_fc,1,n_faceF-faceF)",
+      "success": "not fc and n_fc"
+    }
+  ],
+  "prediction": "After three practice batches, greedy completion should exceed 400/1024 on fresh standard layouts, with fewer than 90 overlapping transfers. Regression is plausible if miner positioning delays upgrades or reserve warriors depend too heavily on delayed foragers.",
+  "priority": [],
+  "route": []
+}

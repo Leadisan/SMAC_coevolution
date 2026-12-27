@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Round 1 remains unmeasured. Greedy achieved 696 upgrades but only 2 mines and 1 delivery. Trace 564 stalls after upgrading, 306 misses the iron request, and 496 delivers iron without sword wood. Existing skills address dispatch and harvesting. Their anticipated gains make precise facing, efficient movement after upgrading and overlapping requests with deliveries valuable next targets.",
+  "invent": [
+    {
+      "features": [
+        "2*where(role==0,lx==(a==2)-(a==1) and ly==(a==4)-(a==3),where(role==1,fx==(a==2)-(a==1) and fy==(a==4)-(a==3),mx==(a==2)-(a==1) and my==(a==4)-(a==3)))-1"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl==1 and not faceL) or (role==1 and fReady and not fc and df==1 and not faceF) or (role==2 and not mi and not iron and dm==1 and not faceM and ((pick and mMove) or (not pick and bench and reqM and not mw)))",
+      "name": "face_resource",
+      "purpose": "Learn the final turn into an adjacent resource across all three roles, including miner preparation before upgrading.",
+      "reward": "2*where(role==0,n_faceL,where(role==1,n_faceF,n_faceM))-1",
+      "success": "where(role==0,n_faceL,where(role==1,n_faceF,n_faceM))"
+    },
+    {
+      "features": [
+        "2*(a>=1 and a<=4)-1",
+        "2*((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))-1",
+        "bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==1 or a==2) and abs(mx)==1 and abs(my)>1) or ((a==3 or a==4) and abs(my)==1 and abs(mx)>1)",
+        "slowM and a>=1 and a<=4"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1",
+      "name": "ore_motion",
+      "purpose": "Separate urgent post-upgrade movement from bench waiting. Prefer clear routes that align with the deposit and conserve scarce movement ticks.",
+      "reward": "-(n_my==my and n_mx==mx)",
+      "success": "n_dm<dm"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "a==7 and mi"
+      ],
+      "gate": "role==0 and (cut or reserve) and not wood and not iron and reqW and fw and (mw or pick) and (near or mi or t>=14)",
+      "name": "request_on_receipt",
+      "purpose": "Replace the wood request with an iron request on the same tick the forager supplies replacement wood. Exploit transfer ordering when positioned or short of time.",
+      "reward": "where(n_wood,2*n_reqI-1,-(a==7))",
+      "success": "n_wood and n_reqI"
+    }
+  ],
+  "prediction": "After round 2, at least 40 of 1024 fresh greedy plays will deliver iron, up from 1 at baseline.",
+  "revise": [
+    {
+      "gate": "role==0 and (cut or reserve) and not win and where(wood,where(iron,not near,where(mw or pick,reqI,not reqM)),reqW and not (not iron and fw and (mw or pick) and (near or mi or t>=14)))",
+      "name": "forge_position",
+      "reward": "where(near,-(a!=0),dt-n_dt-(n_ty==ty and n_tx==tx))"
+    }
+  ]
+}

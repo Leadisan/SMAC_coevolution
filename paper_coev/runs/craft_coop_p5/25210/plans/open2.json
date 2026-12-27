@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Warm-start greedy delivered 900 irons but forged only 373 swords. Warriors in 279 and 629 oscillated with both materials. Both supply routes succeeded in 271 and 606, while all 112 double sends failed. The first package targets these losses. Miner access now opens a parallel opportunity to shorten the mining route while awaiting wood, especially under movement cooldowns.",
+  "invent": [
+    {
+      "features": [
+        "a>=left and a<=down and abs(by+(a==up)-(a==down))<=1 and abs(bx+(a==left)-(a==right))<=1 and ((a==left and mx<0 and not mleft) or (a==right and mx>0 and not mright) or (a==up and my<0 and not mup) or (a==down and my>0 and not mdown))",
+        "a>=left and a<=down and (abs(by+(a==up)-(a==down))>1 or abs(bx+(a==left)-(a==right))>1)",
+        "a>=left and a<=down and by==(a==down)-(a==up) and bx==(a==right)-(a==left)",
+        "a==wait",
+        "a>=left and a<=down and faceM"
+      ],
+      "gate": "role==2 and reqM and not mw and not pick and bench",
+      "name": "StageAtBench",
+      "purpose": "Use wood-request latency to approach iron without losing immediate upgrade access.",
+      "reward": "where(n_bench,n_mw*sign(i_dm-i_faceM-n_dm+n_faceM),-1)",
+      "success": "not mw and n_mw and n_bench and n_dm-n_faceM<i_dm-i_faceM"
+    },
+    {
+      "features": [
+        "(a==left and mx<0 and not mleft) or (a==right and mx>0 and not mright) or (a==up and my<0 and not mup) or (a==down and my>0 and not mdown)",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "a>=left and a<=down and by==(a==down)-(a==up) and bx==(a==right)-(a==left)",
+        "a>=left and a<=down and my==(a==down)-(a==up) and mx==(a==right)-(a==left)",
+        "a==do",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "MineDirect",
+      "purpose": "Spend available movement ticks approaching ore, turn into the deposit and harvest even on cooldown.",
+      "reward": "where(n_mi,1,n_faceM-faceM-(mMove and n_dm==dm and not n_faceM))",
+      "success": "not mi and n_mi and t<=15"
+    },
+    {
+      "features": [
+        "a>=left and a<=down and max(abs(ty+(a==up)-(a==down)),abs(uy+(a==up)-(a==down)))==1 and max(abs(tx+(a==left)-(a==right)),abs(ux+(a==left)-(a==right)))==1",
+        "not near and (((a==up and not wup) or (a==down and not wdown)) and ty==0 and uy==0 or ((a==left and not wleft) or (a==right and not wright)) and tx==0 and ux==0)",
+        "not near and ((a==left and min(tx,ux)<-1 and not wleft and (ty!=0 or uy!=0)) or (a==right and max(tx,ux)>1 and not wright and (ty!=0 or uy!=0)) or (a==up and min(ty,uy)<-1 and not wup and (tx!=0 or ux!=0)) or (a==down and max(ty,uy)>1 and not wdown and (tx!=0 or ux!=0)))",
+        "near and a>=left and a<=down",
+        "near and (a==askI or a==askW or a==wait)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "ForgeApproach",
+      "purpose": "Recognize a usable destination beside both stations, clear their shared axis and preserve position during deliveries.",
+      "reward": "where(n_win,1,dt-n_dt+((ty==0 and uy==0) or (tx==0 and ux==0))-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0)))",
+      "success": "not near and n_near and t<=16"
+    }
+  ],
+  "prediction": "After round 2, greedy play will forge at least 500 swords per 1024 fresh standard layouts.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "AllocateFirstLog",
+      "reward": "where(role==1,where(a==giveM,1,-1),where(fw,0-(a==giveM),where(not reserve and fReady and df<=2 and dt>dm and t+dm<=10 and not slowM,0,a==giveM)))"
+    }
+  ]
+}

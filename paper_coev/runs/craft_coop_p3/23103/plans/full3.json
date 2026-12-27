@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Greedy won 885/1024. Preserve immediate delivery, crafting and the overlapping requests that won trace 580. The largest remaining loss is missing stone in 81 episodes. In 854 and 178 the miner repeatedly presses up against a wall, and in 975 repeats down. Both suppliers stall in 587. The learned approach features still favor moving toward a blocked target. Train a shared preference for open progress and necessary sidesteps, suppressing the conflicting approach skill on blocked straight routes.",
+  "invent": [
+    {
+      "features": [
+        "2*where((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown),(a==1 and not mleft and mx<=0) or (a==2 and not mright and mx>=0) or (a==3 and not mup and my<=0) or (a==4 and not mdown and my>=0),(a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))-1",
+        "a==prev and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "((prev==1 or prev==2) and ((a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))) or ((prev==3 or prev==4) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright)))"
+      ],
+      "gate": "role==2 and not win and not ms and not stone and dm>1 and t<=6",
+      "name": "miner_open_route",
+      "purpose": "Learn one preference from ordinary successful approaches that also selects an open sidestep when the direct route is blocked.",
+      "reward": "0",
+      "success": "(mx==0 and n_mx!=0 and ((my<0 and mup and not n_mup) or (my>0 and mdown and not n_mdown))) or (my==0 and n_my!=0 and ((mx<0 and mleft and not n_mleft) or (mx>0 and mright and not n_mright)))"
+    },
+    {
+      "features": [
+        "2*where((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown),(a==1 and not fleft and fx<=0) or (a==2 and not fright and fx>=0) or (a==3 and not fup and fy<=0) or (a==4 and not fdown and fy>=0),(a==1 and fx<0) or (a==2 and fx>0) or (a==3 and fy<0) or (a==4 and fy>0))-1",
+        "a==prev and ((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))",
+        "((prev==1 or prev==2) and ((a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown))) or ((prev==3 or prev==4) and ((a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright)))"
+      ],
+      "gate": "role==1 and not win and not fw and not wood and df>1 and t<=6",
+      "name": "forager_open_route",
+      "purpose": "Transfer ordinary tree approach learning to open sidesteps and resume forward progress after clearing a wall.",
+      "reward": "0",
+      "success": "(fx==0 and n_fx!=0 and ((fy<0 and fup and not n_fup) or (fy>0 and fdown and not n_fdown))) or (fy==0 and n_fy!=0 and ((fx<0 and fleft and not n_fleft) or (fx>0 and fright and not n_fright)))"
+    }
+  ],
+  "prediction": "After round 3, fresh greedy play will exceed 910 wins per 1024, with fewer than 60 failures missing stone.",
+  "revise": [
+    {
+      "gate": "role==2 and not win and not ms and not stone and t<=7 and not (dm>1 and ((mx==0 and ((my<0 and mup) or (my>0 and mdown))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright)))))",
+      "name": "miner_approach",
+      "reward": "where(n_ms,0.5,where(n_dm<dm or (n_faceM and not faceM),0,-0.3))"
+    },
+    {
+      "gate": "role==1 and not win and not fw and not wood and t<=7 and not (df>1 and ((fx==0 and ((fy<0 and fup) or (fy>0 and fdown))) or (fy==0 and ((fx<0 and fleft) or (fx>0 and fright)))))",
+      "name": "forager_approach",
+      "reward": "where(n_fw,0.5,where(n_df<df or (n_faceF and not faceF),0,-0.3))"
+    },
+    {
+      "gate": "role==2 and not win and not ms and not stone and t<=6 and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown))",
+      "name": "miner_wall_bypass",
+      "reward": "where(n_dm==dm,-1,where((mx==0 and n_mx==0 and n_dm>dm) or (my==0 and n_my==0 and n_dm>dm),-0.5,0))"
+    },
+    {
+      "gate": "role==1 and not win and not fw and not wood and t<=6 and ((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown))",
+      "name": "forager_wall_bypass",
+      "reward": "where(n_df==df,-1,where((fx==0 and n_fx==0 and n_df>df) or (fy==0 and n_fy==0 and n_df>df),-0.5,0))"
+    }
+  ]
+}

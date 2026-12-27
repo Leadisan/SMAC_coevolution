@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Greedy wins rose to 832/1024 with 1008 iron deliveries. Overlapping donations now account for 154 of 192 losses, up from 139 overlaps last round. Traces 774 and 286 synchronize both harvests and waste both logs. Warrior-only donations win 673/681, making warrior priority attractive. Preserve replacement and forging, stagger simultaneous harvests and reverse donor priority. Trace 923 also exposes wall stalls, while sampled 852 loses bench access. The main risk is delayed replenishment when the forager is slow.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*(1-2*(role==1 and wood))",
+        "(2*(a==0)-1)*(2*(role==1 and wood)-1)",
+        "wood*fw*((a==10)-(a==0))",
+        "(a==8)*wood"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "warrior_priority",
+      "purpose": "Give the warrior first claim on supplying the miner whenever both hold wood. Keep the forager log available for replacement, including after an early reserve donation.",
+      "reward": "where(role==1 and wood,where(a==10,-1,n_mwQty==1),where(a==10,n_mwQty==1,-1))",
+      "success": "n_mwQty==1 and (not wood or not fw or n_fw or n_wood)"
+    },
+    {
+      "features": [
+        "2*(a==where(role==0,5,0))-1",
+        "(a==5)-(a==0)"
+      ],
+      "gate": "fReady and not reserve and not cut and not fc and faceL and faceF and not mw and not pick and (role==0 or role==1)",
+      "name": "stagger_harvest",
+      "purpose": "When both trees are ready together, let the warrior cut first. The forager can harvest during the warrior's donation without delaying the upgrade.",
+      "reward": "where(role==0,where(n_cut,1,-1),where(a==0,n_cut,-1))",
+      "success": "n_cut and not n_fc"
+    },
+    {
+      "features": [
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "(a==3 or a==4) and ly==0 and ((lx<0 and wleft) or (lx>0 and wright))",
+        "(a==1 or a==2) and lx==0 and ((ly<0 and wup) or (ly>0 and wdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not cut and dl>1 and (not reserve or (not wood and fc and not fw))",
+      "name": "wall_escape",
+      "purpose": "Teach the warrior to sidestep a wall blocking a straight tree approach and avoid immediately undoing the detour.",
+      "reward": "where(a>=1 and a<=4,where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-2,where((ly==0 and n_ly!=0 and ((lx<0 and wleft) or (lx>0 and wright))) or (lx==0 and n_lx!=0 and ((ly<0 and wup) or (ly>0 and wdown))),1,0)),0)",
+      "success": "n_dl<dl and not ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(2*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1)-1)",
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "a>=1 and a<=4 and my==(a==4)-(a==3) and mx==(a==2)-(a==1)",
+        "bench*(a==0)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+      ],
+      "gate": "role==2 and not pick and (not bench or (reqM and not mw))",
+      "name": "bench_recovery",
+      "purpose": "Keep the miner within upgrade range while waiting, recover promptly after drifting away and prepare iron facing before movement cooldowns begin.",
+      "reward": "where(not bench,2*(db-n_db),where(not n_bench,-1,(1+slowM)*(n_faceM-faceM)))",
+      "success": "n_bench and (not bench or n_dm<dm or n_faceM>faceM)"
+    }
+  ],
+  "prediction": "After three batches, greedy native sword completions will reach at least 900/1024 on fresh standard layouts.",
+  "revise": [
+    {
+      "gate": "0",
+      "name": "yield_to_forager",
+      "reward": "0"
+    },
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_donor",
+      "reward": "where(a==10,1,-1)"
+    },
+    {
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and not fc and not (faceF and faceL and not reserve and not cut and not mw and not pick)) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "harvest_path",
+      "reward": "where(a==5,1,where(a>=1 and a<=4,where(where(role==0,n_dl<dl or n_faceL>faceL,where(role==1,n_df<df or n_faceF>faceF,n_dm<dm or n_faceM>faceM)),1,-1),0))"
+    }
+  ]
+}

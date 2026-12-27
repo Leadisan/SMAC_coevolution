@@ -1,0 +1,27 @@
+{
+  "diagnosis": "In 147 the forager cleared the shorter axis first and harvested on tick 3. In 57 both suppliers approached through a diagonal, spending an extra tick turning before harvesting. In 295 the miner repeatedly pushed right despite an open downward approach. Execute the open shorter-axis approach immediately, retaining the delivery handoff seen in 488. For PPO, add explicit features for these route choices and reward timely alignment before harvest. Only round 0 outcomes are available.",
+  "invent": [
+    {
+      "features": [
+        "where(a==where(role==1,where(fx==-1,1,where(fx==1,2,where(fy<0,3,4))),where(mx==-1,1,where(mx==1,2,where(my<0,3,4)))),1,-1)"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and df==3 and abs(fx)*abs(fy)==2 and not where(fx<0,fleft,fright) and not where(fy<0,fup,fdown)) or (role==2 and not stone and not ms and dm==3 and abs(mx)*abs(my)==2 and not where(mx<0,mleft,mright) and not where(my<0,mup,mdown)))",
+      "name": "align_before_harvest",
+      "purpose": "When two productive directions are open at distance three, clear the one-square offset first so the next approach move also establishes facing.",
+      "reward": "where(role==1,where(t+df==i_df and n_df==2 and ((n_fx==0 and not where(n_fy<0,n_fup,n_fdown)) or (n_fy==0 and not where(n_fx<0,n_fleft,n_fright))),0.55,0),where(t+dm==i_dm and n_dm==2 and ((n_mx==0 and not where(n_my<0,n_mup,n_mdown)) or (n_my==0 and not where(n_mx<0,n_mleft,n_mright))),0.55,0))",
+      "success": "where(role==1,n_df==2 and (n_fx==0 or n_fy==0),n_dm==2 and (n_mx==0 or n_my==0))"
+    },
+    {
+      "features": [
+        "where(a==where(role==1,where(where(fx<0,fleft,fright),where(fy<0,3,4),where(fx<0,1,2)),where(where(mx<0,mleft,mright),where(my<0,3,4),where(mx<0,1,2))),1,-1)"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and fx!=0 and fy!=0 and where(fx<0,fleft,fright)!=where(fy<0,fup,fdown)) or (role==2 and not stone and not ms and mx!=0 and my!=0 and where(mx<0,mleft,mright)!=where(my<0,mup,mdown)))",
+      "name": "choose_open_approach",
+      "purpose": "When exactly one of two distance-reducing directions is blocked, select the other immediately. Let existing route rewards reinforce progress.",
+      "reward": "0",
+      "success": "where(role==1,n_df<df,n_dm<dm)"
+    }
+  ],
+  "prediction": "After round 4, greedy play will craft swords in more than 350 of 1024 fresh layouts by tick 10, versus 285 at baseline.",
+  "revise": []
+}

@@ -1,0 +1,94 @@
+{
+  "diagnosis": "Round 2 scored only 6/32 wins (3/8 stalker_near, 2/8 zealot_near, 0/8 stalker_far, 1/8 zealot_far), regressing from Round 0's 8/16 near wins while remaining stalled in far strata due to three clear evidence-backed mechanisms: (1) Near-vs-far offset in skill_loo: rear_rally has delta_near=-2, delta_far=0 (lost 3, saved 1), with 80%+ of its 1,683 dev steps occurring mid-fight (foes>0, shoot==0) where its east bias (+0.184..+0.222 in near) and PPO approach reward disrupt combat micro, whereas stalker_kite_space is the only positive-LOO skill (delta_total=+2, delta_near=+1, delta_far=+1, saved=2, lost=0) and must be preserved. (2) Unflipped vanguard retreat in far strata: even with vanguard_pullback (west +1.48..+1.53, east -1.43..-1.53) plus vanguard_evade (west +0.70..+1.14, east -0.27..-0.60) producing a +4.72 west-vs-east swing, both skills had 0 flips in zealot_far and stalker_near\u2014zealot_far still charged east (x:46->52, mean_lead_hp_at_link=0.301) and stalker_far stood still/stopped (x=45, lead_dead_by_12=6/8, mean_first_kill_tick=27.88)\u2014proving the pretrained policy's opening west-aversion exceeds ~5 logits, compounded by vanguard_pullback's +0.81..+1.12 positive atk contamination and vanguard_evade's overly loose zealot==1 and ax<-0.42 gate firing for 67 steps in zealot_near well past link. (3) Near-vs-far focus-fire and off-range waste: focus_fire shows a near-vs-far atk sign flip (+0.150 stalker_near vs -0.092 stalker_far), linked_focus_fire (atk +0.70..+0.98) is gated off at shoot==1 (leaving Stalkers walking east when 1 target is in range) and weights closest target (0.406) over weakest (0.291), causing split fire after first kill, while low-shield Stalkers walk east into melee at t=4..9 and die by t=12..13.",
+  "invent": [
+    {
+      "features": [
+        "where(a == 5, 1, -1)",
+        "where(friends > 0 and abs(ay) > 0.25, dy * sign(ay) - 0.5 * (dx > 0) - 0.5 * atk, 0)",
+        "where(dx > 0 or atk == 1, -1, 0)"
+      ],
+      "gate": "lead == 1 and t < 10 and x > 0.22 and (friends == 0 or (zealot == 1 and (ax < -0.65 or (friends < 3 and (ax < -0.52 or abs(ay) > 0.50)))) or (stalker == 1 and (ax < -0.72 or (friends < 3 and (ax < -0.62 or abs(ay) > 0.55)))))",
+      "name": "vanguard_break_contact",
+      "purpose": "Provide a full-contrast west/vertical break-contact signal with zero positive-attack contamination so PPO reinforces actual vanguard pullbacks in far strata and prevents t=0 Zealot eastward charges.",
+      "reward": "where(friends > 0 and ax > -0.55 and abs(ay) > 0.45, 0.55 * dy * sign(ay) - 0.35 * (dx > 0) - 0.35 * atk, 0.65 * (a == 5) - 0.45 * (dx > 0) - 0.45 * atk)"
+    },
+    {
+      "features": [
+        "-(dx * ex + dy * ey)",
+        "where(ax < -0.05, dx * ax + dy * ay, -dx)",
+        "atk * (th + ts <= weak + 0.05) * (weak < 0.7)"
+      ],
+      "gate": "stalker == 1 and shield < 0.28 and foes > 0 and friends > 0 and dist < 0.42 and not (lead == 1 and t < 10 and x > 0.22 and (friends == 0 or ax < -0.72 or (friends < 3 and (ax < -0.62 or abs(ay) > 0.55))))",
+      "name": "low_shield_stalker_peel",
+      "purpose": "Briefly peel low-shield linked Stalkers away from melee-range enemies behind allies to shed Zealot aggro and stop t=10..14 Stalker losses without hurting healthy ranged DPS or 1v1 endgames.",
+      "reward": "0.35 * (-(dx * ex + dy * ey)) - 0.30 * max(0, dx * ex + dy * ey) + 0.15 * atk * (th + ts <= weak + 0.05) * (weak < 0.7)"
+    }
+  ],
+  "prediction": "Routing vanguard_pullback and vanguard_evade to 2.0 when isolated plus the +0.85/-0.85 break-contact priority creates a +9.6 to +11.1 west-vs-east (+3.7 to +6.0 west-vs-atk) swing immediately at Round 3 batch 1, flipping opening vanguard actions to west in far strata: mean_lead_hp_at_link will rise from 0.457 to >=0.65 in stalker_far and from 0.301 to >=0.55 in zealot_far, stalker_far lead_dead_by_12 will drop from 6/8 to <=3/8 with link >=7/8, and mean_first_kill_tick in stalker_far will drop from 27.88 to <=20. Silencing mid-fight rear_rally (recovering its -2 near LOO), keeping stalker_kite_space (+2 LOO), broadening linked_focus_fire to shoot==1, and prioritizing weakest targets when weak<1.65 will lift near wins from 5/16 to >=9/16 (stalker_near >=4/8, zealot_near >=5/8) and far wins from 1/16 to >=5/16 (stalker_far >=2/8, zealot_far >=3/8), achieving >=14/32 total wins.",
+  "priority": [
+    {
+      "score": "where(friends > 0 and ax > -0.55 and abs(ay) > 0.45, where(dy * sign(ay) > 0, 0.85, -0.85), where(a == 5, 0.85, -0.85))",
+      "when": "lead == 1 and t < 10 and x > 0.22 and (friends == 0 or (zealot == 1 and (ax < -0.65 or (friends < 3 and (ax < -0.52 or abs(ay) > 0.50)))) or (stalker == 1 and (ax < -0.72 or (friends < 3 and (ax < -0.62 or abs(ay) > 0.55)))))"
+    },
+    {
+      "score": "where(friends > 0 and ax > 0.30 and abs(ay) > 0.35, 0.55 * dy * sign(ay) + 0.30 * dx, 0.70 * dx)",
+      "when": "lead == 0 and foes == 0 and shoot == 0 and t < 9 and x < 0.45"
+    },
+    {
+      "score": "where(weak < 1.75, 0.45 * atk * (th + ts <= weak + 0.04), 0.35 * atk * (0.5 * (1 - tx)))",
+      "when": "shoot >= 2 and friends > 0 and not (lead == 1 and t < 10 and x > 0.22 and (friends == 0 or (zealot == 1 and (ax < -0.65 or (friends < 3 and (ax < -0.52 or abs(ay) > 0.50)))) or (stalker == 1 and (ax < -0.72 or (friends < 3 and (ax < -0.62 or abs(ay) > 0.55))))))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and t < 10 and x > 0.22 and (friends == 0 or (zealot == 1 and (ax < -0.65 or (friends < 3 and (ax < -0.52 or abs(ay) > 0.50)))) or (stalker == 1 and (ax < -0.72 or (friends < 3 and (ax < -0.62 or abs(ay) > 0.55)))))",
+      "name": "vanguard_pullback"
+    },
+    {
+      "gate": "lead == 1 and t < 10 and x > 0.22 and (friends == 0 or (zealot == 1 and (ax < -0.65 or (friends < 3 and (ax < -0.52 or abs(ay) > 0.50)))) or (stalker == 1 and (ax < -0.72 or (friends < 3 and (ax < -0.62 or abs(ay) > 0.55)))))",
+      "name": "vanguard_evade"
+    },
+    {
+      "gate": "lead == 0 and foes == 0 and shoot == 0 and t < 10 and x < 0.45",
+      "name": "rear_rally"
+    },
+    {
+      "gate": "shoot > 0 and (friends > 0 or t >= 10) and not (lead == 1 and t < 10 and x > 0.22 and (friends == 0 or (zealot == 1 and (ax < -0.65 or (friends < 3 and (ax < -0.52 or abs(ay) > 0.50)))) or (stalker == 1 and (ax < -0.72 or (friends < 3 and (ax < -0.62 or abs(ay) > 0.55))))))",
+      "name": "focus_fire"
+    },
+    {
+      "gate": "(shoot >= 2 or (shoot == 1 and (zealot == 1 or dist > 0.42))) and friends > 0 and not (lead == 1 and t < 10 and x > 0.22 and (friends == 0 or (zealot == 1 and (ax < -0.65 or (friends < 3 and (ax < -0.52 or abs(ay) > 0.50)))) or (stalker == 1 and (ax < -0.72 or (friends < 3 and (ax < -0.62 or abs(ay) > 0.55))))))",
+      "name": "linked_focus_fire"
+    },
+    {
+      "gate": "stalker == 1 and foes > 0 and dist < 0.56 and not (lead == 1 and t < 10 and x > 0.22 and (friends == 0 or ax < -0.72 or (friends < 3 and (ax < -0.62 or abs(ay) > 0.55))))",
+      "name": "stalker_kite_space"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_pullback",
+      "scale": "where(friends == 0 or ax < -0.70, 2.0, where(ax > -0.55 and abs(ay) > 0.45, 0.4, 1.5))"
+    },
+    {
+      "name": "vanguard_evade",
+      "scale": "where(friends == 0 or ax < -0.70, 2.0, where(ax > -0.55 and abs(ay) > 0.45, 0.4, 1.5))"
+    },
+    {
+      "name": "rear_rally",
+      "scale": "2.0"
+    },
+    {
+      "name": "focus_fire",
+      "scale": "where(weak < 1.65, 1.35, 0.85)"
+    },
+    {
+      "name": "linked_focus_fire",
+      "scale": "where(weak < 1.65, 0.8, 1.15)"
+    },
+    {
+      "name": "stalker_kite_space",
+      "scale": "1.0"
+    }
+  ]
+}

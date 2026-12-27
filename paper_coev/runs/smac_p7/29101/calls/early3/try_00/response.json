@@ -1,0 +1,152 @@
+{
+  "diagnosis": "Measured wins rose from 3 to 4 of 16. Near Stalker teams retained 3/4 wins. Near Zealot teams achieved joint attacks in 4/4 games but won only once. Both far groups remained winless, with five leads dead by tick 12. The far Zealot example charged east while three rear units moved west. Preserve withdrawal, convergence and shared finishing. Exploit local numerical advantage sooner and let exposed fighters yield after attacking. The four newest skills and standing tactics have no reported evaluation yet. Excessive retreat and interrupted attacks remain risks.",
+  "invent": [
+    {
+      "features": [
+        "dy*sign(ay)*(abs(ay)>abs(ax))",
+        "dx*(ax>0.15)",
+        "dy*sign(ay)*(ax<0.1)",
+        "dy*sign(ay)*(prev==4)*(abs(ay)>0.35)",
+        "(dx*ax+dy*ay)*(t>=10)"
+      ],
+      "gate": "foes==0 and friends>=1 and (abs(ay)>0.2 or ax>0.2) and (lead==0 or t>=8)",
+      "name": "OffsetRecovery",
+      "purpose": "Let separated reinforcements correct vertical displacement while advancing and help scattered survivors regroup after losing sight of enemies.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "0.5*atk*(8-a)*(th+ts<=weak+0.12)",
+        "atk-ranged*(th+ts)-melee*(1.25*th+0.625*ts)",
+        "atk*(ts==0)*(th<0.25)",
+        "stalker*ranged*(th+ts<=weak+0.2)",
+        "atk*(a!=prev)*(prev>=6)*(ts==0)*(th+ts<=weak+0.08)"
+      ],
+      "gate": "shoot>=2 and friends>=1",
+      "name": "VolleyOrder",
+      "purpose": "Break ties consistently across allies and learn target durability in approximate absolute health units. Permit switching as enemies take damage.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(friends>foes)",
+        "atk*(prev<6)*(foes<=2)",
+        "atk*(ax*ex+ay*ey>0)",
+        "(shoot==0)*(ax*ex+ay*ey>0)*(dx*sign(ex)+dy*sign(ey))",
+        "(shoot==0)*(prev>=6)*(dx*ex+dy*ey)",
+        "atk*(td<=close+0.1)*(foes==1)"
+      ],
+      "gate": "foes>0 and friends>=foes and (lead==0 or t>=8 or ax>= -0.23 or x<=0.31)",
+      "name": "LocalSurge",
+      "purpose": "Convert a temporary local numbers advantage into attacks before reinforcements arrive. Let the units behind the engagement take over pressure as the front changes.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "(prev>=6)*(dist<0.42)*where(abs(ex)>=abs(ey),-dx*sign(ex),-dy*sign(ey))",
+        "atk*(prev>=2 and prev<=5)*(td>0.35)",
+        "melee*(td<0.38)",
+        "ranged*(prev>=6)",
+        "atk*(td>0.5)*(friends<2)",
+        "(shoot==0)*(prev>=6)*(dist>0.65)*(dx*ex+dy*ey)"
+      ],
+      "gate": "stalker and foes>0 and weak>0.55 and (friends<2 or shield>=0.45) and (lead==0 or t>=8)",
+      "name": "RangeCycle",
+      "purpose": "Learn when a Stalker can create space against approaching melee enemies or resume firing after a movement decision, including late fights with little support.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 on 16 fresh, equally stratified games, I forecast 5 wins, including at least one far win and two near Stalker wins. I expect fewer than five far leads dead by tick 12. Confidence is low. More surviving leads without improved battle wins would undermine the withdrawal strategy.",
+  "priority": [
+    {
+      "score": "0.7*atk",
+      "when": "lead and stalker and t==0 and shoot>0"
+    },
+    {
+      "score": "where(a==5,1.25,where(dy*ay>0,-0.35,-1.25))",
+      "when": "lead and t<8 and x>0.31 and (zealot or t>0 or shoot==0) and (friends==0 or ax< -0.23)"
+    },
+    {
+      "score": "where(a==4,1.25,where(a==5,-1.25,-0.65+0.65*dy*sign(0.5-y)*(abs(y-0.5)>0.14)))",
+      "when": "lead==0 and t<11 and foes==0 and x<0.38"
+    },
+    {
+      "score": "0.95*dy*sign(ay)-0.35*(a==4)",
+      "when": "lead==0 and t<11 and foes==0 and x>=0.23 and friends>=2 and abs(ay)>0.38 and ax<0.12"
+    },
+    {
+      "score": "where(abs(ay)>0.13,0.85*dy*sign(ay),0.4*(a==1))-0.8*(a==4)-0.45*(a==5)",
+      "when": "lead and t<8 and x<=0.31 and shoot==0 and (friends==0 or ax< -0.23)"
+    },
+    {
+      "score": "0.8*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))+0.25*(dx*sign(ex)+dy*sign(ey))",
+      "when": "foes>0 and shoot==0 and (lead==0 or t>=8 or (friends>0 and ax>= -0.23)) and (hp+shield>=1 or ax*ex+ay*ey>0 or foes==1)"
+    },
+    {
+      "score": "0.55*atk",
+      "when": "shoot>0 and friends>=1 and (lead==0 or t>=8 or ax>= -0.23 or x<=0.31) and (hp+shield>=1.2 or weak<0.65 or (zealot and (hp>0.48 or prev<6)))"
+    },
+    {
+      "score": "0.22*atk*(prev<6)",
+      "when": "shoot>0 and friends>=foes and foes<=2 and hp+shield>=1 and (lead==0 or t>=8 or ax>= -0.23 or x<=0.31)"
+    },
+    {
+      "score": "atk*(0.38*(th+ts<=weak+0.08)+0.12*(a==prev)*(th+ts<=weak+0.12)-min(0.9,1.8*(th+ts-weak))-0.32*tx-0.25*(td-close)+0.05*(8-a)*(th+ts<=weak+0.08))",
+      "when": "shoot>=2 and (lead==0 or t>=8 or x<=0.31 or (friends>0 and ax>= -0.23))"
+    },
+    {
+      "score": "0.65*where(abs(ex)>=abs(ey),-dx*sign(ex),-dy*sign(ey))+0.4*(dx*ax+dy*ay)",
+      "when": "stalker and friends>=1 and foes>0 and prev>=6 and shield<0.45 and dist<0.48 and weak>0.65 and ax*ex+ay*ey<0"
+    },
+    {
+      "score": "0.85*where(abs(ax-ex)>=abs(ay-ey),dx*sign(ax-ex),dy*sign(ay-ey))-0.25*atk",
+      "when": "zealot and friends>=2 and shoot>0 and prev>=6 and hp<0.48 and shield<0.1 and weak>0.7 and ax*ex+ay*ey< -0.04 and (lead==0 or t>=8 or x<=0.31 or ax>= -0.23)"
+    },
+    {
+      "score": "0.65*atk*(th+ts<=weak+0.06)",
+      "when": "shoot>0 and weak<0.55 and (lead==0 or t>=8 or friends>=1 or x<=0.31)"
+    }
+  ],
+  "route": [
+    {
+      "name": "OpeningWithdrawal",
+      "scale": "where(friends>0 and ax>= -0.23,0.35,where(zealot,1.4,1.2))"
+    },
+    {
+      "name": "RearAdvance",
+      "scale": "where(t<7,1.3,1)"
+    },
+    {
+      "name": "CloseToContact",
+      "scale": "where(lead and t<8 and (friends==0 or ax< -0.23),0,1)"
+    },
+    {
+      "name": "SupportedFire",
+      "scale": "where(lead and t<8 and x>0.31 and ax< -0.23 and (zealot or t>0),0,1)"
+    },
+    {
+      "name": "SharedFinish",
+      "scale": "where(lead and t<8 and x>0.31 and (friends==0 or ax< -0.23) and (zealot or t>0),0.2,1)"
+    },
+    {
+      "name": "StalkerRelief",
+      "scale": "1"
+    },
+    {
+      "name": "RallyTurn",
+      "scale": "where(t<8 and x<=0.31 and shoot==0 and (friends==0 or ax< -0.23),0.35,1)"
+    },
+    {
+      "name": "MeleeAccess",
+      "scale": "where(lead and t<8 and (friends==0 or ax< -0.23),0,1)"
+    },
+    {
+      "name": "CommonReach",
+      "scale": "where(lead and t<8 and x>0.31 and ax< -0.23 and (zealot or t>0),0.2,1)"
+    },
+    {
+      "name": "FrontRotation",
+      "scale": "where(lead and t<8 and x>0.31 and ax< -0.23,0.25,1)"
+    }
+  ]
+}

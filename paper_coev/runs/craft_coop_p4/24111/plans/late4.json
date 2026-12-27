@@ -1,0 +1,75 @@
+{
+  "diagnosis": "Greedy wins rose from 973 to 1009/1024. All upgrades finish by t=2. Five failures never mine and ten receive iron without forging. Trace 124 reverses around a wall, 345 and 813 strand forager wood, and 962 repeatedly pushes toward a blocked forge entrance. Successful 429 and 740 show overlapping trades work. Bench launch produced zero improvements and 522 penalties. Preserve the trade sequence, teach detours and use nearby warrior trees to practice for delayed or unavailable replacement wood. The supplied traces do not establish reserve-free performance.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==0)-1"
+      ],
+      "gate": "role==2 and bench and reqM and not (mw or pick or win) and dm>1 and bx*mx+by*my==-dm",
+      "name": "bench_hold",
+      "purpose": "Wait for wood when every approach toward iron would leave upgrade range.",
+      "reward": "0",
+      "success": "n_mw>mw and n_bench and n_dm==dm"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not mleft and mx<=0) or (a==2 and not mright and mx>=0) or (a==3 and not mup and my<=0) or (a==4 and not mdown and my>=0)) and ((a==4)-(a==3)!=by or (a==2)-(a==1)!=bx))-1",
+        "(a==1 and not mleft and -mx>=abs(my)) or (a==2 and not mright and mx>=abs(my)) or (a==3 and not mup and -my>=abs(mx)) or (a==4 and not mdown and my>=abs(mx))",
+        "a==where(mdir<=2,3-mdir,7-mdir)"
+      ],
+      "gate": "role==2 and pick and mMove and not (faceM or mi or iron or win)",
+      "name": "ore_detour",
+      "purpose": "Take a free lateral step around an obstruction and continue along the longer axis. Detect reversals across cooldowns using facing.",
+      "reward": "0",
+      "success": "n_faceM>faceM or n_dm<dm"
+    },
+    {
+      "features": [
+        "2*((a==1 and not fleft and fx<=0) or (a==2 and not fright and fx>=0) or (a==3 and not fup and fy<=0) or (a==4 and not fdown and fy>=0))-1",
+        "(a==1 and not fleft and -fx>=abs(fy)) or (a==2 and not fright and fx>=abs(fy)) or (a==3 and not fup and -fy>=abs(fx)) or (a==4 and not fdown and fy>=abs(fx))",
+        "a==where(fdir<=2,3-fdir,7-fdir)"
+      ],
+      "gate": "role==1 and fReady and not (fc or faceF or win)",
+      "name": "forager_detour",
+      "purpose": "Escape blocked approaches after release and avoid immediately undoing a sidestep.",
+      "reward": "0",
+      "success": "n_faceF>faceF or n_df<df"
+    },
+    {
+      "features": [
+        "not near and ((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and ((a==4)-(a==3)!=ty or (a==2)-(a==1)!=tx) and ((a==4)-(a==3)!=uy or (a==2)-(a==1)!=ux) and (cut or (a==4)-(a==3)!=ly or (a==2)-(a==1)!=lx)",
+        "not near and a==where(wdir<=2,3-wdir,7-wdir)",
+        "near and a>=1 and a<=4 and (max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))>1 or max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))>1)",
+        "near and a==0"
+      ],
+      "gate": "role==0 and not win and (wood or cut or (reserve and (fw or not fc))) and not (t==0 and dl==1) and not (not wood and faceL and not cut) and not (wood and reqM and not (mw or pick))",
+      "name": "forge_access",
+      "purpose": "Distinguish actual free movement from blocked attempts even when reaching the forge requires moving away first. Preserve station proximity during trades.",
+      "reward": "0",
+      "success": "n_near>near or n_win"
+    }
+  ],
+  "prediction": "After four more batches, at least 1012 of 1024 fresh greedy episodes under the measured ability settings will complete a native iron sword by t=17.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and mMove and not (faceM or mi or iron or win)",
+      "name": "ore_approach",
+      "reward": "where(n_faceM,1,-(n_dm>=dm and not ((mx==0 and n_mx!=0) or (my==0 and n_my!=0))))"
+    },
+    {
+      "gate": "not win and ((role==1 and fReady and not fc and not faceF) or (role==0 and not cut and not faceL and ((not wood and (not reserve or (fc and not fw) or (not fReady and dl<=2))) or (t==0 and dl==2 and (not fReady or ly*ty+lx*tx>0)))))",
+      "name": "tree_routes",
+      "reward": "where(a>=5,0,where(role==0,where(n_faceL,1,-(n_dl>=dl and not ((lx==0 and n_lx!=0) or (ly==0 and n_ly!=0)))),where(n_faceF,1,-(n_df>=df and not ((fx==0 and n_fx!=0) or (fy==0 and n_fy!=0))))))"
+    },
+    {
+      "gate": "role==0 and not win and not cut and dl==1 and (t==0 or (not wood and (faceL or not reserve or not fReady or (fc and not fw))))",
+      "name": "close_tree",
+      "reward": "where(faceL,2*n_cut-1,2*n_faceL-1)"
+    },
+    {
+      "gate": "role==0 and not win and not (t==0 and dl==1) and not (not wood and not cut and (faceL or (not fReady and dl<=2))) and (wood or cut or (reserve and (fw or not fc)))",
+      "name": "forge_position",
+      "reward": "where(near,-(not n_near),where(a>=5,0,where(n_near,1,-(n_tx==tx and n_ty==ty))))"
+    }
+  ]
+}

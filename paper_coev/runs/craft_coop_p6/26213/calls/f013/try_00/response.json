@@ -1,0 +1,50 @@
+{
+  "diagnosis": "Greedy iron deliveries reached 1023/1024 and all 844 timely forge arrivals converted. Simultaneous donations now account for 150 of 180 losses, with zero wins. Traces 915 and 737 waste both logs together. Trace 665 shows the available solution, harvesting locally while the forager supplies the miner. Preserve early warrior donations when the forager is delayed. Trace 420 also exposes repeated blocked miner moves, especially costly under cooldowns. Early iron requests risk expiring before mining finishes.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "fw*((a==7)-(a==10))",
+        "fw*((a>=1 and a<=4)-(a==10))",
+        "fw*((a==0)-(a==10))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick and not win",
+      "name": "donation_priority",
+      "purpose": "Give immediately when alone, but retain the forge wood when the forager can supply the pick.",
+      "reward": "where(fw and a==10,-1,n_mwQty==1 and (not fw or n_wood))",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "(a==7)-(a==5)",
+        "(a==0)-(a==5)",
+        "a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and faceL and fReady and faceF and not fc and reqM and not reqI and not mw and not pick and not win",
+      "name": "stagger_harvest",
+      "purpose": "When both trees are ready together, spend the warrior's tick requesting iron so the forager can donate during the subsequent local harvest.",
+      "reward": "where(n_cut and n_fw,-1,n_fw and n_faceL and not n_cut)",
+      "success": "n_fw and n_faceL and not n_cut and n_reqI"
+    },
+    {
+      "features": [
+        "mx==0 and where(my>0,mdown,mup) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and where(mx>0,mright,mleft) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and mMove and dm>1 and not mi and not iron and not win",
+      "name": "miner_wall_detour",
+      "purpose": "Spend scarce miner moves sidestepping an obstructed direct route and discourage returning to the blocked line.",
+      "reward": "((mx==0 and where(my>0,mdown,mup)) or (my==0 and where(mx>0,mright,mleft)))-(n_dm>1 and ((n_mx==0 and where(n_my>0,n_mdown,n_mup)) or (n_my==0 and where(n_mx>0,n_mright,n_mleft))))",
+      "success": "n_dm>dm and ((mx==0 and where(my>0,mdown,mup)) or (my==0 and where(mx>0,mright,mleft)))"
+    }
+  ],
+  "prediction": "On the next comparable 1024 greedy layouts, overlapping donations will fall below 90 and sword completions will exceed 890.",
+  "revise": [
+    {
+      "gate": "role==0 and not cut and not wood and not win and (not reserve or (fc and not fw)) and not (faceL and fReady and faceF and not fc and reqM and not reqI and not mw and not pick)",
+      "name": "local_wood",
+      "reward": "where(n_cut,1,where(n_dl>dl and (lx==0 or ly==0),0,dl-n_dl+n_faceL-faceL))"
+    }
+  ]
+}

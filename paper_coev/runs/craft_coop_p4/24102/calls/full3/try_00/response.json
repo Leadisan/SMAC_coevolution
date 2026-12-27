@@ -1,0 +1,47 @@
+{
+  "diagnosis": "Greedy mining rose from 24 to 949, exposing 181 failures after delivery. All 751 forge-ready teams won. Trace 101 repeatedly walks into a station, 502 oscillates on return, and 557 oscillates after upgrading. Slow mining makes wasted moves especially costly. Trace 940 switches orders during replenishment, while 278 spends another tick requesting iron. Preserve reliable dispatch and execution. Improve obstacle clearance, final approaches and concurrent ordering.",
+  "invent": [
+    {
+      "features": [
+        "(a>=left and a<=down)*(1-2*where(role==0,(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)),where(role==1,(a==left and fleft) or (a==right and fright) or (a==up and fup) or (a==down and fdown),(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or (bx==(a==right)-(a==left) and by==(a==down)-(a==up)))))",
+        "(prev>=left and prev<=down and a>=left and a<=down)*(1-2*((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)))"
+      ],
+      "gate": "(role==0 and not win and not (wood and reqM and not mw and not pick) and where(not cut and (not reserve or (not wood and fc and not fw)),not faceL,not near)) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not faceM and not mi and not iron)",
+      "name": "clear_path",
+      "purpose": "Learn free steps and avoid immediate reversals across active navigation phases.",
+      "reward": "-0.18*((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up))",
+      "success": "where(role==0,(n_near and not near) or (n_faceL and not cut and not faceL),where(role==1,n_faceF,n_faceM))"
+    },
+    {
+      "features": [
+        "where(ty==0 and uy==0,(a==up or a==down)-(a==left or a==right),where(tx==0 and ux==0,(a==left or a==right)-(a==up or a==down),((a==right)-(a==left))*sign(tx+ux)*(max(abs(tx),abs(ux))>1)+((a==down)-(a==up))*sign(ty+uy)*(max(abs(ty),abs(uy))>1)))",
+        "(a>=left and a<=down and max(abs(tx+(a==left)-(a==right)),abs(ux+(a==left)-(a==right)))<=1 and max(abs(ty+(a==up)-(a==down)),abs(uy+(a==up)-(a==down)))<=1 and (tx!=(a==right)-(a==left) or ty!=(a==down)-(a==up)) and (ux!=(a==right)-(a==left) or uy!=(a==down)-(a==up)))"
+      ],
+      "gate": "role==0 and not near and not win and (cut or reserve) and not (reserve and not cut and not wood and fc and not fw)",
+      "name": "forge_lane",
+      "purpose": "Approach the shared forge neighborhood from beside the station pair, including when aligned directly behind a station.",
+      "reward": "0.25*((ty==0 and uy==0 or tx==0 and ux==0)-(n_ty==0 and n_uy==0 or n_tx==0 and n_ux==0))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(mx)*(my==0 or abs(mx)<=abs(my))+((a==down)-(a==up))*sign(my)*(mx==0 or abs(my)<=abs(mx))",
+        "where(mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my))),(a==left and not mleft) or (a==right and not mright),where(my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx))),(a==up and not mup) or (a==down and not mdown),0))",
+        "dm==2 and ((a==left and mx==-2) or (a==right and mx==2) or (a==up and my==-2) or (a==down and my==2))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1",
+      "name": "ore_finish",
+      "purpose": "Finish the shorter axis first to arrive facing iron, and sidestep blocked straight approaches before another cooldown.",
+      "reward": "-0.3*(dm==3 and abs(n_mx)==1 and abs(n_my)==1)",
+      "success": "n_faceM and not faceM"
+    }
+  ],
+  "prediction": "After four batches, at least 820 of 1024 fresh greedy episodes will forge by t=17, up from 751.",
+  "revise": [
+    {
+      "gate": "role==0 and not iron and (mw or pick) and (wood or (fc and not fw) or (fw and reqW) or (not reserve and not cut))",
+      "name": "iron_request_timing",
+      "reward": "where(n_iron,1,where(reqW and fw and not wood and n_wood,0.55*n_reqI-0.45*(not n_reqI),-0.45*(not wood and not n_reqI and (n_wood or (fc and not fw)))))"
+    }
+  ]
+}

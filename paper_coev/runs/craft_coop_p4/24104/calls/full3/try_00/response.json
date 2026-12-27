@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Greedy wins rose from 360 to 906/1024. Mining now succeeds 1000 times and delivery 999 times, exposing wood recovery as the main bottleneck. Of 93 post-delivery losses, 84 received iron before wood. In 1005, 684 and 438 the forager repeatedly walks into a wall. Miner 578 does likewise. Existing distance rewards penalize necessary sidesteps. Wins 494 and 861 demonstrate that either delivery order works, and all 906 timely forge arrivals convert. Preserve those trades and finishing skills. Broaden local harvesting to prepare for missing reserves, which remain untested in the supplied traces.",
+  "invent": [
+    {
+      "features": [
+        "2*where((fx==0 and ((fy<0 and fup) or (fy>0 and fdown))) or (fy==0 and ((fx<0 and fleft) or (fx>0 and fright))),((a==1 and not fleft) or (a==2 and not fright)) and fx==0 or ((a==3 and not fup) or (a==4 and not fdown)) and fy==0,((a==2)-(a==1))*fx+((a==4)-(a==3))*fy>0)-1",
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==1 and fx<0 and not fleft and prev!=2) or (a==2 and fx>0 and not fright and prev!=1) or (a==3 and fy<0 and not fup and prev!=4) or (a==4 and fy>0 and not fdown and prev!=3)"
+      ],
+      "gate": "role==1 and fReady and not fc and not faceF",
+      "name": "Forager wall detour",
+      "purpose": "Step around a blocked tree approach, then continue toward the tree without immediately undoing the sidestep.",
+      "reward": "where(n_df>df and n_fx!=0 and n_fy!=0 and ((fx==0 and ((fy<0 and fup) or (fy>0 and fdown))) or (fy==0 and ((fx<0 and fleft) or (fx>0 and fright)))),1,-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+      "success": "n_df>df and n_fx!=0 and n_fy!=0 and ((fx==0 and ((fy<0 and fup) or (fy>0 and fdown))) or (fy==0 and ((fx<0 and fleft) or (fx>0 and fright))))"
+    },
+    {
+      "features": [
+        "2*where((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))),(mx==0 and (a==1 or a==2)) or (my==0 and (a==3 or a==4)),((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0)-1",
+        "(a==1 and (mleft or (bx==-1 and by==0))) or (a==2 and (mright or (bx==1 and by==0))) or (a==3 and (mup or (by==-1 and bx==0))) or (a==4 and (mdown or (by==1 and bx==0)))",
+        "((a==2)-(a==1))*sign(mx)*(abs(mx)>abs(my))+((a==4)-(a==3))*sign(my)*(abs(my)>abs(mx))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and not faceM",
+      "name": "Miner obstacle bypass",
+      "purpose": "Route around walls and the bench on available movement ticks, retaining extraction during cooldowns.",
+      "reward": "where(n_dm>dm and n_mx!=0 and n_my!=0 and ((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx))))),1,-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+      "success": "n_dm>dm and n_mx!=0 and n_my!=0 and (mx==0 or my==0)"
+    },
+    {
+      "features": [
+        "where(faceL,2*(a==5)-1,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))",
+        "(a==1 and (wleft or (ty==0 and tx==-1) or (uy==0 and ux==-1))) or (a==2 and (wright or (ty==0 and tx==1) or (uy==0 and ux==1))) or (a==3 and (wup or (tx==0 and ty==-1) or (ux==0 and uy==-1))) or (a==4 and (wdown or (tx==0 and ty==1) or (ux==0 and uy==1)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==5 and faceL"
+      ],
+      "gate": "role==0 and not cut and not (wood and reqM and not mw and not pick) and (not reserve or (not fc and (not wood or (not mw and not pick)) and (faceL or (dl<=3 and not fReady) or dl+2<=df)))",
+      "name": "Independent warrior harvest",
+      "purpose": "Learn longer local approaches during delayed foraging and reuse them when both trees are essential.",
+      "reward": "0",
+      "success": "n_cut>cut"
+    }
+  ],
+  "prediction": "After four more batches, greedy sword completions will reach at least 950/1024 fresh development layouts.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM) and not ((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))))",
+      "name": "Directed iron movement",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and not cut and not (wood and reqM and not mw and not pick) and (not reserve or (not fc and (not wood or (not mw and not pick)) and (faceL or (dl<=3 and not fReady) or dl+2<=df)))",
+      "name": "Warrior local timber",
+      "reward": "where(n_cut or n_faceL>faceL,1,where(a==6 or a==7,0,where(n_dl<dl,n_dl>1,where(n_dl>dl and (lx==0 or ly==0) and n_lx!=0 and n_ly!=0,0,-1))))"
+    },
+    {
+      "gate": "role==0 and not win and (reserve or cut) and (cut or fc or (wood and (mw or pick)) or (not faceL and (dl>3 or fReady) and dl+2>df))",
+      "name": "Forge positioning and finish",
+      "reward": "where(n_win,1,dt-n_dt)"
+    }
+  ]
+}

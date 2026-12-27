@@ -1,0 +1,114 @@
+{
+  "diagnosis": "Greedy upgrades all 783 wood recipients by tick 10, but neither batch mines once. In 955 the upgraded miner waits and the warrior stays at the forge without wood. Exploring 759 secures both wood allocations but upgrades only at tick 12. Early upgrades now make ore navigation and iron handoff trainable. Warrior harvesting must also improve beyond 109/1024, while 155 shows the cost of repeated blocked moves. No prior skills need revision.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "db-max(0,max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))-1)",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "a==0 and bench and reqM and not mw"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_preparation",
+      "purpose": "Request immediately, preserve bench access and approach ore within the bench neighborhood before upgrading.",
+      "reward": "0.4*(db-n_db)+0.14*(dm-n_dm)+0.35*(a==6)+0.6*n_pick",
+      "success": "n_pick>pick"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "dm-abs(mx+(a==1)-(a==2))-abs(my+(a==3)-(a==4))",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "a==0",
+        "a==5"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "ore_navigation",
+      "purpose": "Use available movement ticks to reach and face ore, avoiding the bench and walls.",
+      "reward": "0.35*(dm-n_dm)+0.5*(n_faceM-faceM)+n_mi-0.4*(mMove and dm==n_dm and not n_faceM and not n_mi)",
+      "success": "n_mi>mi"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+        "df-abs(fx+(a==1)-(a==2))-abs(fy+(a==3)-(a==4))",
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)",
+        "a==5",
+        "a==0"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_harvest",
+      "purpose": "Accelerate the reliable wood source after any delay and discourage blocked approaches.",
+      "reward": "0.3*(df-n_df)+0.45*(n_faceF-faceF)+n_fc-0.4*(df==n_df and not n_faceF and not n_fc)",
+      "success": "n_fc>fc"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+        "dl-abs(lx+(a==1)-(a==2))-abs(ly+(a==3)-(a==4))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "a==5"
+      ],
+      "gate": "role==0 and not wood and not cut and (not reserve or (fc and not fw))",
+      "name": "warrior_harvest",
+      "purpose": "Secure the second wood independently, allowing early supply to a waiting miner when the forager is delayed.",
+      "reward": "0.4*(dl-n_dl)+0.5*(n_faceL-faceL)+n_cut-0.4*(a>=1 and a<=4 and dl==n_dl and not n_faceL)",
+      "success": "n_cut>cut"
+    },
+    {
+      "features": [
+        "a==10 and (role==1 or not fw)",
+        "a==10 and role==0 and fw",
+        "a==8 and (mw or pick)",
+        "a==8 and not mw and not pick"
+      ],
+      "gate": "(role==1 and fw) or (role==0 and wood and reqM and not mw and not pick)",
+      "name": "wood_allocation",
+      "purpose": "Supply the miner from the first available stock. Give the forager priority on ties and route remaining wood to the warrior.",
+      "reward": "where(a==10,where(n_mwQty>1,-1,n_mw-mw),where(a==8,where(mw or pick,n_wood-wood,-0.6),0))",
+      "success": "(a==10 and n_mwQty==1 and not mw) or (a==8 and n_wood>wood and (mw or pick))"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (fw or not fc)",
+        "a==7 and pick and (wood or (not cut and not reserve) or (fc and not fw))",
+        "a==7 and mi",
+        "a==6 or a==7"
+      ],
+      "gate": "role==0 and not win and (not wood or not iron)",
+      "name": "warrior_orders",
+      "purpose": "Request replacement wood after supplying the miner, then maintain an iron request during mining without overwriting needed wood orders.",
+      "reward": "where(a==6,where(not wood and (cut or reserve) and (fw or not fc),0.5,-0.65),where(a==7,where(pick and (wood or (not cut and not reserve) or (fc and not fw)),0.55,-0.65),0))",
+      "success": "n_iron>iron or (reqW and n_wood>wood and n_cut==cut)"
+    },
+    {
+      "features": [
+        "(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "near and a>=1 and a<=4",
+        "a==0 and near and reqI and not iron",
+        "a==9"
+      ],
+      "gate": "role==0 and not win and (wood or cut or (reserve and (not fc or fw)))",
+      "name": "forge_position",
+      "purpose": "Approach the intersection of both station neighborhoods once wood is secured or expected remotely, then hold position for delivery.",
+      "reward": "0.35*(dt-n_dt)+0.4*(n_near-near)+n_win-0.25*(not near and a>=1 and a<=4 and tx==n_tx and ty==n_ty)",
+      "success": "n_near and n_wood and n_iron and not (near and wood and iron) or n_win>win"
+    },
+    {
+      "features": [
+        "a==5 or a==11 or a==9 or (role==2 and a==8)"
+      ],
+      "gate": "(role==2 and not iron) or (role==0 and not win)",
+      "name": "execute_interactions",
+      "purpose": "Transfer learning from frequent legal upgrades to mining and iron delivery, and from warrior harvesting to forging.",
+      "reward": "where(role==2,0.6*(n_pick>pick or n_mi>mi or n_iron>iron),0.6*(n_cut>cut or n_win>win))",
+      "success": "(role==2 and (n_pick>pick or n_mi>mi or n_iron>iron)) or (role==0 and (n_cut>cut or n_win>win))"
+    }
+  ],
+  "prediction": "After this round, at least 100 of 1024 fresh greedy episodes will mine iron by tick 14, compared with zero currently.",
+  "revise": []
+}

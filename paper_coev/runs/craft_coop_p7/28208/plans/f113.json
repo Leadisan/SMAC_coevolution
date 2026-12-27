@@ -1,0 +1,130 @@
+{
+  "diagnosis": "Greedy wins rose from 691 to 882 with all 1024 iron deliveries completed. Simultaneous harvest now exposes a supply conflict. In 860, 245 and 533 both players donate, stranding the second wood. All 109 overlaps lose, accounting for 77% of failures. In 370 the warrior donates before the forager finishes and receives replacement wood. Earlier arbitration can preserve mining speed. Sampled failures 485 and 316 also show costly forge approaches after delivery. Preserve mining and request handover.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5)",
+        "not faceL and a>=1 and a<=4 and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)",
+        "faceL*((a==0)-(a==5))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not fc and not wood and not mw and not pick and fReady and dl==1 and df==1 and faceL==faceF",
+      "name": "Stagger final turns",
+      "purpose": "Warrior uses a predicted harvest tie to request iron while the forager finishes first, then harvests during the donation.",
+      "reward": "where(n_fc,n_faceL-n_cut,a==7 and n_reqI and n_faceF and not n_faceL)",
+      "success": "(n_fw and n_faceL and not n_cut) or (a==7 and n_reqI and n_faceF and not n_faceL)"
+    },
+    {
+      "features": [
+        "(a==7)-(a==10)",
+        "((a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1))-(a==10)",
+        "near*((a==0)-(a==10))"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "Productive supplier yield",
+      "purpose": "When both hold wood, teach the warrior concrete alternatives to donating while the forager supplies the miner.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and (ty!=(a==4)-(a==3) or tx!=(a==2)-(a==1)) and (uy!=(a==4)-(a==3) or ux!=(a==2)-(a==1))",
+        "(tx==ux and abs(tx)==1 and tx==(a==2)-(a==1)) or (ty==uy and abs(ty)==1 and ty==(a==4)-(a==3))",
+        "((a==1 or a==2) and ((max(ty,uy)>1 and wdown) or (min(ty,uy)<-1 and wup))) or ((a==3 or a==4) and ((max(tx,ux)>1 and wright) or (min(tx,ux)<-1 and wleft)))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "Forge entry",
+      "purpose": "Warrior learns direct entry into joint station range, avoids entering the station line and sidesteps obstructed approaches.",
+      "reward": "0",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "With both interventions, predict at least 925 greedy swords per 1024 and fewer than 55 overlaps next round. Premature iron requests expiring during slow mining could offset gains.",
+  "priority": [
+    {
+      "score": "where(where(role==1,a==5,a==7 or a==0),2,-2)",
+      "when": "role<=1 and not reserve and not cut and not fc and not wood and not mw and not pick and faceL and faceF and fReady"
+    },
+    {
+      "score": "where((a==10)==(role==1),2,-2)",
+      "when": "reqM and not mw and not pick and wood and fw and role<=1"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==1 and fw and reqM and not wood and not mw and not pick"
+    },
+    {
+      "score": "2*(a==8)",
+      "when": "role==1 and fw and reqW and not wood and (mw or pick)"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not reqW"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and (wood or (fc and not fw) or (not cut and not reserve and (mw or pick)))"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not iron and not reqI and (mw or pick) and ((reqW and fw) or ((mi or (pick and dm<=3)) and (wood or (fc and not fw))))"
+    },
+    {
+      "score": "(a==0)-2*(a>=1 and a<=4 and (abs(by+(a==3)-(a==4))>1 or abs(bx+(a==1)-(a==2))>1 or (a==1 and mx>=0) or (a==2 and mx<=0) or (a==3 and my>=0) or (a==4 and my<=0)) and not (dm==1 and my==(a==4)-(a==3) and mx==(a==2)-(a==1)))",
+      "when": "role==2 and reqM and bench and not mw and not pick"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+      "when": "role==2 and pick and mMove and not mi and not iron"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "Single supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "Harvest approach",
+      "scale": "where(role==0 and faceL and faceF and fReady and not fc and not wood and not mw and not pick,0,where((role==0 and faceL) or (role==2 and faceM) or (role==1 and faceF and faceL and not cut),2,1))"
+    },
+    {
+      "name": "Obstacle recovery",
+      "scale": "where(role==1,1,where(a==prev and a>=1 and a<=4,2,1))"
+    },
+    {
+      "name": "Bench positioning",
+      "scale": "where(bench and a==0,2,1)"
+    },
+    {
+      "name": "Request handover",
+      "scale": "where(reqW and fw and a==7,2,1)"
+    },
+    {
+      "name": "Forge return",
+      "scale": "where(near or (wood and fw and reqM and a>=1 and a<=4),2,1)"
+    },
+    {
+      "name": "Harvest synchronization",
+      "scale": "where((wood and fw) or (not wood and not fw and faceF and fReady),2,1)"
+    },
+    {
+      "name": "Harvest detour",
+      "scale": "1"
+    },
+    {
+      "name": "Protect mining distance",
+      "scale": "1"
+    }
+  ]
+}

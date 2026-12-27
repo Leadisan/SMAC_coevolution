@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Greedy wins rose to 705/1024. All four shown greedy failures repeat a blocked move with the supplier directly aligned to its target. In 263 and 875 the target is two squares down behind a wall. The existing approach reward penalizes the necessary sidestep. Execute an open perpendicular move, advance past the wall, then realign. Preserve the successful delivery overlap in 195 and local harvest in 292. PPO must learn the new action preferences from zero.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,where(fx==0,(a==1 and not fleft) or (a==2 and not fright),(a==3 and not fup) or (a==4 and not fdown)),where(mx==0,(a==1 and not mleft) or (a==2 and not mright),(a==3 and not mup) or (a==4 and not mdown)))",
+        "where(role==1,(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))"
+      ],
+      "gate": "(role==1 and not wood and not fw and df>1 and ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))) or (role==2 and not stone and not ms and dm>1 and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright))))",
+      "name": "Supplier sidestep",
+      "purpose": "Leave a blocked straight approach through either open perpendicular square. Offset the existing distance penalty only for an actual sidestep.",
+      "reward": "where(where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0),0.35,-0.5)",
+      "success": "where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "where(role==1,(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "where(role==1,((prev==1 or prev==2) and ((a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown))) or ((prev==3 or prev==4) and ((a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright))),((prev==1 or prev==2) and ((a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))) or ((prev==3 or prev==4) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright))))"
+      ],
+      "gate": "(role==1 and not wood and not fw and fx!=0 and fy!=0) or (role==2 and not stone and not ms and mx!=0 and my!=0)",
+      "name": "Continue around the wall",
+      "purpose": "On diagonal approaches, distinguish reversing a sidestep from advancing along the other axis. Discourage stepping back into a blocked straight approach.",
+      "reward": "-0.65*where(role==1,n_df>1 and ((n_fx==0 and where(n_fy<0,n_fup,n_fdown)) or (n_fy==0 and where(n_fx<0,n_fleft,n_fright))),n_dm>1 and ((n_mx==0 and where(n_my<0,n_mup,n_mdown)) or (n_my==0 and where(n_mx<0,n_mleft,n_mright))))",
+      "success": "where(role==1,n_df<df and n_fx!=0 and n_fy!=0,n_dm<dm and n_mx!=0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "where(abs(tx)<=1,(a==1 and not wleft) or (a==2 and not wright),(a==3 and not wup) or (a==4 and not wdown))",
+        "(a==1 and tx>0) or (a==2 and tx<0) or (a==3 and ty>0) or (a==4 and ty<0)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==5 and faceL and not wood"
+      ],
+      "gate": "role==0 and not win and not near and ((abs(tx)<=1 and (where(ty<0,wup,wdown) or (not cut and lx==0 and ly==sign(ty)))) or (abs(ty)<=1 and (where(tx<0,wleft,wright) or (not cut and ly==0 and lx==sign(tx)))))",
+      "name": "Table bypass",
+      "purpose": "When the only remaining table approach is blocked by a wall or standing tree, learn an open lateral move while retaining useful requests and local harvesting.",
+      "reward": "-0.5*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "where(abs(tx)<=1,n_tx!=tx,n_ty!=ty) or (not cut and n_cut)"
+    },
+    {
+      "features": [
+        "a==6 or a==7",
+        "(a==1 and tx< -1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty< -1 and not wup) or (a==4 and ty>1 and not wdown)",
+        "a==0 and near",
+        "a==5 and faceL and not cut"
+      ],
+      "gate": "role==0 and not wood and not stone and ((reqW and faceF and not fw and not ms) or (reqS and faceM and not ms and not fw))",
+      "name": "Hold through harvest",
+      "purpose": "Keep the request active while its supplier harvests. Use that tick for table travel or local wood, then allow the existing overlap skill to switch during delivery.",
+      "reward": "-0.45*(a==6 or a==7)",
+      "success": "(reqW and n_reqW and n_fw) or (reqS and n_reqS and n_ms) or (not wood and n_wood)"
+    }
+  ],
+  "prediction": "After three more batches, greedy supplier harvests will exceed 910 wood and 950 stone per 1024 fresh layouts, with at least 765 swords crafted.",
+  "revise": []
+}

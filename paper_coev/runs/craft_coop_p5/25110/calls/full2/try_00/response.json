@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Greedy wins rose from 311 to 529. All 1024 miners now upgrade, opening an opportunity to improve positioning before upgrade and routing afterward. There are still 141 mining failures, including repeated blocked moves in 859. Of 851 iron deliveries, 322 go unfinished. Double donations rose to 126 with zero wins (630, 901). The existing supply reward punishes the forager even when it correctly takes priority. In 591 and 739 replacement wood and advance iron requests work. Preserve those skills and improve warrior navigation, which stalls in 179 and 84.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==giveM)-1)*(1-2*fw)",
+        "fw and a==askI"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "YieldToForager",
+      "purpose": "Make the warrior donate immediately when alone and yield whenever the forager can supply, including with reserve or delayed teammates.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "a==askW",
+        "a==upgrade",
+        "a==wait and bench and reqM and not mw",
+        "a>=left and a<=down and max(abs(by-(a==down)+(a==up)),abs(bx-(a==right)+(a==left)))==1",
+        "(a==left and bx<0) or (a==right and bx>0) or (a==up and by<0) or (a==down and by>0)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "BenchPosition",
+      "purpose": "Use the wood delivery interval to approach iron while retaining immediate upgrade access. Stay put when leaving the bench would delay upgrade.",
+      "reward": "where(n_pick,1,0.6*(db-n_db)+0.25*(n_bench-bench)-0.3*(mw and not n_pick))",
+      "success": "n_pick and t<=5"
+    },
+    {
+      "features": [
+        "sign(mx)*((a==right)-(a==left))+sign(my)*((a==down)-(a==up))",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "a>=left and a<=down and bx==(a==right)-(a==left) and by==(a==down)-(a==up)",
+        "(mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my))) and (a==left or a==right)) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and (a==up or a==down))",
+        "dm==1 and not faceM and ((a==left and mx<0) or (a==right and mx>0) or (a==up and my<0) or (a==down and my>0))",
+        "a==do"
+      ],
+      "gate": "role==2 and not mi and not iron and ((not pick and reqM and not mw) or (pick and (mMove or faceM)))",
+      "name": "IronRoute",
+      "purpose": "Learn iron-directed movement during bench staging and after upgrade. Recognize blocked approaches, sidestep obstacles and mine immediately, including on movement cooldowns.",
+      "reward": "where(n_mi,1,0.3*(dm-n_dm)+0.35*(n_faceM-faceM)-0.4*(pick and mMove and dm==n_dm and not n_faceM))",
+      "success": "n_mi and t<=15"
+    },
+    {
+      "features": [
+        "(a==left)*(1-2*wleft)+(a==right)*(1-2*wright)+(a==up)*(1-2*wup)+(a==down)*(1-2*wdown)",
+        "((a==left or a==right) and ((wdir==up and wup) or (wdir==down and wdown))) or ((a==up or a==down) and ((wdir==left and wleft) or (wdir==right and wright)))",
+        "a>=left and a<=down and ((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)))",
+        "(cut or reserve) and a>=left and a<=down and max(abs(tx-(a==right)+(a==left)),abs(ty-(a==down)+(a==up)))==1 and max(abs(ux-(a==right)+(a==left)),abs(uy-(a==down)+(a==up)))==1"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+      "name": "WarriorPassage",
+      "purpose": "Break repeated collisions on both journeys and recognize a move landing beside both stations.",
+      "reward": "0-0.65*(a>=left and a<=down and n_tx==tx and n_ty==ty and not (not cut and not faceL and n_faceL))",
+      "success": "(not near and n_near and (cut or reserve)) or (not cut and not faceL and n_faceL)"
+    }
+  ],
+  "prediction": "After three batches, greedy sword completion will exceed 600 of 1024 fresh layouts at the current capability mix.",
+  "revise": [
+    {
+      "gate": "role!=2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "SupplyMinerEarly",
+      "reward": "where(role==0 and fw,where(a==giveM,-1,n_mw),where(a==giveM,n_mw,-1))"
+    },
+    {
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "ReturnToForge",
+      "reward": "0.35*(dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))+0.6*(n_near-near)"
+    }
+  ]
+}

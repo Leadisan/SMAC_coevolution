@@ -1,0 +1,116 @@
+{
+  "diagnosis": "Wins stayed at 8/16 across all three evaluations. Stalker leads improved from 6/8 to 8/8, while Zealot leads fell from 2/8 to 0/8 despite eight links and seven joint attacks. Both sampled Zealot leads opened east despite the maximum west preference and died before the first kill. Earlier reinforcement and interrupting exposed attacks offer more upside than increasing joint attack frequency. Learned coefficient signs are unknown, and four games per subgroup leave substantial uncertainty.",
+  "invent": [
+    {
+      "features": [
+        "where(a==4 or atk,-1,1)*(prev!=5)",
+        "where(a==5,1,-1)*(prev==4 or prev>=6)",
+        "(a==1)*(shoot==0)*(ex>0)",
+        "dy*sign(ay)*(friends>0)*(abs(ay)>0.15)",
+        "atk*(a==prev)*(x>0.40)",
+        "-dx*(shield<0.65)*(prev!=5)"
+      ],
+      "gate": "lead and zealot and t<9 and x>0.30 and weak>0.60 and (friends==0 or ax< -0.18)",
+      "name": "CheckAdvance",
+      "purpose": "Learn to interrupt an unsupported charge or repeated attack, including recovery after the opening movement has already gone east. Give the lead a lateral or stationary alternative when withdrawal is difficult.",
+      "reward": "where(t==3 and x>0.40 and (friends==0 or ax< -0.30),0.9*(a==5)-0.45*(a==4 or atk),0)"
+    },
+    {
+      "features": [
+        "where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))",
+        "dx*ex+dy*ey",
+        "4*(max(abs(ex),abs(ey))-max(abs(ex-0.2*dx),abs(ey-0.2*dy)))",
+        "(a==2 and prev==3) or (a==3 and prev==2) or (a==4 and prev==5) or (a==5 and prev==4)",
+        "(dx*ex+dy*ey)*(prev>=6)",
+        "(dx*ax+dy*ay)*(friends>0)"
+      ],
+      "gate": "stalker and lead==0 and foes>0 and shoot==0 and t<20",
+      "name": "RangedArrival",
+      "purpose": "Let rear Stalkers learn how to enter firing range promptly across different vertical offsets and resume pursuit after losing their target. Avoid wasting steps on reversals or unnecessary alignment.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(th+ts<=weak+0.12)*(ex-tx)",
+        "atk*(ts<0.98)*(th>=0.98)",
+        "atk*(ts<=0.05)*(th>0.5)",
+        "atk*(a!=prev)*(prev>=6)*(th+ts<=weak+0.05)",
+        "atk*(th+ts<=weak+0.12)*(td<=close+0.12)*melee",
+        "atk*(th+ts<=weak+0.12)*ranged*(tx>0.25)"
+      ],
+      "gate": "friends>=1 and shoot>=2",
+      "name": "FrontlineChoice",
+      "purpose": "Learn a shared westernmost-target preference among similarly healthy enemies and distinguish an already damaged shield from an untouched opponent. This can help concentrate the next volley after a kill without committing to a fixed enemy ID.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 with both proposals adopted, my point forecast on 16 similarly balanced fresh layouts is 9 wins, comprising seven Stalker-led and two Zealot-led wins. I expect at most one far Zealot lead death by tick 12. Persistent eastward openings or excessive withdrawal could erase the gain.",
+  "priority": [
+    {
+      "score": "where(a==5,1.25,where(shoot==0 and a==1,0.65,where(shoot==0 and friends>0 and dy*ay>0.12,0.85,-1.25)))",
+      "when": "lead and zealot and t<9 and x>0.30 and (t<3 or friends==0 or (ax< -0.18 and weak>0.60))"
+    },
+    {
+      "score": "0.55*dy*sign(ay)+0.3*(a==1)-0.45*abs(dx)",
+      "when": "lead and zealot and t<9 and x<=0.30 and shoot==0 and (friends==0 or ax< -0.18)"
+    },
+    {
+      "score": "0.45*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))+0.25*(dx*ex+dy*ey)",
+      "when": "zealot and t<15 and shield>0.35 and friends>0 and foes>0 and shoot==0 and (lead==0 or (t>=3 and ax>= -0.18))"
+    },
+    {
+      "score": "0.35*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))+0.2*(dx*ex+dy*ey)",
+      "when": "stalker and lead==0 and t<12 and foes>0 and shoot==0 and ex>0.25"
+    },
+    {
+      "score": "0.45*atk",
+      "when": "lead and zealot and t>=3 and t<14 and friends>=2 and ax>= -0.18 and shoot>0 and (shield>0.20 or hp>0.75 or weak<=0.60)"
+    },
+    {
+      "score": "where(a==5,1.05,where(dy*ay>0.18,0.55,-0.75))",
+      "when": "lead and zealot and t>=3 and t<14 and friends>=2 and shield<0.22 and hp<0.85 and weak>0.60 and prev>=6 and ax< -0.08 and x>0.24"
+    },
+    {
+      "score": "0.5*atk*(th+ts<=weak+0.06)",
+      "when": "lead and zealot and t>=3 and friends>=1 and weak<=0.60"
+    },
+    {
+      "score": "atk*where(th+ts<=weak+0.06,0.28,-0.12)",
+      "when": "shoot>=2 and friends>0 and weak<=1.2"
+    },
+    {
+      "score": "atk*where(th+ts<=weak+0.08,0.16-0.22*tx,-0.08)",
+      "when": "shoot>=2 and friends>0 and weak>1.2"
+    }
+  ],
+  "route": [
+    {
+      "name": "ZealotRally",
+      "scale": "where(x<=0.30 or weak<=0.60,0,2)"
+    },
+    {
+      "name": "MeleeIntercept",
+      "scale": "where(lead and t<9 and x>0.30 and (t<3 or friends==0 or ax< -0.18),0,1)"
+    },
+    {
+      "name": "FinishTogether",
+      "scale": "1"
+    },
+    {
+      "name": "CoveredStep",
+      "scale": "1"
+    },
+    {
+      "name": "DrawAndTurn",
+      "scale": "where(t<3 and friends>0 and ax>= -0.18,0,where(x>0.30 and (friends==0 or ax< -0.18) and weak>0.60,1.6,1))"
+    },
+    {
+      "name": "ZealotRelief",
+      "scale": "1"
+    },
+    {
+      "name": "SingleTargetSupport",
+      "scale": "where(lead and zealot and t<9 and x>0.30 and ax< -0.18 and weak>0.60,0,1)"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy upgrades reached 1018/1024, but 375 stopped before mining and 350 after delivery. Exploration lost 484 and 271 at those stages. Traces 527 and 643 stall against obstacles, while 465 finishes through coordinated requests. All 134 greedy double donations lost. Round 1 should make direct approaches and single donations more reliable, opening opportunities for lateral detours and simultaneous wood receipt and iron requests. Retain the existing harvest, upgrade and forge skills.",
+  "invent": [
+    {
+      "features": [
+        "((a==1 and not mleft) or (a==2 and not mright)) and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))",
+        "((a==3 and not mup) or (a==4 and not mdown)) and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))"
+      ],
+      "gate": "role==2 and not faceM and not mi and not iron and not win and ((pick and mMove) or (bench and reqM and not mw and not pick))",
+      "name": "iron_detour",
+      "purpose": "Use waiting time and available miner moves to step around walls or the bench blocking a direct iron approach.",
+      "reward": "2*(pick or n_bench)*(((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))))-((n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown) or (n_bx==0 and n_by==sign(n_my)))) or (n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright) or (n_by==0 and n_bx==sign(n_mx))))))",
+      "success": "(pick or n_bench) and n_dm>dm and ((mx==0 and n_mx!=0) or (my==0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright)) and ((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown))",
+        "((a==3 and not wup) or (a==4 and not wdown)) and ((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright))",
+        "a==5 and faceL and reserve and ((lx<0 and min(tx,ux)<-1) or (lx>0 and max(tx,ux)>1) or (ly<0 and min(ty,uy)<-1) or (ly>0 and max(ty,uy)>1))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_detour",
+      "purpose": "Leave a blocked approach to the common forge neighborhood, including when reserve wood permits skipping the warrior tree.",
+      "reward": "2*(((max(abs(tx),abs(ux))==1 and ((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown))) or (max(abs(ty),abs(uy))==1 and ((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright))))-((max(abs(n_tx),abs(n_ux))==1 and ((min(n_ty,n_uy)<-1 and n_wup) or (max(n_ty,n_uy)>1 and n_wdown))) or (max(abs(n_ty),abs(n_uy))==1 and ((min(n_tx,n_ux)<-1 and n_wleft) or (max(n_tx,n_ux)>1 and n_wright)))))",
+      "success": "n_near or (n_dt>=dt and (n_tx!=tx or n_ty!=ty) and ((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1) or (wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1)))"
+    },
+    {
+      "features": [
+        "(role==1 and a==8) or (role==0 and a==7)"
+      ],
+      "gate": "fw and reqW and not wood and (mw or pick) and not win and (role==1 or (role==0 and not iron and (mi or (pick and (dm<=2 or t>=7)))))",
+      "name": "wood_iron_relay",
+      "purpose": "Have the forager deliver replacement wood while the warrior replaces the outstanding request with iron on the same tick.",
+      "reward": "where(n_wood,where(role==1 or n_reqI,1,0),-1)",
+      "success": "n_wood and n_reqI and not n_fw"
+    }
+  ],
+  "prediction": "After round 2, I predict at least 350 native swords per 1024 fresh greedy layouts at the baseline capability mix. Earlier obstacle clearance and overlapping trades should preserve deadline slack, especially with delayed teammates. The main risk is that the warrior switches requests before the forager sends wood.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==1,where(a==10,1,where(n_mw and n_wood,0,-1)),where(fw,where(a==10,0-(n_mwQty>1),n_mw),2*(a==10 and n_mw)-1))"
+    }
+  ]
+}

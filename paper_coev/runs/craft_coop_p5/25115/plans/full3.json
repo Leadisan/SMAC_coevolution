@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Greedy wins rose from 412 to 626. All 1024 miners upgrade and 894 mine, exposing 239 failures after delivery. All 142 double donations still lose. The narrow tie skill never succeeded, while 514 wins used warrior supply followed by replenishment. Traces 601 and 757 show that route working. Traces 494 and 749 repeatedly walk into forge obstacles, 136 stalls before harvest, and 205 stalls during mining. Preserve successful trading and extraction. Teach supplier priority across both contested and uncontested transfers, obstacle escape across phases, and safe miner positioning before cooldowns begin.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "where(fw,where(near,a==0,a>=1 and a<=4),a==10)",
+        "fw and a==6"
+      ],
+      "gate": "role==0 and not win and wood and reqM and not mw and not pick",
+      "name": "supplier_priority_C",
+      "purpose": "Train warrior dispatch and withholding together so frequent successful solo donations teach the opposite choice when the forager already holds wood.",
+      "reward": "where(n_mwQty>1,-1,where(n_mwQty==1 and (not fw or n_wood),1,0-(not fw and a!=10)))",
+      "success": "fw and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "2*(a==prev)-1",
+        "a>=1 and a<=4 and ((a<=2 and prev>=3) or (a>=3 and prev<=2))",
+        "(a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown))",
+        "a>=1 and a<=4 and ((where(role==0,tx,bx)+(a==1)==(a==2) and where(role==0,ty,by)+(a==3)==(a==4)) or (role==0 and ux+(a==1)==(a==2) and uy+(a==3)==(a==4)))"
+      ],
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and where(cut or (reserve and (wood or fw or not fc)),not near,not faceL) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or (tx+(prev==1)==(prev==2) and ty+(prev==3)==(prev==4)) or (ux+(prev==1)==(prev==2) and uy+(prev==3)==(prev==4)))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown) or (bx+(prev==1)==(prev==2) and by+(prev==3)==(prev==4)))))",
+      "name": "obstacle_escape_C",
+      "purpose": "Turn perpendicular when the preceding direction is blocked by a wall or station. Reuse this maneuver for warrior harvesting, forge return and miner travel.",
+      "reward": "0-(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not n_faceL,n_mx==mx and n_my==my and not n_faceM))",
+      "success": "where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "(ty==0 and uy==0 and (a==3 or a==4)) or (tx==0 and ux==0 and (a==1 or a==2))",
+        "a>=1 and a<=4 and ((tx+(a==1)==(a==2) and ty+(a==3)==(a==4)) or (ux+(a==1)==(a==2) and uy+(a==3)==(a==4)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry_C",
+      "purpose": "Recognize a usable final forge tile and step off the line through both stations before colliding with the nearer one.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))>0 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "a>=1 and a<=4 and mx+(a==1)==(a==2) and my+(a==3)==(a==4)"
+      ],
+      "gate": "role==2 and not win and bench and reqM and not mw and not pick and not faceM",
+      "name": "bench_position_C",
+      "purpose": "Use supply waiting time to approach or face iron while retaining immediate upgrade access, especially valuable when upgraded movement is slow.",
+      "reward": "0",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "After three batches, greedy native sword completion will reach at least 725 of 1024 fresh layouts, with fewer than 75 double donations.",
+  "revise": [
+    {
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick and not win",
+      "name": "keep_forge_wood_B",
+      "reward": "0"
+    }
+  ]
+}

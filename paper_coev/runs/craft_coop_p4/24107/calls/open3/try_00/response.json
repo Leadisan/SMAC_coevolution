@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy miners upgraded in 1024 games but mined in five. Prior skills target that gap, making navigation around obstacles and faster handoffs valuable next. Trace 276 repeatedly moves into a station. Trace 597 receives iron but misses the forge. Win 497 receives replacement wood at t=10 yet requests iron at t=14. The existing route penalizes asking for iron during an incoming wood transfer, wasting a possible parallel action.",
+  "invent": [
+    {
+      "features": [
+        "(mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by*(my-by)>0)) and (a==1 or a==2)) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx*(mx-bx)>0)) and (a==3 or a==4))",
+        "(mx==bx and by*(my-by)>0 and mx==(a==2)-(a==1)) or (my==by and bx*(mx-bx)>0 and my==(a==4)-(a==3))"
+      ],
+      "gate": "role==2 and pick and mMove and not (mi or iron or faceM or win)",
+      "name": "iron_detour",
+      "purpose": "Step sideways around a blocking wall or bench and avoid returning to the obstructed line.",
+      "reward": "0.8*(((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by*(my-by)>0))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx*(mx-bx)>0))))-((n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown) or (n_bx==0 and n_by*(n_my-n_by)>0))) or (n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright) or (n_by==0 and n_bx*(n_mx-n_bx)>0)))))",
+      "success": "(mx==0 and n_mx!=0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by*(my-by)>0))) or (my==0 and n_my!=0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx*(mx-bx)>0)))"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*(tx==ux)*((tx==0)-(tx==(a==2)-(a==1)))+(a==3 or a==4)*(ty==uy)*((ty==0)-(ty==(a==4)-(a==3)))",
+        "a>=1 and a<=4 and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not (win or near) and (cut or (reserve and (wood or fw or dl>2+slowF))) and where(mw or pick,where(wood,iron or reqI,reqW and (not fw or iron)),not (wood and reqM))",
+      "name": "forge_flank",
+      "purpose": "Approach the free side of the station pair and avoid walking into an uncut tree during forge navigation.",
+      "reward": "0.55*(((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0)))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "(a==7 and reqW and fw and not wood)"
+      ],
+      "gate": "role==0 and (mw or pick) and not (win or iron or reqI) and (wood or (reqW and fw))",
+      "name": "parallel_iron_order",
+      "purpose": "Use observed forager readiness to request iron on the same tick replacement wood arrives. Reinforce the same action when wood is already stocked.",
+      "reward": "where(wood,0,where(a==7,where(n_wood and n_reqI,0.9,-0.8),-0.12))",
+      "success": "a==7 and not wood and n_wood and n_reqI"
+    }
+  ],
+  "prediction": "After round 3, at least 150 of 1024 fresh greedy games will forge by t=17, compared with zero at round 0.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (reqW and fw and (mw or pick) and not (wood or iron)) and not where(mw or pick,where(wood,where(iron,near,not reqI),(reserve or cut) and not reqW),wood and reqM)",
+      "name": "warrior_route",
+      "reward": "where(not cut and (not reserve or (not wood and not fw and dl<=2+slowF)),where(n_cut,1,0.4*(dl-n_dl)+0.25*(n_faceL-faceL)-0.05),0.4*(dt-n_dt)+0.3*(n_near-near)-0.04*(not near))-0.35*(a==6 or a==7)"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "diagnosis": "Greedy upgrades reached 1024/1024 and iron deliveries 995, but only 551 forged. All 551 ready in time succeeded. Faster supply increased double sends from 120 to 157, still with zero wins. Trace 331 wastes both logs, while 728 preserves the replacement route. Trace 517 oscillates beside the forge with both materials. Reliable upstream production now makes supplier arbitration and precise forge entry especially valuable. Early miner alignment can also save scarce movement ticks under cooldown.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "(a==7)-(a==10)",
+        "(a>=1 and a<=4)-(a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "yield_with_two_logs",
+      "purpose": "Suppress simultaneous donations and let the warrior travel or request iron while the forager supplies.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and a!=10"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft and (min(tx,ux)<-1 or (tx==0 and ux==0))) or (a==2 and not wright and (max(tx,ux)>1 or (tx==0 and ux==0))) or (a==3 and not wup and (min(ty,uy)<-1 or (ty==0 and uy==0))) or (a==4 and not wdown and (max(ty,uy)>1 or (ty==0 and uy==0)))",
+        "(ty==uy and abs(ty)==1 and (a==4)-(a==3)==ty) or (tx==ux and abs(tx)==1 and (a==2)-(a==1)==tx)",
+        "max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))==1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Favor unobstructed progress toward either valid forge position and avoid stepping onto the station line from a useful approach lane.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "((a==1 or a==2)-(a==3 or a==4))*((ly<0 and wup)+(ly>0 and wdown)-(lx<0 and wleft)-(lx>0 and wright))",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not cut and not reserve and not win",
+      "name": "tree_detour",
+      "purpose": "Teach the warrior to step sideways around a wall directly between the warrior and the mandatory tree, as needed in trace 268.",
+      "reward": "2*((lx*ly==0 and lx*(wright-wleft)+ly*(wdown-wup)>0)-(n_lx*n_ly==0 and n_lx*(n_wright-n_wleft)+n_ly*(n_wdown-n_wup)>0))",
+      "success": "lx*ly==0 and lx*(wright-wleft)+ly*(wdown-wup)>0 and n_lx*n_ly!=0"
+    },
+    {
+      "features": [
+        "((a==1 or a==2)-(a==3 or a==4))*((my<0 and mup)+(my>0 and mdown)-(mx<0 and mleft)-(mx>0 and mright))",
+        "a==prev and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and not win",
+      "name": "ore_detour",
+      "purpose": "Escape direct ore approaches blocked by walls, including the repeated upward collision in trace 324.",
+      "reward": "2*((mx*my==0 and mx*(mright-mleft)+my*(mdown-mup)>0)-(n_mx*n_my==0 and n_mx*(n_mright-n_mleft)+n_my*(n_mdown-n_mup)>0))",
+      "success": "mx*my==0 and mx*(mright-mleft)+my*(mdown-mup)>0 and n_mx*n_my!=0"
+    },
+    {
+      "features": [
+        "(a==2)-(a==1)==mx and (a==4)-(a==3)==my",
+        "faceM and a==0"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick and dm==1",
+      "name": "face_before_upgrade",
+      "purpose": "Use spare wood-request ticks to face adjacent ore before upgraded movement becomes restricted.",
+      "reward": "n_faceM-faceM",
+      "success": "not faceM and n_faceM and n_bench"
+    }
+  ],
+  "prediction": "Round 2 greedy completion will reach at least 620/1024 fresh layouts with the round 1 capability mix. The main risk is that stronger warrior deference delays supply when the forager is slow, so deference requires actual forager possession.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not wood and (mw or pick) and (fw or not fc) and (iron or (reqI and mi) or ((fw or not mi) and not (reqW and fw)))",
+      "name": "replace_wood",
+      "reward": "where(reqI and mi,n_iron and n_reqW,(n_reqW or n_wood)-reqW)"
+    },
+    {
+      "gate": "role==0 and not win and not iron and ((reqW and fw and not wood and (mw or pick)) or (pick and (wood or (fc and not fw) or (mi and not fw and not reqI)) and (mi or t>=7 or dm<=4)))",
+      "name": "queue_iron",
+      "reward": "where(reqW and fw and not wood,n_wood and n_reqI,(n_reqI or n_iron)-reqI)"
+    }
+  ]
+}

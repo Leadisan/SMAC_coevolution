@@ -1,0 +1,72 @@
+{
+  "diagnosis": "Round 2 solved both Stalker strata (stalker_near 8/8, stalker_far 8/8) and eliminated early vanguard deaths in Zealot strata (lead_dead_by_12 dropped to 0 in both; mean_lead_hp_at_link rose to 0.820 in zealot_near and 0.522 in zealot_far), yet zealot_near (2/8) and zealot_far (1/8) still lose razor-thin battles. Four evidence-backed causes explain this gap: (1) Explicit near-vs-far offset in vanguard_regroup: skill_loo reports delta_near=-1 vs delta_far=0 (saved=1, lost=2), and skill_profiles shows zealot_near has negative chosen=-0.266 over 51 steps (24 flips) with west=+3.56 and atk=-2.70 (vs chosen=+0.242 in zealot_far, +1.231 in stalker_near, +0.311 in stalker_far). Because ranged Stalkers fight 4-5 tiles behind a frontline Zealot, ax < -0.35 remains true after link-up (t=2..4), causing 2.0x-scaled vanguard_regroup and priority #1 to suppress Zealot lead attacks through t=8. (2) Both focus_fire_execute and damaged_pullback were gated off (usage=[0,0], weights~0.01), causing lethal post-link target splitting (act0..4=8,8,7,8 across t=16..20 in zealot_near loss; 6,7,..,7 at t=12 in zealot_far loss) and forcing the shield-broken lead Zealot to die at t=14..17 while 4 allies sit near full vitality (losing the 10-14 tick 5v4 snowball that drives 16/16 Stalker wins). (3) Rear Zealots enter melee late in zealot_far (t=12..16), leaving the vanguard to soak damage alone. (4) Healthy units waste ready shots moving west post-link (zealot_far loss t=20 canShoot=4/attacking=2, t=28 canShoot=4/attacking=1; zealot_near loss t=14 canShoot=3/attacking=2).",
+  "invent": [
+    {
+      "features": [
+        "where(shoot > 0, atk, 0)",
+        "where(shoot == 0, dx * ex + dy * ey, 0)",
+        "where(shoot == 0, where(abs(ey) > abs(ex), dy * sign(ey), dx * sign(ex)), 0)",
+        "where(shoot == 0 and friends > 0, dx * ax + dy * ay, 0)"
+      ],
+      "gate": "zealot == 1 and foes > 0 and (shield >= 0.10 or hp >= 0.50) and (lead == 0 or t >= 8 or (friends >= 2 and ax >= -0.55 and (friends >= 3 or abs(ay) <= 0.45)))",
+      "name": "frontline_zealot_commit",
+      "purpose": "Accelerate healthy rear and post-link Zealots into melee along the dominant axis toward enemies/allies to relieve the vanguard earlier, and keep healthy Zealots attacking on cooldown instead of drifting west.",
+      "reward": "where(shoot > 0, 0.15 * atk, 0.10 * (dx * ex + dy * ey))"
+    },
+    {
+      "features": [
+        "where(shoot > 0, atk, 0)",
+        "where(shoot == 0 and dist < 0.45, -(dx * ex + dy * ey), 0)",
+        "where(shoot == 0 and dist >= 0.55, dx * ex + dy * ey, 0)",
+        "where(shoot > 0 and dist < 0.25, -(dx * ex + dy * ey), 0)"
+      ],
+      "gate": "stalker == 1 and foes > 0 and (shield >= 0.10 or hp >= 0.50) and (lead == 0 or t >= 12 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35))",
+      "name": "stalker_battle_micro",
+      "purpose": "Prevent healthy post-link Stalkers from wasting ready shots by moving west, while providing clean cooldown kiting when enemies are close and range-closing when enemies are distant.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "Stalker strata remain solved (15-16/16 combined across stalker_near and stalker_far). Tightening vanguard_regroup's Zealot gate and isolation-based routing cuts zealot_near active steps by >50% (51 -> <25), flips zealot_near chosen from -0.266 to >0, and improves vanguard_regroup skill_loo delta_near from -1 to >=0. Re-enabling focus_fire_execute (with the attack-only damaged-target tie-breaker) and tightened damaged_pullback plus inventing frontline_zealot_commit and stalker_battle_micro eliminates post-link split fire and idle-retreat DPS drops, lifting zealot_near from 2/8 to >=5/8 and zealot_far from 1/8 to >=3/8 (total dev wins >=23/32 vs 19/32 in Round 2) with positive focus_fire_execute LOO delta and higher mean_alive_at_first_kill in zealot_far (>=4.4 vs 4.0).",
+  "priority": [
+    {
+      "score": "where(friends > 0 and abs(ay) > 0.30 and abs(ay) > abs(ax), 0.85 * dy * sign(ay), -0.85 * dx) - 0.85 * atk",
+      "when": "lead == 1 and zealot == 1 and t < 8 and x > 0.15 and (friends < 2 or ax < -0.55)"
+    },
+    {
+      "score": "0.70 * dy * sign(ay)",
+      "when": "lead == 1 and zealot == 1 and t < 9 and x > 0.15 and shoot == 0 and friends >= 2 and ax >= -0.55 and abs(ay) > 0.40"
+    },
+    {
+      "score": "where(atk, where(th + ts <= weak + 0.05, 0.50, -0.50), 0)",
+      "when": "shoot >= 2 and weak < 1.85 and (lead == 0 or where(stalker, t >= 12 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35), t >= 8 or (friends >= 2 and ax >= -0.55 and (friends >= 3 or abs(ay) <= 0.45))))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and x > 0.15 and where(stalker, t < 12 and (friends < 3 or ax < -0.25 or abs(ay) > 0.35), t < 8 and (friends < 2 or ax < -0.55 or (friends < 3 and abs(ay) > 0.45)))",
+      "name": "vanguard_regroup"
+    },
+    {
+      "gate": "shoot >= 2 and (lead == 0 or where(stalker, t >= 12 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35), t >= 8 or (friends >= 2 and ax >= -0.55 and (friends >= 3 or abs(ay) <= 0.45))))",
+      "name": "focus_fire_execute"
+    },
+    {
+      "gate": "friends >= 2 and foes > 0 and shield < 0.10 and hp < 0.50 and (lead == 0 or where(stalker, t >= 12 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35), t >= 8 or (friends >= 2 and ax >= -0.55 and (friends >= 3 or abs(ay) <= 0.45))))",
+      "name": "damaged_pullback"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_regroup",
+      "scale": "where(stalker, 1.0, where(friends == 0, 2.0, where(friends == 1 or ax < -0.60, 1.25, 0.65)))"
+    },
+    {
+      "name": "focus_fire_execute",
+      "scale": "1.0"
+    },
+    {
+      "name": "damaged_pullback",
+      "scale": "1.0"
+    }
+  ]
+}

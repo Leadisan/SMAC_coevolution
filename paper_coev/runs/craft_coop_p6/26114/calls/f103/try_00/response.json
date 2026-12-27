@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Round 1 greedy improved from 186 to 665 wins. All 1024 upgraded and 930 received iron, making wood conservation and forge access increasingly valuable. All 167 double donations failed. Traces 836 and 860 demonstrate complementary supply routes, while 397 stalls approaching timber and 162 misses forge access after delivery. Round 2 is unmeasured. Retain its supplier arbitration and obstacle skills. Build on them with sustained detours, overlapping requests and preparation before miner cooldowns.",
+  "invent": [
+    {
+      "features": [
+        "1-2*((prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3))",
+        "2*where(prev<=2,(a==3 and where(role==0,ly,my)<0 and not where(role==0,wup,mup)) or (a==4 and where(role==0,ly,my)>0 and not where(role==0,wdown,mdown)),(a==1 and where(role==0,lx,mx)<0 and not where(role==0,wleft,mleft)) or (a==2 and where(role==0,lx,mx)>0 and not where(role==0,wright,mright)))-1"
+      ],
+      "gate": "not win and ((role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw)) and ((prev==1 and lx>0 and ly!=0) or (prev==2 and lx<0 and ly!=0) or (prev==3 and ly>0 and lx!=0) or (prev==4 and ly<0 and lx!=0))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((prev==1 and mx>0 and my!=0) or (prev==2 and mx<0 and my!=0) or (prev==3 and my>0 and mx!=0) or (prev==4 and my<0 and mx!=0))))",
+      "name": "continue_detour",
+      "purpose": "After stepping away from a harvest target, advance around the obstruction instead of immediately undoing the detour.",
+      "reward": "-0.48*((prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3))+0.15*where(role==0,max(abs(lx),abs(ly))-max(abs(n_lx),abs(n_ly)),max(abs(mx),abs(my))-max(abs(n_mx),abs(n_my)))",
+      "success": "where(role==0,n_dl<dl,n_dm<dm) and ((prev<=2 and (a==3 or a==4)) or (prev>=3 and (a==1 or a==2)))"
+    },
+    {
+      "features": [
+        "2*where(tx==ux,(a==1 and tx<=0 and not wleft) or (a==2 and tx>=0 and not wright),(a==3 and ty<=0 and not wup) or (a==4 and ty>=0 and not wdown))-1",
+        "a==prev and ((tx==ux and tx==0 and (a==1 or a==2)) or (ty==uy and ty==0 and (a==3 or a==4)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not near and dt==1 and (cut or (reserve and (wood or not fc or fw))) and ((tx==ux and (tx==0 or (abs(tx)==1 and where(ty>0,wdown,wup)))) or (ty==uy and (ty==0 or (abs(ty)==1 and where(tx>0,wright,wleft)))))",
+      "name": "forge_bypass",
+      "purpose": "Cross the end of the station pair when a wall blocks the nearest entrance, then continue onto the opposite side.",
+      "reward": "where(n_near,0.55,-0.35*(a<=4 and n_ty==ty and n_tx==tx)-0.18*(n_dt>dt))",
+      "success": "n_near or (a==prev and a>=1 and a<=4 and (n_tx!=tx or n_ty!=ty) and ((tx==ux and tx==0) or (ty==uy and ty==0)))"
+    },
+    {
+      "features": [
+        "2*where(reqW,a==7,a==6)-1",
+        "a==7 and fw and reqW",
+        "a==6 and mi and reqI"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (cut or reserve) and (mw or pick) and ((reqW and fw and pick and (t>=6 or dm<=3 or mi)) or (reqI and mi and (fw or not fc)))",
+      "name": "handoff_request",
+      "purpose": "Use the incoming transfer tick to request the other missing material, including when delayed foraging makes iron available first.",
+      "reward": "0.7*((reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW))",
+      "success": "(reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW)"
+    },
+    {
+      "features": [
+        "2*(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))-1",
+        "mw and a==11",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3) and a>=1 and a<=4"
+      ],
+      "gate": "role==2 and bench and not pick and not faceM and ((reqM and not mw) or (mw and slowM and (t==4 or t==7 or t==10 or t==13)))",
+      "name": "bench_stride",
+      "purpose": "Take a useful in-range step while waiting for wood or immediately before an upgraded miner would lose a movement tick.",
+      "reward": "where(mw,0.75*(n_bench and (n_dm<dm or n_faceM))-0.55*(not n_bench),0.12*(dm-n_dm)+0.18*(n_faceM-faceM))",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "Round 3 greedy will forge at least 760 swords per 1024 fresh layouts at the measured settings. Coordinated requests should preserve more usable deliveries. The main risk is that detour preferences discourage necessary reversals.",
+  "revise": [
+    {
+      "gate": "not win and (mw or pick) and not wood and (cut or reserve) and ((role==0 and not reqW and (fw or (not fc and fReady and (df<=3 or near))) and (not reqI or mi or fw)) or (role==1 and fw and reqW))",
+      "name": "replace_wood",
+      "reward": "where(role==1,0.55*n_wood,-0.3*(a!=6 and (fw or faceF or near)))"
+    },
+    {
+      "gate": "not iron and not win and ((role==0 and not reqI and (mi or (pick and (t>=7 or dm<=2))) and (wood or (fc and not fw) or (reqW and fw) or (mi and not reqW and not fw and not fc))) or (role==2 and mi and reqI))",
+      "name": "iron_window",
+      "reward": "where(role==2,0.65*n_iron,-0.32*(a!=7 and (mi or faceM)))"
+    }
+  ]
+}

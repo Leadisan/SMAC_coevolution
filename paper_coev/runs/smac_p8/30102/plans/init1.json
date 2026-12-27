@@ -1,0 +1,45 @@
+{
+ "diagnosis": "Baseline Round 0 (empty library, so no skill_loo or skill_profiles yet) wins 8/32 overall with a stark near-vs-far collapse: near wins 8/16 (stalker_near 4/8, zealot_near 4/8; mean_lead_hp_at_link 0.879 / 0.684; mean_first_kill_tick 15.75 / 14.25), whereas far wins 0/16 (stalker_far 0/8, zealot_far 0/8). Three root causes appear directly in traces: (1) Vanguard suicide when isolated: stalker_far lead stands/steps east trading 1v2 (lead_dead_by_12=7/8, mean_lead_hp_at_link=0.493, first_kill=28.5), zealot_far lead charges east from x=46 to x=51 into 1v2 melee (mean_lead_hp_at_link=0.309, dies tick 12, first_kill=20.88), and even near leads push east and die around tick 12-13 before first kill; (2) Rear rally inefficiency: in stalker_far tick 0 two rear Zealots step west (act3=5, act4=5) and waste ticks aligning vertically instead of sprinting east to link; (3) Post-link split fire & micro waste: winning near traces hit maxSameTarget=3-4 and kill by tick 14-16, whereas losses split fire (maxSameTarget=1-2 in stalker_near/zealot_near/zealot_far ticks 16-28), have low-shield Stalkers step east into focus, or idle-stop (a=1). Inventing three strictly gate-disjoint skills (vanguard_regroup, rear_rapid_rally, focus_fire_micro) eliminates gradient conflicts and enables clean per-stratum LOO attribution in Round 2.",
+ "invent": [
+  {
+   "features": [
+    "where(friends > 0, dx * sign(ax), -dx)",
+    "where(friends > 0, dy * sign(ay) * min(1, abs(ay) * 2.5), 0)",
+    "where(foes > 0, -(dx * ex + dy * ey), 0)",
+    "atk"
+   ],
+   "gate": "lead == 1 and t < 12 and (friends < 2 or ax < where(stalker, -0.25, -0.45) or abs(ay) > 0.45)",
+   "name": "vanguard_regroup",
+   "purpose": "Pull isolated vanguard west and vertically toward approaching rear allies instead of trading 1v2 or charging east, closing the link gap at double speed while dragging enemy vanguards into a 5v2 trap.",
+   "reward": "0.35 * where(friends > 0, dx * sign(ax) * min(1, abs(ax) * 2) + dy * sign(ay) * min(1, abs(ay) * 2), -dx) - 0.25 * where(friends < 2 and atk, 1, 0)"
+  },
+  {
+   "features": [
+    "where(foes > 0, dx * sign(ex), where(ax > 0.12, dx * sign(ax), dx))",
+    "where(foes > 0, dy * sign(ey) * min(1, abs(ey) * 2.5), where(ax > 0.12, dy * sign(ay) * min(1, abs(ay) * 2.5), 0))",
+    "where(foes > 0, dx * ex + dy * ey, where(ax > 0.12, dx * ax + dy * ay, 0))",
+    "where(a == 1, 1, 0)"
+   ],
+   "gate": "lead == 0 and shoot == 0 and ((t < 18 and x < 0.75) or foes > 0)",
+   "name": "rear_rapid_rally",
+   "purpose": "Drive non-lead units without legal attack targets to march east without west-stepping, align vertically with the vanguard, and close directly into combat range on visible enemies.",
+   "reward": "where(t < 12, 0.3 * where(foes > 0, dx * ex + dy * ey, where(ax > 0.12, dx * min(1, max(-1, ax * 2.5)) + dy * min(1, max(-1, ay * 2.5)), dx)) - 0.15 * where(a == 1, 1, 0), 0)"
+  },
+  {
+   "features": [
+    "where(atk, where(th + ts <= weak + 0.08, 1, -0.5), 0)",
+    "where(atk, max(0, 1 - 0.5 * (th + ts)), 0)",
+    "where(atk, where(td <= close + 0.06, 1, 0), 0)",
+    "where((shield < 0.15 and hp < 0.75) or (stalker and dist < 0.3), -(dx * ex + dy * ey), 0)"
+   ],
+   "gate": "shoot > 0 and (lead == 0 or t >= 12 or (friends >= 2 and ax >= where(stalker, -0.25, -0.45) and abs(ay) <= 0.45))",
+   "name": "focus_fire_micro",
+   "purpose": "Synchronize post-link team focus fire on the weakest (tie-broken by closest) legal target to accelerate first kill, while allowing contextual pullback for shield-broken units and melee-pressured Stalkers.",
+   "reward": "where(atk, where(weak < 1.95, where(th + ts <= weak + 0.08, 0.25, -0.2), where(td <= close + 0.06, 0.15, 0)), where(a == 1, -0.15, 0))"
+  }
+ ],
+ "prediction": "Round 1 dev wins will rise from 8/32 to at least 16/32, with far strata rising from 0/16 to at least 6/16 (each >= 3/8) and near strata reaching at least 10/16. vanguard_regroup will raise mean_lead_hp_at_link above 0.70 in both far strata (up from 0.493/0.309), reduce stalker_far lead_dead_by_12 from 7/8 to <= 3/8, and show positive west / negative east logit profiles with positive skill_loo delta_far. rear_rapid_rally will eliminate opening west-steps and show positive east profiles. focus_fire_micro will cut mean_first_kill_tick below 18 in far and below 14 in near with positive atk profiles and positive skill_loo delta_total.",
+ "priority": [],
+ "revise_gate": [],
+ "route": []
+}

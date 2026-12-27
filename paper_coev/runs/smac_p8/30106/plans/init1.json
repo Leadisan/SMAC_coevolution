@@ -1,0 +1,45 @@
+{
+ "diagnosis": "Round 0 baseline (empty library, no skill_loo/skill_profiles yet) wins 16/32 with a severe unit-type and near-vs-far gap: stalker_near 8/8 (lead_hp_link 0.971, alive_at_first_kill 5.0) and stalker_far 7/8 (lead_hp_link 0.833) vs zealot_near 1/8 (lead_hp_link 0.684, lead_dead_by_12 1, alive_at_first_kill 4.25) and zealot_far 0/8 (lead_hp_link 0.318, lead_dead_by_12 3, alive_at_first_kill 4.0, first_kill 20.0). Primary failure: unlike the Stalker vanguard that immediately retreats west (a=5) to link up, the Zealot vanguard charges east (a=4, x 46->52..53) on tick 0 and locks into 1v2 melee, doubling link-up time, pulling the fight toward eastern reinforcements, and dying at ticks 12-13 before rear Zealots arrive; similarly, the lone stalker_far loss kept shooting at x=47 on ticks 0-2 (lead_hp_link 0.575, died tick 19 before tick-20 kill). Secondary failures: post-link target splitting (e.g. 9/9/7/6 in zealot_near loss, 9/7/8/9 in stalker_far loss) delays the first kill past the first ally loss, and shield-broken low-HP units keep trading instead of stepping back behind healthy allies to drop aggro. Because library is empty, T arrays remain empty and Round 1 invents three phase-disjoint skills: vanguard_regroup (opening retreat/align with non-farmable early shaping), focus_fire_execute (post-link target coordination), and damaged_pullback (zero-shaping aggro-drop survival).",
+ "invent": [
+  {
+   "features": [
+    "-dx",
+    "min(1, max(-1, 2 * dy * ay))",
+    "atk",
+    "where(foes > 0, -(dx * ex + dy * ey), 0)"
+   ],
+   "gate": "lead == 1 and t < 12 and x > 0.15 and (friends < 3 or ax < -0.25 or abs(ay) > 0.35)",
+   "name": "vanguard_regroup",
+   "purpose": "Pull isolated vanguard west and vertically toward rear allies while suppressing premature 1v2 engagements before link-up.",
+   "reward": "where(t < 9 and x > 0.18 and (friends < 3 or ax < -0.35 or abs(ay) > 0.35), where(friends > 0 and abs(ay) > 0.25 and abs(ay) > abs(ax), dy * sign(ay), -dx) - 0.5 * atk, 0)"
+  },
+  {
+   "features": [
+    "where(atk, where(th + ts <= weak + 0.05, 1, -1), 0)",
+    "where(atk, 1 - (th + ts), 0)",
+    "where(atk, where(td <= close + 0.08, 1, -1), 0)",
+    "where(atk, ranged - melee, 0)"
+   ],
+   "gate": "shoot >= 2 and (lead == 0 or t >= 12 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35))",
+   "name": "focus_fire_execute",
+   "purpose": "Coordinate post-link focus fire onto the weakest or nearest in-range enemy and learn matchup target-type priority without biasing move vs attack.",
+   "reward": "where(atk and weak < 1.95, where(th + ts <= weak + 0.05, 0.35, -0.35), 0)"
+  },
+  {
+   "features": [
+    "-(dx * ex + dy * ey)",
+    "dx * ax + dy * ay",
+    "atk",
+    "where(atk, max(0, 1 - (th + ts)), 0)"
+   ],
+   "gate": "friends >= 2 and foes > 0 and shield < 0.15 and hp < 0.70 and (lead == 0 or t >= 12 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35))",
+   "name": "damaged_pullback",
+   "purpose": "Allow shield-broken low-HP units to step away from enemies and behind healthy allies to drop aggro while still executing nearly-dead targets.",
+   "reward": "0"
+  }
+ ],
+ "prediction": "In Round 1, vanguard_regroup will learn positive west and negative east/atk logit contributions for isolated Zealots (and far Stalkers), raising mean_lead_hp_at_link to >=0.80 in zealot_near and >=0.65 in zealot_far and cutting lead_dead_by_12 to 0 in zealot_near and <=1 in zealot_far. Total dev wins should climb from 16/32 to >=23/32 (stalker_near >=7/8, stalker_far >=7/8, zealot_near >=5/8, zealot_far >=4/8), with mean_alive_at_first_kill >=4.5 in zealot_near and positive skill_loo delta_total for vanguard_regroup and focus_fire_execute.",
+ "priority": [],
+ "revise_gate": [],
+ "route": []
+}

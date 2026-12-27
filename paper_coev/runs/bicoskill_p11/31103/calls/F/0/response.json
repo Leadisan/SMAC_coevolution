@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk * min(1, 0.5 * (support - beside))",
+        "atk * (beside > 0 and support > beside)",
+        "atk * max(0, 1 - 2 * allygap)",
+        "atk * max(0, 1 - abs(tx - ax) - abs(ty - ay))"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak > 0.55",
+      "name": "Prime",
+      "purpose": "When multiple targets enter range, Stalkers prime enemies accessible to approaching allies, enabling melee follow-up within two ticks.",
+      "reward": "where(atk and support >= 2 and support > beside, where(prev < 6, 0.3, 0), where(atk and support > 0, 0, -0.4))",
+      "success": "atk and support >= 2 and support > beside"
+    },
+    {
+      "features": [
+        "2 * abs(dx * ey - dy * ex)",
+        "2 * (dx * ey - dy * ex) * sign(ex * ay - ey * ax)",
+        "where(abs(dx * ey - dy * ex) > abs(dx * ex + dy * ey), dx * ex + dy * ey, 0)",
+        "atk * (beside > 0)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot > 0 and backup >= 1 and dist > 0.24 and dist <= 0.50 and ax * ex + ay * ey < 0 and abs(ex * ay - ey * ax) < 0.10 and weak > 0.55",
+      "name": "Sidestep",
+      "purpose": "After attacking with allies immediately behind, Stalkers step sideways to clear the approach corridor and let trailing Zealots reach melee range sooner.",
+      "reward": "where(abs(dx * ey - dy * ex) >= 0.8 * dist and (dx * ey - dy * ex) * (ex * ay - ey * ax) > 0, 0.15, where(atk, 0, -0.4))",
+      "success": "abs(dx * ey - dy * ex) >= 0.8 * dist and (dx * ey - dy * ex) * (ex * ay - ey * ax) > 0"
+    },
+    {
+      "features": [
+        "ranged * (beside == 0)",
+        "melee * min(1, 0.5 * beside)",
+        "ranged * (support == 0)",
+        "atk * (beside == 0) * (tx * ax + ty * ay < 0)"
+      ],
+      "gate": "zealot and not lead and hp >= 0.6 and friends >= 1 and shoot >= 2 and weak > 0.55",
+      "name": "Mark",
+      "purpose": "Upon reaching overlapping melee targets, healthy rear Zealots engage an uncovered Stalker, leaving nearby teammates to handle already occupied opponents.",
+      "reward": "where(atk and ranged and beside == 0, where(prev < 6, 0.25, 0), where(atk and beside < 2, 0, -0.35))",
+      "success": "atk and ranged and beside == 0"
+    }
+  ],
+  "counterexample": "Nearby allies might be ranged. Priming or marking could squander a kill, sidestepping a ready shot. Predict more first kills with five alive (currently 24/32). Compare paired fresh wins across all four strata.",
+  "dependency": "Initial library saved/lost 3/0. CutIn flipped 13/1025 decisions, saved/lost 0/0 with unchanged aggregates. Shared PPO could explain the extra win. Removing CutIn should modestly reduce immediate melee follow-ups if approach geometry matters.",
+  "deploy": {
+    "gate": "zealot and not lead and foes > 0 and shoot == 0 and (backup < 2 or dist > 0.30 or foes == 1)",
+    "name": "CutIn",
+    "reason": "Preserve ordinary pursuit while reducing crowded convergence near multiple enemies. This risks slower melee entry where the direct lane remains open.",
+    "scale": "where(backup >= 2 and foes >= 2 and dist <= 0.50, 0.5, 1)"
+  },
+  "diagnosis": "Intact rear arrivals rose 31/32\u219232/32, conversion 23/31\u219224/32, Zealot-far conversion 0/7\u21921/8, early kills 11\u219213. Sharing remained 30/32. Loss 3 split attacks 10/6 while two approached. Win 0 concentrated four on 9."
+}

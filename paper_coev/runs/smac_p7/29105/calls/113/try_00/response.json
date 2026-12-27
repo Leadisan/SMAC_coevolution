@@ -1,0 +1,129 @@
+{
+  "diagnosis": "Round 2 won 5/16, including 4/8 near and 1/8 far. Joint attacks occurred in 14/16, yet all four far Zealots coordinated and only one won. The far Stalker loss reached joint fire at tick 7 but lost its lead at 13 and secured its first kill at 25. Both illustrated near wins killed at tick 13. Preserve rear convergence and wounded-target focus. Improve isolated opening movement and convert arriving allies into damage sooner. A far Zealot comeback shows that losing the lead can be affordable. Excessive retreat, pursuit and target switching remain risks.",
+  "invent": [
+    {
+      "features": [
+        "-dx*(prev==4)",
+        "-dx*(prev==1)",
+        "-dx*(prev==5)*(friends<=1)",
+        "atk*(prev==5)*(friends>=2)",
+        "dy*sign(ay)*(prev==5)*(3*abs(ay)>1)"
+      ],
+      "gate": "t<14 and foes>0 and ex>0 and weak>1 and (prev==4 or prev==5 or prev==1) and ((lead and friends==0) or (friends>0 and 3*ax< -1))",
+      "name": "recover_position",
+      "purpose": "Learn to reverse an exposed advance or idle decision, continue withdrawing while isolated, and resume attacking when support arrives. Allow another unit to assume this role.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(prev==1)",
+        "atk*(prev>=2)*(th+ts<2)",
+        "3*atk*(tx*((prev==4)-(prev==5))+ty*((prev==2)-(prev==3)))",
+        "(a==prev)*(prev>=2)",
+        "atk*(4*td<=1)"
+      ],
+      "gate": "shoot>0 and friends>0 and prev>=1 and prev<=5 and (lead==0 or t>=6)",
+      "name": "arriving_fire",
+      "purpose": "Learn when an arriving reinforcement should attack immediately, continue moving into contact, or pick up a damaged opponent along its approach.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(1-8e-1*ranged*(th+ts)-melee*(th+5e-1*ts))",
+        "atk*(8*ranged*(th+ts)+melee*(10*th+5*ts)<=3)",
+        "atk*(8*ranged*(th+ts)+melee*(10*th+5*ts)<=6)*(friends>=2)",
+        "atk*zealot*(4*td<=1)*(th+ts<=weak+3e-1)",
+        "atk*ranged*(ts==0)"
+      ],
+      "gate": "shoot>1 and weak<2",
+      "name": "remaining_vitality",
+      "purpose": "Learn cross-type target arbitration using approximate remaining hit points and shields. Recognize opponents within a small volley of elimination and weigh immediate melee access against pursuit.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "Round 3 forecast on 16 comparable fresh layouts is 6 wins, four near and two far, with substantial uncertainty. I expect at least one far win and earlier first kills in wins than losses. Joint attacks should remain common even in losses.",
+  "priority": [
+    {
+      "score": "atk",
+      "when": "lead and t==0 and stalker and shoot>0"
+    },
+    {
+      "score": "-2*dx-9e-1*atk-9e-1*(a==1)",
+      "when": "lead and t<6 and (zealot or t>0 or shoot==0) and (friends==0 or 2*ax< -1) and (foes==0 or ex>0) and weak>1"
+    },
+    {
+      "score": "where(t<3,125e-2,6e-1)*dx+4e-1*dy*sign(ay)*(3*abs(ay)>1)-4e-1*(a==1)",
+      "when": "lead==0 and t<9 and foes==0 and shoot==0"
+    },
+    {
+      "score": "11e-1*(dx*ex+dy*ey)-6e-1*(a==1)",
+      "when": "foes>0 and shoot==0 and (lead==0 or t>=6 or ex<=0 or (friends>0 and 2*ax>=-1))"
+    },
+    {
+      "score": "-max(0,dx)",
+      "when": "stalker and shoot>0 and friends>0 and ax<0 and ex>0"
+    },
+    {
+      "score": "-9e-1*dx+3e-1*dy*sign(ay)*(4*abs(ay)>1)-4e-1*(a==1)",
+      "when": "t<15 and friends>0 and foes>0 and prev>=6 and (4*shield<=1 or (stalker and 2*shield<1)) and 3*ax< -1 and ex>0 and weak>1"
+    },
+    {
+      "score": "3e-1*atk-5e-1*(a==1)",
+      "when": "shoot>0 and friends>0 and (lead==0 or t>=6 or 2*ax>=-1) and prev>=1 and prev<=5"
+    },
+    {
+      "score": "atk*(th+ts==weak)*where(weak<=1,9e-1,4e-1)",
+      "when": "shoot>0 and weak<2"
+    },
+    {
+      "score": "atk*(3e-1*(td==close)-4e-1*tx)",
+      "when": "shoot>1 and weak==2 and friends>0"
+    },
+    {
+      "score": "atk*(th+ts<=weak+2e-1)*(2e-1*(td==close)-3e-1*tx)",
+      "when": "shoot>1 and friends>0 and weak<2 and weak>1"
+    }
+  ],
+  "route": [
+    {
+      "name": "western_lure",
+      "scale": "where(t>=6 and friends>0,5e-1,1)"
+    },
+    {
+      "name": "rear_advance",
+      "scale": "1"
+    },
+    {
+      "name": "intercept",
+      "scale": "1"
+    },
+    {
+      "name": "shared_reach",
+      "scale": "1"
+    },
+    {
+      "name": "finish_together",
+      "scale": "1"
+    },
+    {
+      "name": "stalker_relief",
+      "scale": "where(4*weak<=3,0,1)"
+    },
+    {
+      "name": "zealot_rotation",
+      "scale": "where(weak<=1,4e-1,1)"
+    },
+    {
+      "name": "approach_lane",
+      "scale": "1"
+    },
+    {
+      "name": "front_target",
+      "scale": "1"
+    },
+    {
+      "name": "duel_spacing",
+      "scale": "1"
+    }
+  ]
+}

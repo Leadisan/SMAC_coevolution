@@ -1,0 +1,171 @@
+{
+  "diagnosis": "Warm greedy upgraded 1011/1024 but 618 stopped there. Trace 459 oscillates after upgrading. Of 351 iron deliveries only 127 won, yet all 127 ready teams forged. Trace 59 stalls against a station while 656 docks early. Double supply won 0/101. Rounds 1\u20132 are unmeasured. I expect improved approaches and exclusive supply to make pre-upgrade positioning, harvest angles and uninterrupted docking more valuable.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 or a==2) and mx==0 and bx==0 and my*by>0",
+        "(a==3 or a==4) and my==0 and by==0 and mx*bx>0",
+        "dm==1 and not faceM and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "(a==0)*faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_flank",
+      "purpose": "Use waiting time to escape the table's shadow or face adjacent ore before cooldowns begin.",
+      "reward": "where(n_bench,n_faceM-faceM-((n_mx==0 and n_bx==0 and n_my*n_by>0) or (n_my==0 and n_by==0 and n_mx*n_bx>0)),0)",
+      "success": "n_bench and ((n_faceM and not faceM) or (mx==0 and bx==0 and my*by>0 and n_mx!=0) or (my==0 and by==0 and mx*bx>0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and where(role==2,mx,where(role==1,fx,lx))==(a==2)-(a==1)",
+        "(a==3 or a==4) and where(role==2,my,where(role==1,fy,ly))==(a==4)-(a==3)",
+        "(a>=1 and a<=4) and abs(where(role==2,mx,where(role==1,fx,lx))+(a==1)-(a==2))==1 and abs(where(role==2,my,where(role==1,fy,ly))+(a==3)-(a==4))==1"
+      ],
+      "gate": "not win and ((role==2 and pick and mMove and not mi and not iron and dm>=3 and min(abs(mx),abs(my))==1) or (role==1 and fReady and not fc and df>=3 and min(abs(fx),abs(fy))==1) or (role==0 and not cut and not reserve and dl>=3 and min(abs(lx),abs(ly))==1))",
+      "name": "harvest_alignment",
+      "purpose": "Finish the short axis first so the final approach naturally faces the resource, saving a turn.",
+      "reward": "0-where(role==2,abs(n_mx)==1 and abs(n_my)==1,where(role==1,abs(n_fx)==1 and abs(n_fy)==1,abs(n_lx)==1 and abs(n_ly)==1))",
+      "success": "where(role==2,n_dm<dm and (n_mx==0 or n_my==0),where(role==1,n_df<df and (n_fx==0 or n_fy==0),n_dl<dl and (n_lx==0 or n_ly==0)))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(tx+ux-2*lx)+((a==4)-(a==3))*sign(ty+uy-2*ly)",
+        "(a==1 or a==2) and lx==(a==2)-(a==1) and ((tx==lx and ty*ly>0 and abs(ty)<abs(ly)) or (ux==lx and uy*ly>0 and abs(uy)<abs(ly)))",
+        "(a==3 or a==4) and ly==(a==4)-(a==3) and ((ty==ly and tx*lx>0 and abs(tx)<abs(lx)) or (uy==ly and ux*lx>0 and abs(ux)<abs(lx)))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not win and lx!=0 and ly!=0",
+      "name": "harvest_exit",
+      "purpose": "Choose a tree approach that leaves the warrior closer to the forge and avoids lining up behind either station.",
+      "reward": "0-(dl==2 and n_dl==1 and n_dt>dt and (lx*(tx+ux-2*lx)>0 or ly*(ty+uy-2*ly)>0))",
+      "success": "n_dl==1 and n_dt<=dt"
+    },
+    {
+      "features": [
+        "where(ty==uy,((a==2)-(a==1))*sign(tx+ux),((a==4)-(a==3))*sign(ty+uy))",
+        "where(ty==uy,ty==(a==4)-(a==3),tx==(a==2)-(a==1))",
+        "(a>=1 and a<=4) and where(ty==uy,abs(ty+(a==3)-(a==4))>1,abs(tx+(a==1)-(a==2))>1)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc))) and ((ty==uy and abs(ty)==1) or (tx==ux and abs(tx)==1))",
+      "name": "forge_lane",
+      "purpose": "After stepping beside the station pair, continue along its open side without returning to the blocked centerline.",
+      "reward": "0-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0))",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "With both interventions, greedy completion should exceed 127/1024 and mining by tick 12 should exceed 323/1024 on fresh standard layouts. Earlier alignment should particularly help slowM teams. Excessive alignment bias could regress layouts requiring a detour around a station.",
+  "priority": [
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and not pick and not mw and not reqM and not win"
+    },
+    {
+      "score": "0-2*(abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1)*(not (dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)))",
+      "when": "role==2 and bench and reqM and not mw and not pick and (wood or fw)"
+    },
+    {
+      "score": "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)-(a==0)",
+      "when": "role==2 and pick and mMove and not mi and not iron and not faceM and dm>1"
+    },
+    {
+      "score": "2*(a==1 or a==2)-2*(a==3 or a==4)",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1 and mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))"
+    },
+    {
+      "score": "2*(a==3 or a==4)-2*(a==1 or a==2)",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1 and my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))"
+    },
+    {
+      "score": "0-3*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1"
+    },
+    {
+      "score": "where(fw,-2,2)*(a==10)",
+      "when": "role==0 and reqM and wood and not mw and not pick"
+    },
+    {
+      "score": "2*((a==10)-(a==8))",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==8)",
+      "when": "role==1 and fw and reqW and (mw or pick) and not wood"
+    },
+    {
+      "score": "0-2*(a==6)",
+      "when": "role==0 and not win and ((fc and not fw) or (not reserve and not cut) or wood)"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not reqW and (not reqI or mi or iron) and (fw or (fReady and df<=3) or (reqI and mi))"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and not win and not iron and not reqI and (mi or (pick and dm<=3 and (wood or (not reserve and not cut) or (reqW and fw) or (fc and not fw))))"
+    },
+    {
+      "score": "0-2*(a==7)",
+      "when": "role==0 and reqW and not wood and not fw and not fc and (cut or reserve) and not mi"
+    },
+    {
+      "score": "2*(((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0))",
+      "when": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc))) and dt<=1"
+    },
+    {
+      "score": "0-3*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+      "when": "role==0 and not win and not near"
+    },
+    {
+      "score": "0-2*(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (cut or (reserve and (wood or fw or not fc)))"
+    }
+  ],
+  "route": [
+    {
+      "name": "ore_approach",
+      "scale": "where((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))),1,2)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(wood or fw,1,where(slowM,2,1))"
+    },
+    {
+      "name": "exclusive_supply",
+      "scale": "where(role==0 and fw,0,1)"
+    },
+    {
+      "name": "warrior_harvest",
+      "scale": "where(faceL or dl==1,1,2)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where((tx==0 and ux==0) or (ty==0 and uy==0),1,2)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(a==7 and (mi or (pick and dm<=3 and (wood or (reqW and fw)))),2,1)"
+    },
+    {
+      "name": "obstacle_recovery",
+      "scale": "where((role==2 and pick and dm==1) or (role==1 and df==1) or (role==0 and not cut and dl==1),0,1)"
+    },
+    {
+      "name": "ore_clearance",
+      "scale": "where(mx==0 or my==0,2,1)"
+    },
+    {
+      "name": "forge_access",
+      "scale": "where((tx==0 and ux==0) or (ty==0 and uy==0) or dt<=1,2,1)"
+    },
+    {
+      "name": "forager_access",
+      "scale": "where(slowF or df==1,2,1)"
+    },
+    {
+      "name": "tree_station_bypass",
+      "scale": "2"
+    },
+    {
+      "name": "replacement_delivery",
+      "scale": "where(fw or (reqI and mi),2,1)"
+    }
+  ]
+}

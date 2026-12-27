@@ -1,0 +1,89 @@
+{
+  "diagnosis": "Warm-start greedy reaches 1019 upgrades but only 536 mines, 484 deliveries and 229 swords. All 229 timely forge-ready states convert. In 693 the miner repeats left, while 850 oscillates after delivery. In 58 and 127 the warrior supplies the pick, receives replacement wood and returns to forge. Reliable upgrades now make parallel mining and forge travel valuable. All 126 overlapping supplies fail. Coordinate the first wood transfer while preserving that successful refill route. No prior skills require revision.",
+  "invent": [
+    {
+      "features": [
+        "dm-abs(my+(a==3)-(a==4))-abs(mx+(a==1)-(a==2))",
+        "(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)",
+        "dm==1 and ((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "a==5 and faceM",
+        "a==0 and mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_approach",
+      "purpose": "Turn reliable upgrades into early mining, especially when miner moves are scarce.",
+      "reward": "where(n_mi,1,dm-n_dm)",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "dt-max(0,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))-1)-max(0,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))-1)",
+        "(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)",
+        "near and a>=1 and a<=4",
+        "near and a==0 and not iron",
+        "a==9"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_return",
+      "purpose": "Travel toward the common station neighborhood during mining and remain available for delivery and forging. A reserve permits immediate positioning.",
+      "reward": "where(n_win,1,dt-n_dt)",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),where(role==1,(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)))",
+        "a>=1 and a<=4 and ((role==0 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))) or (role==2 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron))",
+      "name": "clear_obstacles",
+      "purpose": "Recognize blocked moves and reversals across routes while allowing turns toward harvest sites.",
+      "reward": "-(a>=1 and a<=4 and a==prev and where(role==0,n_tx==tx and n_ty==ty,where(role==1,n_fx==fx and n_fy==fy,n_mx==mx and n_my==my)))",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+    },
+    {
+      "features": [
+        "where(role==0,dl-abs(ly+(a==3)-(a==4))-abs(lx+(a==1)-(a==2)),df-abs(fy+(a==3)-(a==4))-abs(fx+(a==1)-(a==2)))",
+        "a==5 and where(role==0,faceL,faceF)",
+        "a==0"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc))",
+      "name": "tree_collection",
+      "purpose": "Secure both necessary wood units without forcing a redundant warrior harvest with reserve.",
+      "reward": "0",
+      "success": "where(role==0,n_cut,n_fc)"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 and fw,-1,1)",
+        "a==10 and reqM and role==0 and wood and not fw",
+        "a==10 and reqM and role==1 and fw and wood",
+        "a==6 and role==0 and not cut and not reserve",
+        "a==8 and role==1 and reqM"
+      ],
+      "gate": "not win and not mw and not pick and (role==0 or role==1)",
+      "name": "single_supplier",
+      "purpose": "Let the first available supplier feed the miner. Favor the forager when both hold wood, leaving the warrior stocked. A delayed forager allows immediate warrior supply.",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1)",
+      "success": "mwQty==0 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and not reqW",
+        "a==7 and not reqI and (wood or (reqW and fw) or (not cut and not reserve)) and (mi or (pick and dm<=5))",
+        "a==7 and mi and not iron",
+        "a==7 and reqW and not wood and not fw and cut",
+        "a==8 and role==1 and reqW and not wood",
+        "a==8 and role==2 and reqI and mi"
+      ],
+      "gate": "not win and (mw or pick) and (role==0 or (role==1 and fw) or (role==2 and mi))",
+      "name": "supply_handoff",
+      "purpose": "Request replacement wood after warrior supply, then arrange iron delivery while traveling. Exploit simultaneous receipt and request replacement.",
+      "reward": "where(role==0,(not iron and n_iron) or (not wood and n_wood and fw),a==8 and where(role==1,not n_fw,not n_mi))",
+      "success": "where(role==1,fw and not n_fw and n_wood,not iron and n_iron)"
+    }
+  ],
+  "prediction": "On the next 1024 comparable fresh greedy layouts, at least 300 swords will finish within 18 ticks. Faster mining and earlier forge positioning should compound. The main risk is that strong distance preferences suppress necessary wall detours.",
+  "revise": []
+}

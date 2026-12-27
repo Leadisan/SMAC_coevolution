@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Only round 0 is measured. In #95 the warrior approached the table during stone delivery and crafted immediately. In #14 replacing the final three actions 480,700,408 with 780,008,900 would have won. Execute that overlap immediately. In #152 the miner repeatedly walked into a flagged wall. For PPO, reinforce productive delivery ticks and teach suppliers to detour without immediately retracing their steps. Retain the existing finishing and harvesting skills.",
+  "invent": [
+    {
+      "features": [
+        "2 * where(not wood and not stone,where(reqW,a == askS,where(faceL and not cut,a == do,a == askW)),where(near,where(wood and stone,a == craft,a == wait),(a == left and tx < -1 and not wleft and (cut or ly != 0 or lx != -1)) or (a == right and tx > 1 and not wright and (cut or ly != 0 or lx != 1)) or (a == up and ty < -1 and not wup and (cut or lx != 0 or ly != -1)) or (a == down and ty > 1 and not wdown and (cut or lx != 0 or ly != 1)))) - 1",
+        "not wood and not stone and ((reqW and a == askS) or (reqS and a == askW and not faceL))",
+        "near and wood and stone and a == craft"
+      ],
+      "gate": "role == 0 and not win and ((reqW and fw and not wood) or (reqS and ms and not stone) or (wood and stone))",
+      "name": "productive_delivery",
+      "purpose": "Use incoming transfers to order the other material, harvest accessible wood, or close the remaining table distance. Share this action preference with immediate crafting.",
+      "reward": "where(n_win or n_dt < dt or (not wood and not stone and ((n_wood and n_reqS) or (n_stone and n_reqW) or (n_wood and n_stone))),1,0 - ((wood and stone) or (not wood and not stone and (n_wood or n_stone)) or (not near and (wood or stone))))",
+      "success": "n_win or (not wood and not stone and ((n_wood and n_reqS) or (n_stone and n_reqW) or (n_wood and n_stone))) or (n_dt < dt and ((not wood and n_wood) or (not stone and n_stone)))"
+    },
+    {
+      "features": [
+        "role == 1 and ((fx == 0 and ((a == left and not fleft) or (a == right and not fright))) or (fy == 0 and ((a == up and not fup) or (a == down and not fdown))))",
+        "role == 2 and ((mx == 0 and ((a == left and not mleft) or (a == right and not mright))) or (my == 0 and ((a == up and not mup) or (a == down and not mdown))))",
+        "a == prev"
+      ],
+      "gate": "not win and ((role == 1 and not wood and not fw and not faceF and ((fx == 0 and ((fy < 0 and fup) or (fy > 0 and fdown))) or (fy == 0 and ((fx < 0 and fleft) or (fx > 0 and fright))))) or (role == 2 and not stone and not ms and not faceM and ((mx == 0 and ((my < 0 and mup) or (my > 0 and mdown))) or (my == 0 and ((mx < 0 and mleft) or (mx > 0 and mright))))))",
+      "name": "supplier_wall_detour",
+      "purpose": "Step sideways when the direct route is blocked. Offset the temporary distance penalty and discourage repeated wall collisions.",
+      "reward": "where(role == 1,where((fx == 0 and n_fx != 0) or (fy == 0 and n_fy != 0),1,0 - (n_df == df)),where((mx == 0 and n_mx != 0) or (my == 0 and n_my != 0),1,0 - (n_dm == dm)))",
+      "success": "(role == 1 and ((fx == 0 and n_fx != 0) or (fy == 0 and n_fy != 0))) or (role == 2 and ((mx == 0 and n_mx != 0) or (my == 0 and n_my != 0)))"
+    },
+    {
+      "features": [
+        "(prev == left and a == right) or (prev == right and a == left) or (prev == up and a == down) or (prev == down and a == up)",
+        "role == 1 and ((a == left and fx < 0 and not fleft and prev != right) or (a == right and fx > 0 and not fright and prev != left) or (a == up and fy < 0 and not fup and prev != down) or (a == down and fy > 0 and not fdown and prev != up))",
+        "role == 2 and ((a == left and mx < 0 and not mleft and prev != right) or (a == right and mx > 0 and not mright and prev != left) or (a == up and my < 0 and not mup and prev != down) or (a == down and my > 0 and not mdown and prev != up))"
+      ],
+      "gate": "not win and prev >= left and prev <= down and ((role == 1 and not wood and not fw and not faceF and fx != 0 and fy != 0 and ((fx < 0 and not fleft and prev != right) or (fx > 0 and not fright and prev != left) or (fy < 0 and not fup and prev != down) or (fy > 0 and not fdown and prev != up))) or (role == 2 and not stone and not ms and not faceM and mx != 0 and my != 0 and ((mx < 0 and not mleft and prev != right) or (mx > 0 and not mright and prev != left) or (my < 0 and not mup and prev != down) or (my > 0 and not mdown and prev != up))))",
+      "name": "continue_supplier_route",
+      "purpose": "Prefer forward progress over immediately undoing a sidestep when another open approach exists.",
+      "reward": "0 - ((prev == left and a == right) or (prev == right and a == left) or (prev == up and a == down) or (prev == down and a == up))",
+      "success": "((role == 1 and n_df < df) or (role == 2 and n_dm < dm)) and not ((prev == left and a == right) or (prev == right and a == left) or (prev == up and a == down) or (prev == down and a == up))"
+    }
+  ],
+  "prediction": "After round 4, at least 180 of 1024 fresh greedy episodes will craft by tick ten, compared with 62 at baseline.",
+  "revise": [
+    {
+      "gate": "not win and ((role == 1 and not wood and not fw and df >= 3 and ((fx == -1 and not fleft and prev != right) or (fx == 1 and not fright and prev != left) or (fy == -1 and not fup and prev != down) or (fy == 1 and not fdown and prev != up))) or (role == 2 and not stone and not ms and dm >= 3 and ((mx == -1 and not mleft and prev != right) or (mx == 1 and not mright and prev != left) or (my == -1 and not mup and prev != down) or (my == 1 and not mdown and prev != up))))",
+      "name": "straight_approach",
+      "reward": "0 - ((role == 1 and df == 3 and abs(n_fx) == 1 and abs(n_fy) == 1) or (role == 2 and dm == 3 and abs(n_mx) == 1 and abs(n_my) == 1))"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+ "diagnosis": "Round 2 jumped from 8/32 baseline (5/32 R1) to 17/32 wins (stalker_far 2/8, stalker_near 5/8, zealot_far 4/8, zealot_near 6/8), achieving 32/32 links and 0/32 lead_dead_by_12. Exact skill_loo and skill_profiles reveal clear actionable drivers and a sharp near-vs-far offset: (1) Opening vanguard retreat drives the gains: vanguard_pullback (+12 LOO: +6 near, +6 far; west +3.70..+4.29) and vanguard_evade (+6 LOO: +2 near, +4 far; atk -1.43..-1.53, west +1.79..+2.09). However, on stalker_far vanguard_evade (at default scale 1.0) had chosen=-0.005 and only 4/35 flips, so lead Stalkers still stopped to shoot at t=0,2,4,6 instead of sprinting west (mean_lead_hp_at_link 0.752 vs 0.814 in zealot_far). Worse, the vanguard gate shut off prematurely when friends>=2 had large vertical offset (abs(ay)>0.45 in zealot_far loss t=4 at gap=7.19) or when a lead Stalker had ax>-0.58, after which lead Stalkers walked EAST back into enemy fire at t=6..10 (x=36->50 in stalker_far loss, x=41->50 in stalker_near loss) and died at t=13-14 before the first enemy kill. (2) Near-vs-far offset in rear_rally: skill_loo shows delta_far=+2 vs delta_near=-3 (saved 2, lost 3), while skill_profiles show east=-0.11..-0.182 and west=+0.11..+0.202 across all four strata. In far, rear_rally helps opening/approach vertical alignment (chosen +0.62..+0.67), though scale=2.0 on foes==0 even flipped two rear Zealots west at t=0 in stalker_far loss; in near, >80% of its 355-385 steps occur during tight foes>0 combat (40 flips), disrupting melee positioning. (3) Two broad combat skills are net-harmful in near with zero far gain: stalker_kite_space (-2 LOO: -2 near, 0 far; 95 flips across shoot>0 and healthy states) and linked_focus_fire (-1 LOO: -1 near, 0 far; negative atk -0.009 on stalker_near). Plan: silence stalker_kite_space and linked_focus_fire; restrict rear_rally to far/early-approach states (foes==0 or t<13 unlinked/far-west, moderated scale=1.35 on foes==0 paired with stronger +0.85*dx opening priority); fix the vanguard gate's vertical-offset and Stalker shutoffs and route vanguard_evade to scale=2.0 for isolated Stalkers (while attenuating westward pullback to 0.2 once horizontally level and purely vertically offset); and invent one laser-focused skill (stalker_cooldown_fallback) that kites threatened/wounded/overextended Stalkers strictly on cooldown (shoot==0) inside attack range (dist<0.58).",
+ "invent": [
+  {
+   "features": [
+    "-(dx * ex + dy * ey) * 1.5",
+    "-dx",
+    "where(friends > 0 and ax < -0.05, dx * ax + dy * ay, where(friends > 0 and abs(ay) > 0.25, dy * sign(ay), 0))"
+   ],
+   "gate": "stalker == 1 and shoot == 0 and foes > 0 and x > 0.15 and dist < 0.58 and (shield < 0.45 or hp < 0.85 or dist < 0.36 or (friends > 0 and ax < -0.10)) and not (lead == 1 and t < 12 and x > 0.22 and (friends == 0 or ax < -0.44 or abs(ay) > 0.45 or (friends < 3 and (ax < -0.38 or abs(ay) > 0.38)) or (stalker == 1 and shield < 0.40 and ax < -0.32)))",
+   "name": "stalker_cooldown_fallback",
+   "purpose": "Kite threatened, low-shield, or overextended Stalkers west and behind allied Zealots strictly during weapon cooldown (shoot == 0) inside attack range (dist < 0.58), preventing post-link eastward suicide walks without suppressing ranged attacks or kiting out of range.",
+   "reward": "0.35 * (-(dx * ex + dy * ey)) + 0.25 * (-dx) * (shield < 0.40 or (friends > 0 and ax < -0.10))"
+  }
+ ],
+ "prediction": "Total dev wins will rise from 17/32 to 22-26/32: near wins increase from 11/16 to 13-15/16 (stalker_near 6-7/8, zealot_near 7-8/8) by removing the -6 combined near LOO drag from rear_rally/stalker_kite_space/linked_focus_fire and stopping post-link Stalker eastward walks; far wins increase from 6/16 to 9-11/16 (stalker_far 4-5/8 with mean_lead_hp_at_link >= 0.84 and mean_alive_at_first_kill >= 4.25; zealot_far 5-6/8 with mean_lead_hp_at_link >= 0.86) via stronger Stalker evade scaling, vertical-offset vanguard gate fixes, and stalker_cooldown_fallback achieving positive LOO while rear_rally's near LOO drag drops to >= 0.",
+ "priority": [
+  {
+   "score": "where(friends > 0 and abs(ay) > abs(ax) and dy * sign(ay) > 0, 0.85, where(dx < 0, 0.85, where(atk > 0 or dx > 0, -0.85, -0.4)))",
+   "when": "lead == 1 and t < 12 and x > 0.22 and (friends == 0 or ax < -0.44 or abs(ay) > 0.45 or (friends < 3 and (ax < -0.38 or abs(ay) > 0.38)) or (stalker == 1 and shield < 0.40 and ax < -0.32))"
+  },
+  {
+   "score": "0.85 * dx + where(friends > 0 and ax > 0.12 and abs(ay) > 0.22, 0.65 * dy * sign(ay), 0)",
+   "when": "lead == 0 and foes == 0 and shoot == 0 and t < 13"
+  },
+  {
+   "score": "0.45 * atk * (th + ts <= weak + 0.05)",
+   "when": "shoot >= 2 and friends > 0 and weak < 1.75 and not (lead == 1 and t < 12 and x > 0.22 and (friends == 0 or ax < -0.44 or abs(ay) > 0.45 or (friends < 3 and (ax < -0.38 or abs(ay) > 0.38)) or (stalker == 1 and shield < 0.40 and ax < -0.32)))"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "lead == 1 and t < 12 and x > 0.22 and (friends == 0 or ax < -0.44 or abs(ay) > 0.45 or (friends < 3 and (ax < -0.38 or abs(ay) > 0.38)) or (stalker == 1 and shield < 0.40 and ax < -0.32))",
+   "name": "vanguard_pullback"
+  },
+  {
+   "gate": "lead == 1 and t < 12 and x > 0.22 and (friends == 0 or ax < -0.44 or abs(ay) > 0.45 or (friends < 3 and (ax < -0.38 or abs(ay) > 0.38)) or (stalker == 1 and shield < 0.40 and ax < -0.32))",
+   "name": "vanguard_evade"
+  },
+  {
+   "gate": "shoot == 0 and ((foes == 0 and (lead == 0 or t >= 12)) or (foes > 0 and t < 13 and not (lead == 1 and t < 12 and x > 0.22 and (friends == 0 or ax < -0.44 or abs(ay) > 0.45 or (friends < 3 and (ax < -0.38 or abs(ay) > 0.38)) or (stalker == 1 and shield < 0.40 and ax < -0.32))) and (friends < 3 or ax > 0.22 or abs(ay) > 0.25 or x < 0.34) and ((stalker == 1 and dist > 0.64) or (zealot == 1 and dist > 0.26))))",
+   "name": "rear_rally"
+  },
+  {
+   "gate": "0",
+   "name": "focus_fire"
+  },
+  {
+   "gate": "0",
+   "name": "stalker_kite_space"
+  },
+  {
+   "gate": "0",
+   "name": "linked_focus_fire"
+  }
+ ],
+ "route": [
+  {
+   "name": "vanguard_pullback",
+   "scale": "where(friends > 0 and ax > -0.35 and abs(ay) > abs(ax) + 0.15, 0.2, 2.0)"
+  },
+  {
+   "name": "vanguard_evade",
+   "scale": "where(friends > 0 and ax > -0.35 and abs(ay) > abs(ax) + 0.15, 0.2, where(stalker == 1 and (friends == 0 or ax < -0.50 or abs(ay) > 0.50), 2.0, 1.35))"
+  },
+  {
+   "name": "rear_rally",
+   "scale": "where(foes == 0, 1.35, where(zealot == 1 and dist > 0.30, 1.1, 0.85))"
+  },
+  {
+   "name": "focus_fire",
+   "scale": "0"
+  },
+  {
+   "name": "stalker_kite_space",
+   "scale": "0"
+  },
+  {
+   "name": "linked_focus_fire",
+   "scale": "0"
+  }
+ ]
+}

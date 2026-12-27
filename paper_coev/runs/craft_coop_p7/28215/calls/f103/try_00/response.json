@@ -1,0 +1,116 @@
+{
+  "diagnosis": "Greedy wins rose from 691 to 833 as iron deliveries reached 1005. All 833 forge-ready teams won. Faster harvesting now exposes simultaneous donations, with 137 overlaps and zero wins. Traces 320 and 565 show both trees harvested together before both donors send. Trace 387 succeeds by staggering supply. Trace 477 exposes a separate miner reversal loop behind a wall. The warrior's donor skill is currently silenced exactly when both hold wood.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5)",
+        "(a==0 or a==wdir)-(a==5)",
+        "(a==6)*reqM"
+      ],
+      "gate": "role==0 and not cut and not wood and faceL and fReady and faceF and not fc and not mw and not pick",
+      "name": "stagger_harvest",
+      "purpose": "Let the warrior use a simultaneous harvest opportunity to request iron or hold position while the forager secures the first donation.",
+      "reward": "where(n_fw and n_cut,-1,n_fw and n_faceL and not n_cut)",
+      "success": "n_fw and not n_cut and n_faceL"
+    },
+    {
+      "features": [
+        "(prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3)",
+        "where(role==0,((a==2)-(a==1))*sign(lx)*(abs(lx)>1)+((a==4)-(a==3))*sign(ly)*(abs(ly)>1),((a==2)-(a==1))*sign(mx)*(abs(mx)>1)+((a==4)-(a==3))*sign(my)*(abs(my)>1))"
+      ],
+      "gate": "(role==0 and not cut and not reserve and min(abs(ly),abs(lx))==1 and dl>2) or (role==2 and pick and mMove and not mi and not iron and min(abs(my),abs(mx))==1 and dm>2)",
+      "name": "detour_continuation",
+      "purpose": "Teach the warrior and upgraded miner to continue past an obstruction after stepping sideways instead of immediately returning to the blocked line.",
+      "reward": "-((prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3))*where(role==0,min(abs(n_ly),abs(n_lx))==0,min(abs(n_my),abs(n_mx))==0)",
+      "success": "where(role==0,max(abs(n_ly),abs(n_lx))<max(abs(ly),abs(lx)),max(abs(n_my),abs(n_mx))<max(abs(my),abs(mx)))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "(a>=1 and a<=4)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1)"
+      ],
+      "gate": "role==2 and not bench and not pick and (reqM or mw)",
+      "name": "bench_recovery",
+      "purpose": "Recover upgrade access after an exploratory departure from the bench, as in traces 141 and 516.",
+      "reward": "-(n_db>=db and not n_bench)",
+      "success": "n_bench and not bench"
+    }
+  ],
+  "prediction": "With both interventions, I predict fewer than 70 overlaps and at least 890 greedy swords per 1024 comparable layouts. Premature iron requests could expire during slow miner runs and erase some gains.",
+  "priority": [
+    {
+      "score": "2*(a==7 or a==0)-2*(a==5)",
+      "when": "role==0 and not cut and not wood and faceL and faceF and fReady and not fc and not mw and not pick"
+    },
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (slowF or reserve or faceF)"
+    },
+    {
+      "score": "-3*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+      "when": "role==0 and not near and (cut or reserve)"
+    },
+    {
+      "score": "(a==6)-(a==7)*(not mi and not fw)",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc)"
+    },
+    {
+      "score": "(a==7)-(a==6)",
+      "when": "role==0 and not iron and (mi or (pick and t>=7)) and (wood or (fc and not fw) or (reqW and fw))"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+      "when": "role==2 and mMove and not mi and not iron"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4)*(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "((a==2)-(a==1))*sign(mx)*(abs(mx)>1)+((a==4)-(a==3))*sign(my)*(abs(my)>1)-2*((prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3))",
+      "when": "role==2 and pick and mMove and not mi and not iron and min(abs(mx),abs(my))==1 and dm>2"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_donor",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "obstacle_clearance",
+      "scale": "where(role==1,1,2)"
+    },
+    {
+      "name": "forge_approach",
+      "scale": "where(near,1,where((tx==0 and ux==0) or (ty==0 and uy==0) or (reqM and fw and wood),2,1))"
+    },
+    {
+      "name": "essential_tree",
+      "scale": "where(faceL and faceF and fReady and not fc and not wood and not mw and not pick,0,where(not reserve and fc and not fw,2,1))"
+    },
+    {
+      "name": "replacement_and_iron",
+      "scale": "1"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(slowM,2,1)"
+    },
+    {
+      "name": "iron_finish",
+      "scale": "where(slowM and mMove,2,1)"
+    }
+  ]
+}

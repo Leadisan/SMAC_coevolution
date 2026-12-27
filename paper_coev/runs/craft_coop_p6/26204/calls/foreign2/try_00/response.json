@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Greedy improved from 386 to 522 swords. Upgrades reached 1024 and iron deliveries 991, opening more time for parallel forge travel. Yet 469 deliveries ended without swords. All 149 simultaneous wood donations failed, as in 84 and 498. Successful relays in 23 and 910 show that warrior donation still works when the forager is later. Trace 323 repeatedly pushed into a station with both materials, while 650 missed the tree. Preserve both supply routes, isolate ties and teach obstacle-aware approaches. Earlier miner positioning can offset slow moves, but leaving bench range risks delaying upgrades.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a==0)*near"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "retain_on_tie",
+      "purpose": "Keep the warrior's wood when both suppliers can fulfill the miner's request.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft and min(tx,ux)<-1 or a==2 and not wright and max(tx,ux)>1) and (ty!=0 or uy!=0)) or ((a==3 and not wup and min(ty,uy)<-1 or a==4 and not wdown and max(ty,uy)>1) and (tx!=0 or ux!=0))",
+        "(tx==0 and ux==0 and (a==1 and not wleft or a==2 and not wright)) or (ty==0 and uy==0 and (a==3 and not wup or a==4 and not wdown))",
+        "(a>=1 and a<=4) and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1",
+        "near*wood*pick*reqI*(a==0)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_flank",
+      "purpose": "Approach the common forge neighborhood from an open flank and hold it during iron transit.",
+      "reward": "-0.35*(near and not n_near and not n_win)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0 and not wleft or a==2 and lx>0 and not wright or a==3 and ly<0 and not wup or a==4 and ly>0 and not wdown) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3))",
+        "(abs(ly)>=2 and (a==1 and lx==-1 or a==2 and lx==1)) or (abs(lx)>=2 and (a==3 and ly==-1 or a==4 and ly==1))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL",
+      "name": "clear_tree_route",
+      "purpose": "Reach the warrior tree through open steps, especially after the forager supplies the miner.",
+      "reward": "0.18*(dl-n_dl+n_faceL)",
+      "success": "n_faceL and not faceL"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and not mleft or a==2 and mx>0 and not mright or a==3 and my<0 and not mup or a==4 and my>0 and not mdown) and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1",
+        "(a==0)*faceM",
+        "(a==0)*(not faceM)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_headstart",
+      "purpose": "Spend wood transit ticks reducing the miner's remaining route while retaining immediate upgrade access.",
+      "reward": "0.22*(dm-n_dm+n_faceM-faceM)-0.6*(not n_bench)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    }
+  ],
+  "prediction": "After round 2, greedy play will complete at least 600 swords within 18 ticks on 1024 fresh baseline layouts, up from 522.",
+  "revise": [
+    {
+      "gate": "role==0 and not win",
+      "name": "warrior_obstacles",
+      "reward": "-0.65*(a>=1 and a<=4 and ty==n_ty and tx==n_tx and not (n_faceL and not faceL and not cut))"
+    }
+  ]
+}

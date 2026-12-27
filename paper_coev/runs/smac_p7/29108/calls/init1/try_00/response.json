@@ -1,0 +1,88 @@
+{
+  "diagnosis": "Near layouts won 6/8 and far layouts 0/8. All eight near games and six far games achieved joint attacks. Both example far leads died at tick 13 before the first kill at tick 20. The opening opportunity is to draw opponents west while reinforcements close. Preserve existing concentrated fire and improve target selection after kills. Excessive retreat risks losing damage and exposing the rear.",
+  "invent": [
+    {
+      "features": [
+        "-dx",
+        "-dx*(friends==0)",
+        "2*dy*ay",
+        "atk",
+        "-dx*(prev>=6)"
+      ],
+      "gate": "lead and t<6 and foes>0 and ex>0 and (friends==0 or ax< -0.4) and (zealot or shoot==0 or prev>=6)",
+      "name": "DrawWest",
+      "purpose": "Bring the opening engagement toward reinforcements. Let a Stalker take its initial legal shot before withdrawing and discourage isolated Zealot charges.",
+      "reward": "where(t<3,-0.9*dx,0)"
+    },
+    {
+      "features": [
+        "dx*(foes==0)",
+        "dx*ex+dy*ey",
+        "dy*sign(ey)*(abs(ey)>abs(ex))",
+        "dy*ay",
+        "(a==1)"
+      ],
+      "gate": "not lead and t<14 and shoot==0 and x<0.55",
+      "name": "RapidApproach",
+      "purpose": "Reduce wasted opening movement by rear units while allowing vertical correction once enemies become visible.",
+      "reward": "where(t<4 and foes==0,0.35*dx,0)"
+    },
+    {
+      "features": [
+        "atk",
+        "atk*(th+ts<=weak+0.04)",
+        "atk*(td<=close+0.05)",
+        "atk*(friends>=foes)",
+        "dx*ex+dy*ey"
+      ],
+      "gate": "friends>0 and shoot>0 and prev<6 and (not lead or t>=5 or ax>= -0.3)",
+      "name": "ContactCommit",
+      "purpose": "Convert arrival into timely damage while retaining the option to reposition under pressure.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*min(1,2*(th+ts-weak))",
+        "atk*(th+ts<=weak+0.03)",
+        "atk*(th+ts<0.55)",
+        "atk*(a==prev)",
+        "3*atk*(td-close)",
+        "atk*(ranged-melee)",
+        "atk*tx"
+      ],
+      "gate": "shoot>=2",
+      "name": "SharedFinish",
+      "purpose": "Learn a common target preference from visible damage, proximity and enemy type. Allow switching when a better finishing opportunity appears.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "2*(dx*ax+dy*ay)",
+        "-2*(dx*ex+dy*ey)",
+        "atk",
+        "-dx*(prev>=6)",
+        "atk*(a==prev)"
+      ],
+      "gate": "friends>=2 and foes>0 and shield<0.35 and ax< -0.08 and weak>0.45 and (stalker or hp<0.65)",
+      "name": "FrontRotation",
+      "purpose": "Let depleted frontline units yield space toward supporting allies before dying, while preserving attacks against nearly defeated targets.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "-3*(dx*ex+dy*ey)",
+        "atk",
+        "atk*(a==prev)",
+        "dx*ax+dy*ay",
+        "abs(dx*ey-dy*ex)"
+      ],
+      "gate": "stalker and foes>0 and dist<0.45 and prev>=6 and weak>0.35 and (not lead or t>=6)",
+      "name": "StalkerSpacing",
+      "purpose": "Learn short evasive movements against close enemies after firing, including late battles where melee allies have fallen. The last attack is only an imperfect timing cue.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 1 on 16 fresh games with the same group balance, I forecast 7 wins, including 2 far wins. I expect earlier westward movement by isolated leads and continued strong near-layout coordination. Zero initialization and limited training make another winless far sample plausible.",
+  "priority": [],
+  "route": []
+}

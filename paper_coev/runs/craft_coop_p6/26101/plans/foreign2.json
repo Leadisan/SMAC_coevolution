@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Greedy swords rose from 229 to 601, with all 1024 upgrades and 928 mines. Reliable mining makes wood conservation decisive. All 158 double supplies failed, and only 2 of 163 iron-without-wood episodes won. Traces 332 and 782 show simultaneous gifts wasting the second wood. Preserve the successful warrior-first refill in 916 and 796, but give the forager priority on ties. Repeated blocked moves in 923 and 598 still prevent collection. Reliable requests also open time for miner positioning before delivery.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,-1,1)",
+        "where(a==10,-1,a>=1 and a<=4 and not near)",
+        "where(a==10,-1,a==7)",
+        "a==0 and near"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick and not win",
+      "name": "retain_forge_wood",
+      "purpose": "When both suppliers are ready, let the forager supply the miner while the warrior retains forging wood and travels.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "dm==1 and ((a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1))",
+        "a>=1 and a<=4 and dm>1 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_positioning",
+      "purpose": "Use the wood delivery interval to approach or face iron without sacrificing immediate upgrade access, especially before slow miner movement begins.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "where(a==where(role==0,wdir,mdir),-1,a>=1 and a<=4 and ((a<=2)!=(where(role==0,wdir,mdir)<=2)))",
+        "a>=1 and a<=4 and ((a<=2)!=(where(role==0,wdir,mdir)<=2)) and where(role==0,(a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown),(a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown))",
+        "a==0",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "not win and ((role==0 and where(cut or reserve,not near,not faceL) and (faceT or (uy==(wdir==4)-(wdir==3) and ux==(wdir==2)-(wdir==1)) or (wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((by==(mdir==4)-(mdir==3) and bx==(mdir==2)-(mdir==1)) or (mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown))))",
+      "name": "turn_at_barrier",
+      "purpose": "Learn lateral escape from walls and stations when the current heading cannot advance toward harvest or forge.",
+      "reward": "-(a==0 or a==where(role==0,wdir,mdir))",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    }
+  ],
+  "prediction": "I predict at least 700 swords within 18 ticks on the next 1024 comparable fresh greedy layouts, chiefly through fewer double supplies. Early miner positioning risks delaying upgrades if bench adjacency is lost.",
+  "revise": [
+    {
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "a==10 and n_mwQty==1"
+    },
+    {
+      "gate": "not win and ((role==0 and where(cut or reserve,not near,not faceL)) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "clear_obstacles",
+      "reward": "-(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and (cut or not n_faceL),where(role==1,n_fx==fx and n_fy==fy and not n_faceF,n_mx==mx and n_my==my and not n_faceM)))"
+    }
+  ]
+}

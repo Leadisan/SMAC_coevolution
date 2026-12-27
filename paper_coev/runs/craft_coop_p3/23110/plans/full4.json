@@ -1,0 +1,23 @@
+{
+  "diagnosis": "Greedy wins reached 1016/1024. In failures 617, 935 and 95, the warrior repeatedly walks into its uncut tree after obtaining wood. Immediately reuse the learned wall detour for these obstructions. Trace 14 successfully switches requests during delivery, whereas 978 switches away during harvest and receives wood on tick 10. Teach PPO to distinguish those two moments while preserving successful handoffs.",
+  "invent": [
+    {
+      "features": [
+        "where((a==6 and reqS) or (a==7 and reqW),1,-1)*where((reqW and fw) or (reqS and ms),1,-1)"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and ((reqW and (fw or (faceF and not ms))) or (reqS and (ms or (faceM and not fw))))",
+      "name": "hold_through_harvest",
+      "purpose": "Keep a request through the supplier's harvest when the alternative is unstocked. Switch during delivery. Share a signed feature across both decisions so frequent successful handoffs train the timing distinction.",
+      "reward": "-0.5*((a==6 and reqS and not ms and n_ms and not fw) or (a==7 and reqW and not fw and n_fw and not ms))",
+      "success": "(reqW and not fw and n_fw and n_reqW) or (reqS and not ms and n_ms and n_reqS)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy wins will reach at least 1019/1024 on fresh layouts, with at most three failures holding both materials at episode end.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not near and ((abs(ty)<=1 and ((tx>1 and wright) or (tx< -1 and wleft))) or (abs(tx)<=1 and ((ty>1 and wdown) or (ty< -1 and wup))) or (not cut and dl==1 and (wood or (reqW and fw)) and ((lx*tx>1 and abs(ty)<=1) or (ly*ty>1 and abs(tx)<=1))))",
+      "name": "table_detour",
+      "reward": "-0.5*(a<=4 and n_ty==ty and n_tx==tx)"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "where(atk and beside == 0 and th + ts <= weak + 0.12,1,0)",
+        "where(atk,min(1,2 * (th + ts - weak)),0)",
+        "where(atk and beside == 0,min(1,5 * (td - close)),0)",
+        "where(repeat,sign(allygap - 0.24),0)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak <= 1.05",
+      "name": "Loose Ends",
+      "purpose": "After melee contacts separate, Stalkers finish wounded enemies outside allied striking distance while nearby Zealots continue their own engagements.",
+      "reward": "where(not atk,-0.5,where(th + ts > weak + 0.12,-0.22,where(beside == 0 and prev < 6,0.3,0)))",
+      "success": "atk and beside == 0 and th + ts <= weak + 0.12"
+    },
+    {
+      "features": [
+        "where(dx * ex + dy * ey >= 2.5 * dist * dist - 0.8,1,0)",
+        "where(dx * ex + dy * ey >= 2.5 * dist * dist - 0.8,sign(dx * ax + dy * ay),0)",
+        "4 * (abs(ay) - abs(ay - 0.2 * dy))",
+        "where(dx * ex + dy * ey > 0,min(1,4 * max(0,dx * ex + dy * ey - 2.5 * dist * dist + 0.8)),0)"
+      ],
+      "gate": "stalker and friends >= 2 and foes > 0 and shoot == 0 and dist <= 0.8 and max(abs(ex),abs(ey)) >= 2.5 * dist * dist - 0.8",
+      "name": "Inside Arc",
+      "purpose": "As Zealots spread, Stalkers enter firing range toward the allied center to cover both lanes, assuming a movement step of 0.20 sight radii.",
+      "reward": "where(dx * ex + dy * ey < 2.5 * dist * dist - 0.8,-0.45,where(dx * ax + dy * ay > 0 and a != prev,0.18,0))",
+      "success": "dx * ex + dy * ey >= 2.5 * dist * dist - 0.8 and dx * ax + dy * ay > 0"
+    },
+    {
+      "features": [
+        "where(a == 4 and ex <= 0,sign(-ax),0)",
+        "where(a == 4,sign(backup - pressure),0)",
+        "where(a == 4,2 * shield - 1,0)",
+        "repeat * min(1,beside)"
+      ],
+      "gate": "zealot and prev >= 6 and shoot > 0 and backup >= 1 and foes > pressure and weak > 0.6 and hp >= 0.8 and t < 26",
+      "name": "Forward Screen",
+      "purpose": "After striking beside reinforcements, a healthy Zealot steps east past a covered opponent to intercept incoming enemies while teammates maintain contact.",
+      "reward": "where(ex <= 0 and ax <= 0 and backup >= pressure and shield >= 0.4,where(a == 4,0.12,where(atk,0,-0.35)),where(atk,0,-0.4))",
+      "success": "a == 4 and ex <= 0 and ax <= 0 and backup >= pressure and shield >= 0.4"
+    }
+  ],
+  "counterexample": "Ally proximity cannot establish melee coverage or cooldown. Abandoning an adjacent finisher could lose the kill race. Central entry could bunch Stalkers, while intercepting reinforcements could sacrifice a ready swing.",
+  "dependency": "Outer Lane might leave wounded enemies beyond melee reach. Removing it should reduce stranded targets and any first-kill benefit. Cross both ability toggles on paired fresh layouts with redeployment fixed. Compare wins equally across strata.",
+  "deploy": {
+    "gate": "zealot and not lead and foes > 0 and shoot == 0 and (t < 16 or (t < 20 and dist < 0.5 and friends >= 1))",
+    "name": "melee_arrival",
+    "reason": "Soften straight pursuit during diagonal lane selection while extending close approaches for late arrivals. Wider paths risk delaying first swings.",
+    "scale": "where(backup >= 1 and dist < 0.8 and min(abs(ex),abs(ey)) >= 0.4 * dist and abs(ex * ay - ey * ax) > 0.01,0.6,1)"
+  },
+  "diagnosis": "All 32 reached rear intact, and 31 shared a target. Both losses were Zfarsame. Loss 15 split attacks at rear and suffered a casualty eight ticks before killing. Winner 3 concentrated and killed two ticks after rear."
+}

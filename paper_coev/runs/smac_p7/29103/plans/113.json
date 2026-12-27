@@ -1,0 +1,99 @@
+{
+ "diagnosis": "Stalker leads improved from 6/8 to 8/8 wins and held there. Preserve their withdrawal, concentrated fire and subsequent target changes. Zealot leads won only 1/8 despite seven joint attacks before a loss. All three illustrated Zealots opened east despite maximum west preference and died around tick 13–14. Earlier covering fire and a supported melee withdrawal remain opportunities. Excessive retreat risks surrendering the first kill.",
+ "prediction": "For 16 fresh, equally stratified round-three games, I forecast 10 wins, with 7/8 Stalker leads and 3/8 Zealot leads. I expect at least two Zealot-led teams to kill an enemy before losing an ally. The largest uncertainty is whether the pretrained opening charge actually changes.",
+ "invent": [
+  {
+   "name": "OpeningBrake",
+   "purpose": "Learn to interrupt the initial eastward charge or an immediate solo attack. Allow a lateral approach toward visible reinforcements when westward movement is unlikely.",
+   "gate": "lead and zealot and t<7 and x>0.29 and weak>0.75 and (t<2 or friends==0 or ax< -0.32)",
+   "features": [
+    "where(dx>0 or atk,-1,1)*(foes>=2)",
+    "where(a==5,1,-1)*(prev==-1 or prev==4)",
+    "-sign(dx*ex+dy*ey)*(shoot==0)",
+    "dy*sign(ay)*(abs(ay)>0.12)*(ex>0)"
+   ],
+   "reward": "where(t==3 and weak>1.25,0.6*(a==5)-0.35*atk,0)"
+  },
+  {
+   "name": "ZealotRotation",
+   "purpose": "Let any depleted front-line Zealot briefly yield contact toward healthy team space after attacking, then resume fighting. Avoid abandoning readily finishable opponents.",
+   "gate": "zealot and friends>=2 and foes>0 and shield<0.2 and hp<0.85 and dist<0.35 and weak>0.55",
+   "features": [
+    "-sign(dx*ex+dy*ey)*(prev>=6)",
+    "3*(dx*ax+dy*ay)*(prev>=6)",
+    "dy*sign(ay)*(abs(ay)>abs(ax))*(prev>=6)",
+    "atk*(prev<6)",
+    "atk*(weak<1.1)*(th+ts<=weak+0.08)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "WesternFront",
+   "purpose": "Give allies a common geographic tie-break among similarly vulnerable opponents. Favoring the westernmost accessible opponent can concentrate attacks without requiring identical nearest targets. Learn when to retain an existing engagement.",
+   "gate": "friends>0 and shoot>1 and weak>0.55 and t<26",
+   "features": [
+    "-1.5*tx*(weak>1.65)",
+    "-1.5*tx*(weak<=1.65)*(th+ts<=weak+0.12)",
+    "atk*(a==prev)*(th+ts<=weak+0.12)*(tx>0)",
+    "ranged*(th+ts<=weak+0.12)*(tx<0.3)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "ZealotRecall",
+   "scale": "where(x>0.29 and weak>0.75,2,0)"
+  },
+  {
+   "name": "MeleeArrival",
+   "scale": "1.1"
+  },
+  {
+   "name": "SharedFinish",
+   "scale": "1"
+  },
+  {
+   "name": "StalkerRelief",
+   "scale": "1"
+  },
+  {
+   "name": "ZealotTurn",
+   "scale": "1"
+  },
+  {
+   "name": "CoveringVolley",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and zealot and t<10 and x>0.29 and weak>0.75 and (t<2 or friends==0 or ax< -0.32)",
+   "score": "where(a==5,1.25,where(dy*ay>0.12,1.05,where(dx>0 or atk,-1.25,-0.35)))"
+  },
+  {
+   "when": "lead and zealot and t>=2 and t<10 and shoot==0 and friends>0 and (x<=0.29 or ax>=-0.32) and abs(ay)>0.25",
+   "score": "0.85*dy*sign(ay)-0.35*abs(dx)"
+  },
+  {
+   "when": "lead and zealot and t>=2 and t<12 and shoot>0 and (weak<=0.75 or (friends>=2 and ax>=-0.32 and hp>0.45))",
+   "score": "0.65*atk+0.25*atk*(th+ts<=weak+0.05)-0.3*(a==5)"
+  },
+  {
+   "when": "zealot and lead==0 and t<15 and foes>0 and shoot==0 and hp>0.7",
+   "score": "0.8*(dx*ex+dy*ey)+0.3*dy*sign(ey)*(abs(ey)>abs(ex)+0.12)"
+  },
+  {
+   "when": "stalker and lead==0 and t<13 and friends>0 and shoot>0 and shield>0.55 and dist>0.36",
+   "score": "0.45*atk+0.25*atk*(prev<6)-0.2*(a==5)"
+  },
+  {
+   "when": "stalker and lead==0 and t<15 and friends>0 and shoot>1 and weak<1.55 and shield>0.45",
+   "score": "0.35*atk*(th+ts<=weak+0.05)-0.3*atk*(th+ts>weak+0.4)"
+  },
+  {
+   "when": "zealot and friends>=2 and shield<0.15 and hp<0.45 and foes>0 and dist<0.32 and prev>=6 and weak>0.85 and ax< -0.15 and t>=10",
+   "score": "0.55*(a==5)+0.3*dy*sign(ay)*(abs(ay)>0.25)-0.25*(dx>0)"
+  }
+ ]
+}

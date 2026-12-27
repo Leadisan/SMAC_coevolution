@@ -1,0 +1,103 @@
+{
+  "diagnosis": "Greedy wins rose 286\u2192421\u2192756. Forge travel now converts reliably once materials arrive, exposing wood allocation as the largest remaining loss. All 146 simultaneous donations failed, including 161 and 271. Successful 701 and 976 demonstrate both viable supplier orders. Of 1000 iron deliveries, 244 still failed. Repeated blocked moves independently strand warriors in 66 and 547 and the miner in 953. Bench positioning recorded zero greedy successes in 3178 active ticks. Changed capabilities remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(not near and a>=1 and a<=4)+(near and a==0)-(a==10)",
+        "(a==7)-(a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "retain_forge_stock",
+      "purpose": "Teach the warrior to use a simultaneous supply opportunity for travel or a request while the forager supplies the miner.",
+      "reward": "where(n_mwQty>1,-1,n_mw and n_wood)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "a==where(role==0,wdir,mdir)",
+        "where(where(role==0,wdir,mdir)<=2,(a==3 and not where(role==0,wup,mup))+(a==4 and not where(role==0,wdown,mdown)),(a==1 and not where(role==0,wleft,mleft))+(a==2 and not where(role==0,wright,mright)))",
+        "where(where(role==0,wdir,mdir)<=2,(a==4)-(a==3),(a==2)-(a==1))"
+      ],
+      "gate": "(role==0 and not win and where(cut or reserve,not near,not faceL) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown)))",
+      "name": "wall_exit",
+      "purpose": "Learn perpendicular escapes when facing a wall during required travel, including after miner cooldowns.",
+      "reward": "0",
+      "success": "where(role==0,(n_ty!=ty or n_tx!=tx) and not ((wdir==1 and n_wleft) or (wdir==2 and n_wright) or (wdir==3 and n_wup) or (wdir==4 and n_wdown)),(n_my!=my or n_mx!=mx) and not ((mdir==1 and n_mleft) or (mdir==2 and n_mright) or (mdir==3 and n_mup) or (mdir==4 and n_mdown)))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty-(a==4)+(a==3)),abs(tx-(a==2)+(a==1)))==1 and max(abs(uy-(a==4)+(a==3)),abs(ux-(a==2)+(a==1)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and dt==1",
+      "name": "forge_entry",
+      "purpose": "Recognize a free landing tile adjacent to both stations and finish travel before the deadline.",
+      "reward": "n_near",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "With both interventions, predict at least 830/1024 greedy swords and fewer than 75 duplicate donations on comparable fresh layouts. Regression is plausible if supplier arbitration delays the pick when the forager is slow, especially with miner cooldowns.",
+  "priority": [
+    {
+      "score": "where(a==10,-2,2)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and reqM and fw and wood and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (slowF or slowM or reserve)"
+    },
+    {
+      "score": "(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not reqW and not (reqI and mi)"
+    },
+    {
+      "score": "(a==7)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and dm<=3)) and (wood or (reqW and fw))"
+    },
+    {
+      "score": "where(a>=1 and a<=4,where(max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))!=1,-2,(1+slowM)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))),0)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),-2,where(wdir<=2,a==3 or a==4,a==1 or a==2))",
+      "when": "role==0 and where(cut or reserve,not near,dl>1) and not (reqM and wood and not mw and not pick) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))"
+    },
+    {
+      "score": "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown),-2,where(mdir<=2,a==3 or a==4,a==1 or a==2))",
+      "when": "role==2 and pick and mMove and dm>1 and not mi and not iron and ((mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown))"
+    }
+  ],
+  "route": [
+    {
+      "name": "forge_approach",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),0,where(reqM and wood and fw and not mw and not pick,2,1))"
+    },
+    {
+      "name": "forge_hold",
+      "scale": "1"
+    },
+    {
+      "name": "harvest_heading",
+      "scale": "where((role==0 and dl>1 and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))) or (role==2 and dm>1 and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))),0,1)"
+    },
+    {
+      "name": "obstacle_recovery",
+      "scale": "where(a==prev and a>=1 and a<=4,2,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,0,1)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not reqW and a==6,2,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))>1,0,1)"
+    }
+  ]
+}

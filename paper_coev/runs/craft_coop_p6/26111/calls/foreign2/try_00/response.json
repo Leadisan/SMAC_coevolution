@@ -1,0 +1,68 @@
+{
+  "diagnosis": "Greedy swords rose from 212 to 515. All 1024 miners upgraded, opening time for parallel forge travel. Yet 332 runs ended after iron delivery and 147 after upgrade. Traces 475 and 659 repeatedly push toward blocked forge approaches, and 53 stalls en route to iron. Both greedy 805 and sampled 122 waste both woods on the miner. All 146 greedy overlaps lost. Successful 24 and 759 show that warrior donation followed by forager replacement works. Preserve that sequence and specialize simultaneous supply, obstacle escape and final approach.",
+  "invent": [
+    {
+      "features": [
+        "a==giveM"
+      ],
+      "gate": "role<=1 and not win and reqM and not mw and not pick and wood and fw",
+      "name": "single_donor",
+      "purpose": "When both donors are ready, let the forager supply the miner and keep warrior wood for forging.",
+      "reward": "where(role==0,where(a==giveM,-1,n_mw and n_wood),where(a==giveM,1,-1))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*where(role==0,lx,where(role==1,fx,mx))+((a==down)-(a==up))*where(role==0,ly,where(role==1,fy,my))",
+        "a==do"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and dl==1) or (role==1 and fReady and not fc and df==1) or (role==2 and pick and not mi and not iron and dm==1 and (mMove or faceM)))",
+      "name": "harvest_turn",
+      "purpose": "Finish the adjacent facing turn and harvest immediately, including during miner movement cooldown when already facing iron.",
+      "reward": "where(role==0,where(n_cut or (not faceL and n_faceL),1,-1),where(role==1,where(n_fc or (not faceF and n_faceF),1,-1),where(n_mi or (not faceM and n_faceM),1,-1)))",
+      "success": "where(role==0,n_cut,where(role==1,n_fc,n_mi))"
+    },
+    {
+      "features": [
+        "a==prev",
+        "(a==left or a==right)*(prev==up or prev==down)+(a==up or a==down)*(prev==left or prev==right)",
+        "(a==left)*where(role==0,wleft,mleft)+(a==right)*where(role==0,wright,mright)+(a==up)*where(role==0,wup,mup)+(a==down)*where(role==0,wdown,mdown)"
+      ],
+      "gate": "not win and prev>=left and prev<=down and ((role==0 and where(cut or reserve,not near,dl>1) and ((prev==left and wleft) or (prev==right and wright) or (prev==up and wup) or (prev==down and wdown) or (tx==(prev==right)-(prev==left) and ty==(prev==down)-(prev==up)) or (ux==(prev==right)-(prev==left) and uy==(prev==down)-(prev==up)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((prev==left and mleft) or (prev==right and mright) or (prev==up and mup) or (prev==down and mdown) or (bx==(prev==right)-(prev==left) and by==(prev==down)-(prev==up)))))",
+      "name": "escape_obstacle",
+      "purpose": "Break repeated pushes into walls or stations and learn perpendicular bypasses while pursuing resources or the forge.",
+      "reward": "-(a>=left and a<=down and where(role==0,tx==n_tx and ty==n_ty,mx==n_mx and my==n_my))",
+      "success": "where(role==0,tx!=n_tx or ty!=n_ty,mx!=n_mx or my!=n_my)"
+    },
+    {
+      "features": [
+        "(a==up or a==down)*(ty==0 and uy==0)+(a==left or a==right)*(tx==0 and ux==0)",
+        "(a==left and min(tx,ux)<-1 and not wleft) or (a==right and max(tx,ux)>1 and not wright) or (a==up and min(ty,uy)<-1 and not wup) or (a==down and max(ty,uy)>1 and not wdown)",
+        "a>=left and a<=down and abs(tx+(a==left)-(a==right))<=1 and abs(ux+(a==left)-(a==right))<=1 and abs(ty+(a==up)-(a==down))<=1 and abs(uy+(a==up)-(a==down))<=1 and not (tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) and not (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)) and not ((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown))"
+      ],
+      "gate": "role==0 and not win and (cut or reserve) and not near",
+      "name": "forge_access",
+      "purpose": "Approach the shared station neighborhood from its open side and recognize a legal final step even when direct station pursuit stalls.",
+      "reward": "((ty==0 and uy==0) or (tx==0 and ux==0))-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a==askI"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and reqW and fw and (mi or (pick and (dm<=2 or t>=7)))",
+      "name": "parallel_order",
+      "purpose": "Use the tick of replacement wood delivery to order iron when the miner is close enough, preserving travel time and the outstanding wood transfer.",
+      "reward": "where(n_wood,where(n_reqI,1,-1),0)",
+      "success": "n_wood and n_reqI"
+    }
+  ],
+  "prediction": "After round 2, comparable greedy evaluation will reach at least 610 swords in 1024 plays. Coordinated donations should preserve forge wood while better navigation converts more deliveries. The main risk is that detours consume scarce movement opportunities for slow miners.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and wood and reqM and not mw and not pick) or (role==1 and fw and (reqM or reqW)))",
+      "name": "wood_allocation",
+      "reward": "where(role==0,where(fw,-(a==giveM),where(a==giveM,1,-1)),where(reqM and not mw and not pick,where(a==giveM,1,-1),a==giveW and (mw or pick)))"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "diagnosis": "All 690 ready teams forged, yet 269 stalled after iron delivery. Duplicate wood transfers lost all 143 overlaps. Relay saved 59 wins versus 13 losses, so preserve its useful coordination. Repeated blocked moves stranded equipped warriors and upgraded miners.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a==7)-(a==10)",
+        "(a==0)-(a==10)",
+        "(a==2)*(max(tx,ux)>1)+(a==1)*(min(tx,ux)<-1)+(a==4)*(max(ty,uy)>1)+(a==3)*(min(ty,uy)<-1)-(a==10)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "yield_wood",
+      "purpose": "Let the warrior retain crafting wood when the forager can simultaneously supply the miner.",
+      "reward": "0.65*(n_mwQty==1 and n_wood)-0.5*(n_mwQty>1)",
+      "success": "n_mwQty==1 and n_wood"
+    }
+  ],
+  "prediction": "I expect fewer duplicate transfers and more swords on fresh layouts, at the cost of more warrior waits or early requests during supplier ties. With slowF, warriors should supply miners more often. Detours should reduce repeated blocked moves.",
+  "priority": [
+    {
+      "score": "where(role==0 and fw,-0.85,0.7)*(2*(a==10)-1)",
+      "when": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))"
+    },
+    {
+      "score": "0.7*(2*(a==6)-1)",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not reqW"
+    },
+    {
+      "score": "0.6*(2*(a==7)-1)",
+      "when": "role==0 and wood and not iron and not reqI and (mi or (pick and (faceM or t>=6)))"
+    },
+    {
+      "score": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-0.85,0.55)",
+      "when": "role==0 and (not near or (not wood and not cut))"
+    },
+    {
+      "score": "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)),-0.85,0.75)",
+      "when": "role==2 and pick and mMove and not mi and dm>1"
+    },
+    {
+      "score": "0.8*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1 and sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))>0 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)))",
+      "when": "role==2 and bench and reqM and not mw and not pick and dm>1"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "(role==0 and not cut and not wood and (not reserve or (fc and not fw))) or (role==1 and fReady and not fc)",
+      "name": "tree_path"
+    },
+    {
+      "gate": "role==0 and not win and (wood or cut or (reserve and (fw or not fc)))",
+      "name": "forge_return"
+    }
+  ],
+  "route": [
+    {
+      "name": "wood_relay",
+      "scale": "where(role==0 and a>=1 and a<=4 and ((reserve and not wood and not cut and fc and not fw) or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))),0,1)"
+    }
+  ]
+}

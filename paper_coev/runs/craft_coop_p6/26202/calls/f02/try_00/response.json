@@ -1,0 +1,54 @@
+{
+  "diagnosis": "Warm-start greedy upgraded 1020 times and delivered iron 891 times, yet forged only 363 swords. Successful traces 144 and 891 support both supply routes. Trace 509 loses both logs to the miner, while 977 repeatedly walks into a station with both materials. Round 1 may reduce duplicate sends and improve approaches, but no subsequent outcomes are measured. Reliable early requests open time for miner positioning. Reserve also permits early iron collection while a delayed forager works. The main risk is replacing a live request before its supplier transfers.",
+  "invent": [
+    {
+      "features": [
+        "(dm==1 or max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "faceM and a==0",
+        "a>=1 and a<=4 and dm>1 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "miner_head_start",
+      "purpose": "Use wood transit time to approach or face iron without losing bench access, saving scarce movement ticks under slowM.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and n_faceM and not faceM"
+    },
+    {
+      "features": [
+        "(ty==uy and ty==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==ux and tx==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+        "where(ty==uy,abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1)+min(abs(tx),abs(ux))-min(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2))),abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1)+min(abs(ty),abs(uy))-min(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4))))",
+        "a>=1 and a<=4 and where(ty==uy,abs(ty+(a==3)-(a==4))==1 and (tx==(a==2)-(a==1) or ux==(a==2)-(a==1)),abs(tx+(a==1)-(a==2))==1 and (ty==(a==4)-(a==3) or uy==(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_clearance",
+      "purpose": "Approach the usable side of the station pair and sidestep when aligned with its blocked centerline.",
+      "reward": "0",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==7)*where((reqW and fw) or (not fw and (mi or (pick and faceM))),1,-1)",
+        "(a==6)*where((reqI and mi) or (fw and not reqI) or (fw and not mi and not faceM),1,-1)",
+        "(a==7 and reqW and fw) or (a==6 and reqI and mi)"
+      ],
+      "gate": "role==0 and (mw or pick) and not wood and not iron and (fw or not fc) and (mi or (pick and faceM) or reqI or (reqW and fw))",
+      "name": "request_handoff",
+      "purpose": "Collect whichever missing material is ready first and request the other on the transfer tick. Exploit early mining when the forager is delayed.",
+      "reward": "where((n_wood and n_reqI) or (n_iron and n_reqW),1,0-((reqI and a==6 and n_mi) or (reqW and a==7 and n_fw)))",
+      "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 2, more than 50% of iron deliveries will convert to swords on a comparable fresh greedy evaluation, versus 363/891 at warm start.",
+  "revise": [
+    {
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(ty==uy,min(abs(tx),abs(ux))+abs(abs(ty)-1)-min(abs(n_tx),abs(n_ux))-abs(abs(n_ty)-1),min(abs(ty),abs(uy))+abs(abs(tx)-1)-min(abs(n_ty),abs(n_uy))-abs(abs(n_tx)-1))-(near and a>=1 and a<=4))"
+    },
+    {
+      "gate": "(role==0 and not cut and (not reserve or (not wood and not fc and dl==1 and (faceL or slowF or t>=8)))) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "harvest_approach",
+      "reward": "where(a==5,where(role==0,n_cut,where(role==1,n_fc,n_mi)),where(role==0,dl-n_dl+n_faceL-faceL,where(role==1,df-n_df+n_faceF-faceF,dm-n_dm+n_faceM-faceM)))"
+    }
+  ]
+}

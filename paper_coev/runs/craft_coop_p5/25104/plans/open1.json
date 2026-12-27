@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Prioritize immediate single-supplier dispatch alongside warrior forge navigation. Wood receipt is identical to A at 1021 and upgrades reach 1015, but only 471 mine and 436 deliver. Trace 833 stalls after upgrading. Successful 155 mines two ticks later than A on the same layout. Earlier supply may buy movement attempts, although persistent miner navigation failures remain beyond this assay. Trace 106 loses both wood units to the miner and 951 misses the forge despite delivery.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+        "a==5 and faceL",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)"
+      ],
+      "gate": "(role!=2) and (role==0 and not cut and (not reserve or not wood and fc and not fw))",
+      "name": "warrior_harvest",
+      "purpose": "Collect local timber promptly for either the first donation or the sword. Skip unnecessary harvesting with a reserve.",
+      "reward": "where(n_cut,1,dl-n_dl+n_faceL-faceL)",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+        "a==5 and faceF",
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)"
+      ],
+      "gate": "(role!=2) and (role==1 and fReady and not fc and not mw and not pick)",
+      "name": "early_forager_harvest",
+      "purpose": "Make the forager available for the first supply opportunity while respecting its initial delay.",
+      "reward": "where(n_fc,1,df-n_df+n_faceF-faceF)",
+      "success": "n_fw and not fw and t<=5"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 and fw,-1,1)",
+        "a==10 and bench and (role==1 or not fw)",
+        "a==8 and role==1 and reqW"
+      ],
+      "gate": "(role!=2) and (reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw)))",
+      "name": "first_supplier",
+      "purpose": "Send the first available wood immediately, especially while the miner is at its bench. Break simultaneous availability in favor of the forager so the warrior retains wood.",
+      "reward": "where(n_mwQty>1,-1,where(n_mw,1,0-bench))",
+      "success": "n_mwQty==1 and n_bench and t<=5"
+    },
+    {
+      "features": [
+        "dt-max(0,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))-1)-max(0,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))-1)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "((a==3 or a==4) and ty==0 and uy==0 and abs(tx+ux)==3) or ((a==1 or a==2) and tx==0 and ux==0 and abs(ty+uy)==3)",
+        "a==0 and near",
+        "a==9"
+      ],
+      "gate": "(role!=2) and (role==0 and not win and (cut or reserve and (wood or fw or not fc)))",
+      "name": "forge_return",
+      "purpose": "Convert available iron by reaching both stations early, escaping blocked approaches and preserving forge position.",
+      "reward": "dt-n_dt-(dt>0 and a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "not near and n_near and n_wood"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (fw or not fc)",
+        "a==7 and reqW and not wood and not fw and not fc and (cut or reserve)",
+        "a==7 and pick and (wood or not cut and not reserve or reqW and fw) and (mi or faceM or t>=6 and dm<=3)",
+        "a==7 and mi"
+      ],
+      "gate": "(role!=2) and (role==0 and (mw or pick) and not win and (not wood or not iron))",
+      "name": "sequence_requests",
+      "purpose": "Replace donated wood promptly and maintain an iron request through the remaining delivery window. Avoid wasting the wood request during miner stalls.",
+      "reward": "n_wood-wood+n_iron-iron",
+      "success": "not iron and n_iron and n_wood and t<=16"
+    }
+  ],
+  "prediction": "After three batches with the miner frozen, I predict B's package beats A's transferred package by about 1 percentage point on fresh greedy sword success. The advantage should be small because 544 upgraded episodes never mine and faster supply cannot reliably repair those stalls.",
+  "revise": []
+}

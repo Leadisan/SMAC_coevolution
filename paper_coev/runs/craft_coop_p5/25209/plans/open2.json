@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Warm greedy reaches 968 mines and 811 deliveries but only 352 swords. Exploring reaches 903, 773 and 209. All 117 greedy double donations lose, as in 799. Both the direct supply in 923 and warrior-first supply in 109 win. Preserve both routes with explicit donor priority. The newly trainable miner can use the wait for wood to shorten the mining trip, especially valuable under slowM. Warrior station approach remains a major bottleneck.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and ((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and (a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "a==0 and bench and reqM"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "M_stage",
+      "purpose": "Request immediately and approach iron while remaining able to upgrade on receipt.",
+      "reward": "where(n_pick,1,where(mw and bench or not mw and not reqM and not n_reqM or n_mw and not n_bench,-1,dm-n_dm+n_faceM-faceM+2*(db-n_db)))",
+      "success": "n_pick and n_dm-n_faceM<i_dm-i_faceM"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "a==5",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and (a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "a==0 and mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "M_extract",
+      "purpose": "Spend available movement ticks on reaching and facing iron. Mine immediately, including during movement cooldown.",
+      "reward": "where(n_mi,1,where(faceM or a==0 or n_mx==mx and n_my==my and not n_faceM,-1,dm-n_dm+n_faceM-faceM))",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "tx==0 and ux==0 and (a==1 or a==2) or ty==0 and uy==0 and (a==3 or a==4)",
+        "a>=1 and a<=4 and (tx==ux and tx!=0 and tx==(a==2)-(a==1) or ty==uy and ty!=0 and ty==(a==4)-(a==3))",
+        "near and a>=1 and a<=4",
+        "near and a==0 and (reqI or iron)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve and (wood or fw or not fc))",
+      "name": "W_station_side",
+      "purpose": "Approach the usable side of the station pair and retain a valid forge position while waiting for delivery.",
+      "reward": "0",
+      "success": "not near and n_near and n_wood"
+    }
+  ],
+  "prediction": "After round 2, fewer than 60 of 1024 fresh greedy episodes will have overlapping donations, and more than 400 will forge.",
+  "revise": [
+    {
+      "gate": "not win and not mw and not pick and reqM and (role==0 and wood or role==1 and fw)",
+      "name": "B_direct_supply",
+      "reward": "where(role==1,where(a==10 and n_mwQty==1,1,-(a!=10)),where(fw,-(a==10),where(not reserve and fReady and (faceF or df<=2 and not slowM and dt>=2 and t+dm<=11),-(a==10),where(n_mwQty==1,1,-1))))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve and (wood or fw or not fc))",
+      "name": "B_forge_return",
+      "reward": "dt-n_dt+(tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0)-(not near and a==0)"
+    }
+  ]
+}

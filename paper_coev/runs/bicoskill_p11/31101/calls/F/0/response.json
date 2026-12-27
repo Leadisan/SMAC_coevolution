@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "sign(dx * ey - dy * ex) * sign(ex * ay - ey * ax) * (dx * ex + dy * ey > 0)",
+        "-(dx * ax + dy * ay) * (backup >= 2)",
+        "where(dist * dist + 0.04 - 0.4 * (dx * ex + dy * ey) <= 0.049, 1, 0)",
+        "abs(dx * ey - dy * ex) * (pressure >= 2)"
+      ],
+      "gate": "zealot and foes > 0 and shoot == 0 and friends >= 2 and backup >= 1 and dist <= 0.58 and min(abs(ex), abs(ey)) >= 0.55 * max(abs(ex), abs(ey)) and abs(ex * ay - ey * ax) > 0.005",
+      "name": "open_arc",
+      "purpose": "After convergence, crowded Zealots approach the less occupied side of melee contact, preserving immediate entry and increasing simultaneous legal attackers.",
+      "reward": "where(dx * ex + dy * ey <= 0, -0.24, where(dist * dist + 0.04 - 0.4 * (dx * ex + dy * ey) <= 0.049, 0.1, where(dist * dist + 0.04 - 0.4 * max(abs(ex), abs(ey)) <= 0.049, -0.12, where((dx * ey - dy * ex) * (ex * ay - ey * ax) > 0, 0, -0.05))))",
+      "success": "dx * ex + dy * ey > 0 and (dx * ey - dy * ex) * (ex * ay - ey * ax) > 0 and (dist * dist + 0.04 - 0.4 * max(abs(ex), abs(ey)) > 0.049 or dist * dist + 0.04 - 0.4 * (dx * ex + dy * ey) <= 0.049)"
+    },
+    {
+      "features": [
+        "(dx * ex + dy * ey) * sign(ex * ax + ey * ay)",
+        "(abs(dx) + abs(dy)) * (dist * dist + 0.04 - 0.4 * (dx * ex + dy * ey) <= 0.1764)",
+        "atk * (beside == 0)",
+        "(dx * ex + dy * ey) * (foes >= shoot + 2)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot > 0 and foes > shoot and backup >= 1 and pressure == 0 and shield > 0.25 and weak > 0.3",
+      "name": "step_in",
+      "purpose": "After allies advance ahead, shielded Stalkers step forward between attack orders to bring additional visible enemies into legal range.",
+      "reward": "where(ex * ax + ey * ay > 0, where(dx * ex + dy * ey >= max(abs(ex), abs(ey)) - 0.01, 0.06, where(atk, 0, -0.18)), where(atk, 0, -0.12))",
+      "success": "ex * ax + ey * ay > 0 and dx * ex + dy * ey >= max(abs(ex), abs(ey)) - 0.01"
+    },
+    {
+      "features": [
+        "atk * (th + ts <= 0.18) * (beside >= 2)",
+        "repeat * (beside >= 2)",
+        "ranged * (allygap > 0.24)",
+        "atk * (th + ts <= 0.18) * (beside == 0)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak <= 0.18",
+      "name": "handoff",
+      "purpose": "When two allies surround a nearly depleted enemy, Stalkers leave them the finish and begin damaging another target, reducing surplus attacks.",
+      "reward": "where(atk == 0, -0.24, where(th + ts <= 0.18, where(beside >= 2, -0.1, 0.12), 0))",
+      "success": "atk and repeat == 0 and th + ts > 0.18 and beside < 2"
+    }
+  ],
+  "counterexample": "Loss 10 tied first kill and casualty at tick 20. A longer flank could lose that race. Advancing Stalkers could attract fire, while nearby allies might lack ready attacks to complete a handoff.",
+  "dependency": "cut_in logged 77 activations, zero flips and zero paired saves/losses. Removing it alone should preserve reach. Shared PPO may explain improvement. Test marginal wins on matched fresh layouts across all four strata, especially far approaches.",
+  "deploy": {
+    "gate": "lead == 0 and t < 11 and shoot == 0 and not (zealot and prev == 4 and foes > 0 and ex > abs(ey) and abs(ey) >= 0.28 and ex <= 0.65)",
+    "name": "rapid_relief",
+    "reason": "Reduce competing eastward pressure during lateral correction while retaining blind advances and aligned approaches. Excessive correction could delay far reinforcements.",
+    "scale": "where(foes == 0, 1.6, where(zealot and prev == 4 and ex > abs(ey) and abs(ey) >= 0.16, 0.45, 1))"
+  },
+  "diagnosis": "Intact rear arrivals held at 32/32. Three-way sharing rose 30\u219232, earlier kills 7\u219210, intact first-kill starts 25\u219228, wins 28\u219229. Loss 10 had three legal attackers at rear versus winner 0\u2019s five, suggesting incomplete participation."
+}

@@ -1,0 +1,50 @@
+{
+  "diagnosis": "Round 0 greedy upgraded 1018 times but mined only 737. Exploring mined 505. Trace 151 oscillates after upgrading. Another 342 greedy deliveries missed the sword, with 604 and 601 repeatedly reversing near the forge. All 317 timely arrivals with materials converted. Round 1 may improve supply and return routes, making miner navigation and earlier requests especially valuable.",
+  "invent": [
+    {
+      "features": [
+        "where(faceM,a==5,(a==1)*(mx<0)*(1-mleft)+(a==2)*(mx>0)*(1-mright)+(a==3)*(my<0)*(1-mup)+(a==4)*(my>0)*(1-mdown))",
+        "a==5 and faceM",
+        "dm==1 and not faceM and mx+(a==1)==(a==2) and my+(a==3)==(a==4)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>0 and a<5 and bx+(a==1)==(a==2) and by+(a==3)==(a==4)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "B_ore",
+      "purpose": "Give the upgraded miner direct navigation, obstacle recognition, final facing and extraction.",
+      "reward": "where(n_mi,1,0.4*(dm-n_dm)+0.35*(n_faceM-faceM)-0.18*(dm==n_dm and not n_faceM))",
+      "success": "n_mi"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==1)+(a==2)-(a==3)-(a==4))*sign(where(role==2,abs(mx)-abs(my),where(role==1,abs(fx)-abs(fy),where(cut or reserve,abs(tx+ux)-abs(ty+uy),abs(lx)-abs(ly)))))"
+      ],
+      "gate": "not win and ((role==0 and where(cut or reserve,not near,dl>1)) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and not mi and not iron and mMove and dm>1))",
+      "name": "B_detour",
+      "purpose": "Learn when to avoid immediate reversals and follow the longer remaining axis around obstacles on each route.",
+      "reward": "0",
+      "success": "a>0 and a<5 and where(role==2,n_dm<dm,where(role==1,n_df<df,where(cut or reserve,n_dt<dt,n_dl<dl)))"
+    },
+    {
+      "features": [
+        "a>0 and a<5 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "near and a==0 and ((wood and reqI) or (not wood and reqW))",
+        "near and a==9"
+      ],
+      "gate": "role==0 and not win and dt<=1 and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "B_arrival",
+      "purpose": "Recognize an exact legal destination beside both stations and preserve it during remote exchanges.",
+      "reward": "0.35*(n_near-near)+0.65*n_win",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After round 2, at least 800 of 1024 fresh greedy plays will mine iron by tick 17.",
+  "revise": [
+    {
+      "gate": "role==0 and not iron and (mi or ((mw or pick) and (dm<=3 or t>=6))) and (wood or (reqW and fw) or (fc and not fw and not cut))",
+      "name": "A_iron_window",
+      "reward": "0.6*n_iron-0.2*(not n_reqI and not n_iron)"
+    }
+  ]
+}

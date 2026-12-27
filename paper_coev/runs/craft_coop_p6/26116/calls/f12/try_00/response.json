@@ -1,0 +1,68 @@
+{
+  "diagnosis": "Greedy mining rose from 434 to 931, exposing 271 failures after iron delivery. All 156 overlapping donations lost. Trace 339 delivered iron after wasting both logs, while 477 succeeded through warrior donation and forager replacement. Trace 265 oscillated with both materials and 505 repeated a blocked miner move. Preserve the successful upgrade and forge skills. Coordinate exclusive supply, overlap replacement with iron requests and strengthen obstacle avoidance. Premature request replacement risks delaying wood if the forager hesitates.",
+  "invent": [
+    {
+      "features": [
+        "where(mw or pick,2*(a==8)-1,where(wood,1-2*(a==10),2*(a==10)-1))",
+        "where(wood,2*(a==0)-1,1-2*(a==0))",
+        "wood and a==10"
+      ],
+      "gate": "role==1 and fw and not win and ((reqM and not mw and not pick) or (reqW and not wood and (mw or pick)))",
+      "name": "forager_dispatch",
+      "purpose": "Learn one routing rule across successful deliveries and contested donations, yielding to a stocked warrior.",
+      "reward": "where(wood,where(a==10,-1,n_mwQty==1),where(mw or pick,2*(a==8 and n_wood)-1,2*(a==10 and n_mwQty==1)-1))",
+      "success": "wood and a!=10 and n_mwQty==1 and n_fw"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "a==7 and mi",
+        "a==7 and near"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and reqW and fw and (mw or pick) and (cut or reserve) and (mi or (pick and dm<=3) or t>=13)",
+      "name": "request_handoff",
+      "purpose": "Request iron during the expected wood transfer when mining is close to completion.",
+      "reward": "where(a==7,2*(n_wood and n_reqI)-1,0)",
+      "success": "a==7 and n_wood and n_reqI"
+    },
+    {
+      "features": [
+        "where((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-1,2*((a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1))-1)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(a==1 or a==2)*(max(abs(tx),abs(ux))>1)+(a==3 or a==4)*(max(abs(ty),abs(uy))>1)",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve) and (iron or (wood and reqI) or (reqW and not fw)) and not (wood and reqM and not mw and not pick)",
+      "name": "forge_travel",
+      "purpose": "Use delivery time to reach both stations through open approaches and suppress wasted movement.",
+      "reward": "where(n_near,1,where(a>=1 and a<=4 and n_tx==tx and n_ty==ty,-1,0))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "where(bx==(a==2)-(a==1) and by==(a==4)-(a==3),-1,2*((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))-1)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "slowM and a==0"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not faceM and not win",
+      "name": "clear_ore_step",
+      "purpose": "Favor unobstructed progress and correct adjacent turns on scarce miner movement ticks.",
+      "reward": "0",
+      "success": "n_faceM and not faceM"
+    }
+  ],
+  "prediction": "Round 2 greedy play will complete at least 720 native swords in 1024 fresh layouts from the same evaluation distribution.",
+  "revise": [
+    {
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty>1,0,2*(a==10 and n_mw)-1)"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve) and not (wood and reqM and not mw and not pick) and not (not wood and not iron and reqW and fw and (mw or pick) and (mi or (pick and dm<=3) or t>=13))",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(near and wood and iron,-1,dt-n_dt))"
+    }
+  ]
+}

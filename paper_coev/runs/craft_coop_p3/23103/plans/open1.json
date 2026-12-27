@@ -1,0 +1,104 @@
+{
+  "diagnosis": "Greedy miners harvested 705 times, yet warriors requested stone only 7 times. In 839 the miner held stone through four wasted ticks. In 409 the warrior requested wood during stone delivery and won. In 682 local wood also worked. Execute the request handoff immediately when possible. Train that timing separately from navigation and crafting, since exploration converted only 7 of 55 episodes holding both materials by tick nine.",
+  "invent": [
+    {
+      "features": [
+        "a==7",
+        "a==7 and ms",
+        "a==7 and wood",
+        "a==7 and reqW and fw",
+        "a==7 and near",
+        "a==6"
+      ],
+      "gate": "role==0 and not win and t<=7 and not stone and not reqS and (wood or (reqW and fw) or (not reqW and (not fw or ms)) or (ms and not faceF))",
+      "name": "secure_stone",
+      "purpose": "Request mandatory stone early or during wood delivery. Allow a stocked miner to interrupt a stalled wood request.",
+      "reward": "where(a==7,where(reqW and fw and not wood,n_wood,where(ms,0.8,0.45)),0)",
+      "success": "a==7 and n_reqS and (not reqW or not fw or n_wood)"
+    },
+    {
+      "features": [
+        "a==6",
+        "a==6 and fw",
+        "a==6 and stone",
+        "a==6 and reqS and ms",
+        "a==6 and near",
+        "a==5 and faceL"
+      ],
+      "gate": "role==0 and not win and t<=7 and not wood and not reqW and (stone or (reqS and ms) or (fw and not ms and (not reqS or (not faceM and t<=6))))",
+      "name": "secure_wood",
+      "purpose": "Queue wood during stone transfer or collect ready wood while the miner is still approaching.",
+      "reward": "where(a==6,where(reqS and ms and not stone,n_stone,where(fw,0.8,0.45)),0)",
+      "success": "a==6 and n_reqW and (not reqS or not ms or n_stone)"
+    },
+    {
+      "features": [
+        "(a==1 and tx< -1) or (a==2 and tx>1) or (a==3 and ty< -1) or (a==4 and ty>1)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "near and a==0",
+        "near and ((a==1 and tx>=0) or (a==2 and tx<=0) or (a==3 and ty>=0) or (a==4 and ty<=0))",
+        "a==5 and faceL and not wood",
+        "not cut and dl==1 and ((a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0))",
+        "(a==6 and reqS and not stone and not ms and not fw) or (a==7 and reqW and not wood and not fw and not ms)"
+      ],
+      "gate": "role==0 and not win and t<=8 and not (near and wood and stone)",
+      "name": "table_and_local_wood",
+      "purpose": "Approach the table between requests, stay within crafting range and exploit convenient local wood.",
+      "reward": "0.35*(not cut and n_cut and not wood)-0.4*(near and not n_near)-0.25*(not near and a>=1 and a<=4 and n_dt>=dt and not n_faceL)",
+      "success": "(not near and n_near) or (not cut and n_cut and not wood)"
+    },
+    {
+      "features": [
+        "(a==1 and fx<0) or (a==2 and fx>0) or (a==3 and fy<0) or (a==4 and fy>0)",
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)",
+        "((a==1 or a==2) and abs(fx)==1 and abs(fy)>1) or ((a==3 or a==4) and abs(fy)==1 and abs(fx)>1)",
+        "a==5",
+        "a==0"
+      ],
+      "gate": "role==1 and not win and not fw and not wood and t<=7",
+      "name": "forager_approach",
+      "purpose": "Align an axis early, turn toward the adjacent tree and harvest promptly.",
+      "reward": "where(n_fw,0.5,where(n_df<df or (n_faceF and not faceF),0,-0.3))",
+      "success": "not fw and n_fw"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "((a==1 or a==2) and abs(mx)==1 and abs(my)>1) or ((a==3 or a==4) and abs(my)==1 and abs(mx)>1)",
+        "a==5",
+        "a==0"
+      ],
+      "gate": "role==2 and not win and not ms and not stone and t<=7",
+      "name": "miner_approach",
+      "purpose": "Reduce stone collection time while learning wall detours and the final facing turn.",
+      "reward": "where(n_ms,0.5,where(n_dm<dm or (n_faceM and not faceM),0,-0.3))",
+      "success": "not ms and n_ms"
+    },
+    {
+      "features": [
+        "a==8",
+        "a==0"
+      ],
+      "gate": "not win and t<=8 and ((role==1 and fw and reqW and not wood) or (role==2 and ms and reqS and not stone))",
+      "name": "immediate_delivery",
+      "purpose": "Give against the current request even when the warrior simultaneously switches requests.",
+      "reward": "where(a==8,0.6,-0.3)",
+      "success": "a==8 and ((role==1 and n_wood) or (role==2 and n_stone))"
+    },
+    {
+      "features": [
+        "a==9",
+        "a>=1 and a<=4",
+        "a==0"
+      ],
+      "gate": "role==0 and near and wood and stone and not win",
+      "name": "finish_sword",
+      "purpose": "Convert every craftable state immediately.",
+      "reward": "where(n_win,1,-0.6)",
+      "success": "a==9 and n_win"
+    }
+  ],
+  "prediction": "After round 1, at least 30 of 1024 fresh greedy episodes will craft by tick 10, up from 3.",
+  "revise": []
+}

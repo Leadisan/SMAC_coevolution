@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk * (1 - min(2,beside))",
+        "where(atk and th + ts <= weak + 0.03,min(1,beside - 1),0)",
+        "where(atk and th + ts > weak + 0.03,min(1,support - beside),0)",
+        "repeat * where(beside >= 2,-1,1)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak <= 0.75",
+      "name": "Relay",
+      "purpose": "Once several allies surround a nearly dead enemy, Stalkers transfer damage to the next accessible opponent while melee finishes the first.",
+      "reward": "where(atk == 0,-0.12,where(th + ts <= 0.32 and beside >= 2,-0.09,where(th + ts <= 0.32 and beside == 0 and repeat == 0,0.05,0)))",
+      "success": "atk and repeat == 0 and weak <= 0.32 and th + ts > 0.32 and beside == 0 and support >= 1"
+    },
+    {
+      "features": [
+        "2 * abs(dx * ey - dy * ex)",
+        "where(abs(dx * ey - dy * ex) >= 0.75 * dist,-3 * (dx * ax + dy * ay),0)",
+        "where(a >= 2 and a <= 5,where(dx * ex + dy * ey >= -0.05,1,-1),0)",
+        "repeat * where(pressure >= 2,1,-1)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot >= 1 and friends >= 2 and backup >= 1 and shield >= 0.45 and dist >= 0.30 and dist <= 0.52 and ax * ex + ay * ey < -0.02 and weak > 0.45",
+      "name": "Clearway",
+      "purpose": "After attacking ahead of approaching teammates, healthy Stalkers sidestep across the firing line to open a direct melee approach without abandoning range.",
+      "reward": "where(abs(dx * ey - dy * ex) >= 0.75 * dist and dx * ax + dy * ay < 0 and dx * ex + dy * ey > 0.04,0.035,where(atk,0,where(abs(dx * ey - dy * ex) < 0.5 * dist,-0.08,-0.02)))",
+      "success": "abs(dx * ey - dy * ex) >= 0.75 * dist and dx * ax + dy * ay < 0 and dx * ex + dy * ey >= -0.05"
+    },
+    {
+      "features": [
+        "where(a == 4,1 - 4 * max(0,ex),0)",
+        "atk * melee * min(1,beside - 1)",
+        "where(atk and ranged,1 - min(1,allygap),0)",
+        "where(a >= 2 and a <= 5,dx * (foes - pressure) - abs(dy),0)"
+      ],
+      "gate": "zealot and prev >= 6 and shoot >= 1 and friends >= 2 and backup >= 1 and foes > pressure and pressure >= 1 and hp + shield >= 1.15 and ax < 0 and weak > 0.55",
+      "name": "Picket",
+      "purpose": "After melee contact stabilizes, healthy Zealots pass a crowded opponent to intercept eastern reinforcements while teammates maintain the existing engagement.",
+      "reward": "where(a == 4,where(ex <= 0.08,0,-0.035),where(atk,where(melee and beside >= 2 and th + ts > 0.8,-0.07,where(ranged and beside == 0 and repeat == 0,0.045,0)),-0.09))",
+      "success": "a == 4 and ex <= 0.08 and foes > pressure and backup >= 1"
+    }
+  ],
+  "counterexample": "Layout 0 won with five shooters at rear. Layout 9 lost after a late Shoulder disagreement despite identical milestones. Nearby allies may be cooling down, making a premature damage handoff fatal.",
+  "dependency": "Shoulder flipped 20/433 decisions. Removing it may reduce simultaneous contact but improve pursuit. Updated removal preserved aggregate reach and early kills while wins rose 25\u219227 (zero saved, two lost). Shared PPO could explain earlier gains.",
+  "deploy": {
+    "gate": "zealot and lead == 0 and shoot == 0 and foes > 0 and friends >= 2 and backup >= 1 and dist <= 0.70 and min(abs(ex),abs(ey)) >= 0.35 * max(abs(ex),abs(ey)) and abs(ex * ay - ey * ax) > 0.01 and (friends >= 3 or dist > 0.32)",
+    "name": "Shoulder",
+    "reason": "Preserve full-group entries like win 0. Suppress close detours like loss 9 in thinner formations, risking congestion when teammates temporarily leave sight.",
+    "scale": "where(friends >= 3,1,0.5)"
+  },
+  "diagnosis": "All five reached rear in 32/32 both rounds. Early kills rose 5\u21929, intact first-kill starts 26\u219229, wins stayed 25. Zealot-far won 3/8. I suspect redundant attacks squander newly established melee contact."
+}

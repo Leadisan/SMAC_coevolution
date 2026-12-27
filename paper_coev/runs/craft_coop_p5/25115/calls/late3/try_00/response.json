@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Round 2 raised mining from 685 to 898 and wins from 412 to 621. All 621 forge-ready teams won. The largest remaining loss is after delivery (226). All 138 double donations failed. Trace 241 wastes both logs, while 758 preserves the second and combines replenishment with asking for iron. Faster mining makes that concurrent handoff valuable. Traces 600 and 588 show repeated blocked approaches to the forge and deposit respectively. Preserve harvesting, bench positioning and dispatch. Strengthen supplier arbitration and obstacle handling.",
+  "invent": [
+    {
+      "features": [
+        "(2*fw-1)*(1-2*(a==10))",
+        "fw*((a>=1 and a<=4 and not near)-(a==10))",
+        "fw*((a==0 and near)-(a==10))"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick and not win",
+      "name": "wood_priority_C",
+      "purpose": "Train the warrior to supply immediately when alone and retain wood when the forager can supply. Adapt directly to delayed harvesting and spare wood.",
+      "reward": "where(fw,where(a==10,-1,n_mwQty==1 and n_wood),2*(a==10)-1)",
+      "success": "fw and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "((a==1 and not wleft) or (a==2 and not wright)) and ((tx==0 and ux==0) or (wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))",
+        "((a==3 and not wup) or (a==4 and not wdown)) and ((ty==0 and uy==0) or (wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_access_C",
+      "purpose": "Recognize reachable finishing tiles and step sideways around aligned stations or walls before resuming the return route.",
+      "reward": "where(n_near,1,(tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and not mleft and (bx!=-1 or by!=0)) or (a==2 and mx>0 and not mright and (bx!=1 or by!=0)) or (a==3 and my<0 and not mup and (by!=-1 or bx!=0)) or (a==4 and my>0 and not mdown and (by!=1 or bx!=0))",
+        "mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my))) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1 and not win",
+      "name": "iron_access_C",
+      "purpose": "Choose unobstructed progress and escape blocked iron approaches. Use every available movement tick under miner slowdown.",
+      "reward": "0-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "n_dm<dm or n_faceM"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "a==7 and reqW and fw",
+        "a==7 and (mi or faceM)"
+      ],
+      "gate": "role==0 and not win and not iron and not reqI and (wood or (reqW and fw) or (fc and not fw and not cut)) and (mi or (pick and (faceM or dm<=2 or (near and t>=7))))",
+      "name": "iron_window_C",
+      "purpose": "Ask during the final wood transfer or as mining becomes imminent. Avoid losing a dispatch tick while allowing slower miners time to approach.",
+      "reward": "where(n_reqI,1,0-(mi or faceM))",
+      "success": "n_reqI and n_wood and (n_mi or n_faceM)"
+    }
+  ],
+  "prediction": "After round 3, greedy double donations will fall from 138 to fewer than 75 per 1024 fresh standard layouts.",
+  "revise": [
+    {
+      "gate": "not win and not pick and not mw and ((role==0 and not (wood and fw and reqM)) or (role==1 and fw))",
+      "name": "first_available_supplier_A",
+      "reward": "where(a==10 and n_mw,1,0-((a==6 and role==0) or (a==8 and reqM) or (reqM and (role==1 or (wood and not fw)))))"
+    }
+  ]
+}

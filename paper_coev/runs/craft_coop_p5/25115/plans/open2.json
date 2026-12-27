@@ -1,0 +1,38 @@
+{
+  "diagnosis": "Warm-start greedy upgrades 1014 times but mines only 563. Exploring loses 542 episodes after upgrade. In 82 the miner leaves the bench before receipt, and in 174 mining at t=17 leaves no delivery window. Earlier supply from round 1 could buy useful positioning time. Keep its supplier arbitration and train the newly available miner directly.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "a==0 and bench and reqM and not mw",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1",
+        "(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)",
+        "(a==1 and bx<-1) or (a==2 and bx>1) or (a==3 and by<-1) or (a==4 and by>1)"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_position_B",
+      "purpose": "Request immediately, approach iron within bench range while awaiting wood, and upgrade on receipt. Exploit supply delays without missing the upgrade.",
+      "reward": "where(n_pick,1,where(mw and bench,-1,where(not mw and not reqM,2*(a==6)-1,where(bench and n_bench,sign(dm-n_dm+n_faceM-faceM),sign(db-n_db)))))",
+      "success": "n_pick and t<=5"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a>=1 and a<=4 and bx+(a==1)==(a==2) and by+(a==3)==(a==4)",
+        "a==5",
+        "a==8",
+        "a==0 and mMove and not mi",
+        "slowM and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))"
+      ],
+      "gate": "role==2 and pick and not iron and not win and ((not mi and (mMove or faceM)) or (mi and reqI))",
+      "name": "iron_route_B",
+      "purpose": "Spend available moves approaching and facing iron, avoid the bench and walls, then mine and dispatch immediately. Preserve interaction opportunities on cooldown ticks.",
+      "reward": "where(mi,2*n_iron-1,where(n_mi,1,where(faceM or (n_dm==dm and not n_faceM),-1,sign(dm-n_dm+n_faceM-faceM))))",
+      "success": "not mi and n_mi and t<=15"
+    }
+  ],
+  "prediction": "After round 2, at least 600 of 1024 fresh standard greedy plays will have mined by t=12, versus 450 at warm start.",
+  "revise": []
+}

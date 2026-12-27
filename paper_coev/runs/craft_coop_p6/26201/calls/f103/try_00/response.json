@@ -1,0 +1,64 @@
+{
+  "diagnosis": "Round 1 delivered iron in 997/1024 games but forged only 708 swords. All 144 double donations failed. Round 2 already targets that conflict and blocked turns, with outcomes still unknown. Wins 547 and 669 show that mining buys time for forge travel. Failures 86 and 1021 show warriors pursuing trees through obstacles, while 317 starts facing iron but abandons that position. Preserve both supply routes and exploit earlier readiness.",
+  "invent": [
+    {
+      "features": [
+        "a==6 and role==2",
+        "a==10 and role==0",
+        "a==5 and role==0"
+      ],
+      "gate": "not win and not mw and not pick and ((role==2 and not reqM and (wood or fw or (not cut and faceL) or (fReady and not fc and faceF))) or (role==0 and wood and reqM and not fw))",
+      "name": "ready_supply",
+      "purpose": "Request wood before an imminent harvest and dispatch available warrior stock immediately when the forager cannot supply it. This also exploits spare starting wood.",
+      "reward": "where(role==2,n_reqM,a==10 and n_mwQty==1)",
+      "success": "where(role==2,n_reqM,n_mwQty==1)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))) and ((a==1 and not wleft) or (a==2 and not wright))",
+        "ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))) and ((a==3 and not wup) or (a==4 and not wdown))",
+        "(lx!=0 and ly!=0)*(((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy))"
+      ],
+      "gate": "role==0 and not win and not cut and dl>1 and (not reserve or (not wood and fc and not fw))",
+      "name": "tree_approach",
+      "purpose": "Avoid stations during warrior harvesting, detour around blocked straight approaches and favor shortest tree routes that also shorten the return to the forge.",
+      "reward": "0",
+      "success": "n_dl<dl and n_dt<=dt"
+    },
+    {
+      "features": [
+        "tx==ux and abs(tx)==1 and ((a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))",
+        "ty==uy and abs(ty)==1 and ((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright))",
+        "(tx==ux and abs(tx)==1 and (a==2)-(a==1)==tx) or (ty==uy and abs(ty)==1 and (a==4)-(a==3)==ty)",
+        "not cut and a>=1 and a<=4 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_lane",
+      "purpose": "Approach alongside the station pair before reaching its blocked end. Keep a clear lane toward the forge while iron is in transit.",
+      "reward": "0",
+      "success": "n_near or (n_dt<dt and ((tx==ux and abs(n_tx)==1) or (ty==uy and abs(n_ty)==1)))"
+    },
+    {
+      "features": [
+        "not faceM and not mw and a>=1 and a<=4 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "faceM and not mw and a==0",
+        "faceM and a>=1 and a<=4",
+        "a==11"
+      ],
+      "gate": "role==2 and not win and bench and not pick and dm==1 and (reqM or mw)",
+      "name": "preface_iron",
+      "purpose": "Use idle bench time to face adjacent iron before upgrading. Preserve that orientation so mining can proceed even on a movement cooldown.",
+      "reward": "where(n_pick,n_faceM,where(n_bench,n_faceM-faceM,-1))",
+      "success": "n_pick and n_faceM"
+    }
+  ],
+  "prediction": "On the next 1024 comparable greedy layouts, at least 78% of iron deliveries will become swords, up from 71%. Earlier supply and shorter return routes should help, with premature miner positioning risking delayed upgrades.",
+  "revise": [
+    {
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and (not pick or mMove)))",
+      "name": "clear_path",
+      "reward": "0-((a>=1 and a<=4) and where(role==0,ty==n_ty and tx==n_tx and (cut or faceL or not n_faceL),where(role==1,fy==n_fy and fx==n_fx and (faceF or not n_faceF),my==n_my and mx==n_mx and (faceM or not n_faceM))))"
+    }
+  ]
+}

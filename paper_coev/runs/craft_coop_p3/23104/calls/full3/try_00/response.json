@@ -1,0 +1,43 @@
+{
+  "diagnosis": "Greedy wins reached 833/1024. The remaining failures show persistent wall collisions across all roles. In #734 the warrior had both materials by tick five but kept walking left into a wall. In #588 the forager repeatedly tried blocked down moves. In #168 the miner finally sidestepped but harvested on tick ten. Immediately preserve #742's overlapping request and delivery, and sidestep blocked routes sooner. For PPO, teach escape through frequent successful straight moves and remove the shaping benefit of returning to a blocked approach.",
+  "invent": [
+    {
+      "features": [
+        "where((a == left and fleft) or (a == right and fright) or (a == up and fup) or (a == down and fdown),-1,(a == left and fx < 0) or (a == right and fx > 0) or (a == up and fy < 0) or (a == down and fy > 0) or (fx == 0 and where(fy < 0,fup,fdown) and (a == left or a == right)) or (fy == 0 and where(fx < 0,fleft,fright) and (a == up or a == down)))",
+        "(a == prev) * ((a == left and fx < 0) * (1 - 2 * fleft) + (a == right and fx > 0) * (1 - 2 * fright) + (a == up and fy < 0) * (1 - 2 * fup) + (a == down and fy > 0) * (1 - 2 * fdown))",
+        "(a == left and prev == right) or (a == right and prev == left) or (a == up and prev == down) or (a == down and prev == up)"
+      ],
+      "gate": "role == 1 and not win and not wood and not fw and df > 1",
+      "name": "forager_wall_escape",
+      "purpose": "Prefer open progress or a perpendicular escape. Learn to continue productive moves, suppress repeated collisions and avoid immediately reversing an escape.",
+      "reward": "((fx == 0 and where(fy < 0,fup,fdown)) or (fy == 0 and where(fx < 0,fleft,fright))) - 2 * (n_df > 1 and ((n_fx == 0 and where(n_fy < 0,n_fup,n_fdown)) or (n_fy == 0 and where(n_fx < 0,n_fleft,n_fright))))",
+      "success": "(fx == 0 and where(fy < 0,fup,fdown) and n_fx != 0) or (fy == 0 and where(fx < 0,fleft,fright) and n_fy != 0)"
+    },
+    {
+      "features": [
+        "where((a == left and mleft) or (a == right and mright) or (a == up and mup) or (a == down and mdown),-1,(a == left and mx < 0) or (a == right and mx > 0) or (a == up and my < 0) or (a == down and my > 0) or (mx == 0 and where(my < 0,mup,mdown) and (a == left or a == right)) or (my == 0 and where(mx < 0,mleft,mright) and (a == up or a == down)))",
+        "(a == prev) * ((a == left and mx < 0) * (1 - 2 * mleft) + (a == right and mx > 0) * (1 - 2 * mright) + (a == up and my < 0) * (1 - 2 * mup) + (a == down and my > 0) * (1 - 2 * mdown))",
+        "(a == left and prev == right) or (a == right and prev == left) or (a == up and prev == down) or (a == down and prev == up)"
+      ],
+      "gate": "role == 2 and not win and not stone and not ms and dm > 1",
+      "name": "miner_wall_escape",
+      "purpose": "Start the stone detour immediately and continue around the obstruction before the delivery deadline.",
+      "reward": "((mx == 0 and where(my < 0,mup,mdown)) or (my == 0 and where(mx < 0,mleft,mright))) - 2 * (n_dm > 1 and ((n_mx == 0 and where(n_my < 0,n_mup,n_mdown)) or (n_my == 0 and where(n_mx < 0,n_mleft,n_mright))))",
+      "success": "(mx == 0 and where(my < 0,mup,mdown) and n_mx != 0) or (my == 0 and where(mx < 0,mleft,mright) and n_my != 0)"
+    },
+    {
+      "features": [
+        "where((a == left and wleft) or (a == right and wright) or (a == up and wup) or (a == down and wdown),-1,(a == left and tx < -1) or (a == right and tx > 1) or (a == up and ty < -1) or (a == down and ty > 1) or (abs(tx) <= 1 and ((ty < -1 and wup) or (ty > 1 and wdown)) and (a == left or a == right)) or (abs(ty) <= 1 and ((tx < -1 and wleft) or (tx > 1 and wright)) and (a == up or a == down)))",
+        "(a == prev) * ((a == left and tx < -1) * (1 - 2 * wleft) + (a == right and tx > 1) * (1 - 2 * wright) + (a == up and ty < -1) * (1 - 2 * wup) + (a == down and ty > 1) * (1 - 2 * wdown))",
+        "(a == left and prev == right) or (a == right and prev == left) or (a == up and prev == down) or (a == down and prev == up)"
+      ],
+      "gate": "role == 0 and not win and not near",
+      "name": "warrior_wall_escape",
+      "purpose": "Transfer ordinary table-approach learning to open sidesteps, especially when carrying both materials. Leave request and craft timing intact.",
+      "reward": "((abs(tx) <= 1 and ((ty < -1 and wup) or (ty > 1 and wdown))) or (abs(ty) <= 1 and ((tx < -1 and wleft) or (tx > 1 and wright)))) - ((abs(n_tx) <= 1 and ((n_ty < -1 and n_wup) or (n_ty > 1 and n_wdown))) or (abs(n_ty) <= 1 and ((n_tx < -1 and n_wleft) or (n_tx > 1 and n_wright))))",
+      "success": "(abs(tx) <= 1 and ((ty < -1 and wup) or (ty > 1 and wdown)) and n_tx != tx) or (abs(ty) <= 1 and ((tx < -1 and wleft) or (tx > 1 and wright)) and n_ty != ty)"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 875 of 1024 fresh greedy teams will craft by tick ten, up from 833.",
+  "revise": []
+}

@@ -1,0 +1,130 @@
+{
+  "diagnosis": "Greedy wins rose from 614 to 925. Every miner upgraded, and all 925 warriors reaching both stations with materials forged. Reliable direct supply now lets the warrior harvest concurrently with delivery, but 56 double sends still lost every time (512, 293). Another 25 warriors never harvested, including 859 cycling requests behind the stations. All 19 mining failures occurred after upgrade, with 477 illustrating repeated reversals. SpareDeparture had zero measured exposure, so reserve handling remains prospective.",
+  "invent": [
+    {
+      "features": [
+        "(not fw)*((a==0)-(a==5))",
+        "(not fw and dm<=5-slowM)*(a==7)",
+        "fw*((a==5)-(a==6 or a==7))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and not mw and not pick and faceL and (fw or (fReady and faceF and not fc))",
+      "name": "HarvestOrder",
+      "purpose": "Let the forager harvest first on exact ties, then cut locally while the forager supplies the miner.",
+      "reward": "where(n_cut and n_fw,-1,n_cut and n_wood and n_mwQty==1)",
+      "success": "n_cut and n_wood and n_mwQty==1"
+    },
+    {
+      "features": [
+        "where(ty==uy,(min(abs(tx),abs(ux))==0)*((a==1)-(a==2))*sign(tx+ux),(min(abs(ty),abs(uy))==0)*((a==3)-(a==4))*sign(ty+uy))",
+        "where(ty==uy,(tx*ux>0)*((a==4)-(a==3))*ty,(ty*uy>0)*((a==2)-(a==1))*tx)",
+        "(a==6 or a==7)*(fc and not fw)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and dl>1 and ((ty==uy and abs(ty)==1 and ty*ly>0) or (tx==ux and abs(tx)==1 and tx*lx>0))",
+      "name": "TreeBypass",
+      "purpose": "Reach indispensable local timber beyond a pair of blocking stations by moving past their outer edge and crossing the station line.",
+      "reward": "0",
+      "success": "where(ty==uy,n_ty==0,n_tx==0)"
+    },
+    {
+      "features": [
+        "(a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3)",
+        "(a==mdir)*((mdir<=2 and abs(my)>abs(mx)) or (mdir>=3 and abs(mx)>abs(my)))",
+        "(abs(my)>abs(mx))*((a==4)-(a==3))*sign(my)+(abs(mx)>abs(my))*((a==2)-(a==1))*sign(mx)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1 and (prev>=1 and prev<=4 or (slowM and prev==0))",
+      "name": "IronDetour",
+      "purpose": "Maintain a sideways detour until the miner can resume progress along the longer target axis, retaining heading through cooldowns.",
+      "reward": "0-(((a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3)) and ((mdir<=2 and abs(my)>abs(mx)) or (mdir>=3 and abs(mx)>abs(my))))",
+      "success": "n_dm<dm and ((mdir<=2 and n_my!=my) or (mdir>=3 and n_mx!=mx))"
+    }
+  ],
+  "prediction": "With both interventions, I predict at least 950 greedy wins per 1024 comparable fresh layouts and fewer than 30 double sends. Excessive harvest deferral or suppressing necessary retreats on cooldown layouts could erase the gain.",
+  "priority": [
+    {
+      "score": "where(role==0,2-4*(a==10),4*(a==10)-2)",
+      "when": "reqM and not mw and not pick and fw and wood and (role==0 or role==1)"
+    },
+    {
+      "score": "(a==10)*(1+slowF+slowM+reserve)",
+      "when": "role==0 and reqM and wood and not mw and not pick and not fw"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and t==0 and (reserve or slowM)"
+    },
+    {
+      "score": "2*(a==0 or (a==7 and dm<=5-slowM))-2*(a==5)",
+      "when": "role==0 and not reserve and not cut and not wood and not mw and not pick and faceL and faceF and fReady and not fc"
+    },
+    {
+      "score": "2*(a==5)",
+      "when": "role==0 and not reserve and not cut and not wood and faceL and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "0-(a==6)*(1+(fc and not fw))",
+      "when": "role==0 and not reserve and not cut and not wood"
+    },
+    {
+      "score": "0-2*(a==7)",
+      "when": "role==0 and not wood and (cut or reserve) and reqW and (mw or pick) and not fc"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and not reqW and (mw or pick) and fw"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and reqW and fw and not wood and pick and not iron and (mi or dm<=4-slowM)"
+    },
+    {
+      "score": "0-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))))",
+      "when": "role==0 and not win and (not near or (not reserve and not cut and not wood))"
+    },
+    {
+      "score": "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+      "when": "role==0 and not near and not win and (cut or reserve) and ((ty==0 and uy==0) or (tx==0 and ux==0))"
+    },
+    {
+      "score": "where(ty==uy,(min(abs(tx),abs(ux))==0)*((a==1)-(a==2))*sign(tx+ux)+(tx*ux>0)*((a==4)-(a==3))*ty,(min(abs(ty),abs(uy))==0)*((a==3)-(a==4))*sign(ty+uy)+(ty*uy>0)*((a==2)-(a==1))*tx)",
+      "when": "role==0 and not reserve and not cut and not wood and dl>1 and ((ty==uy and abs(ty)==1 and ty*ly>0) or (tx==ux and abs(tx)==1 and tx*lx>0))"
+    },
+    {
+      "score": "0-(((a==1 and mdir==2 or a==2 and mdir==1) and abs(my)>abs(mx)) or ((a==3 and mdir==4 or a==4 and mdir==3) and abs(mx)>abs(my)))",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1 and (prev>=1 and prev<=4 or (slowM and prev==0))"
+    }
+  ],
+  "route": [
+    {
+      "name": "ClearStep",
+      "scale": "where(role==0 and near and (wood or cut or reserve),1,2)"
+    },
+    {
+      "name": "LocalTimber",
+      "scale": "where(reserve,faceL,where(faceL and fReady and faceF and not fc and not mw and not pick,0,where(faceL and fw,2,1)))"
+    },
+    {
+      "name": "SingleSupplier",
+      "scale": "where(fw and wood,2,where(role==0 and (slowF or slowM or reserve),2,1))"
+    },
+    {
+      "name": "DirectWood",
+      "scale": "where(fw and wood and reqM,2,1)"
+    },
+    {
+      "name": "BenchPosition",
+      "scale": "where(slowM and not mw,2,1)"
+    },
+    {
+      "name": "IronApproach",
+      "scale": "where(dm>1 and (prev>=1 and prev<=4 or (slowM and prev==0)) and (((a==1 and mdir==2 or a==2 and mdir==1) and abs(my)>abs(mx)) or ((a==3 and mdir==4 or a==4 and mdir==3) and abs(mx)>abs(my))),0,1)"
+    },
+    {
+      "name": "IronHandoff",
+      "scale": "where(mi,2,1)"
+    },
+    {
+      "name": "ForgeAccess",
+      "scale": "where(not near and (cut or reserve) and (ty==0 and uy==0 or tx==0 and ux==0),2,1)"
+    }
+  ]
+}

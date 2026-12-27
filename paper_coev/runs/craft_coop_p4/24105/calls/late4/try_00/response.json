@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Greedy improved from 524 to 843 swords. All 1024 miners upgraded and mined, and 1017 delivered. Every episode reaching both stations with materials forged. The main remaining loss is warrior navigation. Trace 959 repeatedly walks into the furnace after delivery, 803 hits a station before harvesting, and exploring trace 135 oscillates beside the forge. Successful traces 883 and 692 show that the existing replacement trade and forge timing work. Reliable supply also opens earlier miner positioning, especially valuable with movement cooldown. Greedy used only 86 productive bench repositioning transitions versus 486 in exploration.",
+  "invent": [
+    {
+      "features": [
+        "2*where((tx==0 and ux==0) or (wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1),(a==1 and not wleft) or (a==2 and not wright),where((ty==0 and uy==0) or (wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1),(a==3 and not wup) or (a==4 and not wdown),(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1)))-1",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve) and not near and (mw or pick) and (wood or reqW) and (iron or reqI or (not mi and t<6) or (not wood and not fw))",
+      "name": "forge_detour",
+      "purpose": "Learn perpendicular approaches when aligned with both stations and lateral escapes when a wall blocks progress. Preserve trade priority.",
+      "reward": "dt-n_dt+((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))-(a==0)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "2*(a>=1 and a<=4 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)) and (not reserve or cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3)))-1"
+      ],
+      "gate": "role==0 and not win and ((not reserve and not cut and not faceL) or ((cut or reserve) and not near and (mw or pick) and (wood or reqW) and (iron or reqI or (not mi and t<6) or (not wood and not fw))))",
+      "name": "warrior_clearance",
+      "purpose": "Share frequent successful tree and forge movement to distinguish traversable steps from collisions with either station, walls or the unused reserve tree.",
+      "reward": "0-(a>=1 and a<=4 and tx==n_tx and ty==n_ty and n_faceL<=faceL)",
+      "success": "a>=1 and a<=4 and (tx!=n_tx or ty!=n_ty)"
+    },
+    {
+      "features": [
+        "2*(((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)) and (pick or dm==1 or max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1))-1",
+        "not pick and a==0 and ((mx<0 and bx<=0 and not mleft and (bx!=-1 or by!=0)) or (mx>0 and bx>=0 and not mright and (bx!=1 or by!=0)) or (my<0 and by<=0 and not mup and (by!=-1 or bx!=0)) or (my>0 and by>=0 and not mdown and (by!=1 or bx!=0)))"
+      ],
+      "gate": "role==2 and not iron and not mi and not faceM and ((not pick and bench and reqM and not mw) or (pick and mMove))",
+      "name": "early_iron_approach",
+      "purpose": "Transfer established post-upgrade travel preferences to safe movement during wood delivery. Save scarce movement ticks for slow miners without delaying an available upgrade.",
+      "reward": "where(pick,0,where(n_bench,dm-n_dm+n_faceM-faceM,0-1))",
+      "success": "not pick and bench and n_bench and (n_dm<dm or n_faceM>faceM)"
+    }
+  ],
+  "prediction": "After four more batches, at least 900 of 1024 fresh greedy episodes will forge by tick 17, up from 843.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (((cut or reserve) and (near or ((tx!=0 or ux!=0) and (ty!=0 or uy!=0) and not (wleft or wright or wup or wdown)))) or (not iron and not reqI and (mi or (pick and t>=6)) and (wood or (reqW and fw) or (fc and not fw))))",
+      "name": "warrior_finish",
+      "reward": "where(n_win,1,where(a==7,2*((mi or ((mw or pick) and t>=6)) and (n_wood or (not reserve and not cut and fc and not fw)))-1,0))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve) and (mw or pick) and (near or ((tx!=0 or ux!=0) and (ty!=0 or uy!=0)) or (not wood and not reqW and (fw or not fc)) or (not iron and not reqI and (mi or t>=6) and (wood or (reqW and fw))))",
+      "name": "forge_schedule",
+      "reward": "where(n_win,1,0-(near and not n_near))"
+    },
+    {
+      "gate": "(role==0 and not reserve and not cut and not faceL and not ((abs(tx)+abs(ty)==1 and tx*lx+ty*ly>0) or (abs(ux)+abs(uy)==1 and ux*lx+uy*ly>0))) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and not mi and not iron and mMove and not faceM)",
+      "name": "clear_approach",
+      "reward": "0"
+    }
+  ]
+}

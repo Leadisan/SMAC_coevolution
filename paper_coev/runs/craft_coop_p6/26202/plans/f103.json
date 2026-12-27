@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Round 1 greedy delivered iron in 1007/1024 plays but forged only 685. All 169 double sends failed. Successful traces 734 and 988 preserve forging wood, while 954 and 969 repeatedly hit walls. Round 2 arbitration and staging may have improved supply, but no newer measurements confirm this. Reliable upgrades make parallel forge travel and overlapping requests valuable. Distance shaping still discourages necessary detours. Premature request replacement risks delaying transfers when teammates slow down.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*where(role==0 or not wood,1,-1)",
+        "role==0 and (a==6 or a==7)",
+        "role==0 and not reserve and a==5",
+        "role==1 and wood and (a==0 or a==8)"
+      ],
+      "gate": "not mw and not pick and ((role==0 and (not wood or reqM)) or (role==1 and fw and reqM))",
+      "name": "direct_dispatch",
+      "purpose": "Avoid unnecessary wood relays and reinforce complementary supplier decisions, including immediate use of a reserve.",
+      "reward": "where(role==0,where(wood,a==10 and n_mw,(a==5 and n_cut)-(a==6 or a==7)),where(wood,0-(a==10),(a==10 and n_mw)-(a==8)))",
+      "success": "n_mwQty==1 and (n_wood or n_fw or not n_fc or not n_cut)"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright)) and max(abs(tx),abs(ux))<=1",
+        "((a==3 and not wup) or (a==4 and not wdown)) and max(abs(ty),abs(uy))<=1",
+        "(a==1 and tx==-1 and ux==-1) or (a==2 and tx==1 and ux==1) or (a==3 and ty==-1 and uy==-1) or (a==4 and ty==1 and uy==1)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and not (wood and reqM and not mw and not pick)",
+      "name": "forge_bypass",
+      "purpose": "Approach the shared station neighborhood from the side when a station or wall blocks the direct route.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0) or (max(abs(tx),abs(ux))<=1 and where(ty+uy>0,wdown,wup)) or (max(abs(ty),abs(uy))<=1 and where(tx+ux>0,wright,wleft)))-(not n_near and ((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0) or (max(abs(n_tx),abs(n_ux))<=1 and where(n_ty+n_uy>0,n_wdown,n_wup)) or (max(abs(n_ty),abs(n_uy))<=1 and where(n_tx+n_ux>0,n_wright,n_wleft))))",
+      "success": "n_near or n_dt<dt"
+    },
+    {
+      "features": [
+        "2*(a==where(fw and not wood and not reqW,6,7))-1",
+        "a==7 and reqW and fw",
+        "a==6 and reqI and mi",
+        "a==7 and mi and not fw"
+      ],
+      "gate": "role==0 and (mw or pick) and not win and ((fw and not wood and not reqW) or (not iron and not reqI and (mi or (pick and dm<=3 and (wood or (reqW and fw))))))",
+      "name": "request_handoff",
+      "purpose": "Overlap the next request with an incoming transfer and respond to actual production readiness under either delay.",
+      "reward": "where(a==where(fw and not wood and not reqW,6,7),0,-1)",
+      "success": "(a==7 and n_reqI and (n_wood or mi)) or (a==6 and n_reqW and fw)"
+    }
+  ],
+  "prediction": "On 1024 comparable fresh greedy layouts after round 3, at least 80% of iron deliveries will convert to swords, versus 685/1007 in round 1.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (wood and reqM and not mw and not pick) and ((not reserve and not cut and dl>1) or ((cut or reserve) and not near))",
+      "name": "warrior_detour",
+      "reward": "0-(a==0 or (a==6 and (wood or (fc and not fw))))+where(cut or reserve,0,2*(((ly==0 and (where(lx>0,wright,wleft) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))) or (lx==0 and (where(ly>0,wdown,wup) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))))-(n_dl>1 and ((n_ly==0 and (where(n_lx>0,n_wright,n_wleft) or (n_ty==0 and n_tx==sign(n_lx)) or (n_uy==0 and n_ux==sign(n_lx)))) or (n_lx==0 and (where(n_ly>0,n_wdown,n_wup) or (n_tx==0 and n_ty==sign(n_ly)) or (n_ux==0 and n_uy==sign(n_ly))))))))"
+    }
+  ]
+}

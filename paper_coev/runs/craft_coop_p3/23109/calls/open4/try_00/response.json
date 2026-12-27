@@ -1,0 +1,27 @@
+{
+  "diagnosis": "Round 0 remains the only measurement. In 961 the forager repeatedly pushed right into a wall despite an open downward route. In 396 the forager stalled behind a wall while local wood rescued the win. Failure 158 also exposes a scheduling opportunity. Sidestep the warrior's wall, request stone on tick 7 as the miner harvests, switch to wood during tick 8's stone delivery and wood harvest, receive on tick 9 and craft on tick 10 if near. For learning, add supplier wall recovery and allow a ready supplier to take priority over a stalled request.",
+  "invent": [
+    {
+      "features": [
+        "(a==left and where(role==1,fx<0 and not fleft,mx<0 and not mleft)) or (a==right and where(role==1,fx>0 and not fright,mx>0 and not mright))",
+        "(a==up and where(role==1,fy<0 and not fup,my<0 and not mup)) or (a==down and where(role==1,fy>0 and not fdown,my>0 and not mdown))",
+        "where(role==1,fx,mx)==0 and ((a==left and not where(role==1,fleft,mleft)) or (a==right and not where(role==1,fright,mright)))",
+        "where(role==1,fy,my)==0 and ((a==up and not where(role==1,fup,mup)) or (a==down and not where(role==1,fdown,mdown)))",
+        "a==prev and ((a==left and where(role==1,fleft,mleft)) or (a==right and where(role==1,fright,mright)) or (a==up and where(role==1,fup,mup)) or (a==down and where(role==1,fdown,mdown)))"
+      ],
+      "gate": "not win and t<=6 and ((role==1 and not fw and not wood and ((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown))) or (role==2 and not ms and not stone and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown))))",
+      "name": "supplier_wall_recovery",
+      "purpose": "Take an unobstructed distance-reducing step when one approach direction is blocked. When aligned behind a wall, step sideways to reopen the approach.",
+      "reward": "0.35*where(role==1,(fx==0 and n_fx!=0 and ((fy<0 and not n_fup) or (fy>0 and not n_fdown))) or (fy==0 and n_fy!=0 and ((fx<0 and not n_fleft) or (fx>0 and not n_fright))),(mx==0 and n_mx!=0 and ((my<0 and not n_mup) or (my>0 and not n_mdown))) or (my==0 and n_my!=0 and ((mx<0 and not n_mleft) or (mx>0 and not n_mright))))",
+      "success": "where(role==1,n_df<df or (n_df>df and ((fx==0 and ((fy<0 and not n_fup) or (fy>0 and not n_fdown))) or (fy==0 and ((fx<0 and not n_fleft) or (fx>0 and not n_fright))))),n_dm<dm or (n_dm>dm and ((mx==0 and ((my<0 and not n_mup) or (my>0 and not n_mdown))) or (my==0 and ((mx<0 and not n_mleft) or (mx>0 and not n_mright))))))"
+    }
+  ],
+  "prediction": "After round 4, greedy crafting by tick 10 will exceed 180 of 1024 fresh layouts, compared with 69 at round 0.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and t<=7 and (not reqW or wood or fw or (t<=6 and t+dt<=7 and not faceF)) and (not reqS or stone or ms or (t<=6 and t+dt<=7 and not faceM and not faceL)) and ((not wood and not reqW and (fw or faceF)) or (not stone and not reqS and (ms or faceM)))",
+      "name": "reserve_harvest",
+      "reward": "where((reqW and not wood and not fw) or (reqS and not stone and not ms),1*((a==askW and n_fw) or (a==askS and n_ms)),0.25*((a==askW and not fw and n_fw) or (a==askS and not ms and n_ms)))"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "diagnosis": "Greedy wins rose from 464 to 766, with 992 iron deliveries. All 151 double sends still lost. Traces 526 and 926 show simultaneous harvests immediately preceding duplicate transfers. Reliable mining now makes preserving sword wood especially valuable. Wins 713 and 816 support retaining warrior-first supply, while 923 and 991 expose remaining blocked routes.",
+  "invent": [
+    {
+      "features": [
+        "where(faceL,(1-2*(faceF and fReady and not fc))*(2*(a==5)-1),dl-abs(lx+(a==1)-(a==2))-abs(ly+(a==3)-(a==4)))",
+        "where(faceL,where(faceF and fReady and not fc,2*(a==0 or a==7)-1,2*(a==5)-1),2*((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))-1)",
+        "where(ly==0 and ((lx<0 and wleft) or (lx>0 and wright)),2*((a==3 and not wup) or (a==4 and not wdown))-1,where(lx==0 and ((ly<0 and wup) or (ly>0 and wdown)),2*((a==1 and not wleft) or (a==2 and not wright))-1,0))"
+      ],
+      "gate": "role==0 and not win and not reserve and not cut and not wood and not mw and not pick",
+      "name": "harvest_timing",
+      "purpose": "Let a ready forager harvest first on a tie, then cut while the forager supplies the miner. Preserve immediate warrior supply when the forager is delayed.",
+      "reward": "where(faceL and faceF and fReady and not fc,where(n_cut,-1,n_fw and n_faceL),0)",
+      "success": "faceL and faceF and fReady and not fc and n_fw and not n_cut and n_faceL"
+    },
+    {
+      "features": [
+        "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)) or (not pick and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1),-1,dm-abs(mx+(a==1)-(a==2))-abs(my+(a==3)-(a==4)))",
+        "where(my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx))),2*((a==3 and not mup) or (a==4 and not mdown))-1,where(mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my))),2*((a==1 and not mleft) or (a==2 and not mright))-1,0))",
+        "2*(a==prev and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)))-1"
+      ],
+      "gate": "role==2 and not win and not mi and not iron and dm>1 and ((pick and mMove) or (not pick and bench and reqM and not mw))",
+      "name": "open_ore_route",
+      "purpose": "Transfer ore approach learning across bench staging and upgraded movement. Avoid wasting scarce movement ticks against walls or the bench.",
+      "reward": "0-(a>=1 and a<=4 and n_mx==mx and n_my==my)",
+      "success": "n_dm<dm and (pick or n_bench)"
+    }
+  ],
+  "prediction": "The next 1024 fresh greedy plays will produce at least 810 swords with fewer than 100 double sends. Staggering contested harvests should preserve wood, though unnecessary waiting could cost a slow miner a movement opportunity.",
+  "revise": [
+    {
+      "gate": "role==0 and not cut and not win and (not reserve or (not wood and fc and not fw)) and not (faceL and faceF and fReady and not fc and not wood and not mw and not pick)",
+      "name": "warrior_harvest",
+      "reward": "where(n_cut,1,max(2,dl)-max(2,n_dl)+n_faceL-faceL)"
+    }
+  ]
+}

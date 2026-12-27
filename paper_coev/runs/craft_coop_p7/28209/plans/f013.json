@@ -1,0 +1,94 @@
+{
+  "diagnosis": "Greedy wins rose from 725 to 835 and all 1024 teams delivered iron. Wood allocation now dominates failure. All 138 simultaneous donations lost, accounting for 73% of losses. retain_and_move succeeded on 0/138 greedy activations and 1/145 sampled activations. Traces 728 and 304 show synchronized harvest followed by double donation. Preventing synchronization opens an earlier intervention. Preserve the warrior-first exchange seen in 455 and 563, which won 654/661 forager-to-warrior deliveries. All 38 missed warrior harvests also lost.",
+  "invent": [
+    {
+      "features": [
+        "a==7 and not fw and not reqI",
+        "a==0 and not fw and prev!=0",
+        "a==5 and faceL and faceF and fReady",
+        "a==5 and faceL and fw and reqM",
+        "not fw and dl>1 and (((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)>0)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and not mw and not pick and (fw or (not fc and dl-faceL==df-faceF+slowF*max(0,4-t)))",
+      "name": "stagger_harvest",
+      "purpose": "Teach the warrior to spend a matched arrival tick on a request or brief pause, then harvest while the forager supplies the miner. Account for delayed forager readiness.",
+      "reward": "where(n_cut and n_fw and not n_mw,-1,where(n_cut and n_mwQty==1,1,n_fc and not fc and n_faceL and not n_cut))",
+      "success": "n_cut and n_wood and n_mwQty==1 and not n_fw"
+    },
+    {
+      "features": [
+        "abs(lx)==1 and ly!=0 and (a==2)-(a==1)==lx and lx*(tx+ux-2*lx)<0",
+        "abs(ly)==1 and lx!=0 and (a==4)-(a==3)==ly and ly*(ty+uy-2*ly)<0",
+        "abs(lx)==1 and (a==2)-(a==1)==lx and ((tx==lx and ty*ly>0 and abs(ty)<abs(ly)) or (ux==lx and uy*ly>0 and abs(uy)<abs(ly)))",
+        "abs(ly)==1 and (a==4)-(a==3)==ly and ((ty==ly and tx*lx>0 and abs(tx)<abs(lx)) or (uy==ly and ux*lx>0 and abs(ux)<abs(lx)))",
+        "fc and not fw and dl==1 and ((a==2)-(a==1)==lx and (a==4)-(a==3)==ly) and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not cut and not wood and (not reserve or (fc and not fw))",
+      "name": "tree_entry",
+      "purpose": "Approach the indispensable warrior tree from the forge side when paths tie and avoid aligning behind a station. Strengthen recovery after the forager commits its wood.",
+      "reward": "where(n_cut,1,dl-n_dl)",
+      "success": "n_cut and n_wood and t+dt<17"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 890 greedy wins per 1024 fresh layouts and fewer than 80 double donations. Regression is possible if deliberate harvest delays consume scarce return time or early iron requests expire under slowM.",
+  "priority": [
+    {
+      "score": "where(a==7 or a==0,2,-2)",
+      "when": "role==0 and not reserve and not cut and not wood and not fc and not mw and not pick and ((t==0 and dl-faceL==df-faceF+4*slowF) or (faceL and faceF and fReady))"
+    },
+    {
+      "score": "2-4*(a==10)",
+      "when": "reqM and not mw and not pick and wood and fw and role==0"
+    },
+    {
+      "score": "4*(a==10)-2",
+      "when": "reqM and not mw and not pick and wood and fw and role==1"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reserve and wood and reqM and not mw and not pick and not fw"
+    },
+    {
+      "score": "2*(a==5 and faceL)-2*(a==6)",
+      "when": "role==0 and not wood and not cut and fc and not fw"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and slowF and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not reqW and not (reqI and mi)"
+    },
+    {
+      "score": "2*(a==7)",
+      "when": "role==0 and reqW and fw and not wood and not iron and (mw or pick)"
+    },
+    {
+      "score": "2*(a==5)",
+      "when": "role==2 and slowM and pick and faceM and not mi and not iron"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "retain_and_move",
+      "scale": "2"
+    },
+    {
+      "name": "harvest_approach",
+      "scale": "where(role==0 and not fc and faceL and faceF and fReady and not mw and not pick,0,where(role==0 and fc and not fw and not wood,2,1))"
+    },
+    {
+      "name": "local_wood",
+      "scale": "where(fc and not fw,2,1)"
+    },
+    {
+      "name": "forge_return",
+      "scale": "where(reserve and not wood and fc and not fw and not cut,0,1)"
+    },
+    {
+      "name": "forge_access",
+      "scale": "where(reserve and not wood and fc and not fw and not cut,0,1)"
+    }
+  ]
+}

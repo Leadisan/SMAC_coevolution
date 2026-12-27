@@ -1,0 +1,77 @@
+{
+  "diagnosis": "Greedy wins rose from 262 to 582. All 1024 miners upgrade and 969 deliver iron, opening more opportunities to finish during parallel travel. Yet 387 deliveries end without swords. All 146 double supplies fail, as in 112. Trace 751 repeats blocked moves and 530 oscillates beside the forge. Successful 592 preserves the second log and approaches while mining proceeds. Prioritize exclusive supply and precise navigation. Warrior priority risks delaying replacement wood when the forager is slow.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*(1-2*wood)",
+        "(a==0)*(2*wood-1)",
+        "a==8 and wood and reqW"
+      ],
+      "gate": "role==1 and fw and reqM and not mw and not pick",
+      "name": "supplier_priority",
+      "purpose": "Forager yields to a stocked warrior and supplies the miner immediately otherwise.",
+      "reward": "where(n_mwQty>1,-1,where(n_mwQty==1,1,0))",
+      "success": "n_mwQty==1 and (n_wood or n_fw or not wood)"
+    },
+    {
+      "features": [
+        "((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)) and (ty!=(a==4)-(a==3) or tx!=(a==2)-(a==1)) and (uy!=(a==4)-(a==3) or ux!=(a==2)-(a==1))",
+        "((a==2)-(a==1))*sign(tx+ux)*(max(abs(tx),abs(ux))>1)+((a==4)-(a==3))*sign(ty+uy)*(max(abs(ty),abs(uy))>1)",
+        "(a==1 or a==2)*(max(abs(tx),abs(ux))<=1)+(a==3 or a==4)*(max(abs(ty),abs(uy))<=1)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_route",
+      "purpose": "Choose an unobstructed step toward the shared station neighborhood, especially when only one coordinate remains wrong.",
+      "reward": "0",
+      "success": "n_dt<dt or n_near"
+    },
+    {
+      "features": [
+        "a==where(role==0,wdir,mdir)",
+        "(a==1 or a==2)*(where(role==0,wdir,mdir)>2)+(a==3 or a==4)*(where(role==0,wdir,mdir)<=2)",
+        "(a==1 and not where(role==0,wleft,mleft)) or (a==2 and not where(role==0,wright,mright)) or (a==3 and not where(role==0,wup,mup)) or (a==4 and not where(role==0,wdown,mdown))"
+      ],
+      "gate": "not win and ((role==0 and (not near or (not cut and not reserve)) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown) or faceT or (uy==(wdir==4)-(wdir==3) and ux==(wdir==2)-(wdir==1)))) or (role==2 and pick and mMove and not mi and not iron and ((mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown) or (by==(mdir==4)-(mdir==3) and bx==(mdir==2)-(mdir==1)))))",
+      "name": "obstacle_turn",
+      "purpose": "Turn sideways when facing a wall or station instead of repeatedly walking into it.",
+      "reward": "where(a==where(role==0,wdir,mdir),-1,0)",
+      "success": "a>=1 and a<=4 and where(role==0,ty!=n_ty or tx!=n_tx,my!=n_my or mx!=n_mx)"
+    },
+    {
+      "features": [
+        "(a==6)*(1-2*(reqI and mi))",
+        "(a==7)*(2*(reqW and fw and (mi or t>=7 or (pick and dm<=3)))-1)",
+        "a==7 and reqW and not fw and not mi"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "replacement_trade",
+      "purpose": "Secure replacement wood after the miner receives stock and switch to iron on the actual wood transfer tick.",
+      "reward": "where(n_wood,1,where(a==7 and reqW and not fw and not mi,-1,0))",
+      "success": "n_wood and (n_reqI or n_iron)"
+    },
+    {
+      "features": [
+        "((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (by!=(a==4)-(a==3) or bx!=(a==2)-(a==1)) and (pick or (abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1))",
+        "a>=1 and a<=4 and not pick and (abs(by+(a==3)-(a==4))>1 or abs(bx+(a==1)-(a==2))>1)"
+      ],
+      "gate": "role==2 and not mi and not iron and not faceM and ((pick and mMove) or (not pick and bench and reqM and not mw))",
+      "name": "ore_position",
+      "purpose": "Use waiting ticks for legal bench-preserving progress toward iron, conserving movement opportunities after upgrade.",
+      "reward": "0",
+      "success": "(n_dm<dm or n_faceM) and (pick or n_bench)"
+    }
+  ],
+  "prediction": "After round 2, greedy play will complete at least 690 swords on 1024 comparable fresh layouts.",
+  "revise": [
+    {
+      "gate": "(role==0 and wood and reqM and not mw and not pick) or (role==1 and fw)",
+      "name": "single_supplier",
+      "reward": "where(role==0,where(a==10 and n_mw,1,0),where(n_mwQty>1,-1,where((a==10 and n_mw) or (a==8 and n_wood),1,0)))"
+    },
+    {
+      "gate": "role==0 and not win and (not wood or not iron or (not pick and not mw))",
+      "name": "request_sequence",
+      "reward": "where((a==6 and ((not cut and not reserve) or wQty+mw+pick>=2 or (fc and not fw))) or (a==7 and reqW and not wood and not fw and not mi and not fc),-1,0)"
+    }
+  ]
+}

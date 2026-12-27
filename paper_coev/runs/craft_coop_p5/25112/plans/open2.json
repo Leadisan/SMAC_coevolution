@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy upgrades reach 1013/1024 but mining reaches 430, and sampled mining reaches 327. Trace 948 oscillates after upgrading. Trace 603 leaves the forge during delivery, while 970 holds position and wins. All 121 greedy double sends lose. Earlier harvesting and supply should give the newly trainable miner more usable turns.",
+  "invent": [
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "1<=a<=4 and by==(a==down)-(a==up) and bx==(a==right)-(a==left)",
+        "1<=a<=4 and my==(a==down)-(a==up) and mx==(a==right)-(a==left)",
+        "dm>1 and ((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up))",
+        "1<=a<=4 and abs(my-(a==down)+(a==up))==1 and abs(mx-(a==right)+(a==left))==1",
+        "a==do"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win",
+      "name": "ore_route",
+      "purpose": "Teach the miner to approach unobstructed, turn into the deposit, and mine immediately, including on movement cooldown.",
+      "reward": "where(n_mi or n_faceM>faceM or n_dm<dm,1,where(mMove or faceM,-1,0))",
+      "success": "not mi and n_mi and t<=15"
+    },
+    {
+      "features": [
+        "1<=a<=4 and max(abs(ty-(a==down)+(a==up)),abs(uy-(a==down)+(a==up)))<=1 and max(abs(tx-(a==right)+(a==left)),abs(ux-(a==right)+(a==left)))<=1",
+        "near and 1<=a<=4",
+        "near and a==wait and (reqI or reqW)",
+        "a==forge"
+      ],
+      "gate": "role==0 and (cut or reserve) and dt<=1 and not win",
+      "name": "forge_hold",
+      "purpose": "Complement forge_position with exact entry geometry and preserve readiness while requests and deliveries finish.",
+      "reward": "where(n_win,1,where(near and not n_near,-1,0))",
+      "success": "near and n_near and not iron and n_iron and n_wood"
+    }
+  ],
+  "prediction": "Round 2 will exceed 500 greedy mines by tick 13 on 1024 fresh layouts, versus 395 initially.",
+  "revise": [
+    {
+      "gate": "role!=2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "immediate_supply",
+      "reward": "where(role==0 and fw,where(a==giveM and n_mwQty>1,-1,0),where(a==giveM and n_mw,1,-1))"
+    }
+  ]
+}

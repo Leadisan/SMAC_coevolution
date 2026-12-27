@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Greedy upgrades reached 1024/1024 and mining rose from 4 to 952, exposing forge access as the largest remaining loss. Of 887 iron deliveries, 226 failed, while all 661 teams reaching both stations with materials forged. In 186 the warrior repeatedly walks into the table, and in 215 into a wall. In 728 both gatherers stall on blocked approaches. Successful 951 and sampled 718 support retaining the wood relay and concurrent travel. The current distance rewards discourage necessary detours. Capability combinations beyond the observed reserve and slow miner setting remain unverified.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown))*(tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3))*(ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3))*(cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3))-1",
+        "2*((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))*(tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3))*(ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3))*(cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3))-1",
+        "(a==1 and max(tx,ux)<=0) or (a==2 and min(tx,ux)>=0) or (a==3 and max(ty,uy)<=0) or (a==4 and min(ty,uy)>=0)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not near and ((t==0 and reserve) or ((mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and (cut or reserve) and (fw or not fc)))))",
+      "name": "forge_access",
+      "purpose": "Use the opening reserve tick and transfer time to approach the forge, sidestepping occupied tiles and walls.",
+      "reward": "where(n_near or n_dt<dt,1,where(n_dt>dt or (n_tx==tx and n_ty==ty),-1,0))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "2*((a==1 and not fleft and fx<=0) or (a==2 and not fright and fx>=0) or (a==3 and not fup and fy<=0) or (a==4 and not fdown and fy>=0))-1",
+        "2*((a==1 and not fleft and -fx>abs(fy)) or (a==2 and not fright and fx>abs(fy)) or (a==3 and not fup and -fy>abs(fx)) or (a==4 and not fdown and fy>abs(fx)))-1",
+        "(fx==0 and ((fy<0 and fup) or (fy>0 and fdown)) and ((a==1 and not fleft) or (a==2 and not fright))) or (fy==0 and ((fx<0 and fleft) or (fx>0 and fright)) and ((a==3 and not fup) or (a==4 and not fdown)))"
+      ],
+      "gate": "role==1 and fReady and not fc and df>1",
+      "name": "forager_detour",
+      "purpose": "Take an open lateral step around a blocked tree approach and then advance along the longer axis, including after delayed activation.",
+      "reward": "0",
+      "success": "n_df==1 and df>1"
+    },
+    {
+      "features": [
+        "2*((a==1 and not mleft and mx<=0) or (a==2 and not mright and mx>=0) or (a==3 and not mup and my<=0) or (a==4 and not mdown and my>=0))*(bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))-1",
+        "2*((a==1 and not mleft and -mx>abs(my)) or (a==2 and not mright and mx>abs(my)) or (a==3 and not mup and -my>abs(mx)) or (a==4 and not mdown and my>abs(mx)))*(bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))-1",
+        "((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my))) and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx))) and ((a==3 and not mup) or (a==4 and not mdown)))) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1",
+      "name": "miner_detour",
+      "purpose": "Spend scarce movement ticks on traversable approaches around walls and the bench, using target geometry even when cooldown erases the previous move.",
+      "reward": "0",
+      "success": "n_dm==1 and dm>1"
+    }
+  ],
+  "prediction": "After four more batches, fewer than 140 of 1024 greedy dev episodes will deliver iron without completing the sword, down from 226.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and (cut or reserve) and (fw or not fc))) and (near or (abs(tx)+abs(ty)!=1 and abs(ux)+abs(uy)!=1 and (cut or dl!=1)))",
+      "name": "finish_sword",
+      "reward": "where(n_win,1,where(near and (a!=0 or (wood and iron)),-1,0))"
+    },
+    {
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_harvest",
+      "reward": "where(n_fc or n_faceF>faceF,1,where(faceF or n_df==df,-1,sign(max(abs(fx),abs(fy))-max(abs(n_fx),abs(n_fy)))))"
+    },
+    {
+      "gate": "role==2 and pick and not iron and ((not mi and (mMove or faceM)) or (mi and reqI))",
+      "name": "extract_and_send",
+      "reward": "where(n_iron or n_mi>mi or n_faceM>faceM,1,where(mi or faceM or n_dm==dm,-1,sign(max(abs(mx),abs(my))-max(abs(n_mx),abs(n_my)))))"
+    }
+  ]
+}

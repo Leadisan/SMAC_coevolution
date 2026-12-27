@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Greedy wins rose from 335 to 708. All 1024 miners upgraded and 997 delivered iron, but 289 deliveries still ended without a sword. Duplicate supply lost all 144 overlaps, as in exploring trace 472. Wins 547 and 669 show that warrior supply followed by replacement works. Failures 317 and 249 repeatedly approach occupied stations, while 86 and 655 repeat blocked harvest moves. Reliable upgrading now makes parallel warrior travel and precise donor selection especially valuable. Giving ready foragers priority saves warrior actions, with a risk of delayed upgrades if the forager hesitates. Ability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*where(role==1 or not fw,1,-1)",
+        "(a==10)*(role==0 and fw)",
+        "(a==8)*(role==1 and reqM)"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "donor_priority",
+      "purpose": "Let a ready forager supply the miner. Otherwise send warrior wood immediately, including reserve wood.",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mwQty==1),where(a==10,n_mwQty==1,-1))",
+      "success": "n_mwQty==1 and mwQty==0 and where(role==0 and fw,a!=10,a==10)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown)) or (where(role==0,ty,by)==(a==4)-(a==3) and where(role==0,tx,bx)==(a==2)-(a==1)) or (role==0 and uy==(a==4)-(a==3) and ux==(a==2)-(a==1)),-1,1)",
+        "(a==prev and a>=1 and a<=4)*where((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown)),-1,1)"
+      ],
+      "gate": "(role==0 and not win and where(cut or (reserve and (wood or fw or not fc)),not near,not faceL)) or (role==2 and pick and not mi and not iron and mMove and not faceM)",
+      "name": "open_step",
+      "purpose": "Favor traversable moves over wall and station collisions, including repeated blocked approaches to trees and iron.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,n_ty!=ty or n_tx!=tx,n_my!=my or n_mx!=mx)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)),-1,where(a<=2,where(tx==0 and ux==0,1,sign(tx+ux)*((a==2)-(a==1))*(max(abs(tx),abs(ux))>1)),where(ty==0 and uy==0,1,sign(ty+uy)*((a==4)-(a==3))*(max(abs(ty),abs(uy))>1))))",
+        "(a>=1 and a<=4)*(max(abs(tx+ux+2*((a==1)-(a==2))),abs(ty+uy+2*((a==3)-(a==4))))==2)",
+        "(a>=1 and a<=4)*((tx==0 and ux==0) or (ty==0 and uy==0))*where(a<=2,where(tx==0 and ux==0,1,-1),where(ty==0 and uy==0,1,-1))",
+        "near*((a==9)-(a>=1 and a<=4))"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Approach an actual free square beside both stations. Step sideways off the occupied axis and stay once positioned.",
+      "reward": "n_near-near",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After round 2, greedy play on 1024 fresh layouts from the measured distribution will exceed 790 swords and have fewer than 70 duplicate supplies.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty==1,1,-1)"
+    },
+    {
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "harvest_route",
+      "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL),where(role==1,where(n_fc,1,df-n_df+n_faceF-faceF),where(n_mi,1,dm-n_dm+n_faceM-faceM)))"
+    },
+    {
+      "gate": "role==0 and (cut or (reserve and (wood or fw or not fc))) and not win",
+      "name": "forge_approach",
+      "reward": "dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)"
+    }
+  ]
+}

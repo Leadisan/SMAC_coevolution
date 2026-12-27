@@ -1,0 +1,79 @@
+{
+  "diagnosis": "Greedy wins rose from 152 to 435. Earlier supply now yields 1020 upgrades, opening two major opportunities. 197 miners fail after upgrading, including repeated blocked moves in 703. Of 796 deliveries, 361 fail to convert. Both suppliers donate in 133 episodes with zero wins (670), while warriors oscillate beside stations in 1012 and 163. Successful 858 and 936 support retaining both supply routes. Faster mining increases the value of staging and preserving the second log.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "(a==0)*bench",
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "miner_preposition",
+      "purpose": "Request early, approach iron while staying at the bench, and upgrade immediately. Save movement before cooldowns begin.",
+      "reward": "where(n_pick,1,where(bench and mw,-1,where(bench and n_bench,dm-n_dm,db-n_db)))",
+      "success": "n_pick and not pick and t<=5"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)",
+        "(a==5)*faceM",
+        "(a==0)*mMove",
+        "(a==1 or a==2)*(mx==0)+(a==3 or a==4)*(my==0)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "miner_iron_route",
+      "purpose": "Spend available moves approaching iron, bypass walls and the bench, turn toward adjacent ore and mine even on cooldown.",
+      "reward": "where(n_mi,1,where(faceM,-1,dm-n_dm+n_faceM-(mMove and dm==n_dm and not n_faceM)))",
+      "success": "n_mi and not mi and t<=14"
+    },
+    {
+      "features": [
+        "a==10",
+        "(a==0)*near"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "single_donor",
+      "purpose": "When both logs are ready, let the forager supply the miner and keep warrior wood for forging.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(cut or reserve) and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1 and a>=1 and a<=4",
+        "abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4))==0 or abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4))==0",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown"
+      ],
+      "gate": "role==0 and not win and (not near or (not reserve and not cut))",
+      "name": "warrior_route",
+      "purpose": "Recognize exact landing tiles adjacent to both stations, avoid station collisions and escape repeated blocked approaches to either work site.",
+      "reward": "-(a>=1 and a<=4 and tx==n_tx and ty==n_ty and not (n_faceL and not faceL and not cut))",
+      "success": "not near and n_near and (cut or reserve) and t<=15"
+    }
+  ],
+  "prediction": "Next-round greedy sword completion will exceed 520 of 1024 fresh layouts, with simultaneous donations falling below 70.",
+  "revise": [
+    {
+      "gate": "not mw and not pick and ((role==0 and wood and reqM and not fw) or (role==1 and fw))",
+      "name": "immediate_miner_supply",
+      "reward": "where(not reqM,-(a==8),where(n_mwQty>1,-1,2*n_mw-1))"
+    },
+    {
+      "gate": "role==1 and fReady and not fc and not win and (not wood or (not mw and not pick))",
+      "name": "forager_first_log",
+      "reward": "where(n_fc,1,where(n_df<df,1,-(not n_faceF)))"
+    },
+    {
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_staging",
+      "reward": "where(n_win,1,where(near,-(not n_near),where(n_near,1,dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))))"
+    }
+  ]
+}

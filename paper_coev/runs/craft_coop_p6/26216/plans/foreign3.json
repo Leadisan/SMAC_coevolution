@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Greedy wins rose from 708 to 826, with 999 iron deliveries and perfect conversion of timely forge arrivals. Duplicate supply persisted despite donor_priority, losing all 147 greedy and 114 sampled overlaps. In 234 and 514 both donors sent simultaneously. Wins 406 and 594 demonstrate the two viable supply routes. Reliable harvesting now makes simultaneous readiness a distinct decision for the warrior. Trace 664 also exposes blocked mining approaches. Preserve solo supply and forge skills. The main risk is delaying upgrades if the ready forager hesitates. Ability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a>=1 and a<=4)-(a==10)",
+        "(a==0)-(a==10)",
+        "((a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1) or (near and a==0))-(a==10)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "retain_sword_wood",
+      "purpose": "When both donors are ready, let the forager supply the miner and use the warrior's tick for forge positioning or waiting.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a==1 or a==2)*where(role==0,(ly<0 and wup) or (ly>0 and wdown),(my<0 and mup) or (my>0 and mdown))",
+        "(a==3 or a==4)*where(role==0,(lx<0 and wleft) or (lx>0 and wright),(mx<0 and mleft) or (mx>0 and mright))",
+        "((a==2)-(a==1))*sign(where(role==0,lx,mx))*(abs(where(role==0,lx,mx))>1)+((a==4)-(a==3))*sign(where(role==0,ly,my))*(abs(where(role==0,ly,my))>1)",
+        "(a==1)*where(role==0,wleft,mleft)+(a==2)*where(role==0,wright,mright)+(a==3)*where(role==0,wup,mup)+(a==4)*where(role==0,wdown,mdown)"
+      ],
+      "gate": "(role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw))) or (role==2 and pick and mMove and not faceM and not mi and not iron)",
+      "name": "harvest_detour",
+      "purpose": "Learn lateral escapes from aligned walls and avoid immediately returning to the blocked approach. Apply to warrior trees and upgraded miner routes.",
+      "reward": "2*(where(role==0,(lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright))),(mx==0 and ((my<0 and mup) or (my>0 and mdown))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright))))-where(role==0,(n_lx==0 and ((n_ly<0 and n_wup) or (n_ly>0 and n_wdown))) or (n_ly==0 and ((n_lx<0 and n_wleft) or (n_lx>0 and n_wright))),(n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown))) or (n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright)))))",
+      "success": "where(role==0,n_dl<dl or n_faceL,n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "(a==7)-(a==6)",
+        "(a==7)*(mi or faceM)",
+        "(a==7)*(fw and reqW)",
+        "(a==7)*(t>=12)"
+      ],
+      "gate": "role==0 and not iron and not reqI and pick and (wood or (fw and reqW)) and (mi or dm<=3 or t>=9)",
+      "name": "iron_handoff",
+      "purpose": "Request iron during an imminent replacement transfer or once wood is secured. Use observed mining progress to accommodate delayed teammates and avoid losing a final transfer tick.",
+      "reward": "0-((n_mi or n_faceM) and n_wood and not n_reqI and not n_iron)",
+      "success": "n_reqI and n_wood and not reqI"
+    }
+  ],
+  "prediction": "After round 3, greedy play on 1024 fresh layouts from the measured distribution will produce at least 870 swords.",
+  "revise": []
+}

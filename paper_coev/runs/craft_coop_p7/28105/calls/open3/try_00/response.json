@@ -1,0 +1,138 @@
+{
+  "diagnosis": "Warm greedy won 235/1024. Of 1012 upgrades, 321 stalled before mining. Of 604 deliveries, 369 missed completion, yet all 235 timely forge-ready states won. Traces 42 and 408 show travel stalls after receipt. Trace 520 double-supplied the miner, and all 110 overlaps lost. Successful relays in 796 and 782 justify preserving both supply paths. Earlier skills may now enable better approach angles, unobstructed mining routes and tighter delivery timing. No intervening measurements confirm those gains.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0,lx!=0 and abs(lx)<abs(ly) and ((a==2)-(a==1))*lx>0,fx!=0 and abs(fx)<abs(fy) and ((a==2)-(a==1))*fx>0)",
+        "where(role==0,ly!=0 and abs(ly)<abs(lx) and ((a==4)-(a==3))*ly>0,fy!=0 and abs(fy)<abs(fx) and ((a==4)-(a==3))*fy>0)",
+        "role==0 and lx!=0 and ly!=0 and ((a==2)-(a==1))*lx>0 and ly*(ty+uy-2*ly)<0",
+        "role==0 and lx!=0 and ly!=0 and ((a==4)-(a==3))*ly>0 and lx*(tx+ux-2*lx)<0"
+      ],
+      "gate": "(role==0 and not cut and (not reserve or (not wood and not fw))) or (role==1 and fReady and not fc)",
+      "name": "timber_angle",
+      "purpose": "Choose the approach axis that saves a facing turn and leaves the warrior closer to the forge.",
+      "reward": "where(role==0,(faceL or cut)<(n_faceL or n_cut),(faceF or fc)<(n_faceF or n_fc))-where(role==0,faceL and not n_faceL and not n_cut,faceF and not n_faceF and not n_fc)",
+      "success": "where(role==0,dl==2 and n_faceL,df==2 and n_faceF)"
+    },
+    {
+      "features": [
+        "bx==mx and abs(mx)==1 and by*my>0 and abs(by)<abs(my) and ((a==2)-(a==1))==mx",
+        "by==my and abs(my)==1 and bx*mx>0 and abs(bx)<abs(mx) and ((a==4)-(a==3))==my",
+        "bx==mx and abs(mx)==1 and by*my>0 and abs(by)<abs(my) and ((a==4)-(a==3))*my>0",
+        "by==my and abs(my)==1 and bx*mx>0 and abs(bx)<abs(mx) and ((a==2)-(a==1))*mx>0"
+      ],
+      "gate": "role==2 and not mi and not iron and mMove and (pick or (bench and reqM and not mw))",
+      "name": "bench_clearance",
+      "purpose": "Keep a clear approach to ore when staging or moving past the miner's table. Avoid aligning behind the table before passing it.",
+      "reward": "((bx==0 and mx==0 and by*my>0 and abs(by)<abs(my)) or (by==0 and my==0 and bx*mx>0 and abs(bx)<abs(mx)))-((n_bx==0 and n_mx==0 and n_by*n_my>0 and abs(n_by)<abs(n_my)) or (n_by==0 and n_my==0 and n_bx*n_mx>0 and abs(n_bx)<abs(n_mx)))",
+      "success": "((bx==0 and mx==0 and by*my>0 and abs(by)<abs(my)) or (by==0 and my==0 and bx*mx>0 and abs(bx)<abs(mx))) and n_dm>dm"
+    },
+    {
+      "features": [
+        "a==0",
+        "a>=1 and a<=4 and t+dt+(not iron and not reqI)+(not wood and not reqW)>=16",
+        "a==7 and t>=8 and not iron and (wood or (fw and reqW))",
+        "tx==ux and abs(tx)==1 and ((max(ty,uy)>1 and wdown) or (min(ty,uy)<-1 and wup)) and ((a==2)-(a==1))*tx<0",
+        "ty==uy and abs(ty)==1 and ((max(tx,ux)>1 and wright) or (min(tx,ux)<-1 and wleft)) and ((a==4)-(a==3))*ty<0",
+        "tx==ux and abs(tx)==2 and (prev==1 or prev==2) and ((a==4)-(a==3))*(ty+uy)>0",
+        "ty==uy and abs(ty)==2 and (prev==3 or prev==4) and ((a==2)-(a==1))*(tx+ux)>0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_tempo",
+      "purpose": "Use travel time before delivery, recognize dwindling movement slack and commit to passing a blocked forge entrance.",
+      "reward": "-(a==0 and dt>0)",
+      "success": "n_near and n_wood and (n_iron or n_reqI) and t<17"
+    },
+    {
+      "features": [
+        "a==10 and fReady and faceF",
+        "a==10 and fReady and df<=2 and dt>=4",
+        "a==10 and slowM and dm>=4",
+        "a==10 and not fReady",
+        "a>=1 and a<=4 and fReady and faceF and dt>0"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick and not fw and not fc",
+      "name": "relay_cost",
+      "purpose": "Learn when an imminent forager harvest lets the warrior keep its wood and spend the saved trade actions traveling. Retain immediate supply when mining latency dominates.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_bench"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy plays with the same capability mix, I predict over 300 swords and fewer than 80 overlapping supplies. Excessive detours or withholding warrior wood while a delayed forager approaches could erase the gain.",
+  "priority": [
+    {
+      "score": "-(a==6)",
+      "when": "role==0 and not reserve and not cut and not mw and not pick and (fw or (fReady and df<=dl))"
+    },
+    {
+      "score": "(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==10)*where(fw,-2,where(fReady and faceF and not slowM and dt>=4,0,1))",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not wood and not iron and (cut or reserve) and (mw or pick) and reqW and fw and (mi or (pick and dm<=4-slowM))"
+    },
+    {
+      "score": "a==6",
+      "when": "role==0 and not wood and not iron and (cut or reserve) and reqI and mi and (fw or not fc)"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and faceM)) and (wood or (not cut and not reserve))"
+    },
+    {
+      "score": "a==6",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or not fc) and (iron or (not reqI and not mi and not faceM))"
+    },
+    {
+      "score": "(a==9)-(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (wood or (cut and (fw or not fc)) or (reserve and (fw or reqW)))"
+    },
+    {
+      "score": "-(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "-(a==0)-(a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1))",
+      "when": "role==2 and pick and mMove and not mi and not iron and dm>1"
+    },
+    {
+      "score": "-((a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown))))",
+      "when": "(role==0 and not win) or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron)"
+    }
+  ],
+  "route": [
+    {
+      "name": "obstacle_escape",
+      "scale": "where(a==prev and a>=1 and a<=4,2,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near and (wood or cut),2,where(a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))),0,1))"
+    },
+    {
+      "name": "exclusive_supply",
+      "scale": "where(role==0 and fw and reserve,0,1)"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "where(dm==1,2,where(a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1),0,1))"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(mi and wood and a==7,2,1)"
+    },
+    {
+      "name": "bench_angle",
+      "scale": "where(slowM and a>=1 and a<=4,2,1)"
+    },
+    {
+      "name": "transfer_crossover",
+      "scale": "where((reqI and mi and a==6) or (reqW and fw and a==7),2,1)"
+    }
+  ]
+}

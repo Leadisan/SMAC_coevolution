@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Greedy improved from 0 to 680 swords. All miners upgrade by t=2, opening time for detours. Of 344 failures, 190 follow iron delivery, while all 680 timely arrivals with materials forge. Traces 912 and 344 repeatedly walk into stations, 508 into a miner wall, and 40 and 623 into a forager wall. The learned direction features still favor blocked moves. Wins 121 and 320 show that the existing trade sequence works. Preserve it and teach obstacle bypass, including local wood collection without reserves.",
+  "invent": [
+    {
+      "features": [
+        "2*((tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))))-1",
+        "2*(((a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1) or (a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)) and (cut or lx!=(a==2)-(a==1) or ly!=(a==4)-(a==3)))-1",
+        "2*where(tx==ux,abs(tx-(a==2)+(a==1))==1,abs(ty-(a==4)+(a==3))==1)-1"
+      ],
+      "gate": "role==0 and not win and not near and (mw or pick) and where(wood,iron or reqI,reqW) and (cut or (reserve and (wood or fw or dl>2+slowF)))",
+      "name": "forge_access",
+      "purpose": "Approach the shared station neighborhood from an open flank and stop repeating blocked moves.",
+      "reward": "-0.95*(n_tx==tx and n_ty==ty)-0.35*(n_dt>dt)",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "2*((a==1 and not fleft and fx<=0 and prev!=2) or (a==2 and not fright and fx>=0 and prev!=1) or (a==3 and not fup and fy<=0 and prev!=4) or (a==4 and not fdown and fy>=0 and prev!=3))-1",
+        "2*((a==1 and not fleft) or (a==2 and not fright) or (a==3 and not fup) or (a==4 and not fdown))-1"
+      ],
+      "gate": "role==1 and fReady and not fc and not win and df>1 and (fx*fy!=0 or where(fx==0,where(fy<0,fup,fdown),where(fx<0,fleft,fright)))",
+      "name": "forager_detour",
+      "purpose": "Sidestep a blocked tree approach and continue around the obstacle after the displacement.",
+      "reward": "-0.95*(n_df==df)-0.4*(n_df>df)-0.65*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "fx*fy==0 and n_fx*n_fy!=0"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not mleft and mx<=0 and prev!=2) or (a==2 and not mright and mx>=0 and prev!=1) or (a==3 and not mup and my<=0 and prev!=4) or (a==4 and not mdown and my>=0 and prev!=3)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "2*(((a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove and dm>1 and (mx*my!=0 or where(mx==0,where(my<0,mup,mdown) or (bx==0 and by==sign(my)),where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))))",
+      "name": "miner_detour",
+      "purpose": "Use available movement ticks to pass walls and the bench without immediately retracing the sidestep.",
+      "reward": "-0.95*(n_dm==dm)-0.45*(n_dm>dm)-0.65*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "mx*my==0 and n_mx*n_my!=0"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not wleft and lx<=0 and prev!=2) or (a==2 and not wright and lx>=0 and prev!=1) or (a==3 and not wup and ly<=0 and prev!=4) or (a==4 and not wdown and ly>=0 and prev!=3)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)))-1",
+        "2*((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))-1"
+      ],
+      "gate": "role==0 and not win and not cut and dl>1 and (not reserve or (not wood and not fw and dl<=2+slowF and reqW)) and not (wood and reqM)",
+      "name": "local_wood_access",
+      "purpose": "Keep mandatory warrior harvesting viable without a reserve and support nearby replacement wood when the forager is delayed.",
+      "reward": "-0.95*(n_dl==dl)-0.35*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "n_dl==1 and dl>1"
+    }
+  ],
+  "prediction": "After four more batches, at least 800 of 1024 fresh greedy episodes under the measured capability flags will forge by t=17.",
+  "revise": [
+    {
+      "gate": "role==1 and fReady and not fc and not win and (faceF or (fx<0 and not fleft) or (fx>0 and not fright) or (fy<0 and not fup) or (fy>0 and not fdown))",
+      "name": "forager_harvest",
+      "reward": "where(n_fc,1,0.4*(df-n_df)+0.3*(n_faceF-faceF)-0.06)"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (faceM or (mMove and ((mx<0 and not mleft and (by!=0 or bx!= -1)) or (mx>0 and not mright and (by!=0 or bx!=1)) or (my<0 and not mup and (bx!=0 or by!= -1)) or (my>0 and not mdown and (bx!=0 or by!=1)))))",
+      "name": "iron_extraction",
+      "reward": "where(n_mi,1,0.45*(dm-n_dm)+0.3*(n_faceM-faceM)-0.07)"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Faster mining should expose more races between replacement wood and iron. In 266 the warrior switched away from iron and received it on the final tick. In 440 a live request allowed delivery and forging on the last two ticks. Reuse the navigation and donor skills, coordinate request replacement with actual transfers, and reopen nearby local harvesting when a reserve has been donated and the forager is delayed.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)*reqW*fw",
+        "(a==6)*reqI*mi",
+        "(a==8)*reqI*mi"
+      ],
+      "gate": "(role==0 and pick and not iron and not wood and ((reqW and fw) or (reqI and mi and (fw or not fc)))) or (role==2 and mi and reqI and not iron)",
+      "name": "parallel_orders",
+      "purpose": "Ask for the outstanding material on the same tick the previous supplier delivers. Give the miner direct credit for prompt delivery.",
+      "reward": "where(role==2,0.75*n_iron,0.7*((n_wood and n_reqI) or (n_iron and n_reqW)))",
+      "success": "(role==2 and not iron and n_iron) or (role==0 and ((n_wood and n_reqI) or (n_iron and n_reqW)))"
+    }
+  ],
+  "prediction": "On matched fresh layouts with slowF=1, round 3 will increase greedy sword completion by at least three percentage points over round 2.",
+  "revise": [
+    {
+      "gate": "role==0 and pick and not iron and not reqI and (wood or (fc and not fw) or (reqW and fw) or (mi and not fw)) and (mi or faceM or dm<=2 or t>=6)",
+      "name": "cover_mining_window",
+      "reward": "-0.25*(not n_reqI and not n_iron)*(1+mi)"
+    },
+    {
+      "gate": "role<2 and (mw or pick) and not wood and (fw or not fc) and (role==1 or iron or (reqI and mi) or (not reqI and (fw or not mi)))",
+      "name": "replace_donated_wood",
+      "reward": "0.75*(fw and n_wood and not n_fw)-0.25*(role==0 and not n_wood and not n_reqW and (fw or reqW))"
+    },
+    {
+      "gate": "role==0 and not cut and (not reserve or (not wood and not fw and (fc or faceL or (dl==1 and not fReady))))",
+      "name": "warrior_harvest",
+      "reward": "where(n_cut,1,0.25*(dl-n_dl)+0.35*(n_faceL-faceL))"
+    },
+    {
+      "gate": "role==0 and (cut or reserve) and not win and not (reserve and not cut and not wood and not fw and (fc or faceL or (dl==1 and not fReady)))",
+      "name": "return_to_forge",
+      "reward": "where(n_win,1,0.35*(dt-n_dt)+0.3*(n_near-near))"
+    }
+  ]
+}

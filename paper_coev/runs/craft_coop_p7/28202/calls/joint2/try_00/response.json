@@ -1,0 +1,95 @@
+{
+  "diagnosis": "Greedy swords rose from 467 to 546 and iron deliveries from 882 to 977. All 546 timely arrivals with materials converted. The largest remaining opportunity is positioning during production. Traces 798 and 452 repeatedly move into stations, while 24 reaches a free side. Simultaneous wood sends increased from 123 to 137, all losses despite single_supplier. Bench positioning recorded zero successes in 3430 active ticks. The observed benches often face away from iron. Ability-dependent improvements remain prospective.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+        "(ty==uy and abs(ty)==1 and a==3+(ty>0)) or (tx==ux and abs(tx)==1 and a==1+(tx>0))",
+        "max(abs(tx-(a==2)+(a==1)),abs(ty-(a==4)+(a==3)))==1 and max(abs(ux-(a==2)+(a==1)),abs(uy-(a==4)+(a==3)))==1",
+        "a>=1 and a<=4 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_access",
+      "purpose": "Learn to leave the line occupied by both stations and enter a free forging tile.",
+      "reward": "0.3*((ty==0 and uy==0 or tx==0 and ux==0)-(n_ty==0 and n_uy==0 or n_tx==0 and n_ux==0))-0.45*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)",
+        "(a==1 or a==2)*where(role==0,wup or wdown,where(role==1,fup or fdown,mup or mdown))+(a==3 or a==4)*where(role==0,wleft or wright,where(role==1,fleft or fright,mleft or mright))",
+        "(a==prev)*where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))"
+      ],
+      "gate": "(role==0 and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)",
+      "name": "obstacle_detour",
+      "purpose": "Learn lateral movement around walls and avoid immediate reversals during travel.",
+      "reward": "-0.45*(a>=1 and a<=4)*where(role==0,n_tx==tx and n_ty==ty,where(role==1,n_df==df,n_dm==dm))-0.12*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))",
+      "success": "prev>=1 and prev<=4 and a>=1 and a<=4 and ((a<=2)!=(prev<=2)) and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_df!=df,n_dm!=dm))"
+    },
+    {
+      "features": [
+        "(a==1)*(mx<0)*(1-mleft)+(a==2)*(mx>0)*(1-mright)+(a==3)*(my<0)*(1-mup)+(a==4)*(my>0)*(1-mdown)",
+        "(a==1 and mx==-1 and abs(my)>1) or (a==2 and mx==1 and abs(my)>1) or (a==3 and my==-1 and abs(mx)>1) or (a==4 and my==1 and abs(mx)>1)",
+        "(a==5)*faceM"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "ore_alignment",
+      "purpose": "Approach iron along a clear final axis to save a turning move, particularly under miner cooldowns.",
+      "reward": "0.35*(n_faceM-faceM)+0.4*n_mi",
+      "success": "n_faceM and not faceM and n_dm<dm"
+    }
+  ],
+  "prediction": "I predict over 600 swords and fewer than 90 simultaneous wood sends in the next 1024 greedy plays. Excessive reversal penalties could instead trap players on layouts requiring backtracking, especially with slowM.",
+  "priority": [
+    {
+      "score": "where(a==10,-1.25,1.25)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "where(a==10,1.25,-1.25)",
+      "when": "role==1 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "1.1*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "0.9*(a==0)",
+      "when": "role==2 and bench and reqM and not mw and not pick and (bx*mx<0 or mx==0) and (by*my<0 or my==0)"
+    },
+    {
+      "score": "-1.25*(a>=1 and a<=4 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy)))+0.9*((a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0))",
+      "when": "role==0 and (cut or reserve) and not near"
+    },
+    {
+      "score": "-1.25*where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))-0.55*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))",
+      "when": "(role==0 and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)"
+    },
+    {
+      "score": "-0.9*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "1.1*(a==7)",
+      "when": "role==0 and not iron and reqW and fw and not wood and (mw or pick) and (mi or (pick and (dm<=3 or t>=7)))"
+    },
+    {
+      "score": "1.1*(a==6)",
+      "when": "role==0 and reqI and mi and not wood and (cut or reserve) and (fw or not fc)"
+    }
+  ],
+  "route": [
+    {
+      "name": "bench_position",
+      "scale": "where((bx*mx<0 or mx==0) and (by*my<0 or my==0),0,1)"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "where(fw and not reqW and role==0 and not mi,1.4,1)"
+    },
+    {
+      "name": "iron_request_window",
+      "scale": "where(mi or faceM,1.4,1)"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Greedy wins rose from 416 to 698. All 1024 miners upgraded, opening time to improve positioning before movement cooldowns. Of 326 losses, 126 stopped before mining and 191 after delivery. Double donations lost all 134 attempts (506, 980). Preserve both successful supply routes (110, 315, 889), but teach the warrior to yield when both suppliers are ready. Trace 558 shows repeated attempts through a wall and 967 shows a station blocking tree access. All 698 forge-ready teams won, so retain the finishing policy.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*(1-2*fw)",
+        "fw*((a==0)-(a==10))",
+        "fw*((a>=1 and a<=4)-(a==10))"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "C_supplier_priority",
+      "purpose": "Use solo donations to reinforce the opposite warrior decision when the forager can supply simultaneously. Keep the warrior's wood and continue toward the forge.",
+      "reward": "0",
+      "success": "fw and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,where(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1),0)",
+        "(a==0)*(dm==max(abs(mx-bx)-1,0)+max(abs(my-by)-1,0))",
+        "slowM*(a>=1 and a<=4)*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))"
+      ],
+      "gate": "role==2 and reqM and not mw and not pick and bench",
+      "name": "C_bench_position",
+      "purpose": "Approach ore within upgrade range during supply latency, then hold the closest reachable bench edge. This saves scarce post-upgrade moves on slow miners.",
+      "reward": "0",
+      "success": "n_mw and n_bench and n_dm<=dm"
+    },
+    {
+      "features": [
+        "(a==3 or a==4)*(my==0)*((mx>1 and mright) or (mx< -1 and mleft) or (by==0 and abs(bx)==1 and bx*mx>0))",
+        "(a==1 or a==2)*(mx==0)*((my>1 and mdown) or (my< -1 and mup) or (bx==0 and abs(by)==1 and by*my>0))",
+        "((a==2)-(a==1))*sign(mx)*(abs(mx)>abs(my))+((a==4)-(a==3))*sign(my)*(abs(my)>abs(mx))",
+        "(a==1)*(1-mleft)+(a==2)*(1-mright)+(a==3)*(1-mup)+(a==4)*(1-mdown)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1",
+      "name": "C_ore_detour",
+      "purpose": "Step sideways around an aligned wall or bench, then continue along the longer axis. Offset the old distance penalty for leaving a blocked line and its reward for returning.",
+      "reward": "((my==0 and ((mx>1 and mright) or (mx< -1 and mleft) or (by==0 and abs(bx)==1 and bx*mx>0))) or (mx==0 and ((my>1 and mdown) or (my< -1 and mup) or (bx==0 and abs(by)==1 and by*my>0))))-((n_my==0 and ((n_mx>1 and n_mright) or (n_mx< -1 and n_mleft) or (n_by==0 and abs(n_bx)==1 and n_bx*n_mx>0))) or (n_mx==0 and ((n_my>1 and n_mdown) or (n_my< -1 and n_mup) or (n_bx==0 and abs(n_by)==1 and n_by*n_my>0))))",
+      "success": "n_dm<dm and t<=14"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4) and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 or a==2)*((tx==0 and ty*ly>0) or (ux==0 and uy*ly>0))",
+        "(a==3 or a==4)*((ty==0 and tx*lx>0) or (uy==0 and ux*lx>0))",
+        "(a>=1 and a<=4) and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not (wood and (mw or pick)) and not win",
+      "name": "C_tree_clearance",
+      "purpose": "Reuse station avoidance before the warrior harvests, including when the forager has already supplied the miner.",
+      "reward": "0",
+      "success": "n_cut and t<=9"
+    }
+  ],
+  "prediction": "After three batches, at least 780 of 1024 fresh greedy plays under the measured capability mix will forge a native iron sword within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick or mi or iron) and (not iron or (not wood and (cut or reserve) and (fw or not fc)))",
+      "name": "A_requests",
+      "reward": "where(n_iron>iron,1,where(not wood and (cut or reserve) and (fw or not fc),where(n_wood,1,where((reqW or fw or faceF) and not n_reqW,-1,0)),where((a==6 and fc and not fw) or ((mi or (pick and faceM)) and not reqI and not iron and a!=7),-1,0)))"
+    }
+  ]
+}

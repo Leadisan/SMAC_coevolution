@@ -1,0 +1,78 @@
+{
+  "diagnosis": "Greedy won 279/1024, with 358 failures missing both materials. In 296 all three repeatedly walked into walls. In 831 the forager harvested on tick 2 while the other two remained blocked. Successes 713 and 169 switched requests during wood delivery, enabling stone delivery one tick later. Exploiting that overlap is immediately useful. Training should prioritize obstacle recovery and reliable collection, since exploration won only 5/1024.",
+  "invent": [
+    {
+      "features": [
+        "where(faceF or fw,2*(a==do or a==give)-1,(a==left)*where(fleft or prev==right,-1,sign(0-fx))+(a==right)*where(fright or prev==left,-1,sign(fx))+(a==up)*where(fup or prev==down,-1,sign(0-fy))+(a==down)*where(fdown or prev==up,-1,sign(fy))-(a==wait))",
+        "(a==left and fleft) or (a==right and fright) or (a==up and fup) or (a==down and fdown)",
+        "not faceF and not fw and ((a==left and fx<0 and not fleft) or (a==right and fx>0 and not fright) or (a==up and fy<0 and not fup) or (a==down and fy>0 and not fdown))",
+        "a==do or a==give"
+      ],
+      "gate": "role==1 and not win and not wood and (not fw or reqW)",
+      "name": "forager_route",
+      "purpose": "Approach the tree, turn toward it, harvest and deliver. Prefer a sideways escape over repeating a blocked move or immediately reversing a detour.",
+      "reward": "where(fw,where(a==give and n_wood,0.6,-0.4),where(n_fw,0.6,0.25*(df-n_df+n_faceF-faceF)-0.6*(df==n_df and n_faceF<=faceF)))",
+      "success": "n_fw>fw or (a==give and n_wood>wood)"
+    },
+    {
+      "features": [
+        "where(faceM or ms,2*(a==do or a==give)-1,(a==left)*where(mleft or prev==right,-1,sign(0-mx))+(a==right)*where(mright or prev==left,-1,sign(mx))+(a==up)*where(mup or prev==down,-1,sign(0-my))+(a==down)*where(mdown or prev==up,-1,sign(my))-(a==wait))",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "not faceM and not ms and ((a==left and mx<0 and not mleft) or (a==right and mx>0 and not mright) or (a==up and my<0 and not mup) or (a==down and my>0 and not mdown))",
+        "a==do or a==give"
+      ],
+      "gate": "role==2 and not win and not stone and (not ms or reqS)",
+      "name": "miner_route",
+      "purpose": "Make stone collection dependable even when the direct route is blocked. Reinforce turning into harvest position and prompt delivery.",
+      "reward": "where(ms,where(a==give and n_stone,0.6,-0.4),where(n_ms,0.6,0.25*(dm-n_dm+n_faceM-faceM)-0.6*(dm==n_dm and n_faceM<=faceM)))",
+      "success": "n_ms>ms or (a==give and n_stone>stone)"
+    },
+    {
+      "features": [
+        "(a==left)*where(wleft or prev==right,-1,(tx< -1)-(tx>0))+(a==right)*where(wright or prev==left,-1,(tx>1)-(tx<0))+(a==up)*where(wup or prev==down,-1,(ty< -1)-(ty>0))+(a==down)*where(wdown or prev==up,-1,(ty>1)-(ty<0))",
+        "(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown)",
+        "(a==left and tx< -1 and not wleft) or (a==right and tx>1 and not wright) or (a==up and ty< -1 and not wup) or (a==down and ty>1 and not wdown)",
+        "a==wait",
+        "faceL and not cut and a==wdir"
+      ],
+      "gate": "role==0 and not near and not win",
+      "name": "table_approach",
+      "purpose": "Reduce distance to the table's crafting zone while avoiding walls and immediate backtracking. Leave request and harvest actions available en route.",
+      "reward": "0.25*(dt-n_dt)-0.65*((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown))",
+      "success": "n_near or n_dt<dt"
+    },
+    {
+      "features": [
+        "(a==askW and fw) or (a==askS and ms)",
+        "(a==askW and faceF and not fw) or (a==askS and faceM and not ms)",
+        "(a==askW and reqS and ms and not stone) or (a==askS and reqW and fw and not wood)",
+        "(a==askW and stone) or (a==askS and wood)",
+        "(a==askW and reqS and not stone and not ms and not fw) or (a==askS and reqW and not wood and not fw and not ms)",
+        "a==do and not wood and not (reqW and fw)",
+        "a==askS and not stone and not cut and dl==1",
+        "(a==askW or a==askS) and t>=8"
+      ],
+      "gate": "role==0 and not win and (not wood or not stone)",
+      "name": "overlap_requests",
+      "purpose": "Request a stocked or about-to-harvest supplier, switch during the previous delivery, and take accessible local wood when useful. Discourage unproductive switching.",
+      "reward": "0.55*((a==askW and (n_stone>stone or (n_fw and (not reqS or stone)))) or (a==askS and (n_wood>wood or (n_ms and (not reqW or wood)))))+0.4*(a==do and n_cut>cut)-0.35*((a==askW and reqS and not n_stone and not n_fw) or (a==askS and reqW and not n_wood and not n_ms))",
+      "success": "(a==askW and n_stone>stone and n_reqW) or (a==askS and n_wood>wood and n_reqS)"
+    },
+    {
+      "features": [
+        "a==craft",
+        "(a==left and tx==1) or (a==right and tx== -1) or (a==up and ty==1) or (a==down and ty== -1)",
+        "(a==askW or a==askS) and (not reqW or wood) and (not reqS or stone)",
+        "a==wait and ((reqW and not wood and (stone or not ms)) or (reqS and not stone and (wood or not fw)))",
+        "where(wood and stone,2*(a==craft)-1,(a==askW or a==askS or a==do)-(a==left or a==right or a==up or a==down))"
+      ],
+      "gate": "role==0 and near and not win",
+      "name": "finish_at_table",
+      "purpose": "Stay in crafting range during deliveries, open a missing request when idle and craft immediately once equipped.",
+      "reward": "where(wood and stone,where(n_win,1,-1),-0.65*(not n_near))",
+      "success": "n_win>win"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play on fresh layouts will exceed 340 wins per 1024 episodes, with fewer than 300 failures missing both materials.",
+  "revise": []
+}

@@ -1,0 +1,120 @@
+{
+  "diagnosis": "Greedy improved from 428 to 654 to 896 wins. All 1024 upgraded, 1019 received iron, and every warrior reaching both stations with materials forged. Wood allocation now dominates failures. All 99 double donations lost, including 345 and 357. In 354 and 509 the warrior supplied first and recovered the forager's wood. Concurrent supply succeeded on 167 of 266 activations, leaving an opportunity to stagger simultaneous harvests and strengthen the warrior's alternative actions. The remaining 21 uncut trees and five mining failures warrant targeted navigation practice. Capability changes remain unverified.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5 and not cut)-(a==10 and wood)",
+        "a==0 and not cut",
+        "a==7 and not slowM and dm<=6"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and ((not reserve and not cut and not wood and faceL and fReady and faceF and not fc) or (wood and fw))",
+      "name": "staggered_harvest",
+      "purpose": "Let the warrior open an iron request while the forager harvests, then cut during the miner transfer. Also learn an alternative to duplicate donation when both already carry wood.",
+      "reward": "0-(not cut and n_cut and n_fw)",
+      "success": "a==7 and n_reqI and ((n_fw and not n_cut and n_faceL) or (n_mwQty==1 and n_wood))"
+    },
+    {
+      "features": [
+        "(abs(mx)==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright))) or (abs(my)==1 and ((a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))",
+        "(abs(mx)==2 and (a==1 or a==2)) or (abs(my)==2 and (a==3 or a==4))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm==3 and mx!=0 and my!=0",
+      "name": "ore_lineup",
+      "purpose": "Finish the shorter axis first at a two-by-one offset so the final approach faces iron without another move, saving a possible cooldown.",
+      "reward": "0",
+      "success": "n_dm==2 and (n_mx==0 or n_my==0)"
+    },
+    {
+      "features": [
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "(mx==0 and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and ((a==3 and not mup) or (a==4 and not mdown)))",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not faceM and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown))",
+      "name": "ore_obstacle",
+      "purpose": "Escape repeated blocked mining approaches such as 439 while retaining the existing ore pursuit on open ground.",
+      "reward": "0-(a>=1 and a<=4 and n_mx==mx and n_my==my and not n_faceM)",
+      "success": "n_mx!=mx or n_my!=my or n_faceM"
+    },
+    {
+      "features": [
+        "((prev==1 or prev==2) and ((a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))) or ((prev==3 or prev==4) and ((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright)))",
+        "(prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3)"
+      ],
+      "gate": "role==0 and not cut and not reserve and not faceL and ((ly!=0 and ((prev==1 and lx==1) or (prev==2 and lx+1==0))) or (lx!=0 and ((prev==3 and ly==1) or (prev==4 and ly+1==0))))",
+      "name": "tree_bypass",
+      "purpose": "Continue past an obstacle after the warrior's learned lateral tree turn instead of immediately returning to the blocked line.",
+      "reward": "0",
+      "success": "n_dl<dl and ((prev==1 or prev==2) and n_ly!=ly or (prev==3 or prev==4) and n_lx!=lx)"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 940 greedy wins per 1024 fresh comparable layouts and fewer than 50 double donations. Regression is most likely if early iron requests expire during slow mining or harvest staggering delays the warrior's return to the forge.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)-3*(a==6)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "3*(a==10)-1",
+      "when": "role==1 and reqM and not mw and not pick and fw and wood"
+    },
+    {
+      "score": "2*(a==10)-(a==5 and reserve)",
+      "when": "role==0 and reqM and not mw and not pick and wood and not fw and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "0-2*(a==6)",
+      "when": "role==0 and fc and not fw"
+    },
+    {
+      "score": "a==6",
+      "when": "role==0 and not wood and (mw or pick) and not reqW and (fw or not fc) and (not reqI or mi or iron) and (reserve or slowF)"
+    },
+    {
+      "score": "a==5",
+      "when": "role==0 and not cut and not reserve and faceL and (mw or pick) and not wood"
+    },
+    {
+      "score": "0-2*((a==1 and (wleft or (ty==0 and tx+1==0) or (uy==0 and ux+1==0))) or (a==2 and (wright or (ty==0 and tx==1) or (uy==0 and ux==1))) or (a==3 and (wup or (tx==0 and ty+1==0) or (ux==0 and uy+1==0))) or (a==4 and (wdown or (tx==0 and ty==1) or (ux==0 and uy==1))))",
+      "when": "role==0 and not win and (not near or (not cut and not reserve))"
+    },
+    {
+      "score": "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+      "when": "role==0 and (cut or reserve) and not near"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and not reqI and (mi or faceM) and (wood or (fc and not fw) or (fw and reqW))"
+    },
+    {
+      "score": "0-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+      "when": "role==2 and pick and mMove and not mi and not iron and not faceM"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and a==10,0,1)"
+    },
+    {
+      "name": "concurrent_supply",
+      "scale": "2"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(reqM and wood and fw and not mw and not pick and a==7,0,1)"
+    },
+    {
+      "name": "warrior_detour",
+      "scale": "where(a==prev and a>=1 and a<=4,2,1)"
+    },
+    {
+      "name": "forge_approach",
+      "scale": "where((reqM and wood and fw and a!=10) or (tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4)),2,1)"
+    },
+    {
+      "name": "ore_position",
+      "scale": "where(slowM and not pick,2,1)"
+    }
+  ]
+}

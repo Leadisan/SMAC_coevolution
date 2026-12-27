@@ -1,0 +1,41 @@
+{
+  "diagnosis": "Stalker leads won 16/16. Zealot leads won 6/7 near and 3/6 far despite universal joint targeting. In the sampled far win, all five attacked together before the lead fell. In the loss, two allies were still moving when it died.",
+  "invent": [
+    {
+      "features": [
+        "dx * sign(ex)",
+        "dy * sign(ey)",
+        "where(abs(ex) > abs(ey),dx * sign(ex),dy * sign(ey))",
+        "dx * ax + dy * ay"
+      ],
+      "gate": "zealot and not lead and t >= 5 and t < 19 and friends >= 2 and foes > 0 and shoot == 0 and (ex <= abs(ey) or t >= 13)",
+      "name": "melee_intercept",
+      "purpose": "Help rear Zealots close diagonally offset enemies and join the first kill sooner.",
+      "reward": "0.5 * (dx * ex + dy * ey - max(abs(ex),abs(ey)))",
+      "success": "dist <= 0.45 and dx * ex + dy * ey == max(abs(ex),abs(ey))"
+    }
+  ],
+  "prediction": "Expect more five-unit attacks before the first allied death and higher zealot_far win rates, at the cost of later lead attacks. Extra withdrawal could delay first kills near. Stalker starts should remain strong.",
+  "priority": [
+    {
+      "score": "where(a == 5,0.85,-0.85)",
+      "when": "lead and zealot and t < 7 and x > 0.24 and (friends == 0 or ax < -0.30 or (x > 0.30 and ax < -0.18))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead and zealot and t < 7 and x > 0.24 and (friends == 0 or ax < -0.30 or (x > 0.30 and ax < -0.18))",
+      "name": "zealot_withdrawal"
+    }
+  ],
+  "route": [
+    {
+      "name": "zealot_withdrawal",
+      "scale": "where(atk,0,2)"
+    },
+    {
+      "name": "rear_focus",
+      "scale": "0.5"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Only the warm start is measured. Greedy delivered 913 irons but forged 276 swords. All 276 timely arrivals with materials succeeded. Winners 269 and 381 demonstrate both supply routes. Trace 505 stalls against a wall after delivery, while 34 wastes both woods. Earlier routing and supply skills may now make tree approach choices, obstacle detours and mining preparation more valuable. Preserve both supply routes and exploit observable delays. Deferring donation risks delaying the pick when the forager stalls.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and lx<0 and min(tx,ux)<-1 and not wleft) or (a==2 and lx>0 and max(tx,ux)>1 and not wright) or (a==3 and ly<0 and min(ty,uy)<-1 and not wup) or (a==4 and ly>0 and max(ty,uy)>1 and not wdown)",
+        "ly!=0 and abs(lx)==1 and lx==(a==2)-(a==1) and lx*(tx+ux)<0",
+        "lx!=0 and abs(ly)==1 and ly==(a==4)-(a==3) and ly*(ty+uy)<0"
+      ],
+      "gate": "role==0 and not reserve and not cut and not win",
+      "name": "tree_exit",
+      "purpose": "Approach the warrior tree from the side that shortens the subsequent forge trip.",
+      "reward": "0.16*(dt-n_dt)",
+      "success": "n_cut and n_dt<i_dt"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright)) and ((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown) or (tx==0 and ux==0))",
+        "((a==3 and not wup) or (a==4 and not wdown)) and ((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright) or (ty==0 and uy==0))",
+        "(a==1 and not wleft and min(tx,ux)<-1 and (ty!=0 or uy!=0)) or (a==2 and not wright and max(tx,ux)>1 and (ty!=0 or uy!=0)) or (a==3 and not wup and min(ty,uy)<-1 and (tx!=0 or ux!=0)) or (a==4 and not wdown and max(ty,uy)>1 and (tx!=0 or ux!=0))",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_bypass",
+      "purpose": "Step sideways around blocked approaches and occupied station rows, then resume forge progress.",
+      "reward": "-0.18*(a==0)",
+      "success": "n_near or (n_dt<dt and (wleft or wright or wup or wdown))"
+    },
+    {
+      "features": [
+        "a==10 and (reserve or not fReady or slowM or df>1)",
+        "a==10 and fReady and faceF and not fc and not reqW and dt>=dm+2+slowM",
+        "a>=1 and a<=4 and fReady and faceF and not fc and not reqW and dt>=dm+2+slowM"
+      ],
+      "gate": "role==0 and reqM and wood and not fw and not mw and not pick and (cut or reserve)",
+      "name": "supplier_timing",
+      "purpose": "Donate promptly with a spare or delayed forager. When the forager is about to harvest and the warrior has farther to travel, learn to save the warrior's donation and replacement actions.",
+      "reward": "where(fReady and faceF and not fc and not reqW and dt>=dm+2+slowM,0.35*(n_fw and n_dt<dt),0.2*(a==10 and n_mwQty==1))",
+      "success": "(a==10 and n_mwQty==1) or (n_fw and n_dt<dt and n_wood)"
+    },
+    {
+      "features": [
+        "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "a>=1 and a<=4 and dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "mw and a==11"
+      ],
+      "gate": "role==2 and not pick and bench and not faceM and ((reqM and not mw) or (mw and slowM and (t==1 or t==4 or t==7 or t==10 or t==13)))",
+      "name": "bench_turn",
+      "purpose": "Use delivery time to close the iron distance within bench range. A slow miner can also move immediately before a cooldown and upgrade during it.",
+      "reward": "0.24*(n_bench and (n_dm<dm or n_faceM))-0.25*(not n_bench)",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "The next 1024 greedy dev plays will complete at least 450 swords.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,-1*(a==10),where(role==0 and fReady and faceF and not fc and not reqW and dt>=dm+2+slowM,0,0.65*(a==10 and n_mwQty==1)))"
+    },
+    {
+      "gate": "not win and ((role==0 and not cut and not reserve and not faceL) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "open_approach",
+      "reward": "-0.12*(a==0)"
+    }
+  ]
+}

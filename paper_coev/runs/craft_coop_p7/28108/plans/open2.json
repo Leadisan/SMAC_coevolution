@@ -1,0 +1,119 @@
+{
+  "diagnosis": "Warm greedy upgraded 1007/1024 but mined only 588. Another 257 stopped after delivery. All 266 reaching both stations with materials in time won. Trace 992 shows ore oscillation, 867 loses forge position, and 959 duplicates wood delivery. Overlap won 0/120. Successful 60 and 835 support parallel positioning and supply. Round 1 effects remain unmeasured. Its approach skills create opportunities to practice bench-safe ore staging, efficient final alignment and station access. Early reserve donations with delayed foragers also make iron-first replenishment useful.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and abs(bx-(a==2)+(a==1))<=1 and abs(by-(a==4)+(a==3))<=1 and sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))>0",
+        "dm==1 and not faceM and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "faceM and a==0",
+        "slowM and a>=1 and a<=4 and abs(bx-(a==2)+(a==1))<=1 and abs(by-(a==4)+(a==3))<=1 and sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))>0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "ore_staging",
+      "purpose": "Use delivery latency to save post-upgrade moves, especially for slow miners.",
+      "reward": "0.4*(dm-n_dm+n_faceM-faceM)-0.8*(not n_bench)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "((a==1 and mx<0 or a==2 and mx>0) and abs(mx)<abs(my)) or ((a==3 and my<0 or a==4 and my>0) and abs(my)<abs(mx))",
+        "dm==3 and abs(mx-(a==2)+(a==1))==1 and abs(my-(a==4)+(a==3))==1",
+        "dm==2 and mx==2*((a==2)-(a==1)) and my==2*((a==4)-(a==3))",
+        "faceM and a>=1 and a<=4",
+        "dm==1 and not faceM and a==mdir"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_alignment",
+      "purpose": "Prefer straight final approaches that save a facing turn and learn when to stop moving.",
+      "reward": "0.5*((n_faceM or n_mi)-faceM)-0.25*(faceM and not n_mi)-0.25*(dm==3 and abs(n_mx)==1 and abs(n_my)==1)",
+      "success": "not faceM and n_faceM"
+    },
+    {
+      "features": [
+        "((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0)",
+        "((a==1 or a==2) and tx==ux and abs(tx)==1) or ((a==3 or a==4) and ty==uy and abs(ty)==1)",
+        "(ty==uy and abs(ty)==1 and ((a==1 and max(tx,ux)<0) or (a==2 and min(tx,ux)>0))) or (tx==ux and abs(tx)==1 and ((a==3 and max(ty,uy)<0) or (a==4 and min(ty,uy)>0)))",
+        "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1 and (tx!=ux or tx!=(a==2)-(a==1)) and (ty!=uy or ty!=(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not near and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "station_flank",
+      "purpose": "Approach alongside the station pair and recognize moves into the shared forging neighborhood.",
+      "reward": "0",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "a==7 and not fw and not reqI",
+        "a==6 and reqI and mi",
+        "a==7 and slowF and not fc",
+        "a==6 and fw and not reqI and not reqW"
+      ],
+      "gate": "role==0 and pick and not iron and not wood and (cut or reserve) and (fw or not fc) and (mi or faceM)",
+      "name": "iron_first_relay",
+      "purpose": "Accept ready iron while replacement wood is delayed and request the second material on the transfer tick.",
+      "reward": "0.5*((n_iron and n_reqW) or (n_wood and n_reqI))-0.35*(mi and not fw and not reqI and not n_reqI)",
+      "success": "(n_iron and n_reqW) or (n_wood and n_reqI)"
+    }
+  ],
+  "prediction": "After round 2, greedy completion will exceed 350/1024 on fresh layouts if improved ore alignment and forge positioning convert more upgrades into timely deliveries and swords. Regression is plausible if stronger pursuit traps miners against obstacles or early iron requests displace pending wood transfers.",
+  "priority": [
+    {
+      "score": "1.2*((a==5)-(a>=1 and a<=4))",
+      "when": "(role==2 and pick and faceM and not mi and not iron) or (role==1 and fReady and faceF and not fc) or (role==0 and faceL and not cut and not reserve)"
+    },
+    {
+      "score": "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)),-1.25,0.85*(sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))))",
+      "when": "role==2 and pick and mMove and not faceM and not mi and not iron"
+    },
+    {
+      "score": "1.2*(a==11)",
+      "when": "role==2 and bench and mw and not pick"
+    },
+    {
+      "score": "where(near,1.2*((a==9)-(a>=1 and a<=4)),0-1.2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))))) )",
+      "when": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))"
+    },
+    {
+      "score": "1.25*(a==10)*where(role==0 and fw,-1,1)-0.8*(role==1 and a==8)",
+      "when": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))"
+    },
+    {
+      "score": "0.9*(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not reqW and (iron or (mi and reqI) or (not mi and not faceM))"
+    },
+    {
+      "score": "1.1*((a==7)-(a==6))",
+      "when": "role==0 and pick and not iron and not reqI and (mi or faceM or dm<=3) and (wood or (reqW and fw) or (mi and not fw))"
+    }
+  ],
+  "route": [
+    {
+      "name": "ore_approach",
+      "scale": "where(faceM and a>=1 and a<=4,0,1.45)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near,1,1.35)"
+    },
+    {
+      "name": "avoid_obstacles",
+      "scale": "1.3"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(mw and bench and a>=1 and a<=4,0,1)"
+    },
+    {
+      "name": "tree_approach",
+      "scale": "where(a>=1 and a<=4 and ((role==0 and faceL) or (role==1 and faceF)),0,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "1.25"
+    },
+    {
+      "name": "material_requests",
+      "scale": "where(not wood and (cut or reserve) and mi and not fw and not reqI,0.3,1)"
+    }
+  ]
+}

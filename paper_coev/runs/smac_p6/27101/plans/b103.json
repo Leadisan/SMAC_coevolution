@@ -1,0 +1,31 @@
+{
+ "diagnosis": "Round 1 still won 5/12 wide and 8/12 compact despite paired attacks in every battle. Wide losses include survivors spending many ticks without a legal target after fighting on separate fronts. The missing capability is regrouping after local combat to reach the remaining fight together. Retain early_rendezvous for opening movement and shared_target for target selection. Both learned nonzero weights. Keep stalker_cover and zealot_reinforce for ranged survival and frontline arrival pending fresh measurements. Their effects are unknown. Better regrouping could make coordinated cleanup more reachable.",
+ "prediction": "After three more rounds, forecast at least 6/12 wide wins and 8/12 compact wins, with fewer late consecutive targetless ticks among wide survivors. Predict higher pooled whole-battle win rate on fresh maps than equal-budget PPO continuing the current library unchanged.",
+ "invent": [
+  {
+   "name": "late_regroup",
+   "purpose": "Let separated survivors search toward the map interior and stay together when their local fight ends.",
+   "gate": "t >= 16 and shoot == 0 and foes == 0 and friends < 4",
+   "features": [
+    "dy*sign(1-2*y)",
+    "dx*sign(1-2*x)",
+    "2*(dx*ax+dy*ay)",
+    "(a == prev)*(a >= 2)*(a <= 5)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "renew_contact",
+   "purpose": "Let units approaching the remaining fight balance pursuit against staying within support of visible allies.",
+   "gate": "t >= 16 and shoot == 0 and foes > 0",
+   "features": [
+    "dx*ex+dy*ey",
+    "dx*sign(ex)+dy*sign(ey)",
+    "2*(dx*ax+dy*ay)",
+    "(foes > friends+1)*(dx*ex+dy*ey)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "revise": []
+}

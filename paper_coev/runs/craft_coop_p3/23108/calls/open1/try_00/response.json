@@ -1,0 +1,66 @@
+{
+  "diagnosis": "Greedy suppliers harvested 680 wood and 724 stone, but delivered only 300 and 223. In 436 the warrior repeatedly bumped the table while both suppliers held stock. In 615 and 865 it requested wood during stone delivery and won. In 353 it had both materials beside the table after tick 8 but never crafted. Immediately use the overlapping handoff and craft at first opportunity. For learning, reinforce productive requests and teach a shared preference for timely interactions so rare craft decisions benefit from frequent practice.",
+  "invent": [
+    {
+      "features": [
+        "2*where(fw,a==8,where(faceF,a==5,(a==1 and fx<0) or (a==2 and fx>0) or (a==3 and fy<0) or (a==4 and fy>0)))-1",
+        "where(fw or faceF,0,where(a==1,0-sign(fx),where(a==2,sign(fx),where(a==3,0-sign(fy),where(a==4,sign(fy),0)))))",
+        "2*(a>=5)-1",
+        "a==8",
+        "a==0 or (a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)"
+      ],
+      "gate": "role==1 and not win and not wood and (not fw or reqW)",
+      "name": "forager_fulfil",
+      "purpose": "Approach the tree, turn toward it when adjacent, harvest and give at the first requested opportunity.",
+      "reward": "where(a==8 and n_wood,1,0-((fw or faceF) and a<5))",
+      "success": "a==8 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "2*where(ms,a==8,where(faceM,a==5,(a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0)))-1",
+        "where(ms or faceM,0,where(a==1,0-sign(mx),where(a==2,sign(mx),where(a==3,0-sign(my),where(a==4,sign(my),0)))))",
+        "2*(a>=5)-1",
+        "a==8",
+        "a==0 or (a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)"
+      ],
+      "gate": "role==2 and not win and not stone and (not ms or reqS)",
+      "name": "miner_fulfil",
+      "purpose": "Close on the stone, face it, mine and deliver immediately when requested.",
+      "reward": "where(a==8 and n_stone,1,0-((ms or faceM) and a<5))",
+      "success": "a==8 and n_stone and not n_ms"
+    },
+    {
+      "features": [
+        "2*(a>=5)-1",
+        "2*(a==where(wood and stone,9,where(wood or reqW,7,where(stone or reqS,where(faceL and not cut,5,6),where(ms or (not fw and (faceL or dm<=df)),7,6)))))-1",
+        "2*(a==9 or (a==7 and (wood or (reqW and fw))) or (a==6 and (stone or (reqS and ms))))-1",
+        "(a==7 and ms) or (a==6 and fw)",
+        "a==5 and faceL and not cut and not wood",
+        "a==9"
+      ],
+      "gate": "role==0 and not win and ((near and wood and stone) or (((not wood and not reqW) or (not stone and not reqS)) and (wood or stone or fw or ms or (not reqW and not reqS))))",
+      "name": "order_handoff_finish",
+      "purpose": "Request the likely earlier supply first, favor stone when local wood is accessible, order the other material during delivery, and craft immediately when ready.",
+      "reward": "where(n_win,1,where(wood and stone,0-1,((a==6 and not reqW and n_reqW and (not reqS or n_stone)) or (a==7 and not reqS and n_reqS and (not reqW or n_wood)))))",
+      "success": "(a==6 and reqS and not stone and n_stone and n_reqW) or (a==7 and reqW and not wood and n_wood and n_reqS) or (a==9 and n_win)"
+    },
+    {
+      "features": [
+        "2*where(faceL and not cut and not wood,a==5,where(near,a==0,(a==1 and tx<0-1) or (a==2 and tx>1) or (a==3 and ty<0-1) or (a==4 and ty>1)))-1",
+        "where(a==1,sign(0-tx-1),where(a==2,sign(tx-1),where(a==3,sign(0-ty-1),where(a==4,sign(ty-1),0))))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "not cut and (wood or faceL) and ((a==1 and lx==0-1 and ly==0) or (a==2 and lx==1 and ly==0) or (a==3 and ly==0-1 and lx==0) or (a==4 and ly==1 and lx==0))",
+        "a==5 and faceL and not cut and not wood",
+        "a==0 and near",
+        "a==6 or a==7"
+      ],
+      "gate": "role==0 and not win and ((wood and stone and not near) or (reqW and not wood and (stone or (not fw and not ms))) or (reqS and not stone and (wood or (not fw and not ms))))",
+      "name": "travel_during_supply",
+      "purpose": "Spend outstanding-request ticks approaching table adjacency or taking accessible local wood. Preserve adjacency while awaiting delivery and keep the pending request intact.",
+      "reward": "0-((n_dt>dt) or a==6 or a==7 or (dt>0 and n_dt==dt and not (n_faceL and not faceL and not cut) and not (n_cut and not cut)))",
+      "success": "n_dt<dt or (not cut and n_cut and n_wood) or (near and n_near and ((not wood and n_wood) or (not stone and n_stone)))"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 150 of 1024 fresh greedy episodes will craft by tick 10, up from 88.",
+  "revise": []
+}

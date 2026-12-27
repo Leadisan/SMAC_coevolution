@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Only baseline outcomes are available. Greedy upgraded 773 times but never mined. Trace 499 stalled after upgrading, 1007 repeatedly pushed into a wall, and 921 stranded iron. Win 132 demonstrates the value of concurrent harvesting and timely requests. Prior approach skills favor distance reduction, leaving necessary detours expensive. Earlier supply also opens opportunities to position before miner cooldowns and start forge travel during supplier arbitration.",
+  "invent": [
+    {
+      "features": [
+        "(a==left or a==right) and where(role==0,lx==0,where(role==1,fx==0,mx==0))",
+        "(a==up or a==down) and where(role==0,ly==0,where(role==1,fy==0,my==0))",
+        "(a==left)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==right)*where(role==0,wright,where(role==1,fright,mright))+(a==up)*where(role==0,wup,where(role==1,fup,mup))+(a==down)*where(role==0,wdown,where(role==1,fdown,mdown))"
+      ],
+      "gate": "(role==1 and fReady and not fc and df>1 and ((fx==0 and ((fy<0 and fup) or (fy>0 and fdown))) or (fy==0 and ((fx<0 and fleft) or (fx>0 and fright))))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))))) or (role==0 and not reserve and not wood and not cut and dl>1 and ((lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))))))",
+      "name": "bypass_obstacle",
+      "purpose": "Take a free perpendicular step when the direct harvest route is blocked.",
+      "reward": "where(role==0,(lx==0 and n_lx!=0) or (ly==0 and n_ly!=0),where(role==1,(fx==0 and n_fx!=0) or (fy==0 and n_fy!=0),(mx==0 and n_mx!=0) or (my==0 and n_my!=0)))",
+      "success": "where(role==0,n_dl>dl,where(role==1,n_df>df,n_dm>dm))"
+    },
+    {
+      "features": [
+        "(prev==left and a==right) or (prev==right and a==left) or (prev==up and a==down) or (prev==down and a==up)",
+        "(prev==left or prev==right)*((a==up)*(where(role==0,ly,where(role==1,fy,my))<0)+(a==down)*(where(role==0,ly,where(role==1,fy,my))>0))",
+        "(prev==up or prev==down)*((a==left)*(where(role==0,lx,where(role==1,fx,mx))<0)+(a==right)*(where(role==0,lx,where(role==1,fx,mx))>0))"
+      ],
+      "gate": "prev>=1 and prev<=4 and ((role==0 and not reserve and not cut and not wood and dl>1) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1))",
+      "name": "continue_detour",
+      "purpose": "Prevent an immediate reversal from collecting progress reward by returning to the blocked tile.",
+      "reward": "0-((prev==left and a==right) or (prev==right and a==left) or (prev==up and a==down) or (prev==down and a==up))",
+      "success": "where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm)) and ((prev<=2 and a>=3 and a<=4) or (prev>=3 and a>=1 and a<=2))"
+    },
+    {
+      "features": [
+        "(a==up or a==down) and ty==0 and uy==0",
+        "(a==left or a==right) and tx==0 and ux==0",
+        "a>=1 and a<=4 and max(abs(ty+(a==up)-(a==down)),abs(uy+(a==up)-(a==down)))<=1 and max(abs(tx+(a==left)-(a==right)),abs(ux+(a==left)-(a==right)))<=1",
+        "not cut and (a==right)-(a==left)==lx and (a==down)-(a==up)==ly"
+      ],
+      "gate": "role==0 and not win and not near and (wood or cut or reserve)",
+      "name": "forge_access",
+      "purpose": "Approach the shared station neighborhood from an open side and recognize a move that completes the approach.",
+      "reward": "((ty==0 and uy==0) or (tx==0 and ux==0))-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0))",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After round four, at least 50 of 1024 fresh greedy episodes will forge a sword within 18 ticks, compared with zero at baseline.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (wood or cut or reserve) and (mw or pick or not reqM or fw)",
+      "name": "finish_sword",
+      "reward": "where(n_win,1,where(near and wood and iron,-1,sign(dt-n_dt)))"
+    },
+    {
+      "gate": "role==0 and not win and ((not reserve and not cut and not wood) or (not near and (wood or cut or reserve)))",
+      "name": "avoid_stations",
+      "reward": "0"
+    },
+    {
+      "gate": "role==2 and bench and not pick and ((reqM and not mw) or (mw and slowM and dm>1 and (t==1 or t==4 or t==7 or t==10 or t==13) and ((mx<0 and bx<=0 and not mleft and (bx!=-1 or by!=0)) or (mx>0 and bx>=0 and not mright and (bx!=1 or by!=0)) or (my<0 and by<=0 and not mup and (by!=-1 or bx!=0)) or (my>0 and by>=0 and not mdown and (by!=1 or bx!=0)))))",
+      "name": "bench_head_start",
+      "reward": "where(n_pick,0,where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1))"
+    }
+  ]
+}

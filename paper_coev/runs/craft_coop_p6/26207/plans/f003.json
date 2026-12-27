@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Warm-start greedy delivered iron in 838/1024 plays but forged only 262 swords. All 262 teams ready before the deadline forged. Trace 333 arrived one tick late, 574 duplicated supply, and 420 oscillated after upgrading. Trace 801 shows productive parallel travel. Earlier navigation and handoff training may now make direct forager supply and earlier iron orders more valuable, though no later outcomes were measured. Changing supplier priority risks hesitation when both hold wood.",
+  "invent": [
+    {
+      "features": [
+        "(2*role-1)*((a==10)-(a!=10))",
+        "role==1 and a==8",
+        "role==0 and a>=1 and a<=4 and not near"
+      ],
+      "gate": "reqM and not mw and not pick and fw and (role==1 or (role==0 and wood))",
+      "name": "direct_supply",
+      "purpose": "Give the ready forager priority so the warrior can travel immediately. Preserve warrior supply when the forager is delayed.",
+      "reward": "where(n_mwQty>1,-1,where(n_mw and not n_fw and (role==1 or a!=10),1,where(role==1 or a==10,-1,0)))",
+      "success": "n_mwQty==1 and not n_fw and (role==1 or n_wood)"
+    },
+    {
+      "features": [
+        "(a==7)-(a==6)",
+        "a==7 and (mi or faceM or near)",
+        "a==7 and reqW and fw",
+        "a==0 and not near"
+      ],
+      "gate": "role==0 and not iron and not reqI and (mw or pick or mi) and (wood or (reqW and fw) or (not cut and not reserve)) and (t>=6 or mi or (pick and faceM))",
+      "name": "cover_delivery",
+      "purpose": "Place an iron order that lasts through the final useful delivery tick, including on the replacement wood receipt tick.",
+      "reward": "where(not n_reqI and (mi or (pick and faceM) or (near and wood)),-1,0)",
+      "success": "n_reqI and (n_wood or (not n_cut and not reserve))"
+    },
+    {
+      "features": [
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright)) and ((a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3))",
+        "((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown)) and ((a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1))",
+        "(a==1 and not wleft and prev!=2 and min(tx,ux)<-1) or (a==2 and not wright and prev!=1 and max(tx,ux)>1) or (a==3 and not wup and prev!=4 and min(ty,uy)<-1) or (a==4 and not wdown and prev!=3 and max(ty,uy)>1)",
+        "(a>=1 and a<=4)-(a==0)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_stride",
+      "purpose": "Leave the occupied station axis early, take an open perpendicular step around a blocked approach, and avoid wasting travel ticks.",
+      "reward": "where(a==0,-1,0)",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "After round 3, greedy play will complete at least 450 swords per 1024 comparable fresh layouts.",
+  "revise": [
+    {
+      "gate": "(role==0 and wood and reqM and not mw and not pick and not fw) or (role==1 and fw and (not reqM or mw or pick))",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty>1,-1,where((a==10 and n_mw) or (a==8 and not n_fw),1,0))"
+    },
+    {
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron))",
+      "name": "clear_moves",
+      "reward": "where(((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and not where(role==0,n_near or (n_faceL and not cut),where(role==1,n_faceF,n_faceM or (not bench and n_bench))),-1,0)"
+    }
+  ]
+}

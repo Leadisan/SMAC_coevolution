@@ -1,0 +1,36 @@
+{
+  "diagnosis": "Stalker leads won 14/16, with winning examples concentrating five attacks before losing anyone. Zealot leads went 0/16 despite 15 joint engagements. BreakCharge favored attacks over withdrawal, and reinforcing Zealots arrived too late in both failure examples.",
+  "invent": [
+    {
+      "features": [
+        "dx * sign(ex) * (abs(ex) > 0.222) + dy * sign(ey) * (abs(ey) > 0.222)",
+        "shoot == 0 and dist * dist - 0.32 * (dx * ex + dy * ey) <= 0.024",
+        "(a == prev) * (shoot == 0)",
+        "atk"
+      ],
+      "gate": "zealot and lead == 0 and t < 18 and foes > 0 and (shoot == 0 or (prev >= 2 and prev <= 5))",
+      "name": "MeleeArrival",
+      "purpose": "Bring reinforcing Zealots into combat sooner and attack immediately on arrival. Estimate one move as 0.16 sight radius.",
+      "reward": "where(shoot > 0,where(atk,0,-0.7),where(dx * ex + dy * ey <= 0,-0.65,where(dx * ex + dy * ey == max(abs(ex),abs(ey)),0,-0.15)))",
+      "success": "atk and prev >= 2 and prev <= 5"
+    }
+  ],
+  "prediction": "Expect more Zealot opening withdrawals and fewer early solo attacks, trading delayed initial damage for more five-unit attacks before the first casualty. Zealot near wins should improve most. Far layouts may still expose reinforcement delays. Stalker wins should remain strong.",
+  "priority": [
+    {
+      "score": "where(a == 5,0.85,-0.85)",
+      "when": "lead and zealot and t < 10 and (friends == 0 or ax < -0.32)"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "VanguardReturn",
+      "scale": "where(zealot,2,1)"
+    },
+    {
+      "name": "BreakCharge",
+      "scale": "2 * (a == 5)"
+    }
+  ]
+}

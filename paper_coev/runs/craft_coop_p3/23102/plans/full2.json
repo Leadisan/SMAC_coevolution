@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Greedy improved to 660/1024. Crafting succeeded on all 660 gated ticks, but 102 episodes had both materials by tick nine and still lost. In 617 the warrior repeatedly walked into its tree, while 872 and 919 repeated wall collisions. In 896 both suppliers walked into walls for ten ticks. Preserve the successful overlapping requests in 306 and 398. Immediately replay 617 with up on tick 4 alongside wood delivery, then right and craft if clear. For learning, teach perpendicular detours and discourage immediate reversals.",
+  "invent": [
+    {
+      "features": [
+        "(a == up and not where(role == 0,wup,where(role == 1,fup,mup))) or (a == down and not where(role == 0,wdown,where(role == 1,fdown,mdown)))",
+        "(a == up and where(role == 0,ty,where(role == 1,fy,my)) < 0) or (a == down and where(role == 0,ty,where(role == 1,fy,my)) > 0)",
+        "where(where(role == 0,tx,where(role == 1,fx,mx)) < 0,a == left,a == right)"
+      ],
+      "gate": "(role == 0 and not win and ((tx < -1 and (wleft or (not cut and ly == 0 and lx == -1))) or (tx > 1 and (wright or (not cut and ly == 0 and lx == 1))))) or (role == 1 and not wood and not fw and df > 1 and ((fx < 0 and fleft) or (fx > 0 and fright))) or (role == 2 and not stone and not ms and dm > 1 and ((mx < 0 and mleft) or (mx > 0 and mright)))",
+      "name": "bypass_horizontal_obstacle",
+      "purpose": "Step vertically around a blocked horizontal route, preferring the direction toward the target's row.",
+      "reward": "where(a >= left and a <= down and where(role == 0,n_ty == ty and n_tx == tx and (wood or cut or faceL or not n_faceL),where(role == 1,n_df == df,n_dm == dm)),-0.8,0)",
+      "success": "where(role == 0,n_ty != ty and where(tx < 0,not n_wleft,not n_wright) and (n_cut or n_ly != 0 or n_lx != sign(tx)),where(role == 1,n_fy != fy and where(fx < 0,not n_fleft,not n_fright),n_my != my and where(mx < 0,not n_mleft,not n_mright)))"
+    },
+    {
+      "features": [
+        "(a == left and not where(role == 0,wleft,where(role == 1,fleft,mleft))) or (a == right and not where(role == 0,wright,where(role == 1,fright,mright)))",
+        "(a == left and where(role == 0,tx,where(role == 1,fx,mx)) < 0) or (a == right and where(role == 0,tx,where(role == 1,fx,mx)) > 0)",
+        "where(where(role == 0,ty,where(role == 1,fy,my)) < 0,a == up,a == down)"
+      ],
+      "gate": "(role == 0 and not win and ((ty < -1 and (wup or (not cut and lx == 0 and ly == -1))) or (ty > 1 and (wdown or (not cut and lx == 0 and ly == 1))))) or (role == 1 and not wood and not fw and df > 1 and ((fy < 0 and fup) or (fy > 0 and fdown))) or (role == 2 and not stone and not ms and dm > 1 and ((my < 0 and mup) or (my > 0 and mdown)))",
+      "name": "bypass_vertical_obstacle",
+      "purpose": "Step horizontally around a blocked vertical route, including when the target starts in the same column.",
+      "reward": "where(a >= left and a <= down and where(role == 0,n_ty == ty and n_tx == tx and (wood or cut or faceL or not n_faceL),where(role == 1,n_df == df,n_dm == dm)),-0.8,0)",
+      "success": "where(role == 0,n_tx != tx and where(ty < 0,not n_wup,not n_wdown) and (n_cut or n_lx != 0 or n_ly != sign(ty)),where(role == 1,n_fx != fx and where(fy < 0,not n_fup,not n_fdown),n_mx != mx and where(my < 0,not n_mup,not n_mdown)))"
+    },
+    {
+      "features": [
+        "(prev == left and a == right) or (prev == right and a == left) or (prev == up and a == down) or (prev == down and a == up)",
+        "((prev == left or prev == right) and ((a == up and where(role == 0,ty,where(role == 1,fy,my)) < 0) or (a == down and where(role == 0,ty,where(role == 1,fy,my)) > 0))) or ((prev == up or prev == down) and ((a == left and where(role == 0,tx,where(role == 1,fx,mx)) < 0) or (a == right and where(role == 0,tx,where(role == 1,fx,mx)) > 0)))"
+      ],
+      "gate": "prev >= left and prev <= down and ((role == 0 and not near and not win) or (role == 1 and not wood and not fw and df > 1) or (role == 2 and not stone and not ms and dm > 1))",
+      "name": "continue_past_obstacle",
+      "purpose": "Distinguish turning toward the target after a sidestep from immediately retracing it. Let PPO learn when reversal is useful.",
+      "reward": "0",
+      "success": "where(role == 0,n_dt < dt,where(role == 1,n_df < df,n_dm < dm)) and ((prev <= right and (a == up or a == down)) or (prev >= up and (a == left or a == right)))"
+    }
+  ],
+  "prediction": "After three more PPO batches, fresh-layout greedy wins will exceed 720/1024 and ready-by-nine failures will fall below 80.",
+  "revise": []
+}

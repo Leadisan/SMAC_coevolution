@@ -1,0 +1,48 @@
+{
+  "diagnosis": "Greedy suppliers harvested 602 wood and 732 stone, but delivered only 341 and 217. In #544 the warrior held local wood and never requested stocked stone. In #14 the second delivery came one tick too late. Immediately reuse #480's successful handoff by requesting the second material during the first transfer. Preserve opportunistic local harvests like #95. For PPO, teach this timing alongside supplier alignment and prompt crafting. Only 4 exploring episodes won, so share the craft feature with more frequent productive interactions.",
+  "invent": [
+    {
+      "features": [
+        "a == do or a == give",
+        "a == give",
+        "role == 1 and not fw and not faceF and ((a == left and fx < 0 and not fleft) or (a == right and fx > 0 and not fright) or (a == up and fy < 0 and not fup) or (a == down and fy > 0 and not fdown))",
+        "role == 2 and not ms and not faceM and ((a == left and mx < 0 and not mleft) or (a == right and mx > 0 and not mright) or (a == up and my < 0 and not mup) or (a == down and my > 0 and not mdown))"
+      ],
+      "gate": "not win and ((role == 1 and not wood and (not fw or reqW)) or (role == 2 and not stone and (not ms or reqS)))",
+      "name": "supplier_alignment",
+      "purpose": "Approach the resource along an open axis, turn into it when adjacent, harvest and give promptly.",
+      "reward": "where(a == do or a == give,1,where(role == 1,df - n_df + n_faceF - faceF,dm - n_dm + n_faceM - faceM))",
+      "success": "a == give and ((role == 1 and not wood and n_wood) or (role == 2 and not stone and n_stone))"
+    },
+    {
+      "features": [
+        "(a == askS and ms) or (a == askW and fw and not faceL)",
+        "(a == askS and reqW and fw) or (a == askW and reqS and ms and not faceL)",
+        "(a == askS and wood) or (a == askW and stone and not faceL)",
+        "a == askS and not reqW and not reqS and (ms or not fw)",
+        "(a == askS and reqW and not wood and not fw) or (a == askW and reqS and not stone and not ms)"
+      ],
+      "gate": "role == 0 and not win and (not wood or not stone)",
+      "name": "request_handoff",
+      "purpose": "Order stocked materials early, prioritize indispensable stone, and overlap the next request with the previous delivery. Reinforce useful requests only once per outstanding order.",
+      "reward": "t < 8 and ((a == askS and n_reqS and not reqS and (not reqW or n_wood)) or (a == askW and n_reqW and not reqW and (not reqS or n_stone) and (n_fw or n_stone) and not faceL))",
+      "success": "(a == askS and reqW and not wood and n_wood and n_reqS) or (a == askW and reqS and not stone and n_stone and n_reqW)"
+    },
+    {
+      "features": [
+        "a == craft or (a == do and faceL and not wood) or (a == askS and ms) or (a == askW and fw and not faceL)",
+        "a == craft",
+        "a == do and faceL and not cut and not wood",
+        "dt - max(0,abs(ty + (a == up) - (a == down)) - 1) - max(0,abs(tx + (a == left) - (a == right)) - 1)",
+        "(a == left and wleft) or (a == right and wright) or (a == up and wup) or (a == down and wdown)"
+      ],
+      "gate": "role == 0 and not win",
+      "name": "table_finish",
+      "purpose": "Learn table approach, retain proximity during transfers, harvest convenient local wood and craft at the first legal opportunity.",
+      "reward": "n_win + (a == do and not wood and n_wood and not cut and n_cut) - (near and not n_near)",
+      "success": "a == craft and n_win"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 200 of 1024 fresh greedy episodes will have both materials by tick nine, up from 119, making more tick-ten crafts possible.",
+  "revise": []
+}

@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "where(dx * ex + dy * ey > 0,sign((ey * ax - ex * ay) * (ex * dy - ey * dx)),0)",
+        "where(dx * ex + dy * ey > 0,3 * (dx * ex + dy * ey - dist),-1)",
+        "where(a == prev and dx * ex + dy * ey > 0,1,0)",
+        "where(dx * ex + dy * ey > 0,pressure * abs(ex * dy - ey * dx),0)"
+      ],
+      "gate": "zealot and lead == 0 and shoot == 0 and foes > 0 and friends >= 2 and backup >= 1 and dist <= 0.70 and min(abs(ex),abs(ey)) >= 0.35 * max(abs(ex),abs(ey)) and abs(ex * ay - ey * ax) > 0.01",
+      "name": "Shoulder",
+      "purpose": "Rear Zealots approaching a crowded diagonal take the open shoulder of the nearest enemy, creating separate paths into simultaneous melee range.",
+      "reward": "where(dx * ex + dy * ey <= 0,-0.18,where((ey * ax - ex * ay) * (ex * dy - ey * dx) > 0,0.2 * (dx * ex + dy * ey),-0.04))",
+      "success": "dx * ex + dy * ey > 0 and (ey * ax - ex * ay) * (ex * dy - ey * dx) > 0"
+    },
+    {
+      "features": [
+        "where(dx * ex + dy * ey > 0,5 * (dist - 0.50),0)",
+        "where(dx * ex + dy * ey > 0,2 * (dx * ax + dy * ay),0)",
+        "repeat * min(1,2 - weak)",
+        "atk * (shoot >= 2)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot > 0 and foes >= 2 and friends > 0 and pressure == 0 and shield >= 0.5 and ex * ax + ey * ay > 0",
+      "name": "Followthrough",
+      "purpose": "Shielded Stalkers after an attack attempt step inward behind advancing allies when only one enemy is shootable, extending coverage toward subsequent targets.",
+      "reward": "where(shoot == 1 and dist >= 0.52 and weak > 0.25,where(dx * ex + dy * ey >= max(abs(ex),abs(ey)),0.08,where(atk,-0.03,-0.10)),where(atk,0,-0.08))",
+      "success": "shoot == 1 and dx * ex + dy * ey >= max(abs(ex),abs(ey)) and dx * ax + dy * ay > 0"
+    },
+    {
+      "features": [
+        "atk * (th + ts <= 0.20) * where(beside > 0,1,-1)",
+        "repeat * (th + ts <= 0.20)",
+        "atk * (th + ts > 0.20) * min(1,0.5 * support)",
+        "atk * (th + ts > 0.20) * (1 - 2 * td)"
+      ],
+      "gate": "stalker and friends >= 1 and shoot >= 2 and weak <= 0.20",
+      "name": "Relay",
+      "purpose": "Stalkers facing a nearly defeated enemy leave covered finishing blows to adjacent allies and begin damaging another accessible opponent.",
+      "reward": "where(not atk,-0.16,where(th + ts <= 0.20,where(beside > 0,-0.08,where(prev < 6,0.08,0)),0))",
+      "success": "atk and th + ts > 0.20 and support >= 1"
+    }
+  ],
+  "counterexample": "Layout 3 killed earlier yet lost where disabled won. Detours can miss swings, advancing can sacrifice ready shots, and switching can spare lethal enemies. Small samples, hidden cooldowns and uncertain allied attacks limit confidence.",
+  "dependency": "Fallback and advance already reunite five. Test for simultaneous melee access, sustained ranged access or faster second kills, respectively. Preserve existing skills and compare paired on/off wins at identical weights across equally weighted fresh strata.",
+  "diagnosis": "All five reached rear contact in 32/32 games, yet Zealot-far won 3/8 versus 22/24 elsewhere. Only 4/8 versus 22/24 retained five entering first kill. Staggered damage access could explain some losses."
+}

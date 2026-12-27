@@ -1,0 +1,96 @@
+{
+ "diagnosis": "Round 2 reached 20/32 (62.5%): stalker_near (8/8) and stalker_far (7/8) are nearly solved, whereas zealot_near (4/8) and zealot_far (1/8) lag severely despite 8/8 link and 8/8 joint in every stratum. Per-stratum skill_loo and skill_profiles reveal four concrete findings and near-vs-far offsets: (1) vanguard_pullback (+3 LOO: +2 near, +1 far), rear_rally_advance (+3 LOO: +3 far, 0 near), and zealot_melee_engage (+3 LOO: +3 far, 0 near) are the main win drivers with no near-vs-far LOO harm; however, stalker_threat_kite (0 LOO: 1 saved, 1 lost) has a clear near-vs-far sign flip in skill_profiles—pushing EAST (+0.486 stalker_near, +0.715 zealot_near) when backline Stalkers have ax > 0 toward frontline allies, vs WEST (+0.439) in zealot_far. (2) Lead Zealot pullback fails due to logit saturation: vanguard_pullback's single -dx feature is pegged at its 3.0 ceiling (west +2.96, east -2.96 at scale 2.0), yet chosen is strongly negative (-0.984 zealot_far, -1.445 zealot_near). In all 4 Zealot traces, the lead Zealot still moves east from x~46 to x~50 at ticks 0-2 and dies at tick 13 before rear Zealots arrive (mean_lead_hp_at_link 0.422 in zealot_far, mean_alive_at_first_kill 3.88 zealot_far / 4.25 zealot_near), worsened by the looser ax < -0.42 cutoff for Zealots. (3) Focus fire is too weak to prevent mid-battle 2v2 splits: coordinated_focus_fire had 0 LOO and only 34 flips over 1915 steps (chosen-vs-atk separation ~0.17 at scale 1.0), leaving Stalkers and Zealots split on separate targets across all three loss traces (stalker_far t=20, zealot_far t=16-23, zealot_near t=16-28). (4) Gating rear_rally_advance strictly to foes==0 created a dead zone for rear Stalkers between sight range and weapon range (foes>0 and shoot==0), causing north meandering in zealot_far loss ticks 6-11.",
+ "invent": [
+  {
+   "features": [
+    "-dx",
+    "where(dx < 0, 1, where(dx > 0 or atk == 1, -1, where(friends > 0 and abs(ay) > 0.22 and abs(ay) > abs(ax) and dy * sign(ay) > 0, 0.3, -0.6)))",
+    "where(atk == 1 or dx > 0, -1, where(dx < 0, 1, 0))",
+    "where(friends > 0 and abs(ay) > 0.22 and abs(ay) > abs(ax), dy * sign(ay), -dx)"
+   ],
+   "gate": "lead == 1 and zealot == 1 and t < 15 and x > 0.14 and (friends < 2 or ax < -0.22)",
+   "name": "zealot_vanguard_retreat",
+   "purpose": "Add dedicated multi-feature westward pullback and east/attack suppression strictly for the isolated lead Zealot to overcome strong pretrained Zealot charge logits where vanguard_pullback saturated at +2.96, pulling the fight west until allies close within ax >= -0.22.",
+   "reward": "where(dx < 0, 0.85, where(dx > 0 or atk == 1, -0.85, where(friends > 0 and abs(ay) > 0.22 and abs(ay) > abs(ax), 0.55 * dy * sign(ay), -0.35)))"
+  },
+  {
+   "features": [
+    "atk * where((th + ts) <= weak + 0.04, 1, -1)",
+    "atk * where(weak < 1.90, where((th + ts) <= weak + 0.04, 1, -1), 0)",
+    "atk * where(weak >= 1.90, where(melee == 1, 0.6, -0.4) + where(td <= close + 0.10, 0.4, -0.4), 0)",
+    "atk * where((th + ts) < 0.75, 1, 0)"
+   ],
+   "gate": "shoot > 1 and (lead == 0 or t >= 15 or x <= 0.14 or (friends >= 2 and ax >= -0.22))",
+   "name": "focus_fire_burst",
+   "purpose": "Eliminate mid-battle Stalker-vs-Zealot 2v2 target splits via crisp binary weakest-target burst when any foe is damaged, shared frontline-melee/closest tie-breaking on fresh targets, and low-vitality execute confirmation.",
+   "reward": "where(atk == 1, where(weak < 1.90, where((th + ts) <= weak + 0.04, 0.4, -0.4), where(melee == 1 and td <= close + 0.12, 0.25, where(td <= close + 0.08, 0.1, -0.15))), 0)"
+  }
+ ],
+ "prediction": "Adding zealot_vanguard_retreat on top of vanguard_pullback (tightened to ax < -0.22) will flip the lead Zealot's early actions from east/attack to west retreat (pulling x below 0.38 before link), lifting zealot_far mean_lead_hp_at_link from 0.422 to >=0.70, zealot_near mean_lead_hp_at_link from 0.760 to >=0.82, reducing lead_dead_by_12 to 0 across all four strata, and raising mean_alive_at_first_kill to >=4.5 in both Zealot strata. Combined with coordinated_focus_fire scaled to 2.0, focus_fire_burst, sharper focus priority, rear_rally_advance covering rear Stalkers when foes>0 and shoot==0, and ax<=0.05 gating on stalker_threat_kite, dev wins should climb from 20/32 to >=26/32 (stalker_near 8/8, stalker_far >=7/8, zealot_near >=6/8, zealot_far >=5/8).",
+ "priority": [
+  {
+   "score": "where(dx < 0, 0.85, where(dx > 0 or atk == 1, -0.85, where(friends > 0 and abs(ay) > 0.22 and abs(ay) > abs(ax), 0.45 * dy * sign(ay), -0.55)))",
+   "when": "lead == 1 and t < 14 and x > 0.14 and where(zealot == 1, friends < 2 or ax < -0.22, friends == 0 or ax < -0.38)"
+  },
+  {
+   "score": "where(dx > 0, 0.55, where(dx < 0, -0.75, where(friends > 0 and ax > 0.08 and abs(ay) > 0.15, 0.4 * dy * sign(ay), where(abs(0.5 - y) > 0.15, 0.3 * dy * sign(0.5 - y), 0))))",
+   "when": "lead == 0 and shoot == 0 and foes == 0 and t < 14"
+  },
+  {
+   "score": "where(atk == 1, where(weak < 1.90, where((th + ts) <= weak + 0.04, 0.85, -0.85), where(melee == 1 and td <= close + 0.12, 0.65, where(td <= close + 0.08 or tx <= ex + 0.04, 0.25, -0.45))), 0)",
+   "when": "shoot > 1 and (lead == 0 or t >= 15 or x <= 0.14 or (friends >= 2 and ax >= -0.22))"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "lead == 1 and t < 15 and x > 0.14 and (friends < 2 or ax < -0.22)",
+   "name": "vanguard_pullback"
+  },
+  {
+   "gate": "shoot == 0 and (lead == 0 or t >= 15 or x <= 0.14 or (friends >= 2 and ax >= -0.22)) and ((foes == 0 and t < 20) or (foes > 0 and stalker == 1))",
+   "name": "rear_rally_advance"
+  },
+  {
+   "gate": "0",
+   "name": "focus_fire_combat"
+  },
+  {
+   "gate": "shoot > 1 and (lead == 0 or t >= 15 or x <= 0.14 or (friends >= 2 and ax >= -0.22))",
+   "name": "coordinated_focus_fire"
+  },
+  {
+   "gate": "zealot == 1 and shoot == 0 and foes > 0 and (lead == 0 or t >= 15 or x <= 0.14 or (friends >= 2 and ax >= -0.22))",
+   "name": "zealot_melee_engage"
+  },
+  {
+   "gate": "stalker == 1 and shield < 0.22 and hp < 0.80 and foes > 0 and dist < 0.30 and (friends == 0 or ax <= 0.05) and (lead == 0 or t >= 15 or x <= 0.14 or (friends >= 2 and ax >= -0.22))",
+   "name": "stalker_threat_kite"
+  }
+ ],
+ "route": [
+  {
+   "name": "vanguard_pullback",
+   "scale": "where(zealot == 1 or friends == 0 or ax < -0.45, 2.0, 1.15)"
+  },
+  {
+   "name": "rear_rally_advance",
+   "scale": "where(foes == 0, 1.8, 1.25)"
+  },
+  {
+   "name": "focus_fire_combat",
+   "scale": "0"
+  },
+  {
+   "name": "coordinated_focus_fire",
+   "scale": "2.0"
+  },
+  {
+   "name": "zealot_melee_engage",
+   "scale": "where(lead == 0, 1.35, 1.0)"
+  },
+  {
+   "name": "stalker_threat_kite",
+   "scale": "0.8"
+  }
+ ]
+}

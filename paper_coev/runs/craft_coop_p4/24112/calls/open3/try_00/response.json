@@ -1,0 +1,72 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy converted 1022 upgrades into two mines. In 235 the miner left an already faced deposit before upgrading. Exploration produced 46 mines, 28 deliveries and four swords. Successes 389 and 239 demonstrate two viable wood routes. In 754 a wood request replaced the iron request, and 486 received both materials away from the forge. Faster mining makes pre-upgrade facing, request continuity and holding forge position increasingly valuable.",
+  "invent": [
+    {
+      "features": [
+        "2*where(faceM,where(pick,a==5,a==0),((a==2)-(a==1))*mx+((a==4)-(a==3))*my==1)-1",
+        "(a==5)*pick+ (a==0)*(not pick)*faceM",
+        "(not faceM)*(((a==2)-(a==1))*mx+((a==4)-(a==3))*my)"
+      ],
+      "gate": "role==2 and not win and not mi and not iron and dm==1 and ((bench and reqM and not mw and not pick) or (pick and (mMove or faceM)))",
+      "name": "ore_turn",
+      "purpose": "Face adjacent iron while awaiting wood, preserve that orientation through upgrade and mine even during movement cooldown.",
+      "reward": "where(n_mi,1,0.7*(n_faceM-faceM)-0.3*(n_dm>1))",
+      "success": "(not faceM and n_faceM) or (pick and n_mi)"
+    },
+    {
+      "features": [
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "(a>=1 and a<=4)*where(role==0,(ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)),role==2 and by==(a==4)-(a==3) and bx==(a==2)-(a==1))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "not win and ((role==0 and not (near and wood and iron)) or (role==1 and fReady and not fc and not faceF) or (role==2 and mMove and not mi and not iron and not faceM))",
+      "name": "clear_steps",
+      "purpose": "Avoid repeated blocked moves and immediate reversals while preserving useful turns into harvest targets.",
+      "reward": "-0.6*(a>=1 and a<=4)*where(role==0,n_tx==tx and n_ty==ty and not (n_faceL and not faceL and not cut),where(role==1,n_fx==fx and n_fy==fy and not n_faceF,n_mx==mx and n_my==my and not n_faceM))",
+      "success": "a>=1 and a<=4 and where(role==0,n_dt<dt or n_dl<dl or (n_faceL and not faceL),where(role==1,n_df<df or n_faceF,n_dm<dm or n_faceM))"
+    },
+    {
+      "features": [
+        "(a==6)*(wood or (fc and not fw))",
+        "(a==6)*reqI*(not iron)*(not mi)*(not fw)",
+        "(a==7)*reqW*(not wood)*(not fc)*(not mi)",
+        "(a==7 and reqW and fw) or (a==6 and reqI and mi and not wood and (fw or not fc))"
+      ],
+      "gate": "role==0 and not win and (mw or pick)",
+      "name": "preserve_requests",
+      "purpose": "Prevent premature replacement of useful requests and calls for exhausted supplies.",
+      "reward": "-0.6*((a==6 and (wood or (fc and not fw) or (reqI and not iron and not mi and not fw))) or (a==7 and reqW and not wood and not fc and not mi))",
+      "success": "(a==7 and reqW and not wood and n_wood and n_reqI) or (a==6 and reqI and not iron and n_iron and n_reqW)"
+    },
+    {
+      "features": [
+        "2*where(wood and iron,a==9,where(wood and reqM and not mw and not pick,a==10,a==0 or a==6 or a==7))-1",
+        "(a>=1 and a<=4)*(max(abs(ty+(a==3)-(a==4)),abs(tx+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)),abs(ux+(a==1)-(a==2)))>1)",
+        "(a==9)-(a>=1 and a<=4)"
+      ],
+      "gate": "role==0 and near and not win and (cut or wQty+mw+pick+fw>=2 or (reserve and dl>2+slowF))",
+      "name": "forge_hold",
+      "purpose": "Stay beside both stations while remote deliveries finish and forge immediately when supplied.",
+      "reward": "where(n_win,1,-0.7*(not n_near))",
+      "success": "n_win and not win"
+    }
+  ],
+  "prediction": "After round 3, at least 128 of 1024 fresh greedy plays will deliver iron within 18 ticks, up from zero at round 0.",
+  "revise": [
+    {
+      "gate": "role==2 and not win and not pick and (reqM or mw) and not (mw and bench) and not (bench and dm==1)",
+      "name": "bench_staging",
+      "reward": "0.55*(db-n_db)+0.2*(bench and n_bench)*(dm-n_dm+n_faceM-faceM)+0.25*(not mw and n_mw and n_bench)"
+    },
+    {
+      "gate": "role==0 and not win and (mw or pick) and ((not wood and not reqW and (fw or (not fc and (iron or reqI==mi) and (cut or not faceL)))) or (pick and not iron and not reqI and not mi and dm>2 and (wood or (fc and not fw))))",
+      "name": "material_requests",
+      "reward": "where(a==6 and n_reqW and not wood,0.15+0.35*fw+0.4*(n_iron-iron),where(a==7 and n_reqI and (wood or (fc and not fw)),0.15,-0.08))"
+    },
+    {
+      "gate": "role==0 and pick and not win and not iron and not reqI and ((reqW and fw) or ((mi or dm<=2) and (wood or (fc and not fw) or (mi and not fw))))",
+      "name": "iron_call",
+      "reward": "where(a==7 and n_reqI,where(reqW and fw and not wood and not n_wood,-0.5,0.25+0.35*mi+0.4*(n_wood-wood)),-0.08)"
+    }
+  ]
+}

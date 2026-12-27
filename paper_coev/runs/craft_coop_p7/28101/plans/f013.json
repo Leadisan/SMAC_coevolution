@@ -1,0 +1,95 @@
+{
+  "diagnosis": "Greedy wins rose from 484 to 768. All 1024 upgraded and 951 delivered iron. Both single-supplier paths work (495, 614), but simultaneous delivery stranded both logs in 146 games with zero wins. The retention skill succeeded 0/146 times. Trace 960 shows an iron request suppressing wood recovery after delivery. Trace 786 shows repeated wall collisions. Faster supply now makes concurrent ordering and safe pre-upgrade movement valuable.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,(a==7)-(a==10),(a==10)-(a==7))",
+        "fw*(a==7)*(t>=7 or dm+2+2*slowM<=10)",
+        "fw*(a==10)*(wQty==1)"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick and not iron",
+      "name": "parallel_iron_order",
+      "purpose": "Learn to request iron while the forager funds the pick, transferring the familiar solo dispatch decision to simultaneous readiness.",
+      "reward": "where(n_mwQty>1,-1,fw and n_mw and n_wood and n_reqI)",
+      "success": "fw and not reqI and n_reqI and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==7)*reqW*where(fw,1,-1)",
+        "(a==6)*iron*reqI",
+        "(a==6)*iron*fw",
+        "(a==0)*iron*fw*(not reqW)"
+      ],
+      "gate": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and (reqW or reqI or iron) and not win",
+      "name": "wood_order_continuity",
+      "purpose": "Keep replacement wood requested until the forager is ready, then switch during transfer or recover immediately after iron arrives.",
+      "reward": "where(reqW and not fw and a==7,-1,(n_wood and n_reqI) or (iron and fw and not reqW and n_reqW))",
+      "success": "not wood and n_wood and (n_iron or n_reqI)"
+    },
+    {
+      "features": [
+        "(mx==bx and mx==(a==2)-(a==1) and my*by>by*by) or (my==by and my==(a==4)-(a==3) and mx*bx>bx*bx)",
+        "(mx==0 and bx==0 and my*by>by*by and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and by==0 and mx*bx>bx*bx and ((a==3 and not mup) or (a==4 and not mdown)))",
+        "(abs(mx)==1 and mx==bx and my*by>by*by and ((a==4)-(a==3))*my>0) or (abs(my)==1 and my==by and mx*bx>bx*bx and ((a==2)-(a==1))*mx>0)"
+      ],
+      "gate": "role==2 and not mi and not iron and dm>1 and ((pick and mMove) or (not pick and bench and reqM and not mw))",
+      "name": "bench_bypass",
+      "purpose": "Recognize when the miner table obstructs the direct iron path and learn to clear its line before cooldowns consume travel time.",
+      "reward": "where(not pick and not n_bench,-1,((mx==0 and bx==0 and my*by>by*by) or (my==0 and by==0 and mx*bx>bx*bx))-((n_mx==0 and n_bx==0 and n_my*n_by>n_by*n_by) or (n_my==0 and n_by==0 and n_mx*n_bx>n_bx*n_bx)))",
+      "success": "((mx==0 and bx==0 and my*by>by*by) or (my==0 and by==0 and mx*bx>bx*bx)) and n_mx!=0 and n_my!=0 and (pick or n_bench)"
+    },
+    {
+      "features": [
+        "where(a==wdir,-1,(wdir<=2 and ((a==3 and not wup) or (a==4 and not wdown))) or (wdir>=3 and ((a==1 and not wleft) or (a==2 and not wright))))",
+        "(a==prev and a==wdir)",
+        "(a>=1 and a<=4 and (a<=2)!=(wdir<=2))*where(not cut and not reserve,((a==2)-(a==1))*lx+((a==4)-(a==3))*ly,((a==2)-(a==1))*(tx+ux)+((a==4)-(a==3))*(ty+uy))"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve)) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown))",
+      "name": "warrior_wall_escape",
+      "purpose": "Learn open sideways exits when a wall blocks the warrior's current heading toward a log or forge.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and (a<=2)!=(wdir<=2) and (n_tx!=tx or n_ty!=ty)"
+    }
+  ],
+  "prediction": "After three more batches I predict at least 850/1024 greedy wins and fewer than 60 overlapping deliveries. Premature iron requests expiring during slow mining could offset gains. Changed-ability performance remains unmeasured.",
+  "priority": [
+    {
+      "score": "where((a==10)==(role==1),2,-2)",
+      "when": "role<=1 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "where(reqW,where(not fw,where(a==7,-2,1),0),where(iron or (fw and not reqI),where(a==6,2,-1),0))",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not win"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and reqW and fw and not wood and not iron and (mw or pick) and (mi or (pick and dm<=3))"
+    },
+    {
+      "score": "where(faceM,2*(a==0)-1,(1+slowM)*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))))",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "retain_forge_wood",
+      "scale": "2"
+    },
+    {
+      "name": "trade_handover",
+      "scale": "where(iron and not wood,0,where(reqW and fw and a==7 and (mi or (pick and dm<=3)),0,1))"
+    },
+    {
+      "name": "warrior_log",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),0,1)"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),2,1)"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy play upgraded 1014 times, but 402 episodes stalled before mining and 389 after delivery. Trace 145 wastes mining moves while the warrior waits ready. Trace 361 receives both materials away from the forge. Earlier supply and routing skills should open time for better bench positioning and simultaneous tree and forge progress. Preserve supplier coordination and final crafting. The main risk is that faster wood acquisition leaves the miner poorly positioned when movement cooldowns begin.",
+  "invent": [
+    {
+      "features": [
+        "(mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my))) and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx))) and ((a==3 and not mup) or (a==4 and not mdown)))",
+        "(a==1 and bx==-1 and by==0) or (a==2 and bx==1 and by==0) or (a==3 and by==-1 and bx==0) or (a==4 and by==1 and bx==0)"
+      ],
+      "gate": "role==2 and dm>1 and not mi and not iron and not win and ((bench and reqM and not mw and not pick) or (pick and mMove))",
+      "name": "iron_flank",
+      "purpose": "Use wood delivery time to clear an obstructed iron approach while retaining bench access. Continue around blockers after upgrading.",
+      "reward": "where(pick or n_bench,0.95*(((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))))-((n_mx==0 and (where(n_my<0,n_mup,n_mdown) or (n_bx==0 and n_by==sign(n_my)))) or (n_my==0 and (where(n_mx<0,n_mleft,n_mright) or (n_by==0 and n_bx==sign(n_mx)))))),0)",
+      "success": "n_dm>dm and (pick or n_bench) and mx*my==0 and n_mx*n_my!=0"
+    },
+    {
+      "features": [
+        "2*((a==1 and mx==-1 and not mleft) or (a==2 and mx==1 and not mright) or (a==3 and my==-1 and not mup) or (a==4 and my==1 and not mdown))-1"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm==3 and mx*my!=0 and not win",
+      "name": "iron_lineup",
+      "purpose": "Prefer a clear straight final approach that reaches the deposit already facing it, saving a turn and potentially a cooldown.",
+      "reward": "where(n_dm==2 and n_mx*n_my==0,where((n_mx==0 and (where(n_my<0,n_mup,n_mdown) or (n_bx==0 and n_by==sign(n_my)))) or (n_my==0 and (where(n_mx<0,n_mleft,n_mright) or (n_by==0 and n_bx==sign(n_mx)))),-0.6,0.35),0)",
+      "success": "n_dm==2 and n_mx*n_my==0"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0 and min(tx,ux)<-1 and not wleft) or (a==2 and lx>0 and max(tx,ux)>1 and not wright) or (a==3 and ly<0 and min(ty,uy)<-1 and not wup) or (a==4 and ly>0 and max(ty,uy)>1 and not wdown)",
+        "a>=1 and a<=4 and ((tx+(a==1)==(a==2) and ty+(a==3)==(a==4)) or (ux+(a==1)==(a==2) and uy+(a==3)==(a==4)))"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1 and not win",
+      "name": "harvest_position",
+      "purpose": "Choose equally short warrior tree approaches that also reduce the subsequent trip to both stations.",
+      "reward": "0.22*(dt-n_dt)",
+      "success": "n_dl<dl and n_dt<dt"
+    },
+    {
+      "features": [
+        "(max(abs(ty),abs(uy))<=1 and ((a==3 and not wup and max(ty,uy)<=0) or (a==4 and not wdown and min(ty,uy)>=0))) or (max(abs(tx),abs(ux))<=1 and ((a==1 and not wleft and max(tx,ux)<=0) or (a==2 and not wright and min(tx,ux)>=0)))",
+        "(a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and ((max(abs(ty),abs(uy))<=1 and ((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright))) or (max(abs(tx),abs(ux))<=1 and ((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown))))",
+      "name": "forge_bypass",
+      "purpose": "Change lanes when a wall blocks the remaining forge approach, preserving progress along the other axis.",
+      "reward": "-0.35*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_dt==dt and (n_tx!=tx or n_ty!=ty)"
+    }
+  ],
+  "prediction": "After round 3, greedy play will complete at least 400 native swords in 1024 fresh layouts drawn from the warm-start flag distribution.",
+  "revise": [
+    {
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_entry",
+      "reward": "0.65*(((ty==0 and uy==0) or (tx==0 and ux==0))-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0)))-0.8*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)-0.25*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7) and not n_near)"
+    },
+    {
+      "gate": "role==0 and reserve and not wood and not cut and (mw or pick) and not fc and not win and ((dl==1 and (not fReady or df>=3)) or (slowF and dl==2 and (not fReady or df>=5) and t<=10))",
+      "name": "reserve_replacement",
+      "reward": "where(n_cut,0.8,0.35*(dl-n_dl)+0.25*(n_faceL-faceL)-0.06)"
+    },
+    {
+      "gate": "role==2 and pick and mMove and not mi and not iron and not win and dm>1",
+      "name": "iron_detour",
+      "reward": "-0.8*(n_dm==dm)-0.25*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7) and n_dm>=dm)"
+    }
+  ]
+}

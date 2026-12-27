@@ -1,0 +1,68 @@
+{
+ "diagnosis": "Round 2 lifted dev wins from 19/32 to 28/32 (stalker_near 8/8, stalker_far 8/8, zealot_near 6/8, zealot_far 6/8) with 8/8 links, 0 lead deaths by tick 12, and 5.0 allies alive at first kill in both zealot strata. LOO and profiles reveal a clear near-vs-far offset and three actionable bottlenecks: (1) vanguard_regroup is the primary driver (delta_total=+9, delta_near=+3, delta_far=+6, saved=9, lost=0) and must be preserved intact for Stalkers; (2) focus_fire_finish has a harmful near-vs-far offset (delta_total=-2, delta_near=-2, delta_far=0, saved=0, lost=2) because its attack-only features inject +0.91..+1.20 on atk (+1.35..+1.80 on chosen) vs 0.0 on east/west, suppressing kiting and disengagement across 32-33 flips per zealot stratum—silencing it alone recovers 2 near losses with 0 regressions; (3) zealot_melee_engage is net-zero (delta_total=0, saved=1, lost=1), pushing east (+0.61..+1.12) and inhibiting west (-0.94..-1.24) even on wounded Zealots; (4) trace comparison shows that in the zealot_far loss, vanguard_regroup turned off at tick 6 despite a large diagonal gap (gap=3.697, leadX=40, leadY=62) before rear Zealots arrived (ticks 12-15), and in BOTH zealot losses a second Zealot (slot 2) died before tick 28 (alive=3 vs alive=4 in every win) followed by razor-thin endgame losses (enemiesDeadAfter=4 at ticks 80-95) where wounded units lacked kiting/aggro-drop skills.",
+ "invent": [
+  {
+   "features": [
+    "-(dx * ex + dy * ey)",
+    "where(abs(ex) >= abs(ey), -dx * sign(ex), -dy * sign(ey))",
+    "where(friends > 0, dx * ax + dy * ay, -dx)",
+    "atk"
+   ],
+   "gate": "stalker == 1 and foes > 0 and (lead == 0 or t >= 10) and (dist < 0.40 or (shield < 0.15 and hp < 0.75))",
+   "name": "stalker_kite_space",
+   "purpose": "Enable Stalkers in mid/late combat to kite away from close enemies and step back to drop aggro when shields are depleted while staying cohesive with allies and timing shots.",
+   "reward": "0"
+  },
+  {
+   "features": [
+    "-(dx * ex + dy * ey)",
+    "dx * ax + dy * ay",
+    "where(a == 5, 1, where(a == 4, -1, 0))",
+    "atk"
+   ],
+   "gate": "zealot == 1 and foes > 0 and friends > 0 and (lead == 0 or t >= 10) and shield < 0.08 and hp < 0.50",
+   "name": "zealot_aggro_drop",
+   "purpose": "Allow heavily wounded Zealots (shields depleted and HP below half) with visible allies to step back behind healthier teammates to rotate tanking and preserve mid-game unit count.",
+   "reward": "0"
+  }
+ ],
+ "prediction": "In Round 3, silencing focus_fire_finish (replacing it with a zero-attack-inflation non-weakest penalty), tightening the zealot diagonal-gap exit on vanguard_regroup while keeping the stalker branch unchanged, restricting zealot_melee_engage to healthy Zealots (shield >= 0.08 or hp >= 0.50), and adding reward-0 stalker_kite_space and zealot_aggro_drop will maintain stalker_near and stalker_far at 8/8 each, raise zealot_near to 7-8/8 and zealot_far to 7-8/8 (>= 30/32 total wins), keep vanguard_regroup at lost == 0, improve mid-game Zealot survival past tick 28, and yield non-negative LOO (delta_total >= 0) on both new skills.",
+ "priority": [
+  {
+   "score": "0.85 * where(atk == 1, -1, where(friends > 0, where(abs(ax) >= abs(ay), dx * sign(ax), where(dy * sign(ay) != 0, dy * sign(ay), where(a == 4, -0.8, 0))), -dx))",
+   "when": "lead == 1 and zealot == 1 and t < 10 and x > 0.18 and (friends < 3 or ax < -0.25 or abs(ay) > 0.25 or (ax < -0.18 and abs(ay) > 0.18))"
+  },
+  {
+   "score": "where(atk == 1 and th + ts > weak + 0.06, -0.45, 0)",
+   "when": "shoot >= 2 and weak < 1.65 and (lead == 0 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.25 and not (ax < -0.18 and abs(ay) > 0.18)) or t >= 10)"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "lead == 1 and t < 10 and x > 0.18 and ((zealot == 1 and (friends < 3 or ax < -0.25 or abs(ay) > 0.25 or (ax < -0.18 and abs(ay) > 0.18))) or (stalker == 1 and (friends == 0 or ax < -0.35)))",
+   "name": "vanguard_regroup"
+  },
+  {
+   "gate": "0",
+   "name": "focus_fire_finish"
+  },
+  {
+   "gate": "zealot == 1 and foes > 0 and shoot == 0 and (shield >= 0.08 or hp >= 0.50) and (lead == 0 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.25 and not (ax < -0.18 and abs(ay) > 0.18)) or t >= 10)",
+   "name": "zealot_melee_engage"
+  }
+ ],
+ "route": [
+  {
+   "name": "vanguard_regroup",
+   "scale": "where(zealot == 1, 2.0, 1.0)"
+  },
+  {
+   "name": "focus_fire_finish",
+   "scale": "0"
+  },
+  {
+   "name": "zealot_melee_engage",
+   "scale": "where(friends == 0, 0.5, where(hp + shield < 1.0, 0.75, 1.0))"
+  }
+ ]
+}

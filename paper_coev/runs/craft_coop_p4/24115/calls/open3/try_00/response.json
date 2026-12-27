@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Rounds 1\u20132 are unmeasured. Baseline greedy upgraded 1023/1024 times but mined only 4. Directed extraction and bench staging make obstacle recovery valuable, especially under miner cooldowns. Without reserves, warrior harvesting becomes essential. Both sampled wins funded the miner first. Trace 542 received iron while requesting wood, whereas 397 received iron too late. Extend request overlap to exploit early iron when the forager is delayed, and preserve existing supplier priority.",
+  "invent": [
+    {
+      "features": [
+        "mx==0 and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and ((a==3 and not mup) or (a==4 and not mdown))",
+        "mx!=0 and my!=0 and where(abs(mx)>abs(my),sign(mx)*((a==2)-(a==1)),sign(my)*((a==4)-(a==3)))",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and dm>1 and ((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))) or (min(abs(mx),abs(my))==1 and dm>2))",
+      "name": "miner_detour",
+      "purpose": "Sidestep a blocking wall or bench and continue past it before restoring alignment, including after movement cooldowns.",
+      "reward": "where(mx==0 or my==0,where(n_mx!=0 and n_my!=0,1,0),where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,0))",
+      "success": "(mx==0 or my==0) and n_mx!=0 and n_my!=0"
+    },
+    {
+      "features": [
+        "2*where(lx==0,(a==1 and not wleft) or (a==2 and not wright),(a==3 and not wup) or (a==4 and not wdown))-1",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not reserve and not wood and not cut and not win and dl>1 and ((lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))",
+      "name": "warrior_tree_detour",
+      "purpose": "Recover access to the indispensable warrior tree on reserve-free layouts when a wall or station blocks direct movement.",
+      "reward": "where(n_lx!=0 and n_ly!=0,1,0)",
+      "success": "n_lx!=0 and n_ly!=0"
+    },
+    {
+      "features": [
+        "2*where(max(abs(tx),abs(ux))<=1,(a==1 and not wleft) or (a==2 and not wright),(a==3 and not wup) or (a==4 and not wdown))-1",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not near and (mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and (cut or reserve) and (fw or not fc) and (iron or not fw))) and ((max(abs(tx),abs(ux))<=1 and (where(ty+uy<0,wup,wdown) or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1) or (not cut and lx==0 and ly==sign(ty+uy)))) or (max(abs(ty),abs(uy))<=1 and (where(tx+ux<0,wleft,wright) or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1) or (not cut and ly==0 and lx==sign(tx+ux)))))",
+      "name": "forge_detour",
+      "purpose": "Move around a station, wall or standing tree when the remaining direct approach to both stations is blocked.",
+      "reward": "where(where(max(abs(tx),abs(ux))<=1,n_tx!=tx,n_ty!=ty),1,0)",
+      "success": "where(max(abs(tx),abs(ux))<=1,n_tx!=tx,n_ty!=ty)"
+    }
+  ],
+  "prediction": "After round 3, at least 64 of 1024 greedy dev episodes will forge by tick 17, versus zero in the measured baseline.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not wood and not iron and reqW and (mw or pick) and (cut or reserve) and ((fw and fReady) or (near and not fc and (mi or (pick and faceM))))",
+      "name": "overlap_requests",
+      "reward": "where(n_reqI and (n_wood or n_mi),1,where(a==7 or n_wood,0,-1))"
+    },
+    {
+      "gate": "role==0 and not win and ((wood and not reqM and not mw and not pick) or ((mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and (cut or reserve) and (fw or not fc) and (iron or not ((fw and fReady) or (near and not fc and (mi or (pick and faceM))))))))",
+      "name": "finish_sword",
+      "reward": "where(n_win or n_dt<dt,1,where(near and a==0 and (not wood or not iron),0,-1))"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "diagnosis": "Warm-start greedy delivered iron 915 times but forged only 286/1024. All 286 timely arrivals with materials converted. Trace 288 oscillates across columns after delivery, while 278 recovers and forges. Trace 392 strands both wood units on the miner, matching 0/128 overlap wins. Reliable mining opens time for parallel forge travel and precise positioning. Earlier wood transfers make supplier arbitration and request timing more valuable. Round 1 effects remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))==1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))==1",
+        "(a==1 or a==2)*(max(abs(tx),abs(ux))==1)+(a==3 or a==4)*(max(abs(ty),abs(uy))==1)",
+        "not cut and dl==1 and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_entry",
+      "purpose": "Recognize the final usable forge tile, preserve already aligned coordinates and avoid the remaining reserve tree.",
+      "reward": "0",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*where(role==0,lx,where(role==1,fx,mx))==1 or ((a==4)-(a==3))*where(role==0,ly,where(role==1,fy,my))==1"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and dl==3 and lx!=0 and ly!=0) or (role==1 and fReady and not fc and df==3 and fx!=0 and fy!=0) or (role==2 and pick and mMove and not mi and not iron and dm==3 and mx!=0 and my!=0))",
+      "name": "straight_finish",
+      "purpose": "Clear the shorter coordinate first at a three-step diagonal approach so the next move can establish harvest facing without an extra turn.",
+      "reward": "0-where(role==0,n_dl==2 and n_lx!=0 and n_ly!=0,where(role==1,n_df==2 and n_fx!=0 and n_fy!=0,n_dm==2 and n_mx!=0 and n_my!=0))",
+      "success": "where(role==0,n_dl==2 and (n_lx==0 or n_ly==0),where(role==1,n_df==2 and (n_fx==0 or n_fy==0),n_dm==2 and (n_mx==0 or n_my==0)))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*((bx>1)-(bx< -1))+((a==4)-(a==3))*((by>1)-(by< -1))",
+        "max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))<=1",
+        "mw and a==0"
+      ],
+      "gate": "role==2 and not pick and not bench and not win",
+      "name": "bench_return",
+      "purpose": "Recover bench access after premature positioning, including late wood receipts like trace 671.",
+      "reward": "0",
+      "success": "n_bench"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 400/1024 greedy swords after round 2. Excessive movement suppression could regress layouts requiring a sideways detour, especially around an uncut reserve tree.",
+  "priority": [
+    {
+      "score": "((a==2)-(a==1))*sign(tx+ux)*(max(abs(tx),abs(ux))>1)+((a==4)-(a==3))*sign(ty+uy)*(max(abs(ty),abs(uy))>1)+(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+      "when": "role==0 and (cut or reserve) and not near and not win"
+    },
+    {
+      "score": "(a==9)-(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "2*(a==10)*where(role==0 and fw,-1,1)-(role==1 and a==8)",
+      "when": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))"
+    },
+    {
+      "score": "0-(a==6 or a==7)",
+      "when": "role==0 and not mw and not pick and not win"
+    },
+    {
+      "score": "(a==6)*where(not wood and (fw or not fc) and not (reqI and mi),1,-1)+(a==7)*where(mi or (pick and dm<=4 and (wood or (reqW and fw))),1,-1)",
+      "when": "role==0 and (mw or pick) and not win"
+    },
+    {
+      "score": "(a==5)*faceM-(a==0)",
+      "when": "role==2 and slowM and pick and mMove and not mi and not iron"
+    }
+  ],
+  "route": [
+    {
+      "name": "forge_hold",
+      "scale": "1+(wood and (reqI or iron))"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "1+(wood and fw)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "1+(slowM and a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))<=1)"
+    }
+  ]
+}

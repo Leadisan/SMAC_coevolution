@@ -1,0 +1,80 @@
+{
+  "diagnosis": "Latest measured greedy play made 515 swords from 847 iron deliveries. All 1024 miners upgraded, opening useful preparation time before upgrade. Wins 24 and 57 combine warrior donation, remote replenishment and forge travel. Trace 805 wastes both woods, 53 stalls at the bench, and 659 repeatedly approaches a station from the wrong side. Round 2 may have reduced collisions and duplicate supply. Build on those skills with clearer routes, faster ore approaches and coordinated replacement orders. The main risk is discouraging necessary detours.",
+  "invent": [
+    {
+      "features": [
+        "(tx==ux)*((tx==0)-(tx==(a==2)-(a==1)))+(ty==uy)*((ty==0)-(ty==(a==4)-(a==3)))",
+        "2*(max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and not (tx==ux and tx==(a==2)-(a==1)) and not (ty==uy and ty==(a==4)-(a==3)))-1",
+        "where(tx==ux and tx==0,(a==1 and not wleft) or (a==2 and not wright),where(ty==uy and ty==0,(a==3 and not wup) or (a==4 and not wdown),0))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick or fw)))",
+      "name": "Forge entry lanes",
+      "purpose": "Approach the open tiles beside both stations and leave their shared axis before colliding.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "((a==1 or a==2) and where(role==0,lx,where(role==1,fx,mx))==(a==2)-(a==1)) or ((a==3 or a==4) and where(role==0,ly,where(role==1,fy,my))==(a==4)-(a==3))",
+        "where(role==0,abs(lx+(a==1)-(a==2))==1 and abs(ly+(a==3)-(a==4))==1,where(role==1,abs(fx+(a==1)-(a==2))==1 and abs(fy+(a==3)-(a==4))==1,abs(mx+(a==1)-(a==2))==1 and abs(my+(a==3)-(a==4))==1))"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and not wood and dl>2) or (role==1 and fReady and not fc and df>2) or (role==2 and pick and mMove and not mi and not iron and dm>2))",
+      "name": "Harvest alignment",
+      "purpose": "Finish the shorter axis early so the final approach also faces the resource, saving scarce miner moves and delayed forager ticks.",
+      "reward": "0",
+      "success": "where(role==0,n_dl<dl and (n_lx==0 or n_ly==0),where(role==1,n_df<df and (n_fx==0 or n_fy==0),n_dm<dm and (n_mx==0 or n_my==0)))"
+    },
+    {
+      "features": [
+        "2*(((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and not (bx==(a==2)-(a==1) and by==(a==4)-(a==3)) and (pick or dm==1 or max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1))-1",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "slowM and not pick and a==0",
+        "pick and a==0"
+      ],
+      "gate": "role==2 and not win and not mi and not iron and not faceM and ((pick and mMove) or (not pick and reqM and not mw and bench))",
+      "name": "Clear ore steps",
+      "purpose": "Select unobstructed progress before and after upgrade, preserving bench access while wood is in transit.",
+      "reward": "0",
+      "success": "(pick or n_bench) and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "(a==7)*(mi or faceM)"
+      ],
+      "gate": "role==0 and not win and not iron and not wood and reqW and fw and (mw or pick) and (mi or (pick and (dm<=3 or t>=8)))",
+      "name": "Simultaneous restock",
+      "purpose": "Use the replacement wood transfer tick to request iron, especially when a delayed forager arrives after mining.",
+      "reward": "where(n_wood,n_reqI-1,0)",
+      "success": "n_wood and n_reqI"
+    }
+  ],
+  "prediction": "After round 3, greedy play will convert at least 70% of iron deliveries into swords on 1024 fresh standard layouts, versus 515/847 at the latest measurement.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (near and wood and iron) and (cut or reserve or (wood and (mw or pick or fw)))",
+      "name": "Forge positioning",
+      "reward": "dt-n_dt+(tx==ux)*((tx==0)-(n_tx==0))+(ty==uy)*((ty==0)-(n_ty==0))"
+    },
+    {
+      "gate": "role==2 and not pick and not mw and reqM and bench and not win",
+      "name": "Bench staging",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)"
+    },
+    {
+      "gate": "role==0 and not win and ((wood and reqM and not mw and not pick) or ((mw or pick) and not reqI and ((not wood and (cut or reserve) and not reqW and (fw or not fc)) or (not iron and (wood or (reqW and fw)) and (mi or (pick and (dm<=3 or t>=7)))))))",
+      "name": "Warrior trade priority",
+      "reward": "where(mw or pick,where(wood or reqW,n_reqI,n_reqW)-1,where(fw,-1*(a==10),n_mw-1))"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove and not faceM",
+      "name": "Miner obstacle clearance",
+      "reward": "-1*(a==0 or (a>=1 and a<=4 and n_dm==dm and not n_faceM))"
+    },
+    {
+      "gate": "role==0 and not win and not cut and ((not reserve and not (wood and (mw or pick or fw))) or (reserve and not wood and not fw and slowF and faceL and (mw or pick)))",
+      "name": "Local wood",
+      "reward": "where(n_cut,1,sign(dl-n_dl+n_faceL-faceL))"
+    }
+  ]
+}

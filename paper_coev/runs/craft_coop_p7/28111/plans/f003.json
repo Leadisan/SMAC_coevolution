@@ -1,0 +1,109 @@
+{
+  "diagnosis": "Greedy wins rose from 158 to 574 to 707. All 1024 miners upgraded, 960 mined and 957 delivered. Reliable supply now exposes a costly collision: 139 simultaneous donations produced zero wins. Exclusive warrior donations won 556/654 and exclusive forager donations 151/231. Trace 959 lost both woods, 255 repeatedly approached an occupied forge tile and 935 reversed around an obstacle. All 707 teams positioned with materials before deadline forged successfully. Preserve finishing and concentrate on wood conservation, approach geometry and wasted movement.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==0)-1",
+        "a==5"
+      ],
+      "gate": "role==1 and fReady and faceF and faceL and not fc and not cut and not wood and not reserve and reqM and not mw and not pick",
+      "name": "stagger_harvest",
+      "purpose": "Let the forager defer a simultaneous harvest by one tick so the warrior supplies the miner first and the forager replenishes the warrior.",
+      "reward": "n_cut*(n_faceF*(1-n_fc)-n_fc)",
+      "success": "n_cut and not n_fc and n_faceF"
+    },
+    {
+      "features": [
+        "(tx==ux)*(abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1))+(ty==uy)*(abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1))",
+        "(tx==ux and abs(tx)==1)*((a==4)-(a==3))*sign(ty+uy)+(ty==uy and abs(ty)==1)*((a==2)-(a==1))*sign(tx+ux)",
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))"
+      ],
+      "gate": "role==0 and not near and not win and (cut or reserve or (wood and (mw or pick))) and (tx==ux or ty==uy)",
+      "name": "forge_flank",
+      "purpose": "Learn the side approach to paired stations, including lateral steps that leave ordinary forge distance unchanged.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(mdir>=3)*((a==2)-(a==1))*sign(mx)+(mdir<=2)*((a==4)-(a==3))*sign(my)",
+        "(a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3)",
+        "(mdir>=3 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright))) or (mdir<=2 and ((a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and mx!=0 and my!=0 and ((mdir==1 and mx==1) or (mdir==2 and mx==-1) or (mdir==3 and my==1) or (mdir==4 and my==-1))",
+      "name": "miner_corner",
+      "purpose": "Continue around an obstruction after stepping off the deposit axis. Facing retains direction across cooldown waits.",
+      "reward": "0",
+      "success": "n_dm<dm and ((mdir>=3 and n_mdir<=2) or (mdir<=2 and n_mdir>=3))"
+    },
+    {
+      "features": [
+        "where(faceM,2*(a==0)-1,2*((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))-1)",
+        "(a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1)",
+        "(a==0)*slowM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm<=2 and (mx==0 or my==0)",
+      "name": "bench_facing",
+      "purpose": "Use supply transit to face nearby iron before upgrading and preserve that position through the first cooldown.",
+      "reward": "n_bench*n_faceM-faceM",
+      "success": "not faceM and n_bench and n_faceM"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 775 greedy wins per 1024 fresh comparable layouts and fewer than 70 overlapping donations. Excessive harvest staggering or discouraging necessary reversals could erase the gain, especially with delayed teammates.",
+  "priority": [
+    {
+      "score": "2*(2*(role==1)-1)*(2*(a==10)-1)",
+      "when": "reqM and not mw and not pick and wood and fw and fReady and (role==0 or role==1)"
+    },
+    {
+      "score": "2*(a==6)-(a==7)",
+      "when": "role==0 and not wood and not reqW and (mw or pick) and (fw or (fReady and faceF and not fc))"
+    },
+    {
+      "score": "2*(a==7)-(a==6)",
+      "when": "role==0 and not iron and not reqI and (wood or (reqW and fw)) and (mi or (pick and dm<=2))"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and not wood and fc and not fw"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve or (wood and (mw or pick)))"
+    },
+    {
+      "score": "2*((tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))))",
+      "when": "role==0 and not near and (cut or reserve or (wood and (mw or pick))) and ((tx==0 and ux==0 and min(abs(ty),abs(uy))==1) or (ty==0 and uy==0 and min(abs(tx),abs(ux))==1))"
+    },
+    {
+      "score": "-2*((a==1 and mdir==2 and mx==-1) or (a==2 and mdir==1 and mx==1) or (a==3 and mdir==4 and my==-1) or (a==4 and mdir==3 and my==1))",
+      "when": "role==2 and pick and mMove and not mi and not iron and mx!=0 and my!=0"
+    },
+    {
+      "score": "2*(a==0)",
+      "when": "role==2 and bench and reqM and not mw and not pick and faceM"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_donor",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "warrior_clearance",
+      "scale": "2"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(not near and ((tx==0 and ux==0 and min(abs(ty),abs(uy))==1) or (ty==0 and uy==0 and min(abs(tx),abs(ux))==1)),0,1)"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where(faceM,0,1)"
+    },
+    {
+      "name": "material_requests",
+      "scale": "where(not wood and fc and not fw and not cut,0,1)"
+    }
+  ]
+}

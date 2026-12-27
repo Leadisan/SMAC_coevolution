@@ -1,0 +1,114 @@
+{
+  "diagnosis": "Greedy wins rose from 241 to 612. All 1024 miners upgraded, opening opportunities to optimize ore access and parallel trades. Of 881 iron deliveries, 269 missed the sword. All 123 double donations failed (532, 193), while staggered transfers succeeded (545, 668). Repeated blocked moves stranded 383 and 445. Preserve reliable harvesting, upgrades and forging. Improve supplier arbitration, obstacle recovery and final approach.",
+  "invent": [
+    {
+      "features": [
+        "a>=1 and a<=4 and not near",
+        "a==0 and near",
+        "a==7 and fw and (wood or reqW)",
+        "a==6 and mi and not wood and (fw or not fc)",
+        "a==10 and fw and wood"
+      ],
+      "gate": "role==0 and not win and ((wood and fw and reqM and not mw and not pick) or (reqW and fw and not wood and (mw or pick)) or (reqI and mi and not iron and (cut or reserve or wood)))",
+      "name": "parallel_handoff",
+      "purpose": "Use a teammate's transfer tick to advance toward the forge or arrange the next delivery while conserving wood.",
+      "reward": "where(n_mwQty>1,-1,(n_dt<dt or n_near or (a==7 and n_reqI) or (a==6 and n_reqW)) and ((not mw and n_mw) or (not wood and n_wood) or (not iron and n_iron)))",
+      "success": "(wood and fw and not mw and n_mw and n_wood) or (reqW and n_wood and n_reqI) or (reqI and n_iron and (n_near or n_dt<dt))"
+    },
+    {
+      "features": [
+        "a==prev",
+        "(a==1 or a==2) and prev>=3",
+        "(a==3 or a==4) and prev<=2",
+        "a>=1 and a<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron)) and ((prev==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (prev==2 and where(role==0,wright,where(role==1,fright,mright))) or (prev==3 and where(role==0,wup,where(role==1,fup,mup))) or (prev==4 and where(role==0,wdown,where(role==1,fdown,mdown))))",
+      "name": "wall_turn",
+      "purpose": "Escape persistent wall collisions by learning when to turn perpendicular or back out.",
+      "reward": "-(a==prev)",
+      "success": "a>=1 and a<=4 and where(role==0,tx!=n_tx or ty!=n_ty,where(role==1,fx!=n_fx or fy!=n_fy,mx!=n_mx or my!=n_my))"
+    },
+    {
+      "features": [
+        "(tx==ux and tx==0 and (a==1 or a==2)) or (ty==uy and ty==0 and (a==3 or a==4))",
+        "(tx==ux and abs(tx)==1 and tx==(a==2)-(a==1)) or (ty==uy and abs(ty)==1 and ty==(a==4)-(a==3))",
+        "(tx==ux and abs(tx)==1 and ((a==4)-(a==3))*sign(ty+uy)>0) or (ty==uy and abs(ty)==1 and ((a==2)-(a==1))*sign(tx+ux)>0)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick))) and (tx==ux or ty==uy)",
+      "name": "forge_lane",
+      "purpose": "Approach the free side of aligned stations before their occupied tiles obstruct entry.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "n_near or (n_dt<=dt and ((tx==0 and ux==0 and abs(n_tx)==1) or (ty==0 and uy==0 and abs(n_ty)==1)))"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and mx==(a==2)-(a==1) and abs(my)>=2",
+        "(a==3 or a==4) and my==(a==4)-(a==3) and abs(mx)>=2",
+        "a>=1 and a<=4 and ((bx==mx and bx==(a==2)-(a==1) and by*(my-by)>0) or (by==my and by==(a==4)-(a==3) and bx*(mx-bx)>0))",
+        "not pick and a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1 and ((mx==0 and ((a==4)-(a==3))*sign(my)>0) or (my==0 and ((a==2)-(a==1))*sign(mx)>0))"
+      ],
+      "gate": "role==2 and mMove and not mi and not iron and not win and (pick or (bench and reqM and not mw))",
+      "name": "ore_alignment",
+      "purpose": "Use spare bench ticks and scarce upgraded moves to line up a straight final approach without crossing the bench.",
+      "reward": "0",
+      "success": "not faceM and n_faceM and (pick or n_bench)"
+    }
+  ],
+  "prediction": "With both interventions, predict over 700 greedy wins per 1024 comparable fresh layouts and fewer than 60 double donations. Slow-miner performance may regress if early positioning delays upgrades or commits to a blocked approach.",
+  "priority": [
+    {
+      "score": "where(a==10,-2,1)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==6)*(not reqW)*(not reqI or mi)-(a==7)*reqW*(not fw)*(not mi)+(a==7)*reqW*fw*pick",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not iron"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and reqI and not iron and (wood or (fc and not fw))"
+    },
+    {
+      "score": "-(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve or (wood and (mw or pick)))"
+    },
+    {
+      "score": "-2*((a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown))))",
+      "when": "role==0 or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron)"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))))",
+      "when": "role==0 and not near and (cut or reserve or (wood and (mw or pick)))"
+    }
+  ],
+  "route": [
+    {
+      "name": "avoid_obstacles",
+      "scale": "2"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==1 and reqM and not mw and not pick,2,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(slowM and bench and reqM and not mw,2,1)"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "where(not reqW and not reqI,2,1)"
+    },
+    {
+      "name": "iron_window",
+      "scale": "where(reqW and not fw and not fc and not mi and not wood,0,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(not near and wood and iron,2,1)"
+    }
+  ]
+}

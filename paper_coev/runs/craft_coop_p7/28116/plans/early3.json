@@ -1,0 +1,155 @@
+{
+  "diagnosis": "Round 1 greedy wins rose from 223 to 614. All 1024 miners upgraded and 942 delivered iron, opening more opportunities to finish forge travel during mining. Of 410 losses, 328 followed delivery. All 133 double donations lost, as in trace 157. Traces 1019 and 55 oscillate with both materials, while 817 reaches the forge before delivery and wins. Preserve early supply and extraction, improve tree exit position and obstacle recovery, and let reserve replace local harvesting. Round 2 effects remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(lx*((a==2)-(a==1))+ly*((a==4)-(a==3))>0)*sign((tx+ux-2*lx)*((a==2)-(a==1))+(ty+uy-2*ly)*((a==4)-(a==3)))",
+        "lx!=0 and ly!=0 and ((abs(lx)==1 and (a==1 or a==2)) or (abs(ly)==1 and (a==3 or a==4)))",
+        "(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not win",
+      "name": "tree_exit",
+      "purpose": "Choose equally short tree approaches that leave the warrior closer to the forge, and reinforce actual tree progress.",
+      "reward": "dl-n_dl",
+      "success": "n_cut and t<=i_dl+1 and n_dt<=i_dt"
+    },
+    {
+      "features": [
+        "where(abs(tx+ux)>abs(ty+uy),sign(tx+ux)*((a==2)-(a==1)),sign(ty+uy)*((a==4)-(a==3)))",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and ((a<=2)!=(prev<=2)) and (tx+ux)*((a==2)-(a==1))+(ty+uy)*((a==4)-(a==3))>0",
+        "(tx==ux and abs(tx)==1 and ty*((a==4)-(a==3))>0) or (ty==uy and abs(ty)==1 and tx*((a==2)-(a==1))>0)",
+        "not cut and dl==1 and lx*((a==2)-(a==1))+ly*((a==4)-(a==3))>0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve)",
+      "name": "forge_axis_order",
+      "purpose": "Learn which axis to clear first and when to turn after a detour, including travel while awaiting replacement wood.",
+      "reward": "0",
+      "success": "not near and n_near and t<=15"
+    },
+    {
+      "features": [
+        "where(abs(mx)>abs(my),sign(mx)*((a==2)-(a==1)),sign(my)*((a==4)-(a==3)))",
+        "a>=1 and a<=4 and ((by==my and by==(a==4)-(a==3) and bx*mx>0 and abs(bx)<abs(mx)) or (bx==mx and bx==(a==2)-(a==1) and by*my>0 and abs(by)<abs(my)))",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and ((a<=2)!=(prev<=2)) and mx*((a==2)-(a==1))+my*((a==4)-(a==3))>0"
+      ],
+      "gate": "role==2 and not mi and not iron and dm>1 and ((bench and reqM and not mw) or (pick and mMove))",
+      "name": "ore_lane",
+      "purpose": "Learn axis order before and after upgrade, avoiding positions that put the bench directly between miner and deposit.",
+      "reward": "0",
+      "success": "n_dm<dm and (pick or n_bench)"
+    }
+  ],
+  "prediction": "On 1024 comparable fresh greedy layouts, predict at least 720 swords and fewer than 80 double donations after round 3. Slow miners could regress if positioning delays upgrade or consumes scarce movement ticks.",
+  "priority": [
+    {
+      "score": "1-3*(a==10)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-(a==8)",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "(a==10)*(1+slowF+reserve+slowM)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==6)-(a==7)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and not reqW and (fw or (not fc and fReady and df<=3))"
+    },
+    {
+      "score": "2*(a==7)-(a==6)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and (dm<=3 or t>=8))) and (wood or (fc and not fw) or (reqW and fw))"
+    },
+    {
+      "score": "-2*(a==7)",
+      "when": "role==0 and reqW and not fw and not fc and not wood and not mi"
+    },
+    {
+      "score": "-3*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and min(abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4)),abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4)))==0))",
+      "when": "role==0 and not win and not near and (cut or reserve or dl>1)"
+    },
+    {
+      "score": "-(a>=1 and a<=4 and (a+prev==3 or a+prev==7))",
+      "when": "role==0 and not near and (cut or reserve) and prev>=1 and prev<=4"
+    },
+    {
+      "score": "(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)",
+      "when": "role==0 and not near and (cut or reserve) and not win"
+    },
+    {
+      "score": "-2*(lx*((a==2)-(a==1))+ly*((a==4)-(a==3))>0)",
+      "when": "role==0 and reserve and not cut and dl==1 and not near"
+    },
+    {
+      "score": "2*(a==9)-(a>=1 and a<=4)",
+      "when": "role==0 and near and (wood or cut or reserve) and not win"
+    },
+    {
+      "score": "where(a>=1 and a<=4,where(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1,sign(mx*((a==2)-(a==1))+my*((a==4)-(a==3))),-1),0)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "(1+slowM)*(a==11)",
+      "when": "role==2 and mw and bench and not pick"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0))",
+      "when": "role==2 and pick and mMove and dm>1 and not mi and not iron"
+    }
+  ],
+  "route": [
+    {
+      "name": "pick_position",
+      "scale": "where(mw and bench,2,1)"
+    },
+    {
+      "name": "ore_approach",
+      "scale": "where(mMove and dm>1,2,1)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where(reserve,0,where(dl==1,2,1))"
+    },
+    {
+      "name": "forager_access",
+      "scale": "1"
+    },
+    {
+      "name": "single_donor",
+      "scale": "where(fw,2,1)"
+    },
+    {
+      "name": "request_handover",
+      "scale": "where(mi and not reqI and (wood or (reqW and fw) or (fc and not fw)),2,1)"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "where(not near and (cut or reserve or dl>1),2,1)"
+    },
+    {
+      "name": "forge_arrival",
+      "scale": "where(near or (a>=1 and a<=4 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))),2,1)"
+    },
+    {
+      "name": "forge_sides",
+      "scale": "where((tx==ux and abs(tx)<=1) or (ty==uy and abs(ty)<=1),2,1)"
+    },
+    {
+      "name": "warrior_detour",
+      "scale": "1"
+    },
+    {
+      "name": "parallel_donation",
+      "scale": "2"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where(slowM,2,1)"
+    },
+    {
+      "name": "ore_detour",
+      "scale": "where(slowM,2,1)"
+    }
+  ]
+}

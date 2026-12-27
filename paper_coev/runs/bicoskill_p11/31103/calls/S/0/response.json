@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk * (prev < 6)",
+        "atk * (beside > 0)",
+        "(a == 1) * (prev < 6)",
+        "(a == prev) * (a >= 2) * (a <= 5)"
+      ],
+      "gate": "stalker and shoot > 0 and friends >= 2 and pressure <= 1 and (backup >= 1 or ax * ex + ay * ey > 0)",
+      "name": "Plant",
+      "purpose": "Once allies establish melee contact, Stalkers interrupt movement to issue immediate attacks, increasing simultaneous offensive participation before the first casualty.",
+      "reward": "where(atk, where(prev < 6 and beside > 0, 0.2, 0), where(prev >= 6, -0.3, -0.15))",
+      "success": "atk and prev < 6 and beside > 0"
+    },
+    {
+      "features": [
+        "-sign(ex * ay - ey * ax) * (ex * dy - ey * dx)",
+        "abs(ex * dy - ey * dx)",
+        "where(dx * ex + dy * ey > 0.12, 1, 0)",
+        "(a == prev) * (a >= 2) * (a <= 5)"
+      ],
+      "gate": "zealot and not lead and foes > 0 and shoot == 0 and backup >= 1 and dist <= 0.6 and min(abs(ex), abs(ey)) > 0.12 and abs(ex * ay - ey * ax) > 0.01",
+      "name": "Shoulder",
+      "purpose": "When converging rear Zealots crowd a diagonal approach, each takes the advancing side away from teammates, opening more simultaneous melee attack positions.",
+      "reward": "where(dx * ex + dy * ey > 0.12, where((ex * ay - ey * ax) * (ex * dy - ey * dx) < 0, 0.25, 0), -0.4)",
+      "success": "dx * ex + dy * ey > 0.12 and (ex * ay - ey * ax) * (ex * dy - ey * dx) < 0"
+    },
+    {
+      "features": [
+        "atk * (th + ts <= 0.16) * (beside >= 2)",
+        "atk * (th + ts <= 0.16) * (beside < 2)",
+        "atk * (th + ts <= 0.55) * (beside == 0)",
+        "atk * repeat * min(1, 0.5 * beside)"
+      ],
+      "gate": "stalker and friends >= 2 and shoot >= 2 and weak <= 0.55",
+      "name": "Handoff",
+      "purpose": "When melee allies surround a nearly defeated opponent, Stalkers delegate its finish and attack uncovered wounded enemies, reducing duplicate finishing orders.",
+      "reward": "where(not atk, -0.35, where(th + ts <= 0.16 and beside >= 2, -0.25, where(th + ts <= 0.55 and beside == 0 and prev < 6, 0.15, 0)))",
+      "success": "atk and th + ts <= 0.55 and beside == 0"
+    }
+  ],
+  "counterexample": "An adjacent ally may be cooling down. Holding position can expose a Stalker, spreading can delay melee contact, and delegating a finish can leave an enemy alive for another damaging attack.",
+  "dependency": "Precommit before CutIn results. Removing CutIn may reduce early melee overlap and weaken all three opportunities. Test paired toggles on fresh layouts, measuring kills before losses and equally weighted wins across four strata. Associations remain inconclusive.",
+  "deploy": {
+    "gate": "lead and zealot and ((t < 6 and (t < 4 or friends < 2 or ax < -0.12)) or (t >= 6 and t < 9 and foes > 0 and ex > 0 and backup == 0 and (friends == 0 or ax < -0.35)))",
+    "name": "zealot_withdrawal",
+    "reason": "Preserve opening deployment and independent priority. Three weaker extra withdrawal steps may bridge far gaps but risk delaying engagement beyond the trained window.",
+    "scale": "where(t < 6, 2, 1)"
+  },
+  "diagnosis": "Seven of eight far Zealot teams reached rear intact and six shared a target, yet none won. All 23 winners retained five units entering first kill. Converting arrival into effective attacks deserves testing."
+}

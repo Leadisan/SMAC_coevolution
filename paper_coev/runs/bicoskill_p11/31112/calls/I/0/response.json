@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "2 * sign(ex * ay - ey * ax) * (ey * dx - ex * dy)",
+        "where(dx * ex + dy * ey > 0,-sign(dx * ax + dy * ay),0)",
+        "where(a == prev,abs(dx) + abs(dy),0)",
+        "where(backup >= 2,abs(dy) - abs(dx),0)"
+      ],
+      "gate": "zealot and not lead and t < 20 and foes > 0 and shoot == 0 and backup >= 1 and dist < 0.8 and min(abs(ex),abs(ey)) >= 0.4 * dist and abs(ex * ay - ey * ax) > 0.01",
+      "name": "Outer Lane",
+      "purpose": "When clustered behind a diagonal approach, rear Zealots take separate forward lanes to bring more melee units into striking distance together.",
+      "reward": "where(dx * ex + dy * ey < 0.4 * dist,-0.6,where((ex * dy - ey * dx) * (ex * ay - ey * ax) < 0,where(a == prev,0,0.3),-0.2))",
+      "success": "dx * ex + dy * ey >= 0.4 * dist and (ex * dy - ey * dx) * (ex * ay - ey * ax) < 0"
+    },
+    {
+      "features": [
+        "atk * where(allygap <= 0.222,1,-1)",
+        "0.25 * atk * (support - beside)",
+        "atk * (beside - 1)",
+        "repeat * where(allygap <= 0.222,1,-1)"
+      ],
+      "gate": "stalker and t < 26 and friends >= 2 and shoot >= 2",
+      "name": "Melee Handoff",
+      "purpose": "When multiple enemies become attackable, Stalkers select one already within a teammate's melee reach so arriving Zealots can contribute without chasing.",
+      "reward": "where(atk,where(prev < 6,where(allygap <= 0.222,0.4,where(support == 0,-0.3,0)),0),-0.5)",
+      "success": "atk and allygap <= 0.222"
+    },
+    {
+      "features": [
+        "repeat",
+        "where(dx * ex + dy * ey > 0,8 * (close - 0.5),0)",
+        "where(dx * ex + dy * ey > 0,sign(dx * ax + dy * ay),0)",
+        "atk * (1 - min(2,support))"
+      ],
+      "gate": "stalker and t < 24 and prev >= 6 and shoot == 1 and foes >= 2 and friends >= 2 and close > 0.45",
+      "name": "Second Range",
+      "purpose": "After ordering a shot at the edge of range, supported Stalkers advance one step to bring an additional visible enemy into range.",
+      "reward": "where(dx * ex + dy * ey >= 0.65 * dist,0.3,where(atk,0,-0.45))",
+      "success": "dx * ex + dy * ey >= 0.65 * dist"
+    }
+  ],
+  "counterexample": "An outside step can delay melee. A nearby teammate may be shooting elsewhere. Advancing after an attack order can interrupt a ready shot because cooldown is hidden. Two losses leave the ranking uncertain.",
+  "dependency": "draw_west enables convergence toward the withdrawing lead. Predict more simultaneous shooters and first kills before losses. Test each addition against disabled on paired fresh layouts, comparing intermediate changes and equally weighted win gains across four strata.",
+  "diagnosis": "All 32 teams reached rear contact intact, and 31 shared a target within six ticks. Loss 15 had three shooters at contact versus five in win 3. Both losses were Zfarsame. Simultaneous reach may matter."
+}

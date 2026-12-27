@@ -1,0 +1,116 @@
+{
+ "diagnosis": "Round 0 went 8/16 despite 16/16 links and joint attacks. Stalker leads won 6/8, Zealots 2/8. Both far Zealot examples advanced east and died before the first kill. The far Stalker loss also showed sustained target splitting after a successful opening. Preserve Stalker withdrawal, rear interception and finishing. Improve the Zealot transition into contact and subsequent target selection. Later practice results are unavailable.",
+ "prediction": "For round 3 on 16 equally stratified fresh layouts, I forecast 9/16 wins, with 6/8 Stalker and 3/8 Zealot wins. I expect at most one far Zealot lead death by tick 12. Excessive withdrawal or melee pursuit of distant wounded targets could erase that gain. Confidence is low.",
+ "invent": [
+  {
+   "name": "ZealotTurn",
+   "purpose": "Learn when a returning vanguard should turn to fight, move laterally toward offset support or yield another step. Avoid extending the opening retreat into a prolonged absence.",
+   "gate": "lead and zealot and t<10 and friends>0 and foes>0 and (t>=6 or ax>=-0.3) and weak>0.45",
+   "features": [
+    "dy*sign(ay)*(abs(ay)>0.2)",
+    "-dx*(ax< -0.15)*(friends<3)",
+    "atk*(friends>=2)*(dist<0.45)",
+    "atk*(prev==5)*(tx>0.3)",
+    "atk*(ty*ay>0)*(abs(ay)>0.2)",
+    "(dx*ex+dy*ey)*(friends>=3)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "MeleeReach",
+   "purpose": "Distinguish immediately accessible melee victims from distant wounded targets. Learn whether switching saves pursuit time or sacrifices a nearly completed kill.",
+   "gate": "zealot and shoot>=2 and close<0.35",
+   "features": [
+    "atk*(td<0.24)*(th+ts<=weak+0.35)",
+    "atk*(td>close+0.2)*(th+ts>0.5)",
+    "atk*(td>close+0.15)*(th+ts<=0.5)",
+    "atk*(a==prev)*(td>close+0.16)",
+    "atk*(a!=prev)*(prev>=6)*(td<0.24)",
+    "atk*ranged*(td<0.28)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "StalkerEntry",
+   "purpose": "Learn to take the first available shot as support arrives and reacquire a lone legal target after a kill. Retain discretion to reposition under pressure.",
+   "gate": "stalker and friends>0 and shoot==1 and (lead==0 or t>=9)",
+   "features": [
+    "atk*(prev>=2)*(prev<=5)",
+    "atk*(prev>=6)*(a!=prev)",
+    "atk*(a==prev)*(dist>0.4)",
+    "atk*(td>0.5)*(ax<0)",
+    "atk*(th+ts<0.7)",
+    "-3*(dx*ex+dy*ey)*(dist<0.4)*(shield<0.4)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "ZealotRally",
+   "scale": "where(friends>0 and ax>=-0.38,0.65,1)"
+  },
+  {
+   "name": "MeleeIntercept",
+   "scale": "1"
+  },
+  {
+   "name": "FinishTogether",
+   "scale": "1"
+  },
+  {
+   "name": "CoveredStep",
+   "scale": "where(shoot>0 and weak<0.7,0.5,1)"
+  },
+  {
+   "name": "FrontTarget",
+   "scale": "where(weak<0.55,0.65,1)"
+  },
+  {
+   "name": "ZealotRelief",
+   "scale": "where(shoot>0 and weak<0.7,0.5,1)"
+  },
+  {
+   "name": "RecoverContact",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and zealot and t<6 and x>0.29 and (friends==0 or ax< -0.3) and weak>0.45 and (foes==0 or ex>=0)",
+   "score": "-1.25*dx-1.05*atk-0.35*(a==1)+0.25*dy*sign(ay)"
+  },
+  {
+   "when": "lead and zealot and t<7 and friends>0 and ax>=-0.3 and ax<0 and abs(ay)>0.28 and shoot==0",
+   "score": "0.55*dy*sign(ay)-0.15*dx"
+  },
+  {
+   "when": "zealot and friends>0 and foes>0 and shoot==0 and (lead==0 or t>=6 or ax>=-0.3) and (shield>0.1 or hp>0.55)",
+   "score": "0.55*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))+0.25*(dx*ex+dy*ey)"
+  },
+  {
+   "when": "stalker and friends>0 and shoot==1 and prev<6 and (lead==0 or t>=9) and (shield>0.3 or dist>0.4)",
+   "score": "0.3*atk"
+  },
+  {
+   "when": "shoot>=2 and friends>0 and (lead==0 or stalker or t>=6 or ax>=-0.3)",
+   "score": "atk*(0.62*(th+ts<=weak+0.06)+0.18*(th+ts<0.55)+0.1*(a==prev)*(th+ts<=weak+0.15)+0.45*(ex-tx))"
+  },
+  {
+   "when": "stalker and shoot>=2 and friends>0 and t>=10 and weak<1.4",
+   "score": "-0.32*atk*(th+ts>weak+0.35)"
+  },
+  {
+   "when": "zealot and shoot>=2 and close<0.25 and weak>0.5 and (lead==0 or t>=6 or ax>=-0.3)",
+   "score": "0.22*atk*(td<=close+0.07)*(th+ts<=weak+0.25)"
+  },
+  {
+   "when": "shoot>0 and weak<0.4",
+   "score": "0.45*atk*(th+ts<=weak+0.04)"
+  },
+  {
+   "when": "t>=8 and friends>0 and foes==0 and abs(ax)+abs(ay)>0.35",
+   "score": "0.45*where(abs(ax)>=abs(ay),dx*sign(ax),dy*sign(ay))"
+  }
+ ]
+}

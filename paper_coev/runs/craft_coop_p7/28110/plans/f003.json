@@ -1,0 +1,83 @@
+{
+  "diagnosis": "Greedy wins rose from 407 to 690 as mining reached 960 and delivery reached 908. All 690 timely material-and-position opportunities converted. Supply arbitration is now the largest recoverable loss: 133 double sends produced zero wins, versus 542 wins from 656 warrior-only sends. Traces 959 and 490 strand the replacement wood. Traces 762, 855 and 953 expose blocked approaches. Reliable early requests also open time for miners to position near iron before upgrading.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-(a==10)",
+        "(a>=1 and a<=4)-(a==10)",
+        "(a==7)-(a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "retain_on_tie",
+      "purpose": "Teach the warrior productive alternatives to sending when the forager can supply the miner immediately.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(2*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1)-1)",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==0)*bench",
+        "(a==0)*faceM"
+      ],
+      "gate": "role==2 and reqM and not mw and not pick",
+      "name": "bench_staging",
+      "purpose": "Use wood-request latency to approach iron while preserving immediate upgrade access, especially under movement cooldown.",
+      "reward": "dm-n_dm+2*(db-n_db)+n_faceM-faceM",
+      "success": "n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4) and ((((a==2)-(a==1))==tx and ((a==4)-(a==3))==ty) or (((a==2)-(a==1))==ux and ((a==4)-(a==3))==uy))",
+        "((a==1 or a==2) and lx==0) or ((a==3 or a==4) and ly==0)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not cut and not wood and not faceL and (not reserve or (fc and not fw))",
+      "name": "tree_bypass",
+      "purpose": "Learn to step around intervening stations and walls even when the first detour increases tree distance.",
+      "reward": "2*(((lx==0 and (where(ly>0,wdown,wup) or (tx==0 and ly*ty>ty*ty) or (ux==0 and ly*uy>uy*uy))) or (ly==0 and (where(lx>0,wright,wleft) or (ty==0 and lx*tx>tx*tx) or (uy==0 and lx*ux>ux*ux))))-((n_lx==0 and (where(n_ly>0,n_wdown,n_wup) or (n_tx==0 and n_ly*n_ty>n_ty*n_ty) or (n_ux==0 and n_ly*n_uy>n_uy*n_uy))) or (n_ly==0 and (where(n_lx>0,n_wright,n_wleft) or (n_ty==0 and n_lx*n_tx>n_tx*n_tx) or (n_uy==0 and n_lx*n_ux>n_ux*n_ux)))))",
+      "success": "n_faceL and not faceL"
+    }
+  ],
+  "prediction": "I predict over 750 greedy wins per 1024 fresh layouts and fewer than 50 double sends. Regression is plausible if miners leave bench adjacency while positioning, especially when delayed foragers extend the wait or slow miners lose recovery moves.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-1",
+      "when": "role==1 and reqM and fw and wood and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-1",
+      "when": "role==0 and reserve and reqM and wood and not fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==7)-1",
+      "when": "role==0 and not iron and not reqI and (wood or (reqW and fw)) and (mi or (pick and dm<=2))"
+    },
+    {
+      "score": "-4*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((((a==2)-(a==1))==tx and ((a==4)-(a==3))==ty) or (((a==2)-(a==1))==ux and ((a==4)-(a==3))==uy))))",
+      "when": "role==0 and not win and not faceL"
+    },
+    {
+      "score": "-4*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and ((a==2)-(a==1))==bx and ((a==4)-(a==3))==by))",
+      "when": "role==2 and pick and mMove and not faceM and not mi and not iron"
+    },
+    {
+      "score": "2*(a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ty-(a==4)+(a==3)))==1 and max(abs(ux-(a==2)+(a==1)),abs(uy-(a==4)+(a==3)))==1)",
+      "when": "role==0 and not near and (cut or reserve or (wood and (mw or pick)))"
+    }
+  ],
+  "route": [
+    {
+      "name": "tree_access",
+      "scale": "where(role==0 and not faceL and ((lx==0 and (where(ly>0,wdown,wup) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx>0,wright,wleft) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))))),0,1)"
+    },
+    {
+      "name": "iron_pursuit",
+      "scale": "where(not faceM and ((mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx))))),0,1)"
+    }
+  ]
+}

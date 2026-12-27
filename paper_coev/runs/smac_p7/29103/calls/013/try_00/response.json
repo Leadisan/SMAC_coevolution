@@ -1,0 +1,93 @@
+{
+  "diagnosis": "Wins stayed at 8/16 across all three evaluations. Stalker leads improved from 6/8 to 8/8 twice, while Zealot leads fell from 2/8 to 0/8 twice. All 16 latest games achieved joint attacks. In both Zealot examples the lead charged east, died at tick 13 and missed the first enemy kill. Preserve the successful Stalker withdrawal and concentrated fire. The main opportunity is to move the Zealot engagement west so rear melee units can contribute earlier. Excessive retreat or repeated disengagement could surrender that advantage.",
+  "invent": [
+    {
+      "features": [
+        "-dx*(t==0)",
+        "-2*(dx*ex+dy*ey)*(friends<2 or ax< -0.25)",
+        "atk*(prev<6)*(friends<2 or ax< -0.25)",
+        "-dx*(prev>=6)*(friends<2 or ax< -0.3)",
+        "dy*sign(ay)*(abs(ay)>abs(ax))",
+        "(dx*ex+dy*ey)*(friends>=2)*(ax>=-0.18)*(abs(ay)<0.25)*(shoot==0)"
+      ],
+      "gate": "lead and zealot and t<9 and foes>0 and x>0.28",
+      "name": "FirstContact",
+      "purpose": "Learn a distinct opening decision and whether to break an unsupported melee commitment, including when an enemy approaches from an offset angle. Release the withdrawal as allies arrive.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "3*(dy*ex-dx*ey)*sign(ey*ax-ex*ay)",
+        "3*(dx*ex+dy*ey)*(a==prev)",
+        "-2*(dx*ax+dy*ay)*(dx*ex+dy*ey>=0)",
+        "(dx*sign(ex)+dy*sign(ey))*(a!=prev)"
+      ],
+      "gate": "zealot and friends>0 and foes>0 and shoot==0 and dist<0.65",
+      "name": "MeleeAccess",
+      "purpose": "Let any approaching Zealot learn to use the less crowded side of a nearby enemy when direct pursuit stalls. Preserve direct closing when unobstructed.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "-4*(dx*ex+dy*ey)",
+        "3*(dx*ax+dy*ay)",
+        "atk*(th+ts<0.6)",
+        "atk*(a==prev)*(weak>=0.6)",
+        "(dx*sign(ax)+dy*sign(ay))*(weak>=0.6)"
+      ],
+      "gate": "zealot and friends>=2 and shoot>0 and shield<0.2 and hp<0.85 and prev>=6",
+      "name": "MeleeHandoff",
+      "purpose": "Allow a wounded Zealot with nearby support to yield the front after attacking while retaining opportunities to finish a vulnerable opponent. Any Zealot can assume this role as the fight develops.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 with both proposals, I forecast 10/16 wins on a comparable fresh draw, with 7/8 Stalker and 3/8 Zealot wins. I expect at least four Zealot leads west of their starting position at tick 2 and at least two Zealot games with an enemy kill before an allied loss. Confidence is low given the small samples and unknown signed skill effects.",
+  "priority": [
+    {
+      "score": "where(a==5,1.25,where(t>=2 and dy*ay>0.32,0.1,-1.25))",
+      "when": "lead and zealot and t<6 and x>0.31 and weak>0.5 and (t<3 or friends<2 or ax< -0.24)"
+    },
+    {
+      "score": "0.65*atk-0.35*(dx<0)",
+      "when": "lead and zealot and t<10 and (t>=3 or x<=0.31) and friends>=2 and ax>=-0.24 and shoot>0"
+    },
+    {
+      "score": "0.7*dy*sign(ay)-0.3*(dx>0)",
+      "when": "lead and zealot and t<10 and (t>=3 or x<=0.31) and friends>=2 and ax>=-0.24 and shoot==0 and abs(ay)>0.28"
+    },
+    {
+      "score": "0.55*(dx*sign(ex)+dy*sign(ey)*(abs(ey)>abs(ex)))",
+      "when": "lead and zealot and t>=3 and t<11 and friends>=2 and ax>=-0.12 and abs(ay)<=0.28 and foes>0 and shoot==0"
+    },
+    {
+      "score": "atk*(0.45*(th+ts<=weak+0.06)-0.3*min(1,th+ts-weak))",
+      "when": "friends>0 and shoot>1 and weak<1"
+    }
+  ],
+  "route": [
+    {
+      "name": "ZealotRecall",
+      "scale": "where(x<=0.31,0.25,where(t<6 and dx!=0,1.7,1))"
+    },
+    {
+      "name": "ZealotTurn",
+      "scale": "where(t<5 and x>0.31 and (t<3 or friends<2 or ax< -0.24),0.5,1)"
+    },
+    {
+      "name": "MeleeArrival",
+      "scale": "1"
+    },
+    {
+      "name": "SharedFinish",
+      "scale": "1"
+    },
+    {
+      "name": "StalkerRelief",
+      "scale": "1"
+    },
+    {
+      "name": "CoveringVolley",
+      "scale": "1"
+    }
+  ]
+}

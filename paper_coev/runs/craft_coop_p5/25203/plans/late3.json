@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Round 2 delivered iron in 1017 plays but forged only 775 swords. All 136 double sends failed. Greedy 686, 414 and 200 and sampled 447 show simultaneous harvests preceding that loss. Warrior supply followed by replenishment works in 622/665 plays, including 491 and 609. Reliable mining now makes wood conservation and warrior routing especially valuable. In 967 and sampled 28, stations obstruct the warrior's tree approach. Miner upgrades already reach 1024/1024, but better positioning before upgrade could save scarce movement ticks under slowM.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-(a==5)",
+        "(a==0)-(a>=1 and a<=4)"
+      ],
+      "gate": "role==1 and fReady and faceF and not fc and faceL and not cut and not wood and not reserve and not mw and not pick and t+dt<=12",
+      "name": "Stagger harvests",
+      "purpose": "When both cutters are ready and the warrior has travel slack, let the forager wait through the warrior harvest, then cut during warrior supply. This preserves the proven replenishment sequence without delaying the miner.",
+      "reward": "where(n_cut,2*(a==0)-1,0)",
+      "success": "n_cut and not n_fc and n_faceF"
+    },
+    {
+      "features": [
+        "1-2*(a==10)",
+        "where(near,a==0,a>=1 and a<=4)-(a==10)",
+        "(a==10 and not reserve)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "Protect forge stock",
+      "purpose": "Resolve remaining simultaneous availability by having the warrior keep wood and use the transfer tick for travel or holding position. The forager retains priority to supply the miner.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 or a==2) and lx==0 and ((tx==0 and ty*ly>0 and abs(ty)<abs(ly)) or (ux==0 and uy*ly>0 and abs(uy)<abs(ly)) or (ly<0 and wup) or (ly>0 and wdown))",
+        "(a==3 or a==4) and ly==0 and ((ty==0 and tx*lx>0 and abs(tx)<abs(lx)) or (uy==0 and ux*lx>0 and abs(ux)<abs(lx)) or (lx<0 and wleft) or (lx>0 and wright))",
+        "a==prev and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and not cut and not reserve and not faceL",
+      "name": "Tree bypass",
+      "purpose": "Recognize impassable stations on the warrior's outbound route. Learn lateral escape when the direct line is blocked while preserving turns into the tree.",
+      "reward": "0-(a>=1 and a<=4 and n_lx==lx and n_ly==ly and not n_faceL)",
+      "success": "n_faceL and not faceL"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a>=1 and a<=4 and mx==(a==2)-(a==1) and my==(a==4)-(a==3) and not faceM",
+        "(a==0)-(a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))>1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "Position before upgrade",
+      "purpose": "Use wood delivery latency to approach iron within the bench perimeter. Preserve immediate upgrades and exploit movement before cooldown begins.",
+      "reward": "0-(a>=1 and a<=4 and dm==n_dm and not n_faceM)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    }
+  ],
+  "prediction": "After three more batches, fresh greedy sword completion will reach at least 850/1024 on the standard layout distribution.",
+  "revise": [
+    {
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc and not (faceF and faceL and not cut and not wood and not reserve and not mw and not pick and t+dt<=12))",
+      "name": "B Reliable harvest",
+      "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL),where(n_fc,1,df-n_df+n_faceF-faceF))"
+    },
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "B Select supplier",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mwQty==1 and n_wood),2*(a==10)-1)"
+    }
+  ]
+}

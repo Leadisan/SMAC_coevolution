@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Greedy wins rose from 352 to 808, with 1021 iron deliveries and perfect conversion at timely forge readiness. Double sends still account for 150 of 216 losses. Trace 421 wastes both logs, while 648 succeeds through immediate warrior donation and replacement. Reliable positioning now makes retaining wood during simultaneous readiness especially valuable. Trace 565 also exposes repeated blocked miner moves. The main risk is delaying upgrades when the forager is slow, so yield only to observed inventory.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "fw*(1-2*(a==10))",
+        "fw and (near and a==0 or not near and a>=1 and a<=4)",
+        "not fw and a==10 and (reserve or slowF)"
+      ],
+      "gate": "role==0 and not win and wood and reqM and not mw and not pick",
+      "name": "donor_priority",
+      "purpose": "Make the warrior yield when both suppliers are ready and donate immediately when alone, including from reserve.",
+      "reward": "where(fw,where(a==10,-1,n_mw),0.5*(a==10))",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "where(a==10,-1,where(near,(a==9 or a==0 and reqI)-(a>=1 and a<=4),(a==1 and not wleft and min(tx,ux)<-1 or a==2 and not wright and max(tx,ux)>1 or a==3 and not wup and min(ty,uy)<-1 or a==4 and not wdown and max(ty,uy)>1)))",
+        "a==10 or near and a>=1 and a<=4 or not near and a==0",
+        "a==10 or a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown"
+      ],
+      "gate": "role==0 and not win and wood and (cut or reserve) and (fw or mw or pick)",
+      "name": "protect_forge_stock",
+      "purpose": "Transfer learned forge travel and waiting behavior to contested donation decisions when the forager can cover the pick.",
+      "reward": "0.35*(not near and n_near and n_wood)-0.6*(a==10)",
+      "success": "n_wood and n_near and (not near or not mw and not pick and n_mw)"
+    },
+    {
+      "features": [
+        "role==0 and (a==1 and not wleft or a==2 and not wright) and (wup and where(cut or reserve,min(ty,uy)<-1,ly<0) or wdown and where(cut or reserve,max(ty,uy)>1,ly>0))",
+        "role==0 and (a==3 and not wup or a==4 and not wdown) and (wleft and where(cut or reserve,min(tx,ux)<-1,lx<0) or wright and where(cut or reserve,max(tx,ux)>1,lx>0))",
+        "role==2 and (a==1 and not mleft or a==2 and not mright) and (mup and my<0 or mdown and my>0)",
+        "role==2 and (a==3 and not mup or a==4 and not mdown) and (mleft and mx<0 or mright and mx>0)",
+        "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3"
+      ],
+      "gate": "not win and (role==0 and (not cut and not reserve and not faceL or (cut or reserve) and not near) and (wleft or wright or wup or wdown) or role==2 and pick and mMove and not mi and not iron and not faceM and (mleft or mright or mup or mdown))",
+      "name": "wall_detour",
+      "purpose": "Use open perpendicular moves when a wall blocks the current objective and discourage immediate backtracking, especially on scarce miner movement ticks.",
+      "reward": "-0.3*(a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3)",
+      "success": "where(role==0,where(cut or reserve,n_dt<dt or n_near,n_dl<dl or n_faceL),n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "After round 3, fewer than 100 of 1024 fresh greedy plays with round-2 flags will double-send, down from 150.",
+  "revise": [
+    {
+      "gate": "not win and (role==0 and wood and reqM and not mw and not pick or role==1 and fw and (reqM or reqW))",
+      "name": "single_supplier",
+      "reward": "where(role==0,where(fw,where(a==10,-1,n_mw),0.5*(a==10)),where(reqM and not mw and not pick,(a==10)-0.5*(a==8),0.5*(a==8 and n_wood)))"
+    },
+    {
+      "gate": "role==2 and not win and not mi and not iron and (pick and (mMove or faceM) or not pick and not mw and bench and reqM)",
+      "name": "miner_approach",
+      "reward": "0.25*(dm-n_dm+n_faceM-faceM)+0.7*n_mi-0.65*(not pick and not n_bench)-0.3*(pick and mMove and not faceM and a==0)"
+    }
+  ]
+}

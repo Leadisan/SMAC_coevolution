@@ -1,0 +1,89 @@
+{
+  "diagnosis": "Warm-start greedy delivered iron in 928/1024 plays but forged only 436. Overlap lost all 123 cases. Traces 470 and 863 show either supplier can succeed, while 989 stalls against walls, 658 abandons the forge and 891 misses the upgrade window. Round 1 may improve supply arbitration and routing, opening opportunities to stage the miner safely, synchronize replacement wood with iron requests and retain forge position. No intermediate gains are measured.",
+  "invent": [
+    {
+      "features": [
+        "(a>=1 and a<=4)*where((a<=2)==(where(role==0,wdir,where(role==1,fdir,mdir))<=2),-1,1)",
+        "(a==2)-(a==1)",
+        "(a==4)-(a==3)"
+      ],
+      "gate": "(role==0 and (not near or (not cut and not reserve)) and ((wdir==1 and wleft) or (wdir==2 and wright) or (wdir==3 and wup) or (wdir==4 and wdown) or faceT or (uy==(wdir==4)-(wdir==3) and ux==(wdir==2)-(wdir==1)))) or (role==1 and fReady and not fc and ((fdir==1 and fleft) or (fdir==2 and fright) or (fdir==3 and fup) or (fdir==4 and fdown))) or (role==2 and pick and mMove and not mi and not iron and ((mdir==1 and mleft) or (mdir==2 and mright) or (mdir==3 and mup) or (mdir==4 and mdown) or (by==(mdir==4)-(mdir==3) and bx==(mdir==2)-(mdir==1))))",
+      "name": "BlockedTurn",
+      "purpose": "Learn perpendicular escapes when facing a wall or obstructing station.",
+      "reward": "0",
+      "success": "(role==0 and (ty!=n_ty or tx!=n_tx)) or (role==1 and (fy!=n_fy or fx!=n_fx)) or (role==2 and (my!=n_my or mx!=n_mx))"
+    },
+    {
+      "features": [
+        "(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown)",
+        "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+        "(a==5)-(faceF and a!=5)",
+        "(a==0)"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "ForagerApproach",
+      "purpose": "Use available forager ticks efficiently, especially after delayed starts.",
+      "reward": "0",
+      "success": "not fc and n_fc"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))==1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))>1",
+        "a==0",
+        "slowM and a>=1 and a<=4 and max(abs(by-(a==4)+(a==3)),abs(bx-(a==2)+(a==1)))==1 and abs(my-(a==4)+(a==3))+abs(mx-(a==2)+(a==1))<dm"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "BenchFootwork",
+      "purpose": "Approach iron during supply latency while keeping the upgrade executable before miner cooldowns begin.",
+      "reward": "-(n_mw and not n_bench)",
+      "success": "n_mw and n_bench"
+    },
+    {
+      "features": [
+        "role==0 and a==6 and not reqW and (fw or (fReady and df<=3))",
+        "role==0 and a==7 and reqW and fw and not iron",
+        "role==0 and a==6 and reqI and mi",
+        "role==0 and a==7 and reqW and not fw and not mi",
+        "role==1 and a==8"
+      ],
+      "gate": "not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and (role==0 or (role==1 and fw and reqW))",
+      "name": "ReturnWood",
+      "purpose": "Complete the warrior donation route and overlap a new request with an outgoing transfer.",
+      "reward": "fw and not n_fw and n_wood and n_cut==cut",
+      "success": "fw and not n_fw and n_wood and n_cut==cut"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1",
+        "near and a>=1 and a<=4 and (max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))>1 or max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))>1)",
+        "near and (a==0 or a==6 or a==7)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick))) and dt<=2 and not (near and wood and iron)",
+      "name": "ForgeFooting",
+      "purpose": "Recognize moves into the shared station neighborhood and avoid stepping out during remote transfers.",
+      "reward": "-(near and not n_near and not n_win)",
+      "success": "n_near and n_wood and n_iron and not (near and wood and iron)"
+    },
+    {
+      "features": [
+        "(a==5)-(faceL and a!=5)",
+        "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+        "(a==1 and lx<0 and max(tx,ux)<=1) or (a==2 and lx>0 and min(tx,ux)>=-1) or (a==3 and ly<0 and max(ty,uy)<=1) or (a==4 and ly>0 and min(ty,uy)>=-1)"
+      ],
+      "gate": "role==0 and reserve and not cut and not wood and not fw and (mw or pick) and (faceL or (dl<=2 and (not fReady or df>=3)))",
+      "name": "ReserveRecovery",
+      "purpose": "Replace donated reserve wood locally when the tree is inexpensive and remote supply is delayed.",
+      "reward": "n_cut and n_wood and not n_fw",
+      "success": "not cut and n_cut and n_wood"
+    }
+  ],
+  "prediction": "After round 2, fresh greedy plays will convert at least 60% of iron deliveries into swords, versus 436/928 initially. The main risk is that local reserve replenishment delays forge arrival when the forager recovers quickly.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (wood and iron)",
+      "name": "MaterialRequests",
+      "reward": "(not iron and n_iron)-(a==6 and fc and not fw)-(a==6 and reqI and mi and not n_iron)-(a==7 and reqW and not n_wood and not wood and not fc and not mi and (cut or reserve))"
+    }
+  ]
+}

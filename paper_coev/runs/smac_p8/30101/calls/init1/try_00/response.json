@@ -1,0 +1,43 @@
+{
+  "diagnosis": "Round 0 baseline wins 6/32 overall with a stark near-vs-far gap (library is empty, so no prior skill_loo/skill_profiles offset exists yet): near strata win 6/16 (stalker_near 4/8, zealot_near 2/8; 16/16 links, 0/16 lead_dead_by_12) whereas far strata win 0/16 (stalker_far 0/8, zealot_far 0/8; only 8/16 links, 7/16 lead_dead_by_12, mean_first_kill_tick 25.5-30.25 with only 3.0-3.5 allies alive). Traces reveal three core failure modes: (1) Vanguard isolation suicide: in stalker_far the lead Stalker stands frozen at x=45 shooting 1v2 until dying at t=12 (mean_lead_hp_at_link 0.45), while in zealot_far and zealot_near the lead Zealot charges east (x=46->51/52) into 1v2, burning shields by t=5-6 and dying at t=12-13 before first kill (zealot_far mean_lead_hp_at_link 0.199); by contrast, the stalker_near win kites west to x=31 and survives to t=20. (2) Rear ally stalling and east-west oscillation when foes==0: in stalker_far rear allies walk west/south through t=9 keeping gap at 11.7 until lead dies, and in zealot_near both rear Zealots (slots 2-3) oscillate east/west (4,5 / 5,4) for 13-17 ticks at spread 19-22 without even seeing enemies. (3) Post-link split fire and attrition: even with 8/8 links in near strata, losses split focus fire (e.g. stalker_near loss hits target 6 vs 7 at t=9-12 and splits 2/4 at t=20-28) and lose the vanguard before securing the first kill.",
+  "invent": [
+    {
+      "features": [
+        "-dx",
+        "atk",
+        "where(friends > 0, dy * max(-1, min(1, 2 * ay)), 0)"
+      ],
+      "gate": "lead == 1 and t < 16 and x > 0.12 and (friends < 2 or ax < -0.18)",
+      "name": "vanguard_regroup",
+      "purpose": "Pull the isolated or forward vanguard west and vertically toward approaching rear allies, overcoming stand-and-shoot or east-charge habits until safely linked.",
+      "reward": "where(x > 0.2, 0.7 * (-dx) - 0.3 * atk * where(friends == 0 or zealot == 1, 1, 0), 0)"
+    },
+    {
+      "features": [
+        "where(foes == 0, dx, 0)",
+        "where(foes == 0, dy * where(friends > 0 and ax > 0.1, max(-1, min(1, 2 * ay)), max(-1, min(1, 2 * (0.5 - y)))), 0)",
+        "where(foes > 0, max(-1, min(1, 3 * (dx * ex + dy * ey))), 0)"
+      ],
+      "gate": "lead == 0 and shoot == 0",
+      "name": "rear_reinforce",
+      "purpose": "Eliminate rear-unit west wandering and oscillation by marching east and vertically aligning toward forward allies/center when foes==0, then closing directly onto visible enemies when out of attack range.",
+      "reward": "where(t < 24, where(foes == 0 and x < 0.55, 0.7 * dx, where(foes > 0 and hp + shield > 0.5, 0.4 * max(-1, min(1, 2 * (dx * ex + dy * ey))), 0)), 0)"
+    },
+    {
+      "features": [
+        "atk * where(th + ts <= weak + 0.06, 1, 0)",
+        "atk * where(td <= close + 0.06, 1, 0)",
+        "atk * ranged",
+        "where(atk == 0 and foes > 0, max(-1, min(1, -2 * (dx * ex + dy * ey))), 0)"
+      ],
+      "gate": "shoot > 0 and (lead == 0 or (friends >= 2 and ax >= -0.18) or t >= 16 or x <= 0.12)",
+      "name": "focus_and_kite",
+      "purpose": "Coordinate team focus fire on the weakest (and closest tie-broken) legal target with enemy-type discrimination and contextual defensive kiting once in combat, mutually exclusive with vanguard pullback.",
+      "reward": "where(shoot >= 2 and atk == 1 and weak < 1.95, where(th + ts <= weak + 0.06, 0.35, -0.35), 0)"
+    }
+  ],
+  "prediction": "In Round 1, total greedy dev wins will increase from 6/32 to at least 14/32, with far strata rising from 0/16 to >=5/16 wins (both stalker_far and zealot_far >=2/8) and zealot_near rising from 2/8 to >=4/8. Far link count will rise from 8/16 to >=13/16, far lead_dead_by_12 will fall from 7/16 to <=2/16, mean_lead_hp_at_link will exceed 0.55 in zealot_far (up from 0.199) and 0.65 in stalker_far (up from 0.45), and far mean_first_kill_tick will drop from 25.5-30.25 to <=20 with >=4.0 alive. In skill_loo, vanguard_regroup and rear_reinforce will show positive delta_far and delta_total; if vanguard_regroup causes excessive pullback in stalker_near, it will appear directly as delta_near < 0 vs delta_far > 0 for Round 2 gate/route refinement.",
+  "priority": [],
+  "revise_gate": [],
+  "route": []
+}

@@ -1,0 +1,32 @@
+{
+  "diagnosis": "Greedy 421's forager repeatedly pushed into its tree while the warrior passed beside available local wood. Greedy 837's miner repeated the same mistake. Successful 167 requested stone on its harvest tick and received it next tick. Execute that overlap, collect convenient local wood during mining, and craft immediately. For PPO, teach recovery from unproductive repetition and a second route to wood. Retain the existing finishing skills. Round 0 remains the only measured baseline.",
+  "invent": [
+    {
+      "features": [
+        "2*where(stone or reqS,where(faceL,a==5,(a==1 and lx<0 and not wleft and not (tx==-1 and ty==0)) or (a==2 and lx>0 and not wright and not (tx==1 and ty==0)) or (a==3 and ly<0 and not wup and not (ty==-1 and tx==0)) or (a==4 and ly>0 and not wdown and not (ty==1 and tx==0))),a==7)-1",
+        "(not stone and not reqS and a==7)",
+        "(stone or reqS) and dl==3 and ((a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1))",
+        "faceL and a==5"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not fw and not (reqW and faceF) and dl<=3 and abs(ty-ly)+abs(tx-lx)<=2 and t+dl+(dl==1 and not faceL)+(dl==2 and abs(ly)==1)+(not stone and not reqS)<=7",
+      "name": "local_wood_during_mining",
+      "purpose": "Order mandatory stone first when the local tree is close to the table, then approach, turn and harvest while the miner works.",
+      "reward": "0.15*(dl-n_dl)+0.25*(n_faceL-faceL)+0.45*(a==5 and n_cut)",
+      "success": "a==5 and n_cut and n_wood and (stone or reqS)"
+    },
+    {
+      "features": [
+        "2*(a==prev)-1",
+        "2*where(role==1,where(faceF,a==5,(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown)),where(faceM,a==5,(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))-1",
+        "a==5"
+      ],
+      "gate": "not win and t<8 and prev>=1 and prev<=4 and ((role==1 and not fw and not wood and (faceF or (prev<=2 and fx==0) or (prev>=3 and fy==0))) or (role==2 and not ms and not stone and (faceM or (prev<=2 and mx==0) or (prev>=3 and my==0))))",
+      "name": "supplier_break_repetition",
+      "purpose": "Harvest immediately when facing the resource, or change direction after completing one coordinate of the approach.",
+      "reward": "-0.35*(a==prev)",
+      "success": "(role==1 and (n_fw or n_df<df or (not faceF and n_faceF))) or (role==2 and (n_ms or n_dm<dm or (not faceM and n_faceM)))"
+    }
+  ],
+  "prediction": "After round 3, at least 20 of 1024 fresh greedy plays will craft a sword using locally harvested wood, measured by cut and win together, versus zero at round 0.",
+  "revise": []
+}

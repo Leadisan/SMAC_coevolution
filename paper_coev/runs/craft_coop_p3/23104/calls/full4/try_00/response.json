@@ -1,0 +1,41 @@
+{
+  "diagnosis": "Greedy won 1002/1024. In #137 and #885 both suppliers reached diagonal offsets (1,1), needed an extra turn, harvested on tick eight and delivered the second material on tick ten. Immediately finish the shorter axis first when open, then approach straight. In #864 and #314 the warrior cancelled stone during its harvest. Keep that request and switch during delivery as in #271. For PPO, teach the final approach through frequent straight moves and penalize avoidable diagonal arrivals. Preserve existing skills.",
+  "invent": [
+    {
+      "features": [
+        "((fy == 0 or abs(fx) == 1) and ((a == left and fx < 0 and not fleft) or (a == right and fx > 0 and not fright))) or ((fx == 0 or abs(fy) == 1) and ((a == up and fy < 0 and not fup) or (a == down and fy > 0 and not fdown)))",
+        "df == 3 and ((abs(fx) == 1 and not where(fx < 0,fleft,fright) and (a == up or a == down)) or (abs(fy) == 1 and not where(fy < 0,fup,fdown) and (a == left or a == right)))"
+      ],
+      "gate": "role == 1 and not win and not wood and not fw and df >= 2",
+      "name": "forager_straight_finish",
+      "purpose": "Finish the short axis early so the final advance also faces the tree.",
+      "reward": "0 - 2 * (df == 3 and abs(n_fx) == 1 and abs(n_fy) == 1 and ((abs(fx) == 1 and not where(fx < 0,fleft,fright)) or (abs(fy) == 1 and not where(fy < 0,fup,fdown))))",
+      "success": "df == 3 and fx != 0 and fy != 0 and n_df == 2 and (n_fx == 0 or n_fy == 0)"
+    },
+    {
+      "features": [
+        "((my == 0 or abs(mx) == 1) and ((a == left and mx < 0 and not mleft) or (a == right and mx > 0 and not mright))) or ((mx == 0 or abs(my) == 1) and ((a == up and my < 0 and not mup) or (a == down and my > 0 and not mdown)))",
+        "dm == 3 and ((abs(mx) == 1 and not where(mx < 0,mleft,mright) and (a == up or a == down)) or (abs(my) == 1 and not where(my < 0,mup,mdown) and (a == left or a == right)))"
+      ],
+      "gate": "role == 2 and not win and not stone and not ms and dm >= 2",
+      "name": "miner_straight_finish",
+      "purpose": "Save the extra turning tick before mining by aligning the final approach.",
+      "reward": "0 - 2 * (dm == 3 and abs(n_mx) == 1 and abs(n_my) == 1 and ((abs(mx) == 1 and not where(mx < 0,mleft,mright)) or (abs(my) == 1 and not where(my < 0,mup,mdown))))",
+      "success": "dm == 3 and mx != 0 and my != 0 and n_dm == 2 and (n_mx == 0 or n_my == 0)"
+    },
+    {
+      "features": [
+        "where(ms or fw,(a == askW and reqS) or (a == askS and reqW),(a == askW) * (faceF - faceM) + (a == askS) * (faceM - faceF))",
+        "((a == askW and reqS) or (a == askS and reqW)) * where(ms or fw,1,where((reqS and faceM) or (reqW and faceF),-1,1))",
+        "a == wait and near and not ms and not fw and ((reqS and faceM) or (reqW and faceF))"
+      ],
+      "gate": "role == 0 and not win and not wood and not stone and not faceL and t < 8 and ((reqS and ms) or (reqW and fw) or (not ms and not fw and faceM != faceF))",
+      "name": "harvest_then_handoff",
+      "purpose": "Request the sole imminent harvest, protect it until stocked, then overlap the second request with delivery.",
+      "reward": "(t < 7 and not ms and not fw and ((n_ms and n_reqS) or (n_fw and n_reqW))) - (t == 7 and ((n_stone and not n_reqW) or (n_wood and not n_reqS)))",
+      "success": "(reqS and ms and n_stone and n_reqW) or (reqW and fw and n_wood and n_reqS)"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 1010/1024 fresh greedy teams will craft by tick ten.",
+  "revise": []
+}

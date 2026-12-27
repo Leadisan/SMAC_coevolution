@@ -1,0 +1,140 @@
+{
+  "diagnosis": "Round 1 raised greedy wins from 428 to 654 and iron deliveries from 826 to 984. All 654 teams reaching both stations with materials in time forged. The 330 delivered-but-unfinished episodes now dominate. Simultaneous wood gifts lost all 129 cases, including 273. Trace 710 repeatedly walked into a wall, 206 into a station. Wins 603 and 793 demonstrate both supplier assignments work. Round 2 is unmeasured. I expect its arbitration and flank skills to expose the value of sustained detours, precise forge entry and overlapping requests with transfers.",
+  "invent": [
+    {
+      "features": [
+        "((prev==1 and lx>0) or (prev==2 and lx<0)) and ((a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))",
+        "((prev==3 and ly>0) or (prev==4 and ly<0)) and ((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright))",
+        "lx==0 and ((tx==0 and ty*ly>0 and abs(ty)<abs(ly)) or (ux==0 and uy*ly>0 and abs(uy)<abs(ly))) and ((a==1 and not wleft and min(tx,ux)>=0) or (a==2 and not wright and max(tx,ux)<=0))",
+        "ly==0 and ((ty==0 and tx*lx>0 and abs(tx)<abs(lx)) or (uy==0 and ux*lx>0 and abs(ux)<abs(lx))) and ((a==3 and not wup and min(ty,uy)>=0) or (a==4 and not wdown and max(ty,uy)<=0))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL and dl>1",
+      "name": "tree_bypass",
+      "purpose": "Continue past an obstruction after sidestepping and choose the open side of a station pair.",
+      "reward": "0",
+      "success": "n_dl<dl and ((prev==1 and lx>0) or (prev==2 and lx<0) or (prev==3 and ly>0) or (prev==4 and ly<0))"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "((wleft and min(tx,ux)+1<0) or (wright and max(tx,ux)>1)) and ((a==3 and not wup and prev!=4) or (a==4 and not wdown and prev!=3))",
+        "((wup and min(ty,uy)+1<0) or (wdown and max(ty,uy)>1)) and ((a==1 and not wleft and prev!=2) or (a==2 and not wright and prev!=1))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_entry",
+      "purpose": "Recognize an immediately reachable free square adjacent to both stations and bypass walls blocking the final approach.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a==10)*(2*(t+dm+slowM*max(0,dm-2)>=12)-1)",
+        "a>=1 and a<=4 and not near and not slowM",
+        "a==10 and not bench"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick and not fw and not fc and fReady and faceF and (cut or reserve)",
+      "name": "funding_slack",
+      "purpose": "Learn when one productive warrior move while the forager harvests saves a replacement trade without making mining late.",
+      "reward": "0",
+      "success": "n_fc and n_wood and n_dt<dt"
+    },
+    {
+      "features": [
+        "(a==7 and reqW)*(2*fw-1)",
+        "(a==6 and reqI)*(2*mi-1)",
+        "a==6 and not reqW and not reqI and (fw or fReady)",
+        "a==7 and not reqW and not reqI and mi and not fw"
+      ],
+      "gate": "role==0 and (cut or reserve) and (mw or pick) and not wood and not iron and (fw or not fc)",
+      "name": "order_exchange",
+      "purpose": "Learn to replace an outstanding request on its actual delivery tick in either order, including delayed replacement wood.",
+      "reward": "(reqW and n_wood and n_reqI)+(reqI and n_iron and n_reqW)",
+      "success": "(reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 700 greedy swords per 1024 comparable fresh layouts after round 3. A plausible regression is delaying miner funding for an imminent forager harvest when slowM makes that lost tick critical.",
+  "priority": [
+    {
+      "score": "1-3*(a==10)-2*(a==6)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "3*(a==10)-1",
+      "when": "role==1 and reqM and not mw and not pick and fw and wood"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and not mw and not pick and wood and not fw and (slowM or not fReady or ((reserve or slowF) and not faceF))"
+    },
+    {
+      "score": "0-2*(a==6)",
+      "when": "role==0 and fc and not fw"
+    },
+    {
+      "score": "0-2*((a==1 and (wleft or (ty==0 and tx+1==0) or (uy==0 and ux+1==0))) or (a==2 and (wright or (ty==0 and tx==1) or (uy==0 and ux==1))) or (a==3 and (wup or (tx==0 and ty+1==0) or (ux==0 and uy+1==0))) or (a==4 and (wdown or (tx==0 and ty==1) or (ux==0 and uy==1))))",
+      "when": "role==0 and not win and (not near or (not cut and not reserve))"
+    },
+    {
+      "score": "2*(a==5)-(a>=1 and a<=4)",
+      "when": "role==0 and not cut and not reserve and faceL"
+    },
+    {
+      "score": "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+      "when": "role==0 and (cut or reserve) and not near"
+    },
+    {
+      "score": "((a==3 and max(ty,uy)<0 and not wup) or (a==4 and min(ty,uy)>0 and not wdown))-((a==1 and tx<0) or (a==2 and tx>0))",
+      "when": "role==0 and (cut or reserve) and not near and tx==ux and abs(tx)==1"
+    },
+    {
+      "score": "((a==1 and max(tx,ux)<0 and not wleft) or (a==2 and min(tx,ux)>0 and not wright))-((a==3 and ty<0) or (a==4 and ty>0))",
+      "when": "role==0 and (cut or reserve) and not near and ty==uy and abs(ty)==1"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and not reqI and (mi or faceM or (pick and near and t>=8)) and (wood or (fc and not fw) or (fw and reqW))"
+    },
+    {
+      "score": "a==6",
+      "when": "role==0 and (cut or reserve) and (mw or pick) and not wood and not reqW and (fw or not fc) and (not reqI or mi) and (fw or fReady or iron)"
+    },
+    {
+      "score": "0-2*(a==6)",
+      "when": "role==0 and reqI and not mi and not iron and (wood or (fc and not fw))"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "concurrent_supply",
+      "scale": "where(a==10 and wood,2,1)"
+    },
+    {
+      "name": "warrior_detour",
+      "scale": "where(a==prev and a>=1 and a<=4,2,1)"
+    },
+    {
+      "name": "local_lumber",
+      "scale": "where(faceL,where(a==5,2,0),1)"
+    },
+    {
+      "name": "forge_approach",
+      "scale": "where((tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4)),2,1)"
+    },
+    {
+      "name": "forge_flank",
+      "scale": "where(max(abs(tx),abs(ux))<=2 and max(abs(ty),abs(uy))<=2,2,1)"
+    },
+    {
+      "name": "ore_position",
+      "scale": "where(slowM and not pick,2,1)"
+    },
+    {
+      "name": "bench_corner",
+      "scale": "where(slowM and not fw and not wood,2,1)"
+    }
+  ]
+}

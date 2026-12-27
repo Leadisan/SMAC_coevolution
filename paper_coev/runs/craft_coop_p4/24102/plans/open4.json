@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Baseline greedy upgrades 747/1024 miners but mines zero. Exploration mines twice without delivering iron. Trace 990 demonstrates successful two-log routing, while 915 exposes a missed iron order. Earlier funding opens time to position around the bench. Existing alignment incentives can undo a bypass. When the forager is delayed, iron can arrive before replacement wood. Rounds 1\u20133 remain unmeasured, so these refinements are prospective.",
+  "invent": [
+    {
+      "features": [
+        "where(where(role==0,lx,where(role==1,fx,mx))==0,a==left or a==right,a==up or a==down)",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not wood and dl>1 and ((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright)))) or (role==1 and fReady and not fc and df>1 and ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright))))",
+      "name": "wall_escape",
+      "purpose": "Sidestep a wall blocking the only direct harvest route, including scarce miner movement ticks.",
+      "reward": "-0.9*where(role==0,n_dl==dl,where(role==1,n_df==df,n_dm==dm))",
+      "success": "where(role==0,n_dl>dl,where(role==1,n_df>df,n_dm>dm))"
+    },
+    {
+      "features": [
+        "where(mx==bx,(a==up and by<0 and not mup) or (a==down and by>0 and not mdown),(a==left and bx<0 and not mleft) or (a==right and bx>0 and not mright))",
+        "where(mx==bx,(a==left and bx<0) or (a==right and bx>0),(a==up and by<0) or (a==down and by>0))"
+      ],
+      "gate": "role==2 and not mi and not iron and ((not pick and bench and reqM and not mw) or (pick and mMove)) and abs(bx)==1 and abs(by)==1 and ((mx==bx and my*by>1) or (my==by and mx*bx>1))",
+      "name": "bench_corner",
+      "purpose": "Continue past the bench after sidestepping it, retaining upgrade access while awaiting wood.",
+      "reward": "-0.9*(n_mx==0 or n_my==0)",
+      "success": "n_dm<dm and n_mx!=0 and n_my!=0 and (pick or n_bench)"
+    },
+    {
+      "features": [
+        "not reqI and a==askI",
+        "reqI and mi and a==askW",
+        "reqI and not mi and a==askW"
+      ],
+      "gate": "role==0 and (cut or reserve) and not wood and not iron and (mi or (pick and faceM)) and (not fc or (fw and reqI))",
+      "name": "iron_first",
+      "purpose": "Collect ready iron during replacement-wood delays and request wood on the delivery tick.",
+      "reward": "where(n_iron,0.45+0.55*n_reqW,-0.65*(not n_reqI))",
+      "success": "n_iron and n_reqW and not wood"
+    }
+  ],
+  "prediction": "After round 4, at least 32 of 1024 fresh greedy episodes will forge by t=17, versus zero at baseline.",
+  "revise": [
+    {
+      "gate": "(role==0 and not reserve and not cut and not wood and dl>=3 and min(abs(lx),abs(ly))==1 and not ((lx==1 and prev==left) or (lx==-1 and prev==right) or (ly==1 and prev==up) or (ly==-1 and prev==down))) or (role==1 and fReady and not fc and df>=3 and min(abs(fx),abs(fy))==1 and not ((fx==1 and prev==left) or (fx==-1 and prev==right) or (fy==1 and prev==up) or (fy==-1 and prev==down))) or (role==2 and pick and mMove and not mi and not iron and dm>=3 and min(abs(mx),abs(my))==1 and not ((mx==1 and prev==left) or (mx==-1 and prev==right) or (my==1 and prev==up) or (my==-1 and prev==down)) and not (abs(bx)==1 and abs(by)==1 and ((mx==bx and my*by>1) or (my==by and mx*bx>1))))",
+      "name": "straight_finish",
+      "reward": "-0.32*where(role==0,abs(n_lx)==1 and abs(n_ly)==1,where(role==1,abs(n_fx)==1 and abs(n_fy)==1,abs(n_mx)==1 and abs(n_my)==1))"
+    },
+    {
+      "gate": "role==0 and (mw or pick) and ((wood and not iron) or (not wood and (cut or reserve) and (fw or not fc) and (iron or (not (reqW and fw) and (not (mi or (pick and faceM)) or (fw and not reqI))))) )",
+      "name": "warrior_orders",
+      "reward": "where(wood,-0.5*(not n_reqI and not n_iron),-0.5*(not n_reqW and not n_wood))"
+    },
+    {
+      "gate": "(role==2 and ((not pick and not mw and not reqM) or (mi and reqI))) or (role==0 and not win and (mw or pick) and ((wood and iron and near) or (not iron and not reqI and (wood or (reqW and fw))) or (not wood and not reqW and (cut or reserve) and (fw or not fc) and (iron or not (mi or (pick and faceM)) or (fw and not reqI)))))",
+      "name": "timely_exchange",
+      "reward": "where(role==2,-0.55*(not n_reqM and not n_iron),where(wood and iron,n_win-0.6,where(n_wood,-0.55*(not n_reqI and not n_iron),-0.55*(not n_reqW))))"
+    }
+  ]
+}

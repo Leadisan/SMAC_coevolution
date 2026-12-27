@@ -1,0 +1,58 @@
+{
+  "diagnosis": "Greedy wins rose from 400 to 643. All 1024 miners upgrade and 935 deliver iron, opening more chances to improve the finish. Trace 938 converts cleanly, while 228 and 274 stall beside stations despite receiving iron. Trace 797 repeatedly walks into a station while logging. All 139 overlapping donations lose. Preserve mining and forging, specialize donor arbitration and final approaches, and exploit simultaneous delivery and request replacement. Early iron requests risk expiry with slow miners.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "near*(a==0)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "yield_to_forager",
+      "purpose": "When both suppliers are ready, let the forager supply the miner and keep the warrior's forging wood. Reinforce the existing donor reward.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "a==0",
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown"
+      ],
+      "gate": "role==0 and not win and not near and dt==1 and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Recognize a legal final step into range of both stations, including lateral entry around a blocking station.",
+      "reward": "where(a==0,-1,0)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "where((ty==ly and tx*(lx-tx)>0) or (uy==ly and ux*(lx-ux)>0),(a==4)-(a==3)==ly,(a==2)-(a==1)==lx)",
+        "a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))",
+        "((a==1)-(a==2))*sign(tx+ux)+((a==3)-(a==4))*sign(ty+uy)"
+      ],
+      "gate": "role==0 and not cut and not reserve and ((ty==ly and tx*(lx-tx)>0) or (uy==ly and ux*(lx-ux)>0) or (tx==lx and ty*(ly-ty)>0) or (ux==lx and uy*(ly-uy)>0))",
+      "name": "tree_detour",
+      "purpose": "Allow the warrior to leave a blocked tree approach and discourage returning to that line before passing the station. The potential correction offsets ordinary harvest shaping.",
+      "reward": "2*where((ty==ly and tx*(lx-tx)>0) or (uy==ly and ux*(lx-ux)>0),(ly==0)-(n_ly==0),(lx==0)-(n_lx==0))",
+      "success": "n_dl<dl and not ((n_ly==0 and (ty==ly or uy==ly)) or (n_lx==0 and (tx==lx or ux==lx)))"
+    }
+  ],
+  "prediction": "After three more batches, greedy native sword completions will reach at least 720/1024 on fresh standard layouts.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(not near and (a==0 or (a>=1 and a<=4 and n_ty==ty and n_tx==tx)),-1,dt-n_dt))"
+    },
+    {
+      "gate": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not (reqW and fw) and (not mi or reqI or fw)",
+      "name": "replace_log",
+      "reward": "where(n_wood,1,where(n_reqW,0,-1))"
+    },
+    {
+      "gate": "role==0 and not iron and (mi or (pick and (t>=6 or dm<=2))) and (wood or (fc and not fw) or (fw and reqW) or (mi and not fc and not reqI))",
+      "name": "iron_window",
+      "reward": "where(n_iron,1,where(n_reqI,0,-1))"
+    }
+  ]
+}

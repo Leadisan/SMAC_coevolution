@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Prospectively, faster mining should expose request timing and forge readiness. Warm-start 719 stranded mined iron, 78 received iron without wood, and 975 completed through direct forager supply. All 152 greedy episodes ready with materials before deadline forged. Keep that finish and coordinate earlier iron with replacement wood. Slow mining makes avoidable final turns especially costly.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*mx*(abs(mx)==1)+((a==4)-(a==3))*my*(abs(my)==1)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove and dm==3 and mx!=0 and my!=0",
+      "name": "straight_finish",
+      "purpose": "Miner approaches along the short axis first at an L-shaped final approach, enabling the next forward move to arrive facing iron and saving a turn.",
+      "reward": "-(n_dm==2 and n_mx!=0 and n_my!=0)",
+      "success": "n_dm==2 and (n_mx==0 or n_my==0)"
+    },
+    {
+      "features": [
+        "a==8"
+      ],
+      "gate": "role==2 and mi and reqI and not iron and not win",
+      "name": "iron_dispatch",
+      "purpose": "Convert a live iron order immediately, even when movement is unavailable. Leave the warrior a tick to forge.",
+      "reward": "2*n_iron-1",
+      "success": "n_iron and not iron and t<=16"
+    },
+    {
+      "features": [
+        "a==10"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick and not win",
+      "name": "wood_priority",
+      "purpose": "Reinforce the warrior yielding a simultaneous donation to the loaded forager, preserving the forge log while allowing movement or an iron order.",
+      "reward": "-(a==10)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    }
+  ],
+  "prediction": "On the same 1024 fresh layouts with both delays enabled, round 3 will complete more native swords by tick 17 than round 2.",
+  "revise": [
+    {
+      "gate": "role==0 and not iron and not win and (mi or (pick and dm<=2) or (t>=7 and (mw or pick))) and (wood or (fw and reqW) or (fc and not fw) or (not fc and (mi or (pick and dm<=2)) and (not fReady or df>2)))",
+      "name": "cover_iron_delivery",
+      "reward": "where(n_iron,1,n_reqI-reqI)"
+    },
+    {
+      "gate": "(mw or pick) and not wood and not win and ((role==1 and fw and reqW) or (role==0 and not reqW and (fw or (not fc and fReady and df<=2)) and (not reqI or mi)))",
+      "name": "restore_warrior_wood",
+      "reward": "where(role==1,2*n_wood-1,n_reqW)"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_run",
+      "reward": "where(n_mi or n_dm<dm or (n_faceM and not faceM),1,where(n_dm==dm or faceM,-1,dm-n_dm))"
+    }
+  ]
+}

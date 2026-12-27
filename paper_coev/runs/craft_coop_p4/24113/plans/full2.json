@@ -1,0 +1,92 @@
+{
+  "diagnosis": "Greedy improved from 0 to 18 wins, but 753 of 818 upgrades stalled before mining. Trace 614 repeats right after approaching iron, and 117 loses bench access. Warrior harvesting improved to 478, yet 323 oscillates after delivery. All 18 fully positioned teams forged. Wins 316 and 163 validate both supply orders, while 727 strands both logs on the miner. Prior learning now supports earlier iron requests, miner positioning during supply and more focused navigation training.",
+  "invent": [
+    {
+      "features": [
+        "a==upgrade or (a==askW and not mw and not reqM)",
+        "bench and (abs(bx+(a==left)-(a==right))>1 or abs(by+(a==up)-(a==down))>1)",
+        "not bench and ((a==left and bx<-1) or (a==right and bx>1) or (a==up and by<-1) or (a==down and by>1))",
+        "bench*reqM*((a==right)*sign(mx)-(a==left)*sign(mx)+(a==down)*sign(my)-(a==up)*sign(my))",
+        "a==wait and bench and reqM and not mw"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "prepare_pick",
+      "purpose": "Request promptly, retain bench access and approach iron within the bench neighborhood while awaiting either supplier.",
+      "reward": "where(n_pick,1,where(mw and bench,-1,where(not mw and not reqM,2*(a==askW)-1,where(bench,where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1),where(n_db<db,1,-1)))))",
+      "success": "not pick and n_pick"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)",
+        "2*(((a==left and mx<0 and not mleft) or (a==right and mx>0 and not mright) or (a==up and my<0 and not mup) or (a==down and my>0 and not mdown)) and (bx!=(a==right)-(a==left) or by!=(a==down)-(a==up)))-1",
+        "dm==1 and (a==right)-(a==left)==mx and (a==down)-(a==up)==my",
+        "(a==left and prev==right and mx>=0) or (a==right and prev==left and mx<=0) or (a==up and prev==down and my>=0) or (a==down and prev==up and my<=0)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and not faceM and mMove",
+      "name": "approach_deposit",
+      "purpose": "Strengthen unobstructed progress and correct turns on each available miner movement tick.",
+      "reward": "0",
+      "success": "n_faceM>faceM or n_dm<dm"
+    },
+    {
+      "features": [
+        "2*(a==do)-1",
+        "a==where(role==2,mdir,where(role==1,fdir,wdir))"
+      ],
+      "gate": "not win and ((role==2 and pick and faceM and not mi and not iron) or (role==0 and faceL and not wood and not cut and not reserve) or (role==1 and fReady and faceF and not fc))",
+      "name": "harvest_now",
+      "purpose": "Break repeated movement into faced resources and exploit mining opportunities even during movement cooldowns.",
+      "reward": "0",
+      "success": "n_mi>mi or n_cut>cut or n_fc>fc"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(lx)+((a==down)-(a==up))*sign(ly)",
+        "2*((a==left and lx<0 and not wleft) or (a==right and lx>0 and not wright) or (a==up and ly<0 and not wup) or (a==down and ly>0 and not wdown))-1",
+        "a>=left and a<=down and ((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)))",
+        "dl==1 and (a==right)-(a==left)==lx and (a==down)-(a==up)==ly"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and not faceL and not win",
+      "name": "reach_warrior_tree",
+      "purpose": "Reduce oscillation and avoid station collisions while securing the independent wood source.",
+      "reward": "0",
+      "success": "n_faceL>faceL or n_dl<dl"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*where(max(tx,ux)>1,1,0-(min(tx,ux)<-1))",
+        "((a==down)-(a==up))*where(max(ty,uy)>1,1,0-(min(ty,uy)<-1))",
+        "a>=left and a<=down and ((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)) or (not cut and lx==(a==right)-(a==left) and ly==(a==down)-(a==up)))",
+        "a>=left and a<=down and abs(tx+(a==left)-(a==right))<=1 and abs(ux+(a==left)-(a==right))<=1 and abs(ty+(a==up)-(a==down))<=1 and abs(uy+(a==up)-(a==down))<=1"
+      ],
+      "gate": "role==0 and not win and not near and (wood or cut or reserve)",
+      "name": "station_route",
+      "purpose": "Learn each axis of the common forge neighborhood independently and recognize blocked approaches.",
+      "reward": "0",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After four more batches, at least 300 of 1024 fresh greedy episodes will mine iron, up from 65.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==1 and fw) or (role==0 and wood))",
+      "name": "supply_pick",
+      "reward": "where(role==0 and fw,where(a==giveM,-1,n_mwQty==1),2*(a==giveM and n_mw)-1)"
+    },
+    {
+      "gate": "role==0 and not win and (mw or pick) and ((not iron and not reqI and ((pick and wood) or (mi and not fw))) or (not wood and (cut or reserve) and not reqW and (fw or iron or (not mi and not reqI))))",
+      "name": "order_materials",
+      "reward": "where(wood or (mi and not fw),2*n_reqI-1,2*n_reqW-1)"
+    },
+    {
+      "gate": "role==0 and not reserve and not cut and not wood and not win",
+      "name": "warrior_lumber",
+      "reward": "where(a==askI and mi and not reqI,0,where(n_cut or n_faceL>faceL,1,where(n_dl<dl,dl>2,-1)))"
+    },
+    {
+      "gate": "role==0 and not win and (wood or cut or reserve)",
+      "name": "finish_sword",
+      "reward": "where(n_win,1,where(near and wood and iron,-1,where(a==giveM or a==askW or a==askI,0,sign(dt-n_dt))))"
+    }
+  ]
+}

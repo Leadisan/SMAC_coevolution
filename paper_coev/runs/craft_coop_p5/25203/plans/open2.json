@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy play delivered 872 iron but made 382 swords, with 120 double sends producing zero wins. Runs 129 and 55 show effective replenishment. Run 108 misses the forge despite both materials. Sampled 865 leaves the bench and never upgrades. Round 1 targets the warrior bottleneck, opening an opportunity to shorten the miner's route concurrently.",
+  "invent": [
+    {
+      "features": [
+        "a==6 and not reqM and not mw",
+        "a==11",
+        "(a>=1 and a<=4)*(2*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))<=1)-1)",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a==0 and bench"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "Stage at bench",
+      "purpose": "Miner requests immediately, approaches iron within upgrade range and upgrades on receipt.",
+      "reward": "where(n_pick,1,where(bench,where(mw or not n_bench or (not reqM and a!=6),-1,dm-n_dm+n_faceM-faceM),db-n_db))",
+      "success": "n_pick and not pick"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==5)-((a>=1 and a<=4) and faceM)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "((a==1 or a==2) and mx==0) or ((a==3 or a==4) and my==0)",
+        "a==5 and slowM"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "Mine efficiently",
+      "purpose": "Use available movement ticks for iron approach, turn into the deposit and harvest immediately, including on cooldown.",
+      "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM-(a>=1 and a<=4 and dm==n_dm and not n_faceM))",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and ((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown))",
+        "(a==3 or a==4) and ((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright))",
+        "((a==1 or a==2) and a+prev==3) or ((a==3 or a==4) and a+prev==7)",
+        "a>=1 and a<=4 and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)",
+        "(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "Forge detour",
+      "purpose": "Help the warrior sidestep blocked approaches and avoid walking back into the same obstruction.",
+      "reward": "0-((a>=1 and a<=4) and ((max(abs(n_tx),abs(n_ux))<=1 and ((min(n_ty,n_uy)<-1 and n_wup) or (max(n_ty,n_uy)>1 and n_wdown))) or (max(abs(n_ty),abs(n_uy))<=1 and ((min(n_tx,n_ux)<-1 and n_wleft) or (max(n_tx,n_ux)>1 and n_wright)))))",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "After round 2, at least 900 of 1024 fresh greedy episodes will have mined by t=12, versus 857 initially.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "B Select supplier",
+      "reward": "where(role==1,where(a==10,n_mwQty==1,-1),where(fw or (bench and faceF and fReady and not fc and not slowM and not reserve and dt>=dm),0-(a==10),2*(a==10)-1))"
+    }
+  ]
+}

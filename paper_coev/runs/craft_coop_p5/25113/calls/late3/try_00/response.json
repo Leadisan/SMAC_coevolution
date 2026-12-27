@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Greedy mining rose from 870 to 967 and swords from 573 to 830. All 830 timely arrivals converted. The remaining losses include 60 double shipments with zero wins, 57 upgraded miners failing to mine, and 134 deliveries without swords. Trace 670 wastes both woods, 701 and 350 repeatedly push into walls, and 38 oscillates beside the forge. Successful 625 and 962 preserve the first-supplier strategy. Reliable upgrades now make pre-upgrade positioning valuable, especially for slow miners.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0,1,-1)*where(a==10,-1,1)",
+        "role==0 and a==7 and not reqI",
+        "role==1 and a==8"
+      ],
+      "gate": "role<2 and wood and fw and reqM and not mw and not pick",
+      "name": "C_split",
+      "purpose": "When both suppliers hold wood, have the forager supply the miner and the warrior retain forge wood.",
+      "reward": "where(n_mwQty>1,-1,where(n_mw and n_wood,0.8,-0.3))",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "a==6 and not reqM and not mw",
+        "a==11",
+        "a==0 and bench and reqM and not mw",
+        "a>0 and a<5 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1",
+        "(a>0 and a<5 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1)*(dm-abs(mx+(a==1)-(a==2))-abs(my+(a==3)-(a==4)))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "C_stage",
+      "purpose": "Request immediately, approach ore within bench reach during supply delays, and upgrade promptly to conserve later movement ticks.",
+      "reward": "0.2*(dm-n_dm)+0.35*(db-n_db)+0.65*n_pick-0.25*(not n_reqM and not n_mw and not n_pick)-0.3*(bench and mw and not n_pick)",
+      "success": "n_pick and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "((a==1)+(a==2)-(a==3)-(a==4))*where(where(role==2,mx==0,where(cut or reserve,tx==0,lx==0)),1,-1)",
+        "where(role==2,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown)",
+        "a==0"
+      ],
+      "gate": "(role==0 and where(cut or reserve,not near and ((tx==0 and ux==0) or (ty==0 and uy==0)),dl>1 and ((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright))))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright))))",
+      "name": "C_sidestep",
+      "purpose": "Take an open perpendicular step when a wall blocks the direct harvest route or the warrior is aligned with both stations. Counter the distance penalty for necessary detours.",
+      "reward": "-0.8*(a>0 and a<5 and where(role==2,n_dm==dm,n_tx==tx and n_ty==ty))-0.2*(a==0)",
+      "success": "where(role==2,n_dm>dm,where(cut or reserve,(tx==0 and n_tx!=0) or (ty==0 and n_ty!=0),n_dl>dl))"
+    }
+  ],
+  "prediction": "After round 3, fewer than 35 of 1024 fresh greedy plays under the same layout distribution will double-ship wood.",
+  "revise": [
+    {
+      "gate": "role==0 and not cut and (not reserve or (not wood and faceL and not fReady and (mw or pick)))",
+      "name": "A_local_wood",
+      "reward": "0.35*(dl-n_dl)+0.25*(n_faceL-faceL)+0.85*n_cut"
+    }
+  ]
+}

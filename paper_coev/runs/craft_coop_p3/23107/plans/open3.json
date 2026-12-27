@@ -1,0 +1,32 @@
+{
+  "diagnosis": "Greedy crafted 135/1024 swords. In 511 the forager harvested on tick 3, but the warrior finished with stone and never requested wood. In 289 requesting stone during wood delivery enabled consecutive transfers and a tick-8 sword. Reuse that overlap immediately. Train the opening request from predicted supplier arrival and share learning across decisive follow-up requests and crafting. No later-round measurements are available.",
+  "invent": [
+    {
+      "features": [
+        "where((1-fw)*where(faceF,1,max(2,df))<(1-ms)*where(faceM,1,max(2,dm)),a==askW,a==askS)",
+        "(a==askW and df<dm) or (a==askS and dm<=df)",
+        "(a==askW and (fw or faceF)) or (a==askS and (ms or faceM))"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and not reqW and not reqS and not faceL and t<=6",
+      "name": "OrderByArrival",
+      "purpose": "Preorder from the supplier likely to finish first, accounting for stock and the final facing turn. Favor stone on ties because wood has a local alternative.",
+      "reward": "0.25*where((1-fw)*where(faceF,1,max(2,df))<(1-ms)*where(faceM,1,max(2,dm)),a==askW,a==askS)",
+      "success": "(a==askW and n_reqW and (n_fw or n_faceF)) or (a==askS and n_reqS and (n_ms or n_faceM))"
+    },
+    {
+      "features": [
+        "2*((a==askW and not wood) or (a==askS and not stone) or (a==craft and wood and stone))-1",
+        "a==do and faceL and not wood and not cut",
+        "near and a<=down",
+        "(a==askW and reqS and ms) or (a==askS and reqW and fw)"
+      ],
+      "gate": "role==0 and not win and ((near and wood and stone) or (t<=7 and ((not wood and not reqW and (stone or (reqS and ms))) or (not stone and not reqS and (wood or (reqW and fw))))))",
+      "name": "FinishSequence",
+      "purpose": "Use a common action feature to transfer learning from frequent second requests to rare craft opportunities. Suppress wasted table-side movement when a decisive interaction is available.",
+      "reward": "-0.35*(near and a<=down)+0.3*(a==craft and n_win)",
+      "success": "(a==askW and n_reqW and n_stone) or (a==askS and n_reqS and n_wood) or (a==craft and n_win)"
+    }
+  ],
+  "prediction": "After round 3, greedy play will craft at least 260 swords on 1024 fresh layouts.",
+  "revise": []
+}

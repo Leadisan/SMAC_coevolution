@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Greedy mining rose from 612 to 922 and swords from 172 to 501. Faster mining makes wood conservation and forge positioning more valuable. Both supply orders work in 762 and 932, but simultaneous donations rose to 151 with zero wins. Trace 782 loses both logs, 318 repeats blocked moves, and 289 leaves forge range. Of 897 iron deliveries, 396 fail to convert. Preserve mining and forging. The main risk is detouring unnecessarily when a delayed forager could replenish wood.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "a==7"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "defer_to_forager",
+      "purpose": "Isolate contested donations from the profitable solo warrior transfer. Keep the warrior's log and let the ready forager supply the miner.",
+      "reward": "where(a==10,-1,n_mwQty==1)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "2*((a==1 and not where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and not where(role==0,wright,where(role==1,fright,mright))) or (a==3 and not where(role==0,wup,where(role==1,fup,mup))) or (a==4 and not where(role==0,wdown,where(role==1,fdown,mdown))))-1",
+        "(a==1 or a==2)*where(role==0,wup or wdown,where(role==1,fup or fdown,mup or mdown))",
+        "(a==3 or a==4)*where(role==0,wleft or wright,where(role==1,fleft or fright,mleft or mright))"
+      ],
+      "gate": "(role==0 and where(cut or reserve,(wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1) or (wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1),(wleft and lx<0) or (wright and lx>0) or (wup and ly<0) or (wdown and ly>0))) or (role==1 and fReady and not fc and ((fleft and fx<0) or (fright and fx>0) or (fup and fy<0) or (fdown and fy>0))) or (role==2 and pick and mMove and not mi and not iron and ((mleft and mx<0) or (mright and mx>0) or (mup and my<0) or (mdown and my>0)))",
+      "name": "wall_bypass",
+      "purpose": "Take an open step when a wall blocks progress toward the current resource or forge, including after delayed movement becomes available.",
+      "reward": "where(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not n_faceL,where(role==1,n_fx==fx and n_fy==fy and not n_faceF,n_mx==mx and n_my==my and not n_faceM)),-1,-0.15*(a==0))",
+      "success": "where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+    },
+    {
+      "features": [
+        "2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))-1",
+        "a>=1 and a<=4 and ((role==0 and ((tx+(a==1)==(a==2) and ty+(a==3)==(a==4)) or (ux+(a==1)==(a==2) and uy+(a==3)==(a==4)))) or (role==2 and bx+(a==1)==(a==2) and by+(a==3)==(a==4)))"
+      ],
+      "gate": "(role==0 and not win and where(cut or reserve,not near,not faceL)) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not mi and not iron and not faceM)",
+      "name": "continue_route",
+      "purpose": "Carry a detour past an obstacle by discouraging immediate reversals and collisions with stations.",
+      "reward": "-0.3*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))-0.5*(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not n_faceL,where(role==1,n_fx==fx and n_fy==fy and not n_faceF,n_mx==mx and n_my==my and not n_faceM)))",
+      "success": "where(role==0,where(cut or reserve,n_dt<dt,n_dl<dl),where(role==1,n_df<df,n_dm<dm))"
+    },
+    {
+      "features": [
+        "2*((a==1 and max(tx,ux)==1) or (a==2 and min(tx,ux)==-1) or (a==3 and max(ty,uy)==1) or (a==4 and min(ty,uy)==-1))-1",
+        "(a==0 and ((wood and reqI) or (not wood and reqW)))",
+        "a==9 or (a==7 and wood) or (a==6 and not wood)"
+      ],
+      "gate": "role==0 and near and (cut or reserve) and not win",
+      "name": "hold_forge",
+      "purpose": "Protect joint station access during remote deliveries while permitting requests, waiting and immediate forging.",
+      "reward": "where(n_win,1,n_near-1)",
+      "success": "n_near and n_wood and n_iron and (not wood or not iron)"
+    }
+  ],
+  "prediction": "After round 2, greedy play will complete at least 600 native swords in 1024 fresh layouts drawn from the same flag distribution.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty==1,1,0)"
+    },
+    {
+      "gate": "role==0 and not cut and (not reserve or (not wood and not fc and dl==1 and (faceL or not fReady or df>2)))",
+      "name": "warrior_log",
+      "reward": "where(n_cut,1,0.4*(dl-n_dl)+0.3*(n_faceL-faceL)-0.08)"
+    },
+    {
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_position",
+      "reward": "0.4*(dt-n_dt)+0.35*n_near-0.08"
+    }
+  ]
+}

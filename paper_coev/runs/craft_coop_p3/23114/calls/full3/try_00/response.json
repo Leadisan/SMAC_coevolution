@@ -1,0 +1,25 @@
+{
+  "diagnosis": "Greedy wins reached 917/1024. Keep immediate harvesting, delivery overlap and crafting as in 539. In 775 and 318 suppliers repeatedly push into walls. The bypass skill succeeds only 113 times in 979 active ticks while the approach skill still favors the blocked direction. In 158 and 621 both suppliers harvest on tick 8, leaving insufficient time for two deliveries and crafting. Learn to finish approaches in a straight line, saving the final turning tick.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==right and prev!=left and where(role==1,fx,mx)==1) or (a==left and prev!=right and where(role==1,fx,mx)==-1) or (a==down and prev!=up and where(role==1,fy,my)==1) or (a==up and prev!=down and where(role==1,fy,my)==-1))-1",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)",
+        "((a==right)-(a==left))*sign(where(role==1,fx,mx))*(((prev==up)-(prev==down))*where(role==1,fy,my)==1)+((a==down)-(a==up))*sign(where(role==1,fy,my))*(((prev==left)-(prev==right))*where(role==1,fx,mx)==1)"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and df>=3 and (abs(fx)==1 or abs(fy)==1) and fx!=0 and fy!=0 and not where(fx>0,fright,fleft) and not where(fy>0,fdown,fup)) or (role==2 and not stone and not ms and dm>=3 and (abs(mx)==1 or abs(my)==1) and mx!=0 and my!=0 and not where(mx>0,mright,mleft) and not where(my>0,mdown,mup)))",
+      "name": "supplier_straight_finish",
+      "purpose": "When both reducing directions are open, clear the unit offset first so the final approach establishes facing. Avoid immediately reversing a wall detour.",
+      "reward": "where((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up),-0.95,0.55*where(role==1,n_df<df and (n_fx==0 or n_fy==0),n_dm<dm and (n_mx==0 or n_my==0)))",
+      "success": "where(role==1,n_df<df and (n_fx==0 or n_fy==0),n_dm<dm and (n_mx==0 or n_my==0))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy wins will exceed 945/1024, with both materials held by tick nine in at least 960 episodes.",
+  "revise": [
+    {
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF and (df==1 or (fx!=0 and fy!=0) or not where(fx!=0,where(fx>0,fright,fleft),where(fy>0,fdown,fup)))) or (role==2 and not stone and not ms and not faceM and (dm==1 or (mx!=0 and my!=0) or not where(mx!=0,where(mx>0,mright,mleft),where(my>0,mdown,mup)))))",
+      "name": "approach_and_face",
+      "reward": "0.35*where(role==1,df-n_df+n_faceF,dm-n_dm+n_faceM)"
+    }
+  ]
+}

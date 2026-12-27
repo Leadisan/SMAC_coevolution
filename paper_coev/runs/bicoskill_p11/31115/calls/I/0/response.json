@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "dy * sign(ey) * (abs(ey) > 0.222)",
+        "dx * (ex > 0.36)",
+        "dy * sign(ey) * (abs(ey) < ex and abs(ey) >= ex - 0.16)",
+        "where((ex - 0.16 - 0.10 * dx) * (ex - 0.16 - 0.10 * dx) + (ey - 0.10 * dy) * (ey - 0.10 * dy) <= 0.049284,1,0)"
+      ],
+      "gate": "zealot and not lead and t < 19 and foes > 0 and shoot == 0 and dist <= 0.72 and ex > 0.16 and abs(ey) > 0.06",
+      "name": "Crosscut",
+      "purpose": "Rear Zealots approaching a displaced opponent correct vertical separation before it passes west, seeking earlier simultaneous melee access.",
+      "reward": "where(dy * ey + dx * (ex - 0.16) >= max(abs(ey),ex - 0.16),0.2,where(dx * ex + dy * ey > 0,-0.1,-0.6))",
+      "success": "abs(ey) < ex and abs(ey) >= ex - 0.16 and dy * ey > 0"
+    },
+    {
+      "features": [
+        "atk * (ranged - melee)",
+        "ranged * (td > 0.42)",
+        "melee * (beside > 0)",
+        "ranged * min(1,0.5 * support)"
+      ],
+      "gate": "stalker and t < 23 and shoot >= 2 and weak >= 1.15 and prev < 6",
+      "name": "Armorbreak",
+      "purpose": "Stalkers opening fire with multiple healthy targets choose opposing Stalkers to exploit armored damage bonuses and reduce sustained ranged pressure.",
+      "reward": "where(atk and ranged,0.25,where(atk,0,-0.5))",
+      "success": "atk and ranged"
+    },
+    {
+      "features": [
+        "dy * sign(ax * ey - ay * ex)",
+        "abs(dy) * (backup >= 2)",
+        "abs(dy) * (ex * ex + (ey - 0.10 * dy) * (ey - 0.10 * dy) <= 0.36)",
+        "repeat * (pressure > 0)"
+      ],
+      "gate": "stalker and t < 23 and prev >= 6 and shoot > 0 and backup > 0 and ax < 0 and ex > 0.18 and abs(ax * ey - ay * ex) < 0.06",
+      "name": "Clearway",
+      "purpose": "Stalkers with trailing allies after an attack command sidestep within weapon range, opening a direct approach lane for following melee units.",
+      "reward": "where(abs(dy) == 1 and dy * (ax * ey - ay * ex) >= 0 and abs(ax * ey - ay * ex + 0.10 * dy * (ex - ax)) >= 0.06 and ex * ex + (ey - 0.10 * dy) * (ey - 0.10 * dy) <= 0.36,0.15,where(atk,0,-0.45))",
+      "success": "abs(dy) == 1 and abs(ax * ey - ay * ex + 0.10 * dy * (ex - ax)) >= 0.06 and ex * ex + (ey - 0.10 * dy) * (ey - 0.10 * dy) <= 0.36"
+    }
+  ],
+  "counterexample": "Stationary opponents punish premature interception. Armor preference can split damage. Sidestepping can cancel shots. Enemy velocity and cooldown are unobserved, and eight Zealot-far games provide limited evidence for ranking these hypotheses.",
+  "dependency": "Withdrawal already enables reunion. Test whether earlier simultaneous attack access improves conversion. Stalker-far won 8/8 despite only one pre-rear kill. Judge additions by fresh paired wins across all four strata, preserving existing deployment.",
+  "diagnosis": "All 32 reached rear intact and shared a target shortly afterward. All three losses were Zealot-far. At rear in loss 11, four attacked while one moved north. In win 3, five attacked before rear."
+}

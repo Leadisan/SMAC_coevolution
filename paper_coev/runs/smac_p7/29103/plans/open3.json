@@ -1,0 +1,131 @@
+{
+ "diagnosis": "Round 0 won 8/16 despite linking and jointly attacking in all 16. Stalker leads won 6/8, including 4/4 near. Preserve their opening withdrawal and the rear's eastward approach. Zealot leads won 2/8. Both shown far Zealots advanced east and died before the first enemy fell. The main opportunities are drawing opponents into support, transferring pressure to healthier allies and concentrating again after each kill. Excessive retreat sacrifices damage. No later measurements establish which added skills have learned these behaviors.",
+ "prediction": "For round 3 on 16 fresh, equally stratified layouts, I forecast 10 wins, comprising 6 Stalker-led and 4 Zealot-led wins, with at most one far Zealot lead dead by tick 12. Confidence is low. Earlier survival without improved Zealot-led wins would challenge the proposed timing and target selection.",
+ "invent": [
+  {
+   "name": "OffsetRendezvous",
+   "purpose": "Let either vanguard correct vertical separation while withdrawing, particularly when the closest enemy pulls it away from approaching support.",
+   "gate": "lead and t<11 and friends>0 and foes>0 and abs(ay)>0.18 and ax<0.12",
+   "features": [
+    "dy*sign(ay)*(abs(ay)>abs(ax))",
+    "dy*sign(ay)*(ay*ey<0)",
+    "-dx*(ax<-0.2)*(ex>0)",
+    "atk*(ax*ax+ay*ay>0.16)",
+    "(dx*ax+dy*ay)*(dx*ex+dy*ey<=0)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "LethalVolley",
+   "purpose": "Learn when approximate remaining hit points and type-specific damage justify switching targets. Distinguish immediate kills from targets requiring several more attacks.",
+   "gate": "shoot>1 and weak<1.4",
+   "features": [
+    "atk*(where(ranged,80*(th+ts),100*th+50*ts)<=where(stalker,12+5*ranged,14))",
+    "atk*(where(ranged,80*(th+ts),100*th+50*ts)<=30)",
+    "atk*(where(ranged,80*(th+ts),100*th+50*ts)<=45)*(friends>=2)",
+    "atk*stalker*ranged*(th+ts<=weak+0.3)",
+    "atk*(a!=prev)*(ts==0)*(th<0.3)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "ScreenExchange",
+   "purpose": "Learn whether an injured fighter that has already moved should continue behind allies or resume attacking once allies are between it and the closest threat. Avoid repeated disengagement after protection arrives.",
+   "gate": "friends>=2 and foes>0 and dist<0.5 and shield<0.25 and hp<0.8 and prev>=2 and prev<=5 and weak>0.4",
+   "features": [
+    "(a==prev)*(ax*ex+ay*ey<-0.06*dist)*(dx*ex+dy*ey<0)",
+    "(dx*ax+dy*ay)*(ax*ex+ay*ey<0)",
+    "atk*(ax*ex+ay*ey>=0)",
+    "(dx*ex+dy*ey)*(ax*ex+ay*ey>=0)*(shoot==0)",
+    "atk*(hp<0.35)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "StalkerEndgame",
+   "purpose": "Give an unsupported Stalker a separate opportunity to learn spacing against pursuing melee enemies while maintaining fire against ranged enemies. Avoid retreating into the western boundary.",
+   "gate": "stalker and t>=18 and friends<=1 and shoot>0 and dist<0.55",
+   "features": [
+    "-3*(dx*ex+dy*ey)*(prev>=6)",
+    "atk*melee*(prev>=6)*(td<0.35)",
+    "atk*ranged",
+    "atk*(prev<6)",
+    "dx*(x<0.13)",
+    "dy*sign(0.5-y)*(x<0.18)*(ex>0)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "ZealotRecall",
+   "scale": "where(t<3,1.3,1.1)"
+  },
+  {
+   "name": "MeleeArrival",
+   "scale": "1"
+  },
+  {
+   "name": "SharedFinish",
+   "scale": "where(lead and stalker and t<8,0.4,1.1)"
+  },
+  {
+   "name": "StalkerRelief",
+   "scale": "1"
+  },
+  {
+   "name": "ZealotTurn",
+   "scale": "where(abs(ay)>0.32 and ax<0 and t<7,0.65,1)"
+  },
+  {
+   "name": "FrontSelection",
+   "scale": "where(lead and stalker and t<8,0.4,where(weak>1.8,1.15,0.9))"
+  },
+  {
+   "name": "ZealotRelief",
+   "scale": "where(hp<0.7 and ax*ex+ay*ey<0,1.15,0.8)"
+  },
+  {
+   "name": "MeleeAccess",
+   "scale": "where(dist<0.4,1,0.8)"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and zealot and t<7 and x>0.26 and (t<2 or friends==0 or ax<-0.32)",
+   "score": "-1.25*dx-1.15*atk+0.55*dy*sign(ay)*(abs(ay)>0.22)"
+  },
+  {
+   "when": "lead and zealot and t>=2 and t<7 and friends>0 and ax>=-0.32 and ax<0.08 and abs(ay)>0.3",
+   "score": "0.9*dy*sign(ay)-0.35*dx-0.25*atk"
+  },
+  {
+   "when": "zealot and t<18 and foes>0 and shoot==0 and (lead==0 or t>=7 or (t>=2 and friends>0 and ax>=-0.32 and (abs(ay)<=0.3 or ax>=0.08)))",
+   "score": "0.75*(dx*ex+dy*ey)+0.2*(dx*sign(ex)+dy*sign(ey))"
+  },
+  {
+   "when": "lead and zealot and t>=2 and t<13 and friends>=2 and ax>=-0.32 and shoot>0 and shield>0.25 and (t>=7 or abs(ay)<=0.3 or ax>=0.08)",
+   "score": "0.45*atk"
+  },
+  {
+   "when": "friends>0 and shoot>1 and weak>=1.9 and (lead==0 or t>=8)",
+   "score": "atk*(0.42-0.85*tx+0.12*ranged)"
+  },
+  {
+   "when": "friends>0 and shoot>1 and weak<1.9 and (lead==0 or t>=8 or (zealot and t>=2 and friends>=2 and ax>=-0.32 and abs(ay)<=0.3))",
+   "score": "atk*(0.58*(th+ts<=weak+0.06)-0.36*min(1,th+ts-weak)+0.13*(a==prev)*(th+ts<=weak+0.18)+0.14-0.38*tx)"
+  },
+  {
+   "when": "shoot>0 and weak<0.4 and (lead==0 or t>=7 or friends>=2)",
+   "score": "0.5*atk*(th+ts<=weak+0.04)"
+  },
+  {
+   "when": "stalker and friends>=2 and shield<0.3 and dist<0.4 and prev>=6 and weak>0.55 and t>=8",
+   "score": "-0.8*(dx*ex+dy*ey)+0.3*(dx*ax+dy*ay)-0.22*atk"
+  },
+  {
+   "when": "zealot and t>=7 and friends>=2 and shield<0.2 and hp<0.7 and prev>=6 and weak>0.5 and dist<0.4 and ax*ex+ay*ey<-0.06*dist",
+   "score": "0.48*(dx*ex+dy*ey<0)*(dx*ax+dy*ay>0)-0.85*(dx*ex+dy*ey)-0.32*atk"
+  }
+ ]
+}

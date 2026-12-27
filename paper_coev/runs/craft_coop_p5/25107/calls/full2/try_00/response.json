@@ -1,0 +1,70 @@
+{
+  "diagnosis": "Greedy wins rose from 207 to 416. Of 1017 upgrades, 311 still fail to mine. Trace 699 shows repeated reversals, while 358 loses bench access before upgrading. Early wood delivery now creates time to position the miner before cooldowns begin. Of 674 iron deliveries, 258 fail to convert. Warriors repeatedly push into stations in 776 and 368, whereas 729 and 45 reach the forge early. All 119 double donations lose. Preserve both successful supply routes and strengthen coordination when suppliers coincide.",
+  "invent": [
+    {
+      "features": [
+        "a==11",
+        "(a==0)*bench",
+        "(a>=1 and a<=4)*(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))<=1)",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "(a>=1 and a<=4) and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+      ],
+      "gate": "role==2 and not pick and (reqM or mw)",
+      "name": "B_bench",
+      "purpose": "Use supply latency to approach iron within bench range, then upgrade immediately. Recover bench access if displaced.",
+      "reward": "where(n_pick,1,where((mw and bench) or not n_bench,-1,where(bench,sign(dm-n_dm+n_faceM-faceM),0)))",
+      "success": "n_pick and t<=6"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)",
+        "((a==4)-(a==3))*sign(my)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a>=1 and a<=4) and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)",
+        "(a==5)*faceM",
+        "(a==0)*mMove",
+        "slowM*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "B_ore",
+      "purpose": "Spend available movement ticks approaching iron, avoid bench collisions and reversals, turn toward adjacent ore and mine even on cooldown.",
+      "reward": "where(n_mi,1,where(n_dm==dm and n_faceM==faceM,-1,sign(dm-n_dm+n_faceM-faceM)))",
+      "success": "n_mi and t<=15"
+    },
+    {
+      "features": [
+        "(ty==0 and uy==0 and (a==3 or a==4)) or (tx==0 and ux==0 and (a==1 or a==2))",
+        "(a>=1 and a<=4) and ((ty==uy and ty==(a==4)-(a==3)) or (tx==ux and tx==(a==2)-(a==1)))",
+        "(a>=1 and a<=4) and max(abs(tx-(a==2)+(a==1)),abs(ty-(a==4)+(a==3)))==1 and max(abs(ux-(a==2)+(a==1)),abs(uy-(a==4)+(a==3)))==1",
+        "(a==prev and a>=1 and a<=4) and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick)))",
+      "name": "B_station",
+      "purpose": "Leave the line occupied by both stations and approach a valid forging square from the side.",
+      "reward": "(ty==0 and uy==0 or tx==0 and ux==0)-(n_ty==0 and n_uy==0 or n_tx==0 and n_ux==0)",
+      "success": "n_near and t<=16"
+    }
+  ],
+  "prediction": "After three batches, at least 510 of 1024 fresh greedy episodes under the same capability mix will produce a native sword.",
+  "revise": [
+    {
+      "gate": "role!=2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "A_first_supply",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mw),2*(a==10)-1)"
+    },
+    {
+      "gate": "role!=2 and not win and ((role==0 and not reserve and not cut and not (wood and (mw or pick))) or (role==1 and fReady and not fc))",
+      "name": "A_tree",
+      "reward": "where(role==0,where(n_cut,1,where(a>=1 and a<=4 and dl==n_dl and n_faceL<=faceL,-1,sign(dl-n_dl+n_faceL-faceL))),where(n_fc,1,where(a>=1 and a<=4 and df==n_df and n_faceF<=faceF,-1,sign(df-n_df+n_faceF-faceF))))"
+    },
+    {
+      "gate": "role==0 and not win and not iron and (mw or pick or mi)",
+      "name": "A_requests",
+      "reward": "where(a==6 and fc and not fw,-1,where((mi or (pick and faceM)) and not reqI and (wood or (fc and not fw)) and a!=7,-1,n_iron-iron))"
+    }
+  ]
+}

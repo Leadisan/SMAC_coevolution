@@ -1,0 +1,75 @@
+{
+  "diagnosis": "Round 1 is the latest measurement. Iron reached the warrior in 1004 plays, but 266 stopped there. All 738 timely arrivals with materials forged. Traces 532 and 812 validate both supply routes, while simultaneous donations won 0/143. Round 2 may already reduce collisions. Earlier iron requests can separate synchronized harvests and exploit delayed foragers. Bench positioning gains value under miner cooldowns. Repeated blocked moves in 535 and 907 justify removing the reward for leaving wall proximity. Early requests risk expiring before mining.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5)",
+        "a==0"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and faceL and fReady and faceF and not fc and reqM and not mw and not pick and not reqI",
+      "name": "stagger_harvest",
+      "purpose": "When both harvesters are ready together, let the warrior request iron while the forager harvests, then harvest during the forager's donation.",
+      "reward": "where(n_fw and n_faceL and n_reqI and not n_cut,1,where(n_fw and n_cut,-1,0))",
+      "success": "n_fw and n_reqI and n_faceL and not n_cut"
+    },
+    {
+      "features": [
+        "(a==7)-(a==6)",
+        "a==7 and (mi or faceM) and not fw",
+        "a==6 and (fw or (fReady and faceF)) and not mi",
+        "a==7 and slowF and not fReady",
+        "(a==6 and reqI and not mi and not fw) or (a==7 and reqW and not fw and not mi)"
+      ],
+      "gate": "role==0 and not win and not iron and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "supply_order",
+      "purpose": "Arrange iron first when a delayed forager leaves the warrior waiting for wood. Preserve useful requests until the other supplier is ready.",
+      "reward": "-(a==6 and reqI and not mi and not n_fw)-(a==7 and reqW and not fw and not n_mi)",
+      "success": "(n_iron and n_reqW) or (n_wood and n_reqI)"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and not mleft and (bx<=0 or dm==1)) or (a==2 and mx>0 and not mright and (bx>=0 or dm==1)) or (a==3 and my<0 and not mup and (by<=0 or dm==1)) or (a==4 and my>0 and not mdown and (by>=0 or dm==1))",
+        "a>=1 and a<=4 and by+(a==3)==(a==4) and bx+(a==1)==(a==2)",
+        "a==0",
+        "slowM and dm==1 and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM",
+      "name": "bench_alignment",
+      "purpose": "Use supply waiting time to approach or face iron without losing upgrade access, especially before movement cooldowns begin.",
+      "reward": "where(n_bench,n_faceM-faceM,-1)",
+      "success": "n_bench and (n_faceM or n_dm<dm)"
+    },
+    {
+      "features": [
+        "((a==2 and lx>0 and not wright)-(a==1 and lx<0 and not wleft))*sign(tx+ux)",
+        "((a==4 and ly>0 and not wdown)-(a==3 and ly<0 and not wup))*sign(ty+uy)",
+        "(a==1 and lx<0 and lx==-1) or (a==2 and lx>0 and lx==1) or (a==3 and ly<0 and ly==-1) or (a==4 and ly>0 and ly==1)"
+      ],
+      "gate": "role==0 and not win and not cut and not wood and (not reserve or (fc and not fw)) and lx!=0 and ly!=0",
+      "name": "harvest_approach",
+      "purpose": "Choose between equally short tree approaches to leave the warrior closer to the forge after harvesting.",
+      "reward": "where(dl==2 and n_dl==1,min(0,dt-n_dt),0)",
+      "success": "n_dl==1 and n_dt<dt"
+    },
+    {
+      "features": [
+        "((a==2 and not wright)-(a==1 and not wleft))*sign(tx+ux)*where(tx==ux and abs(tx)==1,-1,1)",
+        "((a==4 and not wdown)-(a==3 and not wup))*sign(ty+uy)*where(ty==uy and abs(ty)==1,-1,1)",
+        "a>=1 and a<=4 and abs(ty+(a==3)-(a==4))<=1 and abs(uy+(a==3)-(a==4))<=1 and abs(tx+(a==1)-(a==2))<=1 and abs(ux+(a==1)-(a==2))<=1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not win and (cut or wood or (reserve and (fw or not fc)))",
+      "name": "forge_access",
+      "purpose": "Learn which open direction bypasses a wall obstructing the forge. Penalize entering a blocked approach and credit clearing it.",
+      "reward": "((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1) or (wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))-((n_wleft and min(n_tx,n_ux)<-1) or (n_wright and max(n_tx,n_ux)>1) or (n_wup and min(n_ty,n_uy)<-1) or (n_wdown and max(n_ty,n_uy)>1))",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "On 1024 comparable greedy plays after round 3, fewer than 190 episodes will end with iron delivered but no sword, down from 266 in round 1.",
+  "revise": [
+    {
+      "gate": "(role==0 and not win) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)",
+      "name": "open_step",
+      "reward": "-(a>=1 and a<=4 and where(role==0,ty==n_ty and tx==n_tx and (cut or not n_faceL),where(role==1,df==n_df and not n_faceF,dm==n_dm and not n_faceM)))"
+    }
+  ]
+}

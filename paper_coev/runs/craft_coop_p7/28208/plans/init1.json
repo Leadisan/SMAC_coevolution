@@ -1,0 +1,83 @@
+{
+  "diagnosis": "Greedy converted 421/421 forge-ready episodes, but 439 ended after iron delivery. Trace 50 leaves the forge despite receiving both materials. Both supply routes work in 219 and 639, yet simultaneous donations wasted both trees in 119 greedy and 121 sampled episodes, with zero wins. Reliable upgrades (1013/1024) open time for miner positioning before delivery. Slow teammates and reserve stocks remain untested. The empty library leaves no tactics to route.",
+  "invent": [
+    {
+      "features": [
+        "(a==10)*(role==1 or not fw)",
+        "(a==10)*(role==0 and fw)",
+        "(a==8)*(role==1 and wood)"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "Single supplier",
+      "purpose": "Send available wood immediately, favoring the forager when both suppliers are ready. A reserve lets the warrior supply before either harvest.",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mw),a==10 and n_mwQty==1)",
+      "success": "n_mwQty==1"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(where(role==0,lx,where(role==1,fx,mx)))+((a==4)-(a==3))*sign(where(role==0,ly,where(role==1,fy,my)))",
+        "((a==1 or a==2) and abs(where(role==0,lx,where(role==1,fx,mx)))==1 and abs(where(role==0,ly,where(role==1,fy,my)))>1) or ((a==3 or a==4) and abs(where(role==0,ly,where(role==1,fy,my)))==1 and abs(where(role==0,lx,where(role==1,fx,mx)))>1)",
+        "a==5"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "Harvest approach",
+      "purpose": "Learn direct approaches and final facing turns for required harvests. Spare wood makes the warrior's detour optional.",
+      "reward": "where(role==0,max(n_faceL,n_cut)-faceL,where(role==1,max(n_faceF,n_fc)-faceF,max(n_faceM,n_mi)-faceM))",
+      "success": "where(role==0,n_cut,where(role==1,n_fc,n_mi))"
+    },
+    {
+      "features": [
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "a>=1 and a<=4 and ((role==0 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))) or (role==2 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+        "a>=1 and a<=4 and a==prev"
+      ],
+      "gate": "(role==0 and not win) or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and mMove)",
+      "name": "Obstacle recovery",
+      "purpose": "Break repeated blocked moves such as 939 and 403 while preserving useful turns into resources.",
+      "reward": "-(a>=1 and a<=4 and where(role==0,n_ty==ty and n_tx==tx and n_faceL<=faceL,where(role==1,n_fy==fy and n_fx==fx and n_faceF<=faceF,n_my==my and n_mx==mx and n_faceM<=faceM)))",
+      "success": "a>=1 and a<=4 and where(role==0,n_ty!=ty or n_tx!=tx,where(role==1,n_fy!=fy or n_fx!=fx,n_my!=my or n_mx!=mx))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1 and ((a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))",
+        "a>=1 and a<=4 and (abs(by+(a==3)-(a==4))>1 or abs(bx+(a==1)-(a==2))>1)",
+        "a==0 and bench"
+      ],
+      "gate": "role==2 and reqM and not mw and not pick",
+      "name": "Bench positioning",
+      "purpose": "Use wood-request latency to approach iron within upgrade range, especially before movement cooldowns begin.",
+      "reward": "where(n_mw,where(n_bench,sign(i_dm-i_faceM-n_dm+n_faceM),-1),0)",
+      "success": "n_mw and n_bench and n_dm-n_faceM<i_dm-i_faceM"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (fw or not fc)",
+        "a==7 and not iron and (wood or (not cut and not reserve) or (fc and not fw)) and (mi or (pick and dm<=3) or t>=7)",
+        "a==7 and reqW and fw and not iron",
+        "a==6 and reqI and not iron"
+      ],
+      "gate": "role==0 and (mw or pick) and not win",
+      "name": "Request handover",
+      "purpose": "Replace donated wood when needed and arrange iron delivery before mining finishes. Exploit transfer-before-replacement timing.",
+      "reward": "where(n_mi>mi,2*n_reqI-1,reqW and not wood and n_wood and n_cut==cut)",
+      "success": "(n_mi>mi and n_reqI) or (reqW and not wood and n_wood and n_reqI)"
+    },
+    {
+      "features": [
+        "(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1)",
+        "(ty==0 and uy==0 and (a==3 or a==4)) or (tx==0 and ux==0 and (a==1 or a==2))",
+        "near and a>=1 and a<=4",
+        "near and a==0 and (not iron or not wood)",
+        "near and a==9"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "Forge return",
+      "purpose": "Return to the intersection of both station neighborhoods as soon as local harvesting is complete or optional. Hold position through remote transfers.",
+      "reward": "n_near-near",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After three batches, I predict greedy completion above 421/1024 and fewer than 119 duplicate donations on comparable fresh layouts. Regression is possible if miners leave bench range while positioning or warriors defer supply to delayed foragers.",
+  "priority": [],
+  "route": []
+}

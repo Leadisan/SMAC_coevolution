@@ -1,0 +1,37 @@
+{
+  "diagnosis": "Greedy won 1004/1024, including every observed legal craft. Of 20 failures, 15 obtained both materials. In 95 and 646 the warrior repeatedly moved into its intact tree after receiving wood. In 817 the miner reversed its sidestep. The reversal penalty actually paid +1 on 515 sampled transitions because of the trailing 'and 1'. Immediately bypass obstructing trees and preserve the successful overlapping transfers in 14. For learning, correct the reversal reward and distinguish harvesting from delivery. In 273 switching during harvest delayed the last delivery until tick ten.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and not wleft and (cut or dl!=1 or lx!=-1)) or (a==2 and not wright and (cut or dl!=1 or lx!=1)) or (a==3 and not wup and (cut or dl!=1 or ly!=-1)) or (a==4 and not wdown and (cut or dl!=1 or ly!=1)))-1",
+        "2*((a==1 and tx<0 and not wleft and (cut or dl!=1 or lx!=-1)) or (a==2 and tx>0 and not wright and (cut or dl!=1 or lx!=1)) or (a==3 and ty<0 and not wup and (cut or dl!=1 or ly!=-1)) or (a==4 and ty>0 and not wdown and (cut or dl!=1 or ly!=1)))-1",
+        "not cut and dl==1 and ((a==1 and lx==-1) or (a==2 and lx==1) or (a==3 and ly==-1) or (a==4 and ly==1))",
+        "a==6 or a==7"
+      ],
+      "gate": "role==0 and not win and not near and t<9 and ((abs(tx)>1 and (where(tx<0,wleft,wright) or (not cut and (wood or fw) and ly==0 and lx==sign(tx)))) or (abs(ty)>1 and (where(ty<0,wup,wdown) or (not cut and (wood or fw) and lx==0 and ly==sign(ty)))))",
+      "name": "pass_tree_or_wall",
+      "purpose": "Treat an unnecessary intact tree like a wall. Learn open sidesteps toward the table centerline from both kinds of obstruction.",
+      "reward": "-0.85*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and (wood or fw or not n_faceL))",
+      "success": "n_dt<dt or (n_dt==dt and abs(n_tx)+abs(n_ty)<abs(tx)+abs(ty))"
+    },
+    {
+      "features": [
+        "2*where((reqW and fw) or (reqS and ms),(reqW and a==7) or (reqS and a==6),a!=6 and a!=7)-1",
+        "(reqW and not fw and faceF and a==7) or (reqS and not ms and faceM and a==6)"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and t<8 and ((reqW and (fw or (faceF and not ms))) or (reqS and (ms or (faceM and not fw))))",
+      "name": "hold_through_harvest",
+      "purpose": "Keep the request active while its supplier harvests if the other supplier is empty. Switch on the actual delivery tick.",
+      "reward": "-0.5*((reqW and not fw and n_fw and a==7) or (reqS and not ms and n_ms and a==6))",
+      "success": "(reqW and fw and n_wood and n_reqS) or (reqS and ms and n_stone and n_reqW) or (reqW and not fw and n_fw and n_reqW) or (reqS and not ms and n_ms and n_reqS)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play will craft at least 1008 swords per 1024 fresh layouts, with fewer than 15 failures holding both materials.",
+  "revise": [
+    {
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and not near and t<9) or (role==1 and not fw and not wood and not faceF and t<8) or (role==2 and not ms and not stone and not faceM and t<8))",
+      "name": "continue_around_wall",
+      "reward": "-0.35*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))*((role==0 and not n_near and not n_faceL) or (role==1 and not n_faceF) or (role==2 and not n_faceM))"
+    }
+  ]
+}

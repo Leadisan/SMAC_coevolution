@@ -1,0 +1,35 @@
+{
+  "diagnosis": "Greedy won 1/1024 despite 681 wood and 643 stone harvests. In 728 both suppliers stocked by tick 4 but neither received a request. Winner 794 converted both requests. In 837 all three repeatedly hit walls, and the miner needed a sideways detour. Immediately exploit stocked supplies and take open routes. For PPO, retain the existing pipeline and crafting skills, adding explicit penalties for wasted opportunities and blocked movement. Round 1 effects remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(a==6 and fw and not wood and not reqW) or (a==7 and ms and not stone and not reqS)",
+        "a==7 and ms and fw and not stone",
+        "a==5 and faceL and not wood and not cut and (stone or (reqS and ms))",
+        "a>=1 and a<=4",
+        "a==0"
+      ],
+      "gate": "role==0 and not win and near and t<=7 and (not reqW or wood or fw) and (not reqS or stone or ms) and ((fw and not wood and not reqW) or (ms and not stone and not reqS))",
+      "name": "use_stock_at_table",
+      "purpose": "While in crafting range, request available stock immediately, including during the other delivery. Prefer stone when both are available.",
+      "reward": "-0.6*(a<=4)",
+      "success": "(a==6 and fw and not reqW and n_reqW) or (a==7 and ms and not reqS and n_reqS)"
+    },
+    {
+      "features": [
+        "role==0 and ((a==1 and tx< -1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty< -1 and not wup) or (a==4 and ty>1 and not wdown))",
+        "role==1 and ((a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown))",
+        "role==2 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "(a==1 and prev!=2 and not where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and prev!=1 and not where(role==0,wright,where(role==1,fright,mright))) or (a==3 and prev!=4 and not where(role==0,wup,where(role==1,fup,mup))) or (a==4 and prev!=3 and not where(role==0,wdown,where(role==1,fdown,mdown)))",
+        "((a==1 or a==2) and where(role==0,abs(tx)<=1,where(role==1,fx==0,mx==0))) or ((a==3 or a==4) and where(role==0,abs(ty)<=1,where(role==1,fy==0,my==0)))"
+      ],
+      "gate": "not win and ((role==0 and not near) or (role==1 and not fw and not wood and not faceF) or (role==2 and not ms and not stone and not faceM))",
+      "name": "navigate_around_walls",
+      "purpose": "Prefer open distance-reducing moves. Learn sideways escapes when the direct route is blocked and avoid immediately undoing a detour.",
+      "reward": "-0.7*where(role==0,wleft*(a==1)+wright*(a==2)+wup*(a==3)+wdown*(a==4),where(role==1,fleft*(a==1)+fright*(a==2)+fup*(a==3)+fdown*(a==4),mleft*(a==1)+mright*(a==2)+mup*(a==3)+mdown*(a==4)))",
+      "success": "where(role==0,n_dt<dt,where(role==1,n_df<df or n_faceF,n_dm<dm or n_faceM))"
+    }
+  ],
+  "prediction": "After round 2, greedy play will craft at least 25 swords in 1024 fresh layouts.",
+  "revise": []
+}

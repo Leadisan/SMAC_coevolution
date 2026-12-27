@@ -1,0 +1,112 @@
+{
+  "diagnosis": "Greedy wins rose from 546 to 812. Iron now arrives in all 1024 episodes, exposing wood allocation as the bottleneck. Of 212 losses, 210 lacked wood at iron receipt. All 142 simultaneous donations failed. Trace 36 shows both harvesting then donating together, while 409 succeeds by harvesting during the forager's donation. Warrior-first supply followed by replacement also works in 636/637 forager-to-warrior episodes. Earlier harvest coordination can now exploit reliable mining. Trace 858 also exposes station collisions before cutting, outside forge_access. Preserve mining and replacement, and extend navigation to that gap.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==where(wood,10,5))",
+        "(a==0)-(a==where(wood,10,5))",
+        "wood*((a>=1 and a<=4)-(a==10))",
+        "wood*((a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1))"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and ((not wood and not cut and faceL and fReady and faceF and not fc) or (wood and fw))",
+      "name": "stagger_harvest",
+      "purpose": "Let the warrior request iron while the forager harvests on a predicted tie, then cut during delivery. If both already hold wood, use the delivery tick for travel or requesting.",
+      "reward": "where(wood,n_wood*(n_mwQty==1)*(n_dt<dt or n_near or n_reqI>reqI),n_fw*((n_faceL and not n_cut)-n_cut))",
+      "success": "where(wood,n_wood and n_mwQty==1,n_fw and n_faceL and not n_cut)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy))",
+        "(a==1 or a==2)*(lx==0 and ((tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))))+(a==3 or a==4)*(ly==0 and ((ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))))",
+        "(a==1 and lx==-1 and abs(ly)>1) or (a==2 and lx==1 and abs(ly)>1) or (a==3 and ly==-1 and abs(lx)>1) or (a==4 and ly==1 and abs(lx)>1)",
+        "(a==1 and lx==-2 and ly==0) or (a==2 and lx==2 and ly==0) or (a==3 and ly==-2 and lx==0) or (a==4 and ly==2 and lx==0)"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1",
+      "name": "tree_clearance",
+      "purpose": "Reach the warrior tree around blocking stations, especially when the forager has already supplied the miner. Favor approaches that finish facing the tree.",
+      "reward": "-0.8*(a>=1 and a<=4 and n_lx==lx and n_ly==ly)-0.25*(n_dl==1 and not n_faceL)",
+      "success": "n_faceL and n_dl<dl"
+    }
+  ],
+  "prediction": "On the next 1024 greedy plays I predict more than 870 swords and fewer than 85 overlapping donations. Early iron requests could expire under slowM, and excessive harvest postponement could increase late arrivals.",
+  "priority": [
+    {
+      "score": "where(a==7,1.25,-1.25)",
+      "when": "role==0 and reqM and not mw and not pick and not wood and not cut and faceL and fReady and faceF and not fc and not reqI"
+    },
+    {
+      "score": "where(a==10,-1.25,1.25)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "where(a==10,1.25,-1.25)",
+      "when": "role==1 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "1.1*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "1.25*(a==5)",
+      "when": "role==0 and not cut and not wood and faceL and ((not reserve and (fw or mw or pick)) or (reserve and not fw and (slowF or fc)))"
+    },
+    {
+      "score": "0.9*(a==0)",
+      "when": "role==2 and bench and reqM and not mw and not pick and (bx*mx<0 or mx==0) and (by*my<0 or my==0)"
+    },
+    {
+      "score": "-1.25*(a>=1 and a<=4 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy)))",
+      "when": "role==0 and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))"
+    },
+    {
+      "score": "1.15*((a==1 or a==2)*(lx==0 and ((tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))))+(a==3 or a==4)*(ly==0 and ((ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))",
+      "when": "role==0 and not cut and not reserve and dl>1"
+    },
+    {
+      "score": "0.9*((a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0))",
+      "when": "role==0 and (cut or reserve) and not near"
+    },
+    {
+      "score": "-1.25*where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,where(role==1,(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown))-0.55*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7))",
+      "when": "(role==0 and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)"
+    },
+    {
+      "score": "-0.9*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    },
+    {
+      "score": "1.1*(a==7)",
+      "when": "role==0 and not iron and reqW and fw and not wood and (mw or pick) and (mi or (pick and (dm<=3 or t>=7)))"
+    },
+    {
+      "score": "1.1*(a==6)",
+      "when": "role==0 and reqI and mi and not wood and (cut or reserve) and (fw or not fc)"
+    }
+  ],
+  "route": [
+    {
+      "name": "tree_approach",
+      "scale": "where(role==0 and a==5 and reqM and not mw and not pick and not wood and faceL and fReady and faceF and not fc and not reqI,0,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(reqM and wood and fw and not mw and not pick,1.8,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where((bx*mx<0 or mx==0) and (by*my<0 or my==0),0,1)"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "where(fw and not reqW and role==0 and not mi,1.4,1)"
+    },
+    {
+      "name": "iron_request_window",
+      "scale": "where(mi or faceM,1.4,1)"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "diagnosis": "If mining accelerates, more episodes should expose request timing and forge positioning failures. In 105 the miner holds iron without a request. In 1013 the warrior reaches both stations one tick too late. In 240 timely positioning and delivery leave time to forge. Keep the harvest and mining skills. Let early iron delivery coexist with delayed replacement wood, and make the warrior's final approach more reliable.",
+  "invent": [
+    {
+      "features": [
+        "a==7 and reqW and fw",
+        "a==6 and reqI and mi"
+      ],
+      "gate": "role==0 and not win and not iron and not wood and (cut or reserve) and (reqW and fw or reqI and mi and (fw or not fc))",
+      "name": "C_exchange",
+      "purpose": "Use simultaneous transfer and request replacement to receive the second material sooner, in either order.",
+      "reward": "where(reqW,n_wood*n_reqI,n_iron*n_reqW)",
+      "success": "n_wood and n_reqI or n_iron and n_reqW"
+    },
+    {
+      "features": [
+        "(a==1 and min(tx,ux)<-1 and not wleft or a==2 and max(tx,ux)>1 and not wright or a==3 and min(ty,uy)<-1 and not wup or a==4 and max(ty,uy)>1 and not wdown) and not ((a==2)-(a==1)==tx and (a==4)-(a==3)==ty or (a==2)-(a==1)==ux and (a==4)-(a==3)==uy)",
+        "not near and (a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3)",
+        "near and a>=1 and a<=4",
+        "near and wood and iron and a==9"
+      ],
+      "gate": "role==0 and not win and (cut or reserve and (wood or fw or not fc))",
+      "name": "C_home",
+      "purpose": "Prefer unobstructed steps into the shared station neighborhood, suppress reversals and remain ready for delivery.",
+      "reward": "-(not near and n_dt>=dt and (a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3))",
+      "success": "not iron and n_iron and n_wood and n_near and t<17"
+    }
+  ],
+  "prediction": "On matched fresh greedy layouts, round 3 will increase the fraction of iron deliveries converted to swords by at least 5 percentage points over round 2.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not iron and (mw or pick) and (wood or reqW and fw or not cut and not reserve or mi and not reqI and not fw and not faceF)",
+      "name": "A_iron_window",
+      "reward": "where(n_iron,1,-(n_mi and not n_reqI)-(reqI and a==6))"
+    },
+    {
+      "gate": "not win and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and (role==0 and (not mi or reqI or fw or faceF) or role==1 and fw and reqW)",
+      "name": "A_replacement",
+      "reward": "n_wood-(not n_wood and (not n_reqW or fw and reqW))"
+    }
+  ]
+}

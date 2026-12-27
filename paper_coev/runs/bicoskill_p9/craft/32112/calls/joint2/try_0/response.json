@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Wins rose from 374 to 561, but 412 episodes stopped after delivery. All 155 overlapping donations lost. Episode 970 split supplies successfully, while 817 showed wandering and 967 repeated collisions. Keeping station_position saved 130 wins and cost 16.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==giveM)",
+        "a==askI"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "yield_to_forager",
+      "purpose": "Preserve warrior wood when both suppliers can fulfill the miner request.",
+      "reward": "where(n_mwQty>1,-1,n_mw and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a==left and max(tx,ux)==1 and not wleft) or (a==right and min(tx,ux)==-1 and not wright) or (a==up and max(ty,uy)==1 and not wup) or (a==down and min(ty,uy)==-1 and not wdown)",
+        "a==forge",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown"
+      ],
+      "gate": "role==0 and near and (cut or reserve) and not win",
+      "name": "hold_forge",
+      "purpose": "Remain within forging range while deliveries arrive.",
+      "reward": "n_near-1",
+      "success": "n_near and n_wood and n_iron and not (wood and iron)"
+    },
+    {
+      "features": [
+        "(a==left)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==right)*where(role==0,wright,where(role==1,fright,mright))+(a==up)*where(role==0,wup,where(role==1,fup,mup))+(a==down)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "a>=left and a<=down and role!=1 and where(role==0,tx,bx)==(a==right)-(a==left) and where(role==0,ty,by)==(a==down)-(a==up)",
+        "role==0 and a>=left and a<=down and ux==(a==right)-(a==left) and uy==(a==down)-(a==up)",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "(role==0 and where(cut or reserve,not near,dl>1)) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)",
+      "name": "avoid_obstacles",
+      "purpose": "Reduce blocked movement and reversals during harvest approaches and warrior returns.",
+      "reward": "-(a>=left and a<=down and where(role==0,n_dl==dl,where(role==1,n_df==df,n_dm==dm)))",
+      "success": "where(role==0,where(cut or reserve,n_near,n_dl==1),where(role==1,n_df==1,n_dm==1))"
+    }
+  ],
+  "prediction": "Expect fewer than 80 overlaps per 1024 comparable layouts and improved conversion after iron delivery versus 561/973. With slowF, earlier warrior donations should accelerate upgrades but increase time spent awaiting replacement wood.",
+  "priority": [
+    {
+      "score": "where(fw,1,-1)*(1-2*(a==giveM))",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==giveM)-1",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "a==askW",
+      "when": "role==0 and (mw or pick) and (cut or reserve) and not wood and not reqW and (fw or not fc) and not (reqI and mi)"
+    },
+    {
+      "score": "a==askI",
+      "when": "role==0 and pick and not iron and not reqI and (wood or (reqW and fw))"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "station_position",
+      "scale": "where(role==0 and not near,2,1)"
+    }
+  ]
+}

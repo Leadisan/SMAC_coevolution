@@ -1,0 +1,72 @@
+{
+  "diagnosis": "Greedy wins rose from 251 to 501. All 1024 miners now upgrade, exposing 258 mining failures. Trace 827 repeatedly moves down, while sampled 439 loses bench position before upgrading. Earlier iron now makes warrior navigation decisive: 213 deliveries went unconverted, with repeated blocked approaches in 66, 298 and 171. All 132 double donations lost. Successful 32 and 245 demonstrate both viable supply orders. Preserve both, resolve simultaneous supply, and exploit the miner's newly trainable movement.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "(a==2)-(a==1)==mx and (a==4)-(a==3)==my",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==5"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "M_ore_route",
+      "purpose": "Approach iron through open directions, turn into the deposit and harvest immediately, including on movement cooldown.",
+      "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM-(mx==n_mx and my==n_my and not n_faceM))",
+      "success": "n_mi"
+    },
+    {
+      "features": [
+        "abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==2)-(a==1)==bx and (a==4)-(a==3)==by",
+        "a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "M_bench_position",
+      "purpose": "Use wood transit time to shorten the iron route while retaining upgrade adjacency, especially before slow movement begins.",
+      "reward": "where(n_bench,dm-n_dm,-1)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy)",
+        "((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0)",
+        "(a==1 or a==2) and ((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))",
+        "(a==3 or a==4) and ((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1))",
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "W_station_bypass",
+      "purpose": "Learn lateral approaches around aligned stations and walls while retaining the learned forge positioning and holding behavior.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a==10",
+        "a==7",
+        "near and a==0"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "W_keep_wood",
+      "purpose": "When both suppliers already hold wood, let the forager supply the miner and retain warrior wood for forging. Leave uncontested reserve and delayed-forager donations available.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood"
+    }
+  ],
+  "prediction": "On the next 1024 fresh greedy layouts with the same capability mix, at least 600 teams will forge within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role<2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "B_first_supplier",
+      "reward": "where(role==0 and fw,n_mw-2*(a==10),2*(a==10)-1)"
+    },
+    {
+      "gate": "(mw or pick) and not win and ((role==0 and (not iron or (not wood and (fw or not fc)))) or (role==1 and fw and reqW and not wood))",
+      "name": "B_late_delivery",
+      "reward": "n_wood-wood+n_iron-iron+(not mi and n_mi and n_reqI)-(n_fw and not n_wood and not n_reqW)-(n_mi and not n_reqI and (n_wood or (n_fc and not n_fw)))-(a==6 and fc and not fw)"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Greedy wins rose from 88 to 641. The remaining failures expose wall blindness. In 469 the miner repeatedly moved right into a wall, in 740 the forager repeatedly moved left into one, and in 132 the warrior kept moving up despite holding both materials by tick 9. In 224 a late stone request left no crafting tick. Immediately take an open perpendicular step around blocked routes, preserve 495's convenient local harvest, and use 880's simultaneous delivery and request. For learning, teach obstacle avoidance explicitly and stop penalizing necessary detours.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))-1",
+        "2*((a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown))-1",
+        "((fy<0 and fup) or (fy>0 and fdown)) and ((a==1 and not fleft) or (a==2 and not fright))",
+        "((fx<0 and fleft) or (fx>0 and fright)) and ((a==3 and not fup) or (a==4 and not fdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==1 and not win and not wood and not fw and df>1",
+      "name": "forager_detour",
+      "purpose": "Take the other useful axis when blocked, sidestep an aligned wall, and avoid immediately undoing the detour.",
+      "reward": "0-(n_df==df)",
+      "success": "(((fy<0 and fup) or (fy>0 and fdown)) and n_fx!=fx) or (((fx<0 and fleft) or (fx>0 and fright)) and n_fy!=fy)"
+    },
+    {
+      "features": [
+        "2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))-1",
+        "2*((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))-1",
+        "((my<0 and mup) or (my>0 and mdown)) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "((mx<0 and mleft) or (mx>0 and mright)) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and not win and not stone and not ms and dm>1",
+      "name": "miner_detour",
+      "purpose": "Route around walls while preserving the existing adjacent turn, mining and delivery behavior.",
+      "reward": "0-(n_dm==dm)",
+      "success": "(((my<0 and mup) or (my>0 and mdown)) and n_mx!=mx) or (((mx<0 and mleft) or (mx>0 and mright)) and n_my!=my)"
+    },
+    {
+      "features": [
+        "2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))-1",
+        "2*((a==1 and tx<0-1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty<0-1 and not wup) or (a==4 and ty>1 and not wdown))-1",
+        "((ty<0-1 and wup) or (ty>1 and wdown)) and ((a==1 and not wleft) or (a==2 and not wright))",
+        "((tx<0-1 and wleft) or (tx>1 and wright)) and ((a==3 and not wup) or (a==4 and not wdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==5 and faceL and not wood and not cut"
+      ],
+      "gate": "role==0 and not win and not near",
+      "name": "table_route",
+      "purpose": "Navigate toward table adjacency even before the first request. Learn open alternatives around walls and preserve useful turns toward local wood.",
+      "reward": "0-(a>=1 and a<=4 and n_ty==ty and n_tx==tx and not (n_faceL and not faceL and not wood and not cut))",
+      "success": "n_dt<dt or (((ty<0-1 and wup) or (ty>1 and wdown)) and n_tx!=tx) or (((tx<0-1 and wleft) or (tx>1 and wright)) and n_ty!=ty)"
+    },
+    {
+      "features": [
+        "2*((a==7 and faceM) or (a==6 and faceF))-1",
+        "2*((a==7 and reqW and fw) or (a==6 and reqS and ms))-1",
+        "(a==7 and (faceM or ms) and wood) or (a==6 and (faceF or fw) and stone)",
+        "t==7 and ((a==7 and (faceM or ms)) or (a==6 and (faceF or fw)))"
+      ],
+      "gate": "role==0 and not win and t<=7 and ((not stone and not reqS and (faceM or ms) and (not reqW or wood or fw)) or (not wood and not reqW and (faceF or fw) and (not reqS or stone or ms)))",
+      "name": "reserve_during_harvest",
+      "purpose": "Request a material on its harvest tick so delivery can occur next tick. Switch outstanding orders when the previous supplier can deliver concurrently. Emphasize tick 8 as the last viable request.",
+      "reward": "0",
+      "success": "(a==7 and faceM and n_ms and n_reqS) or (a==6 and faceF and n_fw and n_reqW)"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 750 of 1024 fresh greedy episodes will craft by tick 10, up from 641.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and ((wood and stone and not near) or (reqW and not wood and (stone or (not fw and not ms))) or (reqS and not stone and (wood or (not fw and not ms))))",
+      "name": "travel_during_supply",
+      "reward": "0-((near and not n_near) or (not near and a==0) or a==6 or a==7)"
+    }
+  ]
+}

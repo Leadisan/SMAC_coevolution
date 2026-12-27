@@ -1,0 +1,39 @@
+{
+  "diagnosis": "Greedy won 56/1024, but sampled PPO won only 4. In 486 the miner harvested on tick 4 and waited until tick 8 to deliver. Replay it as 211 211 414 745 618 250 480 900 for a tick-8 sword. For learning, reinforce requests coinciding with harvest and supplier routes that save a facing turn. Preserve the existing handoff and crafting skills pending measurements.",
+  "invent": [
+    {
+      "features": [
+        "(a == askW and not wood and not fw and faceF) or (a == askS and not stone and not ms and faceM)"
+      ],
+      "gate": "role == 0 and not win and ((not wood and not reqW and not fw and faceF and (not reqS or stone or ms)) or (not stone and not reqS and not ms and faceM and (not reqW or wood or fw)))",
+      "name": "request_on_harvest",
+      "purpose": "Make the supplier eligible to give immediately after harvesting, including while receiving the other resource.",
+      "reward": "where((a == askW and not fw and n_fw and n_reqW) or (a == askS and not ms and n_ms and n_reqS),0.45,0)",
+      "success": "(a == askW and not fw and n_fw and n_reqW) or (a == askS and not ms and n_ms and n_reqS)"
+    },
+    {
+      "features": [
+        "where(role == 1,(abs(fx) >= 2 and ((a == up and fy == -1 and not fup) or (a == down and fy == 1 and not fdown))) or (abs(fy) >= 2 and ((a == left and fx == -1 and not fleft) or (a == right and fx == 1 and not fright))),(abs(mx) >= 2 and ((a == up and my == -1 and not mup) or (a == down and my == 1 and not mdown))) or (abs(my) >= 2 and ((a == left and mx == -1 and not mleft) or (a == right and mx == 1 and not mright))))",
+        "where(role == 1,(a == left and fleft) or (a == right and fright) or (a == up and fup) or (a == down and fdown),(a == left and mleft) or (a == right and mright) or (a == up and mup) or (a == down and mdown))"
+      ],
+      "gate": "(role == 1 and not wood and not fw and not faceF) or (role == 2 and not stone and not ms and not faceM)",
+      "name": "align_for_harvest",
+      "purpose": "Clear a one-square offset first when the other axis has at least two squares remaining. The final approach can then end adjacent and facing without a separate turn.",
+      "reward": "where(where(role == 1,n_faceF,n_faceM),0.15,0)",
+      "success": "where(role == 1,df == 2 and n_faceF,dm == 2 and n_faceM)"
+    },
+    {
+      "features": [
+        "(a == askS and wood) or (a == askW and stone)",
+        "(a == askS and wood and ms) or (a == askW and stone and fw)"
+      ],
+      "gate": "role == 0 and not win and ((wood and not stone and not reqS) or (stone and not wood and not reqW))",
+      "name": "last_material_request",
+      "purpose": "Recover missed second requests such as 154 regardless of supplier readiness.",
+      "reward": "0",
+      "success": "(wood and a == askS and n_reqS) or (stone and a == askW and n_reqW)"
+    }
+  ],
+  "prediction": "After three additional PPO batches, greedy play will obtain both materials by tick nine in more than 220/1024 fresh layouts, up from 177.",
+  "revise": []
+}

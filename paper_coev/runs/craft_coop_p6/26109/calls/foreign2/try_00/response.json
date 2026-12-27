@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Greedy wins rose from 329 to 625. All 1024 miners upgrade, opening time for parallel forge travel and pre-upgrade positioning. Double supply now wastes 155 games, all losses (395, 787), while complementary trades succeed (127, 355). Another 110 miners never mine (561), and 95 oscillates after delivery. Preserve both solo supply routes. Give the forager priority on ties and improve obstacle navigation. The risk is delayed supply if both donors defer.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "a==0 and near",
+        "a>=1 and a<=4 and not near",
+        "a==7 and not reqI"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "yield_wood",
+      "purpose": "Keep warrior wood when the forager can supply immediately. Continue forge travel or wait at the stations.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))==1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "(a==1 and not wleft and (min(tx,ux)<-1 or (tx==0 and ux==0))) or (a==2 and not wright and (max(tx,ux)>1 or (tx==0 and ux==0))) or (a==3 and not wup and (min(ty,uy)<-1 or (ty==0 and uy==0))) or (a==4 and not wdown and (max(ty,uy)>1 or (ty==0 and uy==0)))",
+        "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))"
+      ],
+      "gate": "role==0 and not win and not near and (wood or cut or reserve)",
+      "name": "forge_entry",
+      "purpose": "Recognize unobstructed moves into the shared station neighborhood and approach from either side of aligned stations.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "where(role==0,wleft or wright,mleft or mright) and ((a==3 and prev!=4 and not where(role==0,wup,mup)) or (a==4 and prev!=3 and not where(role==0,wdown,mdown)))",
+        "where(role==0,wup or wdown,mup or mdown) and ((a==1 and prev!=2 and not where(role==0,wleft,mleft)) or (a==2 and prev!=1 and not where(role==0,wright,mright)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "role==2 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))"
+      ],
+      "gate": "not win and ((role==0 and (wleft or wright or wup or wdown) and ((not near and (wood or cut or reserve)) or (not wood and not cut and not reserve and not faceL))) or (role==2 and pick and mMove and not mi and not iron and not faceM and (mleft or mright or mup or mdown)))",
+      "name": "wall_detour",
+      "purpose": "Use open perpendicular moves around walls and discourage immediate backtracking during collection, mining and forge travel.",
+      "reward": "0-(((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and not where(role==0,n_near or (not cut and n_faceL),n_faceM))",
+      "success": "a>=1 and a<=4 and where(role==0,where(wood or cut or reserve,n_dt<dt or n_near,n_dl<dl or n_faceL),n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "After round 2, greedy double wood transfers will fall below 80 per 1024 fresh layouts, versus 155 currently.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(a==10,n_mwQty==1,0-(wood and fw))"
+    },
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_preparation",
+      "reward": "where(n_pick,1,where(bench and n_bench and reqM and not mw,sign(dm-n_dm+n_faceM-faceM),sign(db-n_db)))"
+    },
+    {
+      "gate": "role==0 and not win and (wood or cut or reserve)",
+      "name": "forge_position",
+      "reward": "where(n_win,1,sign(dt+(ty==0 and uy==0)+(tx==0 and ux==0)-n_dt-(n_ty==0 and n_uy==0)-(n_tx==0 and n_ux==0)))"
+    }
+  ]
+}

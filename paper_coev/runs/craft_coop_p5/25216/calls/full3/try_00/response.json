@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Greedy swords rose 426 to 628 to 781. All 1024 upgraded and 995 received iron, exposing wood allocation as the largest remaining loss. All 128 overlapping donations failed. B_split_wood recorded zero successes even during exploration. Traces 204 and 370 synchronize harvests before double donation, while 663 succeeds with a one-tick stagger. Traces 875 and 349 repeatedly push into walls. Miner positioning earned 800 negative transitions against 90 improvements. Preserve both successful supply routes and forge skills.",
+  "invent": [
+    {
+      "features": [
+        "where(a==7,1,-1)",
+        "where(a==5 or a==10,-1,1)",
+        "reqI*(a==0)",
+        "wood*(a>=1 and a<=4)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and ((not reserve and not cut and not wood and not fc and fReady and dl==df and faceL==faceF and (faceL or (not reqI and not reqW))) or (wood and fw))",
+      "name": "C_stagger_harvest",
+      "purpose": "Use an early iron request to separate synchronized harvests. Let the forager supply the miner while the warrior cuts. Retain warrior wood if both suppliers are already ready.",
+      "reward": "where(wood,2*(n_mwQty==1 and n_wood)-1,where(n_cut and n_fc,-1,where(a==7 or (faceL and faceF and a==0),1,0)))",
+      "success": "(not fc and n_fc and not n_cut) or (wood and n_wood and n_mwQty==1)"
+    },
+    {
+      "features": [
+        "where((a==1 and not wleft and lx<=0) or (a==2 and not wright and lx>=0) or (a==3 and not wup and ly<=0) or (a==4 and not wdown and ly>=0) or a==5,1,-1)",
+        "((a==1 or a==2)-(a==3 or a==4))*where(lx==0,2*where(ly<0,wup,wdown)-1,where(ly==0,1-2*where(lx<0,wleft,wright),0))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)"
+      ],
+      "gate": "role==0 and not cut and (not reserve or (not wood and fc and not fw)) and dl>0",
+      "name": "C_tree_bypass",
+      "purpose": "Transfer straight-path axis selection to perpendicular detours when the warrior's direct tree approach is blocked. Account for the extra distance of entering a blocked approach.",
+      "reward": "2*((dl>1 and ((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright))))-(n_dl>1 and ((n_lx==0 and where(n_ly<0,n_wup,n_wdown)) or (n_ly==0 and where(n_lx<0,n_wleft,n_wright)))))",
+      "success": "dl>1 and ((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright))) and n_lx!=0 and n_ly!=0"
+    },
+    {
+      "features": [
+        "where(a==0,0,where(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)),1,-1))",
+        "(not faceM and (a==2)-(a==1)==mx and (a==4)-(a==3)==my)",
+        "faceM*where(a==0,1,-1)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "C_miner_position",
+      "purpose": "Distinguish useful bench-preserving advances from unnecessary movement. Establish deposit facing before upgrade when possible, saving scarce movement ticks for slow miners.",
+      "reward": "n_faceM-faceM-(a>=1 and a<=4 and n_dm==dm and not n_faceM)",
+      "success": "n_bench and not faceM and n_faceM"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy layouts with the measured capability mix, round 3 will reduce overlapping donations below 80 and produce at least 835 swords.",
+  "revise": [
+    {
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve)) and not (reqM and not mw and not pick and not reserve and not cut and not wood and not fc and fReady and dl==df and faceL==faceF and (faceL or (not reqI and not reqW)))) or (role==1 and fReady and not fc)",
+      "name": "A_clear_route",
+      "reward": "where(role==1,df-n_df+n_faceF-faceF+2*n_fc,where(not cut and not reserve,dl-n_dl+n_faceL-faceL+2*n_cut,0))-(a>=1 and a<=4 and where(role==0,ty==n_ty and tx==n_tx and not n_faceL,fy==n_fy and fx==n_fx and not n_faceF))"
+    },
+    {
+      "gate": "role==0 and not win and not cut and (not reserve or (not wood and fc and not fw)) and not (reqM and not mw and not pick and not fc and fReady and faceL and faceF)",
+      "name": "B_tree_access",
+      "reward": "n_cut-(faceL and not n_cut)"
+    }
+  ]
+}

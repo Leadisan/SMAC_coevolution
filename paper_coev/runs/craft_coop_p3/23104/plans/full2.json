@@ -1,0 +1,54 @@
+{
+  "diagnosis": "Greedy wins rose from 62 to 584, but 149 teams had both materials by tick nine and still lost. In #188 the warrior repeatedly walked left into a wall. In #394 it did the same upward. In #115 the forager repeatedly tried a blocked right step. Immediately sidestep these obstructions and preserve #399's successful simultaneous delivery and request. For PPO, share directional features between ordinary progress and detours so frequent successful moves teach the rarer escape behavior. Also discourage #133's cancellation just as the miner harvests.",
+  "invent": [
+    {
+      "features": [
+        "(((a == left and not wleft and tx <= 0) or (a == right and not wright and tx >= 0)) and (abs(tx) > 1 or (ty < -1 and wup) or (ty > 1 and wdown))) - ((a == left and wleft) or (a == right and wright))",
+        "(((a == up and not wup and ty <= 0) or (a == down and not wdown and ty >= 0)) and (abs(ty) > 1 or (tx < -1 and wleft) or (tx > 1 and wright))) - ((a == up and wup) or (a == down and wdown))"
+      ],
+      "gate": "role == 0 and not win and not near",
+      "name": "table_detour",
+      "purpose": "Approach the table on open axes. When the direct route is blocked, sidestep while preserving table alignment.",
+      "reward": "0 - ((a == left and wleft) or (a == right and wright) or (a == up and wup) or (a == down and wdown))",
+      "success": "((tx < -1 and wleft) or (tx > 1 and wright) or (ty < -1 and wup) or (ty > 1 and wdown)) and n_dt <= dt and (n_tx != tx or n_ty != ty)"
+    },
+    {
+      "features": [
+        "(((a == left and not fleft and fx <= 0) or (a == right and not fright and fx >= 0)) and (fx != 0 or (fy < 0 and fup) or (fy > 0 and fdown))) - ((a == left and fleft) or (a == right and fright))",
+        "(((a == up and not fup and fy <= 0) or (a == down and not fdown and fy >= 0)) and (fy != 0 or (fx < 0 and fleft) or (fx > 0 and fright))) - ((a == up and fup) or (a == down and fdown))",
+        "(a == left and not fleft and fx < 0 - abs(fy)) or (a == right and not fright and fx > abs(fy)) or (a == up and not fup and fy < 0 - abs(fx)) or (a == down and not fdown and fy > abs(fx))"
+      ],
+      "gate": "role == 1 and not win and not wood and not fw and not faceF",
+      "name": "forager_detour",
+      "purpose": "Take an open perpendicular step around a blocking wall, then favor the longer remaining axis. Offset the existing distance penalty on necessary sidesteps.",
+      "reward": "where(n_df == df and not n_faceF,-1,n_df > df and ((fy == 0 and ((fx < 0 and fleft) or (fx > 0 and fright))) or (fx == 0 and ((fy < 0 and fup) or (fy > 0 and fdown)))))",
+      "success": "(fy == 0 and n_fy != 0 and ((fx < 0 and fleft) or (fx > 0 and fright))) or (fx == 0 and n_fx != 0 and ((fy < 0 and fup) or (fy > 0 and fdown)))"
+    },
+    {
+      "features": [
+        "(((a == left and not mleft and mx <= 0) or (a == right and not mright and mx >= 0)) and (mx != 0 or (my < 0 and mup) or (my > 0 and mdown))) - ((a == left and mleft) or (a == right and mright))",
+        "(((a == up and not mup and my <= 0) or (a == down and not mdown and my >= 0)) and (my != 0 or (mx < 0 and mleft) or (mx > 0 and mright))) - ((a == up and mup) or (a == down and mdown))",
+        "(a == left and not mleft and mx < 0 - abs(my)) or (a == right and not mright and mx > abs(my)) or (a == up and not mup and my < 0 - abs(mx)) or (a == down and not mdown and my > abs(mx))"
+      ],
+      "gate": "role == 2 and not win and not stone and not ms and not faceM",
+      "name": "miner_detour",
+      "purpose": "Learn the same wall escape and forward continuation for the indispensable stone supply.",
+      "reward": "where(n_dm == dm and not n_faceM,-1,n_dm > dm and ((my == 0 and ((mx < 0 and mleft) or (mx > 0 and mright))) or (mx == 0 and ((my < 0 and mup) or (my > 0 and mdown)))))",
+      "success": "(my == 0 and n_my != 0 and ((mx < 0 and mleft) or (mx > 0 and mright))) or (mx == 0 and n_mx != 0 and ((my < 0 and mup) or (my > 0 and mdown)))"
+    },
+    {
+      "features": [
+        "(a == askW and reqS and not faceL) * (ms - (not ms and faceM and not fw)) + (a == askS and reqW) * (fw - (not fw and faceF and not ms))",
+        "a == craft or (a == wait and near and ((wood and reqS and not stone) or (stone and reqW and not wood and not faceL)))",
+        "a == wait and near and not faceL and not fw and not ms and ((reqS and faceM and not stone) or (reqW and faceF and not wood))"
+      ],
+      "gate": "role == 0 and not win and (reqW or reqS)",
+      "name": "protect_pending_delivery",
+      "purpose": "Keep an imminent harvest requested, switch during its delivery, and stay near the table while awaiting the final material.",
+      "reward": "0 - ((a == askW and reqS and not stone and not ms and n_ms and not n_fw) or (a == askS and reqW and not wood and not fw and n_fw and not n_ms))",
+      "success": "(reqS and not ms and n_ms and n_reqS) or (reqW and not fw and n_fw and n_reqW)"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 700 of 1024 fresh greedy teams will craft by tick ten, up from 584.",
+  "revise": []
+}

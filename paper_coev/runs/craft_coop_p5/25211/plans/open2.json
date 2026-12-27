@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Warm-start greedy plays reach 1005 upgrades and 935 mines, but 204 stop at mining and 458 at delivery. Trace 581 loses bench access, 302 double-sends wood, and 449 stalls beside the forge. Wins 123 and 129 support both supply routes. Round-one wood protection and prebooking should increase the value of faster mining and reliable forge access. No subsequent outcomes are available.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==11",
+        "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1",
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "bench*reqM*(a==0)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "M_stage_pick",
+      "purpose": "Request promptly, approach the deposit while retaining bench access, and upgrade immediately on receipt. Reserve makes early readiness especially valuable.",
+      "reward": "where(n_pick,1,where((mw and bench) or (not n_mw and not n_reqM) or n_db>db,-1,where(mw,db-n_db,dm-n_dm)))",
+      "success": "n_pick and not pick"
+    },
+    {
+      "features": [
+        "where(mi,2*(a==8)-1,where(faceM,2*(a==5)-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "((a==2)-(a==1)==bx) and ((a==4)-(a==3)==by)",
+        "dm==1 and not faceM and ((a==2)-(a==1)==mx) and ((a==4)-(a==3)==my)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not iron and not win and (not mi or reqI)",
+      "name": "M_extract",
+      "purpose": "Spend available moves approaching iron, turn into the deposit, mine even on movement cooldown, and fulfill a live iron request immediately.",
+      "reward": "where(mi,2*n_iron-1,where(n_mi,1,where(mMove or faceM,dm-n_dm+n_faceM-faceM-(dm==n_dm and n_faceM==faceM),0)))",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "(ty==uy)*((ty==0)-(ty==(a==4)-(a==3)))+(tx==ux)*((tx==0)-(tx==(a==2)-(a==1)))",
+        "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and (ty==uy or tx==ux)",
+      "name": "W_pass_stations",
+      "purpose": "Approach aligned stations from the side. Moving along their shared axis can trap the warrior behind the nearer station despite apparent distance progress.",
+      "reward": "((ty==0 and uy==0) or (tx==0 and ux==0))-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0))",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "Round two will increase the fraction mining by t=12 over round one on paired fresh greedy layouts, including slowM=1.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and fReady))",
+      "name": "B_keep_forge_stock",
+      "reward": "where(n_mwQty>1,-1,where(role==0 and (fw or (not fc and faceF and fReady and (dt>=4 or not bench))),0-(a==10),where(a==10 and n_mw,1,-1)))"
+    }
+  ]
+}

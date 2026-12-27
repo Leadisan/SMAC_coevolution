@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Greedy reached 821 swords. All 1024 miners upgraded, but 84 failed to mine and 116 teams stopped after delivery. Trace 284 repeatedly pushes toward blocked iron, 581 pushes into a wall before harvest, and 591 stalls against a station. Exploring trace 453 delivers one tick too late. Successful 463 shows that parallel forge travel works. Reliable upgrades and zero greedy supply overlaps now make obstacle avoidance especially valuable. Preserve supplier coordination and cooldown-aware mining. Direct forager supply can save a relay tick when ready first, but competing transfers remain a risk.",
+  "invent": [
+    {
+      "features": [
+        "2*where(role==0,a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown,a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown)-1",
+        "2*(a>=1 and a<=4 and where(role==0,tx==(a==2)-(a==1) and ty==(a==4)-(a==3) or ux==(a==2)-(a==1) and uy==(a==4)-(a==3) or reserve and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3),bx==(a==2)-(a==1) and by==(a==4)-(a==3)))-1",
+        "a==0"
+      ],
+      "gate": "role==0 and (not cut and not reserve and not faceL or (cut or reserve) and not near) and not win or role==2 and pick and mMove and not faceM and not mi and not iron",
+      "name": "Obstacle avoidance",
+      "purpose": "Reject wall and station collisions while preserving productive turns toward harvest sites.",
+      "reward": "-1*(a>=1 and a<=4 and where(role==0,n_ty==ty and n_tx==tx and not (n_faceL and not cut and not reserve),n_my==my and n_mx==mx and not n_faceM))",
+      "success": "a>=1 and a<=4 and where(role==0,n_ty!=ty or n_tx!=tx or n_faceL and not cut,n_my!=my or n_mx!=mx or n_faceM)"
+    },
+    {
+      "features": [
+        "where(role==0,lx==0 and (ly<0 and wup or ly>0 and wdown) and (a==1 and not wleft or a==2 and not wright) or ly==0 and (lx<0 and wleft or lx>0 and wright) and (a==3 and not wup or a==4 and not wdown),mx==0 and (my<0 and mup or my>0 and mdown) and (a==1 and not mleft or a==2 and not mright) or my==0 and (mx<0 and mleft or mx>0 and mright) and (a==3 and not mup or a==4 and not mdown))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL or role==2 and pick and mMove and not faceM and not mi and not iron",
+      "name": "Wall detour",
+      "purpose": "Allow temporary distance increases to escape a blocked straight approach and discourage returning to it.",
+      "reward": "0.7*where(role==0,(lx==0 and (ly<0 and wup or ly>0 and wdown) or ly==0 and (lx<0 and wleft or lx>0 and wright))-(n_lx==0 and (n_ly<0 and n_wup or n_ly>0 and n_wdown) or n_ly==0 and (n_lx<0 and n_wleft or n_lx>0 and n_wright)),(mx==0 and (my<0 and mup or my>0 and mdown) or my==0 and (mx<0 and mleft or mx>0 and mright))-(n_mx==0 and (n_my<0 and n_mup or n_my>0 and n_mdown) or n_my==0 and (n_mx<0 and n_mleft or n_mx>0 and n_mright)))",
+      "success": "where(role==0,(lx==0 and (ly<0 and wup or ly>0 and wdown) or ly==0 and (lx<0 and wleft or lx>0 and wright)) and n_lx!=0 and n_ly!=0,(mx==0 and (my<0 and mup or my>0 and mdown) or my==0 and (mx<0 and mleft or mx>0 and mright)) and n_mx!=0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "2*(tx==0 and ux==0 and (a==1 and not wleft or a==2 and not wright) or ty==0 and uy==0 and (a==3 and not wup or a==4 and not wdown))-1"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and (tx==0 and ux==0 or ty==0 and uy==0)",
+      "name": "Station bypass",
+      "purpose": "Step sideways off the station line before closing on the shared forging square, including when reserve permits immediate travel.",
+      "reward": "0",
+      "success": "not (n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0)"
+    },
+    {
+      "features": [
+        "role==0 and a==6",
+        "role==1 and a==10"
+      ],
+      "gate": "not pick and not mw and not wood and (role==0 and not cut and not reqW and (fw or fReady and df<=dl) or role==1 and fw and reqM and reqW)",
+      "name": "Early direct supply",
+      "purpose": "Avoid premature warrior wood requests when the forager can supply the miner first. Leave delayed-forager and reserve supply intact.",
+      "reward": "where(role==0,-0.45*(a==6),0.5*(a==10 and n_mwQty==1))",
+      "success": "n_mwQty==1 and not n_wood and where(role==1,a==10,fw)"
+    }
+  ],
+  "prediction": "After round 3, greedy completion will reach at least 860 of 1024 fresh plays within 18 ticks.",
+  "revise": [
+    {
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "Forge entrance",
+      "reward": "0.5*n_near+0.55*((tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))"
+    }
+  ]
+}

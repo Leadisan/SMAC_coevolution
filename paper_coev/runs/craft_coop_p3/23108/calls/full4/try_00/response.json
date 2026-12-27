@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Greedy wins reached 1007/1024. All 17 failures obtained both materials, but nine received the second too late. In 398 and 164, request wood on tick 7 as the forager harvests, then request stone during wood delivery on tick 8. This preserves tick 10 for crafting. In 935 and 665 the warrior repeatedly walked into its uncut tree despite holding wood. Immediately sidestep that tree. For learning, extend the existing harvest reservation skill, remove conflicting movement preferences and share obstacle avoidance across walls and trees. Preserve 14's overlapping deliveries and 858's useful local harvest.",
+  "invent": [
+    {
+      "features": [
+        "2*((abs(tx)<=1 and ((a==1 and not wleft and tx<=0) or (a==2 and not wright and tx>=0))) or (abs(ty)<=1 and ((a==3 and not wup and ty<=0) or (a==4 and not wdown and ty>=0))))-1",
+        "2*((abs(tx)<=1 and ((a==1 and not wleft) or (a==2 and not wright))) or (abs(ty)<=1 and ((a==3 and not wup) or (a==4 and not wdown))))-1",
+        "2*((a==1 and tx<0-1) or (a==2 and tx>1) or (a==3 and ty<0-1) or (a==4 and ty>1))-1",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(a==7 and reqW and fw) or (a==6 and reqS and ms)"
+      ],
+      "gate": "role==0 and not win and not near and ((abs(tx)<=1 and (where(ty<0,wup,wdown) or (wood and not cut and dl==1 and ly*ty>1))) or (abs(ty)<=1 and (where(tx<0,wleft,wright) or (wood and not cut and dl==1 and lx*tx>1))))",
+      "name": "blocked_table_step",
+      "purpose": "Learn the same perpendicular escape around a wall or an unnecessary live tree blocking the table approach. Prefer a sidestep that stays within the crafting corridor.",
+      "reward": "0-(wood and not cut and dl==1 and ly*ty+lx*tx>1 and a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "(abs(tx)<=1 and n_tx!=tx and not where(ty<0,n_wup,n_wdown) and not (not n_cut and n_dl==1 and n_ly*n_ty>1)) or (abs(ty)<=1 and n_ty!=ty and not where(tx<0,n_wleft,n_wright) and not (not n_cut and n_dl==1 and n_lx*n_tx>1))"
+    }
+  ],
+  "prediction": "After three more PPO batches, at least 1012 of 1024 fresh greedy episodes will craft by tick 10.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and t<=7 and ((not stone and not reqS and (faceM or ms) and (not reqW or wood or fw or (t<=6 and (ms or not faceF)))) or (not wood and not reqW and (faceF or fw) and (not reqS or stone or ms or (t<=6 and (fw or not faceM)))))",
+      "name": "reserve_during_harvest",
+      "reward": "(t<=6 and not wood and not stone and not fw and not ms and ((a==6 and reqS and faceF and not faceM and n_fw and n_reqW) or (a==7 and reqW and faceM and not faceF and n_ms and n_reqS)))"
+    },
+    {
+      "gate": "role==0 and not win and not (wood and not cut and dl==1 and ly*ty+lx*tx>1 and (abs(tx)<=1 or abs(ty)<=1)) and not (t<=6 and not wood and not stone and ((reqS and faceF and not faceM) or (reqW and faceM and not faceF))) and ((wood and stone and not near) or (reqW and not wood and (stone or (not fw and not ms))) or (reqS and not stone and (wood or (not fw and not ms)))) and (near or (faceL and not cut and not wood) or (abs(tx)>1 and not where(tx<0,wleft,wright)) or (abs(ty)>1 and not where(ty<0,wup,wdown)))",
+      "name": "travel_during_supply",
+      "reward": "0-((near and not n_near) or (not near and a==0) or a==6 or a==7)"
+    },
+    {
+      "gate": "role==0 and not win and not near and not (wood and not cut and dl==1 and ly*ty+lx*tx>1 and (abs(tx)<=1 or abs(ty)<=1))",
+      "name": "table_route",
+      "reward": "0-(a>=1 and a<=4 and n_ty==ty and n_tx==tx and not (n_faceL and not faceL and not wood and not cut))"
+    },
+    {
+      "gate": "role==0 and not win and not near and not (wood and not cut and dl==1 and ly*ty+lx*tx>1 and (abs(tx)<=1 or abs(ty)<=1))",
+      "name": "table_bypass",
+      "reward": "1*((abs(tx)<=1 and where(ty<0,wup,wdown)) or (abs(ty)<=1 and where(tx<0,wleft,wright)))-(not n_near and ((abs(n_tx)<=1 and where(n_ty<0,n_wup,n_wdown)) or (abs(n_ty)<=1 and where(n_tx<0,n_wleft,n_wright))))"
+    }
+  ]
+}

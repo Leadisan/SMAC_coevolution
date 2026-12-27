@@ -1,0 +1,45 @@
+{
+  "diagnosis": "Greedy won 203/1024. In 384 and 729 an aligned wall traps a supplier, while in 16 the forager ignores an open horizontal approach. The existing detour features are sparse. A single routing feature can learn from ordinary successful approaches and transfer that preference to sidesteps. Success 718 also shows that requesting stone on the mining tick saves time. Preserve the immediate local harvest in 49 and the overlapping deliveries in 357. Round 1 remains unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "where(faceF,a == do,(((a == left and fx <= 0 and not fleft) or (a == right and fx >= 0 and not fright)) and (abs(fx) >= abs(fy) or where(fy < 0,fup,fdown))) or (((a == up and fy <= 0 and not fup) or (a == down and fy >= 0 and not fdown)) and (abs(fy) >= abs(fx) or where(fx < 0,fleft,fright))))"
+      ],
+      "gate": "role == 1 and not win and not wood and not fw",
+      "name": "forager_open_axis",
+      "purpose": "Prefer the longer open axis, sidestep when aligned and blocked, then continue past the obstruction. Share one learned coefficient across ordinary approaches and detours.",
+      "reward": "0.8*((fx == 0 and where(fy < 0,fup,fdown)) or (fy == 0 and where(fx < 0,fleft,fright))) - 0.8*((n_fx == 0 and where(n_fy < 0,n_fup,n_fdown)) or (n_fy == 0 and where(n_fx < 0,n_fleft,n_fright)))",
+      "success": "n_df > df and ((fx == 0 and where(fy < 0,fup,fdown)) or (fy == 0 and where(fx < 0,fleft,fright)))"
+    },
+    {
+      "features": [
+        "where(faceM,a == do,(((a == left and mx <= 0 and not mleft) or (a == right and mx >= 0 and not mright)) and (abs(mx) >= abs(my) or where(my < 0,mup,mdown))) or (((a == up and my <= 0 and not mup) or (a == down and my >= 0 and not mdown)) and (abs(my) >= abs(mx) or where(mx < 0,mleft,mright))))"
+      ],
+      "gate": "role == 2 and not win and not stone and not ms",
+      "name": "miner_open_axis",
+      "purpose": "Apply the same routing rule to indispensable stone. Reward escaping a blocked alignment and charge equally for reentering it to discourage loops.",
+      "reward": "0.8*((mx == 0 and where(my < 0,mup,mdown)) or (my == 0 and where(mx < 0,mleft,mright))) - 0.8*((n_mx == 0 and where(n_my < 0,n_mup,n_mdown)) or (n_my == 0 and where(n_mx < 0,n_mleft,n_mright)))",
+      "success": "n_dm > dm and ((mx == 0 and where(my < 0,mup,mdown)) or (my == 0 and where(mx < 0,mleft,mright)))"
+    },
+    {
+      "features": [
+        "not reqW and not reqS and not wood and not stone and a == where(ms or (not fw and (faceM or faceL or (not faceF and dm <= df))),askS,askW)",
+        "(a == askW and not wood and not reqW and faceF and not fw) or (a == askS and not stone and not reqS and faceM and not ms)",
+        "(a == askW and reqS and not ms and not faceM and not stone and (fw or faceF)) or (a == askS and reqW and not fw and not faceF and not wood and (ms or faceM))"
+      ],
+      "gate": "role == 0 and not win and t <= 7 and (not wood or not stone)",
+      "name": "anticipate_harvest",
+      "purpose": "Request the supplier likely to finish first and recognize imminent harvests. Reinforce having the request active when stock first appears, leaving the next tick available for delivery and switching.",
+      "reward": "0.5*((not fw and n_fw and n_reqW and not n_wood) or (not ms and n_ms and n_reqS and not n_stone))",
+      "success": "(a == askW and not fw and n_fw and n_reqW) or (a == askS and not ms and n_ms and n_reqS)"
+    }
+  ],
+  "prediction": "After this round, greedy play will craft at least 300 swords in 1024 fresh layouts, with both supplier harvest counts exceeding 720.",
+  "revise": [
+    {
+      "gate": "role == 0 and not win and (not wood or not stone)",
+      "name": "request_overlap",
+      "reward": "0.35*(not reqS and not reqW and t <= 7 and (a == askS or a == askW)) + 0.9*((a == askW and reqS and not stone and n_stone) or (a == askS and reqW and not wood and n_wood))"
+    }
+  ]
+}

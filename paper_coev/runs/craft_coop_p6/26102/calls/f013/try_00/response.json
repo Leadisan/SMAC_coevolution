@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Greedy wins rose from 601 to 816. Mining now succeeds in 1022/1024 and iron delivery in 1011, exposing wood allocation as the main bottleneck. All 161 overlapping donations lost, including 775. Only 3/188 episodes with iron received without wood recovered. In contrast, 678/687 forager-to-warrior deliveries won. Preserve both successful supply routes and strengthen the warrior's decision when both can donate. Traces 852 and 665 also show repeated blocked tree approaches. Reliable upgrades now make positioning before miner cooldown especially valuable.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "fw*(1-2*(a==10))",
+        "fw*(where(near,a==0 or a==7,a>=1 and a<=4)-(a==10))"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "wood_priority",
+      "purpose": "Make the warrior supply immediately when alone and retain forge wood when the forager can supply simultaneously.",
+      "reward": "where(fw,2*(n_mwQty==1 and n_wood)-1,0)",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "where(faceL,2*(a==5)-1,where(a>=1 and a<=4 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))),((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly),-1))",
+        "lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))) and ((a==1 and not wleft) or (a==2 and not wright))",
+        "ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))) and ((a==3 and not wup) or (a==4 and not wdown))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not win",
+      "name": "tree_access",
+      "purpose": "Choose unobstructed approaches to the indispensable warrior tree and sidestep blocked straight routes.",
+      "reward": "0",
+      "success": "n_cut or (n_faceL and not faceL)"
+    },
+    {
+      "features": [
+        "(not reqW)*(2*(a==6)-1)",
+        "reqW*(a==7)*where(fw and not iron,1,-1)",
+        "(a==6 and fw and not reqW)"
+      ],
+      "gate": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not win",
+      "name": "replacement_request",
+      "purpose": "Secure replacement wood after donating harvested or reserve stock, keeping the request live through forager delay and switching on delivery.",
+      "reward": "where(not fw and n_fw,2*n_reqW-1,0)",
+      "success": "not fw and n_fw and n_reqW"
+    },
+    {
+      "features": [
+        "where(faceM,where(pick,2*(a==5)-1,2*(a==0)-1),where(a==0 and not pick,0,where(a>=1 and a<=4 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3))) and (pick or max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1),((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1)))",
+        "a==prev and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "pick and faceM and a==5"
+      ],
+      "gate": "role==2 and not mi and not iron and not win and ((bench and reqM and not mw and not pick) or (pick and (mMove or faceM)))",
+      "name": "miner_free_step",
+      "purpose": "Use safe bench-range moves before upgrading and avoid wasting scarce movement opportunities after upgrading.",
+      "reward": "0",
+      "success": "n_mi or ((pick or n_bench) and (n_dm<dm or (n_faceM and not faceM)))"
+    }
+  ],
+  "prediction": "I predict at least 900 native swords in 1024 fresh greedy baseline layouts after round 3, with fewer than 60 overlapping donations. Preserving the warrior's wood should convert many existing iron deliveries. The main risk is that both suppliers defer or the warrior waits for replacement wood too long under forager delay.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==1,2*(a==10 and n_mw)-1,where(fw,2*(n_mwQty==1 and n_wood)-1,2*(a==10 and n_mw)-1))"
+    }
+  ]
+}

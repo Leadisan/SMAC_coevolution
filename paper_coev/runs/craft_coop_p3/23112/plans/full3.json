@@ -1,0 +1,31 @@
+{
+  "diagnosis": "Greedy won 1007/1024. Fifteen of the 17 losses received the second material on tick 10. In 297 and 864 the warrior switched away from stone on its harvest tick. In 164 the same happened with wood. Immediately keep that request through harvest, then switch during delivery as in successful trace 14. Train this timing explicitly. Also address 935, where the warrior repeatedly pushed into its uncut tree despite having both materials.",
+  "invent": [
+    {
+      "features": [
+        "2*((faceF and (a==askW or (reqW and a!=askS))) or (faceM and (a==askS or (reqS and a!=askW))))-1",
+        "where((reqW and faceF) or (reqS and faceM),2*(a==wait)-1,2*((a==askW and faceF) or (a==askS and faceM))-1)",
+        "(a==askS and reqW and faceF and not faceM) or (a==askW and reqS and faceM and not faceF)"
+      ],
+      "gate": "role==0 and near and not win and not wood and not stone and not fw and not ms and (faceF or faceM)",
+      "name": "hold_through_harvest",
+      "purpose": "Queue the supplier harvesting now, preserve its request until delivery becomes possible, then let overlap_requests handle the handoff.",
+      "reward": "where(n_fw or n_ms,where((n_fw and n_reqW) or (n_ms and n_reqS),0.8,-0.8),0)",
+      "success": "(n_fw and n_reqW) or (n_ms and n_reqS)"
+    },
+    {
+      "features": [
+        "2*((abs(ty)<=1 and ((a==up and ty<=0 and not wup) or (a==down and ty>=0 and not wdown))) or (abs(tx)<=1 and ((a==left and tx<=0 and not wleft) or (a==right and tx>=0 and not wright))))-1",
+        "(a==left and tx< -1) or (a==right and tx>1) or (a==up and ty< -1) or (a==down and ty>1)",
+        "not cut and dl==1 and ((a==left and lx<0) or (a==right and lx>0) or (a==up and ly<0) or (a==down and ly>0))"
+      ],
+      "gate": "role==0 and not win and not near and ((abs(ty)<=1 and where(tx>0,wright,wleft)) or (abs(tx)<=1 and where(ty>0,wdown,wup)) or (not cut and dl==1 and (wood or fw) and ((abs(ty)<=1 and tx*lx>1) or (abs(tx)<=1 and ty*ly>1))))",
+      "name": "bypass_blocked_approach",
+      "purpose": "Learn a sideways step that preserves table distance when the remaining approach is blocked. Share training across walls and unneeded local trees.",
+      "reward": "0.75*(n_dt==dt and (n_ty!=ty or n_tx!=tx))-0.7*(a>=left and a<=down and n_ty==ty and n_tx==tx)",
+      "success": "n_dt==dt and (n_ty!=ty or n_tx!=tx)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play will craft at least 1012 swords per 1024 fresh layouts.",
+  "revise": []
+}

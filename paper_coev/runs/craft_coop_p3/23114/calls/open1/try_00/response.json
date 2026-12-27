@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Greedy wins 312/1024, while exploration wins only 3/1024. In 104 the miner repeatedly moves left after reaching the rock. In 878 the forager does the same at the tree. Both need to convert facing into harvest. In 524 the warrior successfully switches requests during delivery. Preserve that overlap. Immediately favor harvesting, giving and crafting when enabled. Train directional approach and request timing to make those opportunities more frequent.",
+  "invent": [
+    {
+      "features": [
+        "2*(((a==right)-(a==left))*where(role==1,fx,mx)+((a==down)-(a==up))*where(role==1,fy,my)>0)-1",
+        "((a==right)-(a==left))*sign(where(role==1,fx,mx))",
+        "((a==down)-(a==up))*sign(where(role==1,fy,my))",
+        "(where(role==1,df,dm)==1)*(((a==right)-(a==left))*where(role==1,fx,mx)+((a==down)-(a==up))*where(role==1,fy,my))",
+        "(a==left)*where(role==1,fleft,mleft)+(a==right)*where(role==1,fright,mright)+(a==up)*where(role==1,fup,mup)+(a==down)*where(role==1,fdown,mdown)"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF) or (role==2 and not stone and not ms and not faceM))",
+      "name": "approach_and_face",
+      "purpose": "Move toward the supplier target, including the final blocked turn that establishes facing.",
+      "reward": "0.35*where(role==1,df-n_df+n_faceF,dm-n_dm+n_faceM)",
+      "success": "where(role==1,n_faceF,n_faceM)"
+    },
+    {
+      "features": [
+        "2*(a==where(role==0,craft,where(where(role==1,fw,ms),give,do)))-1",
+        "a==do",
+        "a==give",
+        "a==craft"
+      ],
+      "gate": "not win and ((role==0 and near and wood and stone) or (role==1 and not wood and ((faceF and not fw) or (fw and reqW))) or (role==2 and not stone and ((faceM and not ms) or (ms and reqS))))",
+      "name": "finish_ready_interaction",
+      "purpose": "Convert facing into harvest, requested stock into delivery, and complete readiness into an immediate sword.",
+      "reward": "where(where(role==0,n_win,where(role==1,where(fw,not n_fw,n_fw),where(ms,not n_ms,n_ms))),0.8,-0.45)",
+      "success": "where(role==0,n_win,where(role==1,where(fw,n_wood and not n_fw,n_fw),where(ms,n_stone and not n_ms,n_ms)))"
+    },
+    {
+      "features": [
+        "2*(a==askS or a==askW)-1",
+        "(a==askS and not stone and (ms or faceM)) or (a==askW and not wood and (fw or faceF))",
+        "((a==askS)-(a==askW))*where(wood or reqW or (not stone and not reqS and (ms or (not fw and dm<=df))),1,-1)",
+        "(a==askS and reqW and fw) or (a==askW and reqS and ms)",
+        "(a==askS and wood) or (a==askW and stone)"
+      ],
+      "gate": "role==0 and not win and t<=7 and ((not stone and not reqS and (not reqW or wood or fw)) or (not wood and not reqW and (not reqS or stone or ms)))",
+      "name": "schedule_deliveries",
+      "purpose": "Request the earlier available missing resource and switch to the other on the outgoing supplier's give tick. Avoid replacing an unfilled request prematurely.",
+      "reward": "0.35*((a==askS and n_reqS and not stone and (not reqW or n_wood)) or (a==askW and n_reqW and not wood and (not reqS or n_stone)))",
+      "success": "(a==askS and n_reqS and (n_ms or (not wood and n_wood))) or (a==askW and n_reqW and (n_fw or (not stone and n_stone)))"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(tx)*(abs(tx)>1)+((a==down)-(a==up))*sign(ty)*(abs(ty)>1)",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown",
+        "near*(a==wait or a==askW or a==askS or a==do)",
+        "near*((a==left and tx==1) or (a==right and tx==-1) or (a==up and ty==1) or (a==down and ty==-1))",
+        "(a==askW and reqS and not stone and not ms) or (a==askS and reqW and not wood and not fw)",
+        "(a==do and faceL and not cut and not wood and not (reqW and fw))"
+      ],
+      "gate": "role==0 and not win and not (near and wood and stone)",
+      "name": "table_and_request_retention",
+      "purpose": "Use delivery latency to approach the table, stay within crafting range, preserve pending requests and take immediately accessible local wood.",
+      "reward": "0.35*(dt-n_dt)-0.25*((a==askW and reqS and not stone and not ms) or (a==askS and reqW and not wood and not fw))",
+      "success": "(not near and n_near) or (near and n_near and ((not wood and n_wood) or (not stone and n_stone)))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy wins will exceed 400/1024 on fresh layouts, with both supplier harvest counts exceeding 750.",
+  "revise": []
+}

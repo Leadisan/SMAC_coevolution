@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Greedy rose from 495 to 785 swords. All 1024 upgraded, 966 mined and 965 delivered iron. Reliable mining makes wood allocation decisive. All 150 overlapping supplies failed. In 930 and 540 both suppliers send, exhausting forge wood. Successful 259 and 957 demonstrate both valid supply routes. Preserve solo transfers and give the forager priority on ties. Repeated blocked moves in 583 and 754 expose remaining navigation failures. Request switching also wastes recovery time.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,1,-1)",
+        "role==0 and a>=1 and a<=4 and not near",
+        "role==0 and a==0 and near",
+        "role==0 and a==7",
+        "role==1 and a==8"
+      ],
+      "gate": "role<2 and reqM and wood and fw and not mw and not pick and not win",
+      "name": "wood_priority",
+      "purpose": "Resolve simultaneous availability while retaining immediate warrior supply when the forager is delayed.",
+      "reward": "where(role==0,where(a==10,-1,n_mw and n_wood),where(a==10,1,-1))",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a==6 and fc and not fw",
+        "a==7 and reqW and not fc and (cut or reserve) and not mi",
+        "a==6 and (cut or reserve) and (fw or not fc) and not reqW",
+        "a==7 and reqW and fw",
+        "a==7 and mi and not iron"
+      ],
+      "gate": "role==0 and (mw or pick) and not wood and not win",
+      "name": "request_stability",
+      "purpose": "Keep replacement requests active during delayed harvesting and suppress impossible wood requests after forager supply.",
+      "reward": "-((a==6 and fc and not fw) or (a==7 and reqW and not fc and (cut or reserve) and not mi))",
+      "success": "not wood and n_wood and fw"
+    },
+    {
+      "features": [
+        "where(role==0,where(ly==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and not wleft) or (a==2 and not wright)),where(my==0,(a==3 and not mup) or (a==4 and not mdown),(a==1 and not mleft) or (a==2 and not mright)))",
+        "a==prev and a>=1 and a<=4",
+        "where(role==0,(a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0),(a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0))"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and dl>1 and ((ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))) or (lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))) or (mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))))))",
+      "name": "blocked_approach",
+      "purpose": "Learn open perpendicular moves when a wall or station obstructs a straight harvest route. Offset the miner's distance penalty on necessary detours.",
+      "reward": "where(role==0,-(a>=1 and a<=4 and n_dl==dl),where(n_dm>dm,1,-1))",
+      "success": "where(role==0,(ly==0 and n_ly!=0) or (lx==0 and n_lx!=0),(my==0 and n_my!=0) or (mx==0 and n_mx!=0))"
+    }
+  ],
+  "prediction": "On 1024 comparable fresh greedy layouts, round 3 will reduce overlapping supplies below 75 and complete at least 850 swords. Preserving warrior wood should convert more iron deliveries. The main risk is withholding warrior supply when the forager delays its transfer.",
+  "revise": [
+    {
+      "gate": "not win and not mw and not pick and (role==0 or (role==1 and fReady))",
+      "name": "single_supplier",
+      "reward": "where(reqM and wood and fw,0,where(n_mwQty==1,1,-(reqM and ((role==1 and fw) or (role==0 and wood and not fw)))))"
+    }
+  ]
+}

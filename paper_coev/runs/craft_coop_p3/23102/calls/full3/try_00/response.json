@@ -1,0 +1,44 @@
+{
+  "diagnosis": "Greedy won 812/1024 and crafted on all 812 ready ticks. The main remaining failure is navigation. In 501 and 178 the miner repeatedly pressed up into a wall, in 470 the forager pressed down, and in 276 the warrior pressed up despite receiving both materials. The existing bypass skills still penalized 1,876 greedy moves. For immediate execution in 276, try left then up if clear, request stone on tick 5, switch to wood on tick 6, receive it on tick 7 and craft on tick 8. For learning, share a feature between ordinary successful approaches and necessary sideways moves so abundant direct-path experience teaches detours. Preserve the handoff demonstrated in 576 and the local harvest in 542.",
+  "invent": [
+    {
+      "features": [
+        "(((a == left and not fleft and fx <= 0) or (a == right and not fright and fx >= 0)) and (fx != 0 or where(fy < 0,fup,fdown))) or (((a == up and not fup and fy <= 0) or (a == down and not fdown and fy >= 0)) and (fy != 0 or where(fx < 0,fleft,fright)))",
+        "(a == left and not fleft and -fx > abs(fy)) or (a == right and not fright and fx > abs(fy)) or (a == up and not fup and -fy > abs(fx)) or (a == down and not fdown and fy > abs(fx))",
+        "(a == left and fleft) or (a == right and fright) or (a == up and fup) or (a == down and fdown)"
+      ],
+      "gate": "role == 1 and not wood and not fw and df > 1",
+      "name": "forager_open_route",
+      "purpose": "Treat an open sideways step as the preferred approach when the tree is directly behind a wall. Prefer the longer open axis after stepping aside.",
+      "reward": "where(t+df == i_df and ((fx == 0 and where(fy < 0,fup,fdown) and n_fx != 0 and not where(fy < 0,n_fup,n_fdown)) or (fy == 0 and where(fx < 0,fleft,fright) and n_fy != 0 and not where(fx < 0,n_fleft,n_fright))),0.8,0)",
+      "success": "(fx == 0 and where(fy < 0,fup,fdown) and n_fx != 0 and not where(fy < 0,n_fup,n_fdown)) or (fy == 0 and where(fx < 0,fleft,fright) and n_fy != 0 and not where(fx < 0,n_fleft,n_fright))"
+    },
+    {
+      "features": [
+        "(((a == left and not mleft and mx <= 0) or (a == right and not mright and mx >= 0)) and (mx != 0 or where(my < 0,mup,mdown))) or (((a == up and not mup and my <= 0) or (a == down and not mdown and my >= 0)) and (my != 0 or where(mx < 0,mleft,mright)))",
+        "(a == left and not mleft and -mx > abs(my)) or (a == right and not mright and mx > abs(my)) or (a == up and not mup and -my > abs(mx)) or (a == down and not mdown and my > abs(mx))",
+        "(a == left and mleft) or (a == right and mright) or (a == up and mup) or (a == down and mdown)"
+      ],
+      "gate": "role == 2 and not stone and not ms and dm > 1",
+      "name": "miner_open_route",
+      "purpose": "Learn the same conditional approach for stone, including the blocked starting columns in 501 and 178. Reward the first successful clearance only while the preceding path was shortest.",
+      "reward": "where(t+dm == i_dm and ((mx == 0 and where(my < 0,mup,mdown) and n_mx != 0 and not where(my < 0,n_mup,n_mdown)) or (my == 0 and where(mx < 0,mleft,mright) and n_my != 0 and not where(mx < 0,n_mleft,n_mright))),0.8,0)",
+      "success": "(mx == 0 and where(my < 0,mup,mdown) and n_mx != 0 and not where(my < 0,n_mup,n_mdown)) or (my == 0 and where(mx < 0,mleft,mright) and n_my != 0 and not where(mx < 0,n_mleft,n_mright))"
+    },
+    {
+      "features": [
+        "((a == left and not wleft and (cut or ly != 0 or lx != -1)) or (a == right and not wright and (cut or ly != 0 or lx != 1))) and ((tx < -1 and a == left) or (tx > 1 and a == right) or (abs(tx) <= 1 and where(ty < 0,wup,wdown)))",
+        "((a == up and not wup and (cut or lx != 0 or ly != -1)) or (a == down and not wdown and (cut or lx != 0 or ly != 1))) and ((ty < -1 and a == up) or (ty > 1 and a == down) or (abs(ty) <= 1 and where(tx < 0,wleft,wright)))",
+        "not wood and not stone and not fw and not ms and ((reqW and a == askS) or (reqS and a == askW))",
+        "(a == left and wleft) or (a == right and wright) or (a == up and wup) or (a == down and wdown)"
+      ],
+      "gate": "role == 0 and not near and not win",
+      "name": "table_route_during_requests",
+      "purpose": "Use the table's diagonal crafting range to sidestep blocked approaches. Expose premature request changes as a separate action choice while travel remains.",
+      "reward": "where(t+dt == i_dt and ((abs(tx) <= 1 and where(ty < 0,wup,wdown) and n_tx != tx and not where(ty < 0,n_wup,n_wdown)) or (abs(ty) <= 1 and where(tx < 0,wleft,wright) and n_ty != ty and not where(tx < 0,n_wleft,n_wright))),0.7,0)",
+      "success": "(abs(tx) <= 1 and where(ty < 0,wup,wdown) and n_tx != tx and not where(ty < 0,n_wup,n_wdown)) or (abs(ty) <= 1 and where(tx < 0,wleft,wright) and n_ty != ty and not where(tx < 0,n_wleft,n_wright))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy wins will exceed 860/1024 on fresh layouts and combined nonzero penalties from the two existing bypass skills will fall below 1,000.",
+  "revise": []
+}

@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Greedy wins rose from 638 to 834. All 1024 upgraded and 1016 delivered iron, making wood allocation the dominant remaining bottleneck. All 141 overlapping donations lost, accounting for 74% of failures. Traces 576 and 972 strand both woods on the miner. Warrior-first supply converted 680 of 691 forager-to-warrior deliveries, as in 395 and 485. Reverse tie priority to exploit that reliable sequence. Traces 280 and 332 also expose straight approaches blocked by walls. Preserve successful travel, harvesting and iron timing.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,1,-1)*where(role==0 or not wood,1,-1)",
+        "where(a==0,1,-1)*where(role==1 and wood,1,-1)",
+        "role==1 and wood and a==10",
+        "role==0 and fw and a==10"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "warrior_first",
+      "purpose": "Commit the warrior whenever carrying wood and let the forager supply an empty-handed warrior's miner directly. Train withholding through the same decision as ordinary donations.",
+      "reward": "where(role==1 and wood,where(a==10,-1,n_mwQty==1 and n_fw),where(a==10,1,-1))",
+      "success": "n_mwQty==1 and (not wood or n_fw==fw)"
+    },
+    {
+      "features": [
+        "where(a==6,1,-1)",
+        "a==6 and (fw or faceF)",
+        "a==6 and reqI and mi"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and not reqW and (not reqI or mi) and (fw or (not fc and fReady and df<=3))",
+      "name": "replacement_request",
+      "purpose": "Request replacement wood during forge travel when the forager is ready or approaching harvest, including after donating the reserve.",
+      "reward": "where(n_fw,where(n_reqW,1,-1),0)",
+      "success": "n_reqW and n_fw"
+    },
+    {
+      "features": [
+        "where(role==0,((lx<0 and wleft) or (lx>0 and wright)) and ((a==3 and not wup and ly<=0) or (a==4 and not wdown and ly>=0)),((mx<0 and mleft) or (mx>0 and mright)) and ((a==3 and not mup and my<=0) or (a==4 and not mdown and my>=0)))",
+        "where(role==0,((ly<0 and wup) or (ly>0 and wdown)) and ((a==1 and not wleft and lx<=0) or (a==2 and not wright and lx>=0)),((my<0 and mup) or (my>0 and mdown)) and ((a==1 and not mleft and mx<=0) or (a==2 and not mright and mx>=0)))",
+        "where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))"
+      ],
+      "gate": "not win and ((role==0 and not cut and (not reserve or (not wood and fc and not fw))) or (role==2 and pick and mMove and not mi and not iron))",
+      "name": "wall_detour",
+      "purpose": "Learn open perpendicular moves when a wall blocks the harvest direction. Penalize entering or remaining directly behind a wall to offset misleading distance progress.",
+      "reward": "0-where(role==0,(n_lx==0 and ((n_ly<0 and n_wup) or (n_ly>0 and n_wdown))) or (n_ly==0 and ((n_lx<0 and n_wleft) or (n_lx>0 and n_wright))),(n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown))) or (n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright))))",
+      "success": "a>=1 and a<=4 and where(role==0,n_dl>dl and ((lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright)))),n_dm>dm and ((mx==0 and ((my<0 and mup) or (my>0 and mdown))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright)))))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a==0 and (wood or fw)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM",
+      "name": "bench_headstart",
+      "purpose": "Use wood-request latency to gain iron approach steps without losing upgrade access, saving movement opportunities under miner cooldown.",
+      "reward": "0",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "Next-round greedy completion will exceed 875/1024. Teaching the forager to withhold wood on ties should preserve more forge supplies. The main risk is that both suppliers hesitate, delaying upgrades especially with slowM.",
+  "revise": [
+    {
+      "gate": "0",
+      "name": "donor_priority",
+      "reward": "0"
+    },
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_donor",
+      "reward": "where(a==10 and n_mwQty==1,1,-1)"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Only warm-start results are measured. Greedy play delivered iron 861 times but forged 400 swords. Trace 527 stalls against a station, 142 oscillates, and 175 wastes both logs. Successful 984 receives iron while holding forge position. Earlier donor and positioning training may make simultaneous request replacement more valuable. Improve unobstructed approaches and save miner turns under cooldown. The main risk is replacing a wood request before the forager actually transfers.",
+  "invent": [
+    {
+      "features": [
+        "(ty+uy!=0 and ((a==1 and not wleft and tx+ux<-2) or (a==2 and not wright and tx+ux>2))) or (tx+ux!=0 and ((a==3 and not wup and ty+uy<-2) or (a==4 and not wdown and ty+uy>2)))",
+        "(tx+ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty+uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_clearance",
+      "purpose": "Choose an open approach to the station pair and leave its centerline before reaching an obstruction.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a==1 and where(role==0,lx,where(role==1,fx,mx))==-1) or (a==2 and where(role==0,lx,where(role==1,fx,mx))==1) or (a==3 and where(role==0,ly,where(role==1,fy,my))==-1) or (a==4 and where(role==0,ly,where(role==1,fy,my))==1)"
+      ],
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw)) and dl>=3 and min(abs(lx),abs(ly))==1) or (role==1 and fReady and not fc and df>=3 and min(abs(fx),abs(fy))==1) or (role==2 and pick and mMove and not mi and not iron and dm>=3 and min(abs(mx),abs(my))==1)",
+      "name": "straight_harvest",
+      "purpose": "Clear a one-tile lateral offset early so the final approach also faces the resource. Save scarce moves for slow miners.",
+      "reward": "where(where(role==0,abs(n_lx*n_ly),where(role==1,abs(n_fx*n_fy),abs(n_mx*n_my)))==1,-1,0)",
+      "success": "where(role==0,n_lx*n_ly==0,where(role==1,n_fx*n_fy==0,n_mx*n_my==0))"
+    },
+    {
+      "features": [
+        "(a==7)*reqW+(a==6)*reqI",
+        "a==8"
+      ],
+      "gate": "(mw or pick) and not wood and not iron and (cut or reserve) and ((reqW and fw and (mi or (pick and (t>=7 or dm<=2))) and (role==0 or role==1)) or (reqI and mi and (fw or not fc) and (role==0 or role==2)))",
+      "name": "request_handoff",
+      "purpose": "Use the transfer tick to request the other missing material once miner wood is secured. Support either delivery order when the forager is delayed.",
+      "reward": "where(role==0,where(reqW,where(n_wood,n_reqI,-1),where(n_iron,n_reqW,-1)),where(role==1,2*n_wood-1,2*n_iron-1))",
+      "success": "(reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 3, at least 65% of iron deliveries will become swords in 1024 fresh standard greedy plays, compared with 400/861 at warm start.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(near,n_near-1,where(a>=1 and a<=4 and n_ty==ty and n_tx==tx,-1,dt-n_dt+(tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))))"
+    }
+  ]
+}

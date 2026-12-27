@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Warm greedy upgrades reach 1017/1024, but only 540 mine and 194 forge. Exploring mines only 379. In 689 the upgraded miner repeatedly moves right and down. In 827 the miner leaves the bench before upgrading. The warrior-first relay works in 70 and the forager-first route works in 713. Preserve both, but resolve simultaneous donations like 6, which strand both logs. All 116 greedy overlaps failed.",
+  "invent": [
+    {
+      "features": [
+        "where(faceM,a==5,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a==5",
+        "dm==1 and not faceM and (a==2)-(a==1)==mx and (a==4)-(a==3)==my",
+        "a==0"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "B_ore",
+      "purpose": "Teach the miner direct pursuit, deliberate facing and immediate extraction, including extraction during movement cooldown.",
+      "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM-(dm==n_dm and faceM==n_faceM))",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "a==6 and not mw and not reqM",
+        "a==11",
+        "db-max(0,abs(bx+(a==1)-(a==2))-1)-max(0,abs(by+(a==3)-(a==4))-1)",
+        "(bench and reqM and not mw and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a==0 and bench and reqM and not mw"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "B_bench",
+      "purpose": "Ask promptly, stay within upgrade range and use supply waiting time to approach the deposit. This saves scarce moves when slowM is active.",
+      "reward": "where(n_pick,1,where(not mw and not reqM,-(a!=6),where(bench and mw,-1,where(bench and n_bench,dm-n_dm+n_faceM-faceM,db-n_db))))",
+      "success": "not pick and n_pick and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and (a==2)-(a==1)==bx and (a==4)-(a==3)==by"
+      ],
+      "gate": "role==2 and not win and not iron and not mi and (not pick or mMove)",
+      "name": "B_clear",
+      "purpose": "Avoid miner wall and table collisions in both movement phases while allowing useful turns into iron.",
+      "reward": "-(a>=1 and a<=4 and n_mx==mx and n_my==my and n_faceM<=faceM)",
+      "success": "a>=1 and a<=4 and (n_mx!=mx or n_my!=my or n_faceM>faceM)"
+    }
+  ],
+  "prediction": "After round 2, at least 550/1024 fresh greedy plays will have mined by t=11, up from 336 at warm start.",
+  "revise": [
+    {
+      "gate": "not win and reqM and not mw and not pick and (role==0 and wood or role==1 and fw)",
+      "name": "A_early_supply",
+      "reward": "where(role==0 and fw,-(a==10),where(a==10 and n_mw,1,-1))"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "diagnosis": "Greedy delivered iron 897 times but forged only 352 swords. All 352 timely arrivals with materials converted. Trace 1014 stalls after delivery, and probe 965 arrives one tick late. Double sends wasted wood in 134 greedy plays with zero wins. Successful traces 925 and 45 show both supply orders work. Reliable upgrades now make parallel forge travel and coordinated wood allocation especially valuable. Reserve permits skipping the warrior tree. A slow forager makes an early warrior donation more valuable. The main risk is yielding to a forager who fails to send.",
+  "invent": [
+    {
+      "features": [
+        "a==5 or not faceL and (a==1 and lx<0 and not wleft or a==2 and lx>0 and not wright or a==3 and ly<0 and not wup or a==4 and ly>0 and not wdown)",
+        "a==5",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and not win and not cut and (not reserve or not wood and fc and not fw)",
+      "name": "warrior_lumber",
+      "purpose": "Collect the indispensable local wood, skipping the trip when reserve covers it and recovering after a wasted spare.",
+      "reward": "0.25*(dl-n_dl+n_faceL-faceL)+0.7*n_cut",
+      "success": "n_cut"
+    },
+    {
+      "features": [
+        "not near and (a==1 and not wleft and (max(tx,ux)<-1 or tx==0 and ux==0) or a==2 and not wright and (min(tx,ux)>1 or tx==0 and ux==0) or a==3 and not wup and (max(ty,uy)<-1 or ty==0 and uy==0) or a==4 and not wdown and (min(ty,uy)>1 or ty==0 and uy==0))",
+        "near and a>=1 and a<=4",
+        "near and a==0",
+        "a==9"
+      ],
+      "gate": "role==0 and not win and (cut or reserve and (wood or fw or not fc))",
+      "name": "forge_position",
+      "purpose": "Travel during mining, step sideways off the station line when necessary and retain a valid forging position.",
+      "reward": "0.3*(dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))-0.35*(near and not n_near)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "a==5 or not faceF and (a==1 and fx<0 and not fleft or a==2 and fx>0 and not fright or a==3 and fy<0 and not fup or a==4 and fy>0 and not fdown)",
+        "a==5",
+        "(a==1 or a==2) and fx==0 and (fy<0 and fup or fy>0 and fdown) or (a==3 or a==4) and fy==0 and (fx<0 and fleft or fx>0 and fright)"
+      ],
+      "gate": "role==1 and fReady and not fc and not win",
+      "name": "forager_route",
+      "purpose": "Make the first available moves count after a delayed start and turn toward the tree before harvesting.",
+      "reward": "0.25*(df-n_df+n_faceF-faceF)+0.7*n_fc",
+      "success": "n_fc"
+    },
+    {
+      "features": [
+        "(a==10)*(1-2*(role==0 and fw))",
+        "role==0 and fw and a==10",
+        "(a==8)*(2*(mw or pick)-1)",
+        "role==1 and a==10 and reqM and not mw and not pick"
+      ],
+      "gate": "not win and (role==0 and wood and reqM and not mw and not pick or role==1 and fw and (reqM or reqW))",
+      "name": "single_supplier",
+      "purpose": "Let the forager supply the miner when both hold wood. Otherwise send immediately from the warrior, including from reserve. Route the remaining forager wood to the warrior.",
+      "reward": "where(role==0 and fw,0.4*n_mw-1.4*(a==10),0.5*((a==10 and not mw and not pick) or (a==8 and (mw or pick))))",
+      "success": "not mw and n_mwQty==1 or a==8 and n_wood and (mw or pick)"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and (not reqI or mi)",
+        "a==7 and (mi or pick and (dm<=2 or t>=7)) and (wood or fc and not fw or reqW and fw or not cut and not reserve)",
+        "a==7 and mi",
+        "a==6 or a==7"
+      ],
+      "gate": "role==0 and not win and (not wood or not iron)",
+      "name": "request_sequence",
+      "purpose": "Request replacement wood after supplying the miner and time iron requests to survive until delivery. Allow switching on the actual transfer tick.",
+      "reward": "-0.35*((a==6 and (fc and not fw or not cut and not reserve or reqI and not n_iron)) or (a==7 and (not pick or reqW and (cut or reserve) and not n_wood and (fw or not fc))))",
+      "success": "not iron and n_iron or not wood and n_wood and reqW"
+    },
+    {
+      "features": [
+        "a==5 or not faceM and (a==1 and mx<0 and not mleft or a==2 and mx>0 and not mright or a==3 and my<0 and not mup or a==4 and my>0 and not mdown)",
+        "not pick and a>=1 and a<=4 and (abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1)",
+        "not pick and a==0",
+        "a==5"
+      ],
+      "gate": "role==2 and not win and not mi and not iron and (pick and mMove or not pick and not mw and bench and reqM)",
+      "name": "miner_approach",
+      "purpose": "Use waiting time to approach iron while retaining bench access, then exploit every available move under cooldown.",
+      "reward": "0.25*(dm-n_dm+n_faceM-faceM)+0.7*n_mi-0.65*(not pick and not n_bench)",
+      "success": "n_mi"
+    },
+    {
+      "features": [
+        "role==0 and (a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown)",
+        "role==1 and (a==1 and fleft or a==2 and fright or a==3 and fup or a==4 and fdown)",
+        "role==2 and (a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown)",
+        "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "not win and (role==0 and (not near or not cut and not reserve) or role==1 and fReady and not fc or role==2 and pick and mMove and not mi and not iron)",
+      "name": "escape_obstacles",
+      "purpose": "Break repeated wall and station collisions and immediate reversals while preserving productive turns into resources.",
+      "reward": "-0.45*(a>=1 and a<=4 and where(role==0,tx==n_tx and ty==n_ty and not (n_faceL and not faceL and not cut),where(role==1,fx==n_fx and fy==n_fy and not (n_faceF and not faceF),mx==n_mx and my==n_my and not (n_faceM and not faceM))))",
+      "success": "a>=1 and a<=4 and where(role==0,tx!=n_tx or ty!=n_ty,where(role==1,fx!=n_fx or fy!=n_fy,mx!=n_mx or my!=n_my))"
+    }
+  ],
+  "prediction": "After round 1, greedy double sends will fall below 80 per 1024 fresh plays, from 134 at warm start.",
+  "revise": []
+}

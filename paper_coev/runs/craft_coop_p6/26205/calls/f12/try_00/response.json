@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Greedy wins rose from 400 to 522, with 991 iron deliveries. Reliable mining now exposes two larger losses. Double donations increased to 149, all losses, as in 84 and 498. Trace 323 stalls against a station with both materials, while 23 and 910 demonstrate successful replacement and approach. All 522 reaching both stations with materials in time forged. Preserve that finish and strengthen exclusive supply and obstacle avoidance.",
+  "invent": [
+    {
+      "features": [
+        "(2*(a==10)-1)*(1-2*fw)",
+        "fw*(1-2*(a==10))",
+        "fw*((a==7)-(a==10))",
+        "fw*((a>=1 and a<=4 and not near)-(a==10))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "keep_forging_log",
+      "purpose": "Make the warrior yield when both suppliers are ready and send immediately when alone, including during forager delay.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "where(a==10,1-2*fw,where(a>=1 and a<=4,2*((a==1 and not wleft and (min(tx,ux)<-1 or (tx==0 and ux==0))) or (a==2 and not wright and (max(tx,ux)>1 or (tx==0 and ux==0))) or (a==3 and not wup and (min(ty,uy)<-1 or (ty==0 and uy==0))) or (a==4 and not wdown and (max(ty,uy)>1 or (ty==0 and uy==0))))-1,0))",
+        "((a==1 or a==2)-(a==3 or a==4))*((tx==0 and ux==0)-(ty==0 and uy==0))",
+        "(a>=1 and a<=4)*(1-2*((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)) or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)))",
+        "near*((a==9)+(a==7)+(a==0)-(a>=1 and a<=4))"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_flank",
+      "purpose": "Approach the usable side of the station pair, leave its centerline and avoid blocked approaches while preserving the reserve shortcut.",
+      "reward": "(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where(role==0,(ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)),by==(a==4)-(a==3) and bx==(a==2)-(a==1))",
+        "((a==1 or a==2)-(a==3 or a==4))*where(role==0,(lx==0)-(ly==0),(mx==0)-(my==0))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "where(role==0,faceL,faceM)*(2*(a==5)-1)"
+      ],
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw))) or (role==2 and pick and not mi and not iron and mMove)",
+      "name": "harvest_detour",
+      "purpose": "Recognize intervening stations during warrior logging and miner extraction. Save movement opportunities when the upgraded miner is slow.",
+      "reward": "0",
+      "success": "where(role==0,n_cut,n_mi)"
+    }
+  ],
+  "prediction": "After round 2, greedy wins will exceed 600/1024 on fresh standard layouts. Keeping one forging log should convert more iron deliveries, although aggressive sidestepping risks wasting scarce movement ticks on obstructed layouts.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "where(role==1,2*(a==10)-1,where(fw,where(a==10,-1,n_mw),2*(a==10)-1))"
+    }
+  ]
+}

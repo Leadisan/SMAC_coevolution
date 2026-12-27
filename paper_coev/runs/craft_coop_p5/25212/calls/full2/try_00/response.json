@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Greedy wins rose from 273 to 602. All 602 ready states converted, but 325 deliveries still failed. Double donations remain fatal (128/128, trace 645). The shared supplier reward penalizes both donors on collisions, leaving tie ownership ambiguous. Preserve both successful routes (612 and 656), assign ties explicitly, and address blocked movement (347) and reversals (773). Reliable upgrades (1022) now make early miner positioning valuable, especially with movement cooldowns. Exploring traces 482 and 365 show bench drift and late mining.",
+  "invent": [
+    {
+      "features": [
+        "1<=a<=4 and 1<=prev<=4 and (a+prev==3 or a+prev==7)",
+        "a==prev and ((a==left and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==right and where(role==0,wright,where(role==1,fright,mright))) or (a==up and where(role==0,wup,where(role==1,fup,mup))) or (a==down and where(role==0,wdown,where(role==1,fdown,mdown))))",
+        "role==0 and 1<=a<=4 and ((ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left)))",
+        "role==0 and not cut and not reserve and (((a==up or a==down) and ly==0 and ((ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1))) or ((a==left or a==right) and lx==0 and ((tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))))"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)",
+      "name": "route_recovery",
+      "purpose": "Break repeated collisions and immediate reversals while preserving productive turns toward harvest sites.",
+      "reward": "-1*(1<=a<=4 and where(role==0,n_faceL<=faceL and n_near<=near,where(role==1,n_faceF<=faceF,n_faceM<=faceM)) and ((1<=prev<=4 and (a+prev==3 or a+prev==7)) or where(role==0,n_tx==tx and n_ty==ty,where(role==1,n_fx==fx and n_fy==fy,n_mx==mx and n_my==my))))",
+      "success": "1<=prev<=4 and 1<=a<=4 and (a<=2)!=(prev<=2) and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+    },
+    {
+      "features": [
+        "a==upgrade",
+        "a==wait and bench and not mw",
+        "1<=a<=4 and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))<=1",
+        "1<=a<=4 and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))<=1 and ((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)>0",
+        "((a==right)-(a==left))*sign(bx)+((a==down)-(a==up))*sign(by)"
+      ],
+      "gate": "role==2 and not pick and (reqM or mw)",
+      "name": "bench_staging",
+      "purpose": "Use the wood delivery interval to approach iron within upgrade range. Protect immediate upgrades and recover from bench drift.",
+      "reward": "where(n_pick,1,where(bench and (mw or not n_bench),-1,where(bench and n_bench,sign(dm-n_dm),0)))",
+      "success": "n_pick and dm<=i_dm"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "1<=a<=4 and by==(a==down)-(a==up) and bx==(a==right)-(a==left)",
+        "dm==1 and 1<=a<=4 and my==(a==down)-(a==up) and mx==(a==right)-(a==left)",
+        "a==do",
+        "a==wait and mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "iron_route",
+      "purpose": "Spend available movement ticks approaching accessible iron, turn when adjacent, and mine immediately even during movement cooldowns.",
+      "reward": "where(n_mi,1,where(faceM or a==wait,-1,sign(dm-n_dm+n_faceM-faceM)))",
+      "success": "n_mi and t<=15"
+    }
+  ],
+  "prediction": "After three batches, greedy sword completion will exceed 675/1024 on fresh layouts with the same capability distribution.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,where(a==giveM,-1,n_mwQty==1),where(a==giveM and n_mw,1,0))"
+    }
+  ]
+}

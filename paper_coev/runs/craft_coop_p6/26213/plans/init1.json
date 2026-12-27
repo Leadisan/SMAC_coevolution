@@ -1,0 +1,105 @@
+{
+  "diagnosis": "Greedy delivers iron in 928/1024 plays but forges only 442. Every timely arrival with both materials wins. Trace 992 oscillates after delivery, while 465 reaches both stations and immediately forges. Reliable upgrades now make parallel forge positioning valuable. Both suppliers send in 132 plays with zero wins. Give the forager priority when both are ready and let the warrior supply early otherwise. Reserve permits skipping the local tree. Early miner positioning can offset cooldowns, with the risk of leaving bench range.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "a>=1 and a<=4 and ((ty+(a==3)==(a==4) and tx+(a==1)==(a==2)) or (uy+(a==3)==(a==4) and ux+(a==1)==(a==2)))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win",
+      "name": "warrior_path",
+      "purpose": "Avoid walls, occupied stations and immediate reversals during both journeys.",
+      "reward": "where(a>=1 and a<=4 and ty==n_ty and tx==n_tx and (cut or not n_faceL),-1,0)",
+      "success": "a>=1 and a<=4 and (ty!=n_ty or tx!=n_tx)"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0)",
+        "a==5 and faceL"
+      ],
+      "gate": "role==0 and not cut and not wood and not win and (not reserve or (fc and not fw))",
+      "name": "local_wood",
+      "purpose": "Secure the warrior's tree when needed, including recovery after a wasted donation.",
+      "reward": "where(n_cut,1,dl-n_dl+n_faceL-faceL)",
+      "success": "n_cut"
+    },
+    {
+      "features": [
+        "(a==1 and fx<0) or (a==2 and fx>0) or (a==3 and fy<0) or (a==4 and fy>0)",
+        "(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)",
+        "a==5 and faceF"
+      ],
+      "gate": "role==1 and fReady and not fc",
+      "name": "forager_route",
+      "purpose": "Bring the second wood into circulation quickly after any startup delay.",
+      "reward": "where(n_fc,1,df-n_df+n_faceF-faceF)",
+      "success": "n_fc"
+    },
+    {
+      "features": [
+        "a==10 and (role==1 or not fw)",
+        "a==10 and role==0 and fw",
+        "a==8 and role==1"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "purpose": "Use the first available wood for the pick. Yield to a ready forager when both can donate.",
+      "reward": "where(n_mwQty>1,where(role==0,-1,0),n_mw)",
+      "success": "n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0 and bx<=0) or (a==2 and mx>0 and bx>=0) or (a==3 and my<0 and by<=0) or (a==4 and my>0 and by>=0)",
+        "(a==1 and bx>0) or (a==2 and bx<0) or (a==3 and by>0) or (a==4 and by<0)"
+      ],
+      "gate": "role==2 and reqM and not mw and not pick and bench and dm>1",
+      "name": "bench_position",
+      "purpose": "Use waiting ticks to shorten the iron journey while preserving immediate upgrade access.",
+      "reward": "where(n_bench,dm-n_dm,-1)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "(a==1 and mx<0) or (a==2 and mx>0) or (a==3 and my<0) or (a==4 and my>0)",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)",
+        "a==5 and faceM"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove",
+      "name": "iron_route",
+      "purpose": "Spend available miner moves efficiently and turn to face the deposit.",
+      "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM)",
+      "success": "n_mi"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (fw or not fc)",
+        "a==7 and not iron and (wood or (fc and not fw) or (reqW and fw)) and (mi or dm<=3 or t>=7)",
+        "a==6 and fc and not fw",
+        "a==7 and reqW and not wood and not fw and not fc"
+      ],
+      "gate": "role==0 and (mw or pick) and not win and (not wood or not iron)",
+      "name": "material_requests",
+      "purpose": "Request replacement wood after supplying the miner, then arrange iron delivery without overwriting a pending wood trade.",
+      "reward": "(not iron and n_iron)+(not mi and n_mi and n_reqI)+(not fw and n_fw and n_reqW and not wood)+(fw and not n_fw and n_wood and not wood)",
+      "success": "not iron and n_iron"
+    },
+    {
+      "features": [
+        "(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1)",
+        "(tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4))",
+        "(a==1 and max(tx,ux)>=1) or (a==2 and min(tx,ux)<=-1) or (a==3 and max(ty,uy)>=1) or (a==4 and min(ty,uy)<=-1)",
+        "near and a>=1 and a<=4",
+        "a==0 and near and (iron or reqI) and (wood or reqW) and not (wood and iron)",
+        "a==9"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)) or (wood and (mw or pick)))",
+      "name": "forge_position",
+      "purpose": "Travel during mining, approach the shared adjacency region from an accessible side and stay there through delivery.",
+      "reward": "dt-n_dt+(tx==0 and ux==0)-(n_tx==0 and n_ux==0)+(ty==0 and uy==0)-(n_ty==0 and n_uy==0)+n_win",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "On the next comparable 1024 greedy plays, expect at least 550 swords as coordinated donations and forge positioning convert more iron deliveries.",
+  "revise": []
+}

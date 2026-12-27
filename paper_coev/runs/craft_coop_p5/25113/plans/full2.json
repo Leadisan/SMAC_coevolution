@@ -1,0 +1,73 @@
+{
+  "diagnosis": "Greedy wins rose from 317 to 573. All 1024 miners now upgrade, opening reliable training for ore navigation, where 154 still fail. Trace 39 shows repeated blocked moves. Of 846 iron deliveries, 273 fail to convert, although all 573 complete forge setups win. Simultaneous donations increased to 132, all losses. Trace 562 strands both logs, while 653 demonstrates successful replacement after a solo donation. Traces 145 and 863 expose remaining forge approach failures. Preserve harvesting, replacement and iron timing.",
+  "invent": [
+    {
+      "features": [
+        "a==10"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "B_keep_wood",
+      "purpose": "Give the warrior a dedicated incentive to yield when both suppliers can fulfill the miner request.",
+      "reward": "-0.95*(a==10)",
+      "success": "a!=10 and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "a>0 and a<5 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "a==0 and bench and not mw",
+        "a==11 and mw and bench"
+      ],
+      "gate": "role==2 and not pick and (reqM or mw)",
+      "name": "B_bench_position",
+      "purpose": "Use shipment waiting time to approach iron within upgrade range, especially before slow miner movement begins.",
+      "reward": "0.22*(dm-n_dm)+0.15*(n_faceM-faceM)+0.4*(db-n_db)-0.15*(not n_bench)+0.65*n_pick-0.2*(mw and not n_pick)",
+      "success": "n_pick and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "where(faceM,a==5,(a==1)*(mx<0)*(1-mleft)+(a==2)*(mx>0)*(1-mright)+(a==3)*(my<0)*(1-mup)+(a==4)*(my>0)*(1-mdown))",
+        "a==5 and faceM",
+        "a>0 and a<5 and bx+(a==1)==(a==2) and by+(a==3)==(a==4)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a==0 and mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "B_extract",
+      "purpose": "Spend available miner moves approaching and facing iron, then harvest immediately even on movement cooldown.",
+      "reward": "0.32*(dm-n_dm)+0.35*(n_faceM-faceM)+0.85*n_mi-0.12*(a==0 and mMove)",
+      "success": "n_mi"
+    },
+    {
+      "features": [
+        "a==prev and ((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown)))",
+        "a>0 and a<5 and prev>0 and prev<5 and (a+prev==3 or a+prev==7)",
+        "a>0 and a<5 and a==prev and where(role==0,(tx+(a==1)==(a==2) and ty+(a==3)==(a==4)) or (ux+(a==1)==(a==2) and uy+(a==3)==(a==4)),bx+(a==1)==(a==2) and by+(a==3)==(a==4))"
+      ],
+      "gate": "not win and ((role==0 and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))) or (role==2 and pick and mMove and not faceM and not mi and not iron))",
+      "name": "B_escape",
+      "purpose": "Break repeated collisions and unproductive reversals on warrior and upgraded miner routes while preserving deliberate resource turns.",
+      "reward": "-0.55*(a>0 and a<5 and where(role==0,n_tx==tx and n_ty==ty and (cut or reserve or not n_faceL),n_mx==mx and n_my==my and not n_faceM))-0.15*(a>0 and a<5 and prev>0 and prev<5 and (a+prev==3 or a+prev==7) and where(role==0,where(cut or reserve,n_dt>=dt,n_dl>=dl),n_dm>=dm))",
+      "success": "a>0 and a<5 and where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    },
+    {
+      "features": [
+        "dt==1 and ((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1",
+        "(tx==0 and ux==0 and min(abs(ty),abs(uy))==1 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and min(abs(tx),abs(ux))==1 and ((a==3 and not wup) or (a==4 and not wdown)))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "B_forge_entry",
+      "purpose": "Recognize a legal final step into joint station range and sidestep when a station blocks a straight approach.",
+      "reward": "0.5*n_near-0.15*(a>0 and a<5 and n_dt>dt)",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "After three batches, fresh greedy plays will show fewer than 75 double donations and at least 920 successful mines per 1024 episodes.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "A_first_supply",
+      "reward": "where(role==0 and fw,0.35*(a!=10 and n_mwQty==1),0.75*(a==10 and n_mw)-0.35*(a!=10))"
+    }
+  ]
+}

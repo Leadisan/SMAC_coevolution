@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Greedy wins rose from 635 to 777. All 1024 miners upgraded and 1017 delivered iron, opening 240 unfinished deliveries. All 144 double sends lost. B_keep_log failed on every greedy and sampled opportunity despite its penalty. Traces 696 and 414 show simultaneous harvest preceding duplication. Reverse tie priority and stagger harvest upstream. Preserve both successful routes seen in 119 and 774. Repeated blocked warrior moves in 875 and 210 remain costly.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-(a==5)",
+        "not faceF and ((a==0)-((a==2)-(a==1))*sign(fx)-((a==4)-(a==3))*sign(fy))",
+        "faceF and a==0"
+      ],
+      "gate": "role==1 and fReady and not fc and reqM and not mw and not pick and not wood and not cut and ((faceF and faceL) or (not faceF and not faceL and (df==1 or (df==2 and fy*fx==0)) and (dl==1 or (dl==2 and ly*lx==0))))",
+      "name": "C_stagger_harvest",
+      "purpose": "Let the forager yield one tick when both harvests coincide. Preserve immediate collection when the warrior already holds wood, including reserve starts.",
+      "reward": "8e-1*(n_cut and not n_fc and a==0)-(n_cut and n_fc)-3e-1*(not faceL and n_faceL and n_faceF)-2e-1*(n_df>df)",
+      "success": "n_cut and not n_fc and n_faceF"
+    },
+    {
+      "features": [
+        "where(wood,1,-1)*((a==0)-(a==10))",
+        "wood and a==0",
+        "not wood and a==10",
+        "a==8 and wood"
+      ],
+      "gate": "role==1 and fw and reqM and not mw and not pick",
+      "name": "C_forager_release",
+      "purpose": "If both logs are held, retain the forager's log for warrior replenishment. Otherwise supply the miner immediately, including when the warrior is still traveling.",
+      "reward": "where(wood,9e-1*(n_mwQty==1 and n_fw)-(a==10),6e-1*(a==10)-3e-1*(a!=10))",
+      "success": "n_mwQty==1 and ((wood and n_fw) or (not wood and a==10))"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft or a==2 and not wright or a==3 and not wup or a==4 and not wdown) and not (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) and not (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "not cut and not reserve and (lx<0 and wleft or lx>0 and wright) and (a==3 and not wup or a==4 and not wdown)",
+        "not cut and not reserve and (ly<0 and wup or ly>0 and wdown) and (a==1 and not wleft or a==2 and not wright)",
+        "(cut or reserve)*where(ty==0 and uy==0,(a==3 or a==4)-(a==1 or a==2),where(tx==0 and ux==0,(a==1 or a==2)-(a==3 or a==4),0))",
+        "(cut or reserve) and a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1",
+        "a==prev and a>=1 and a<=4 and a==wdir"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))",
+      "name": "C_clear_path",
+      "purpose": "Learn open perpendicular moves when a wall blocks the tree approach or the warrior approaches stations along their occupied axis. Reinforce legal moves directly into forging range.",
+      "reward": "4e-1*((cut or reserve) and n_near)+3e-1*(not cut and not reserve and n_faceL)-6e-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (not cut and not reserve and n_faceL))",
+      "success": "(n_near and (cut or reserve)) or (n_faceL and not cut and not reserve)"
+    }
+  ],
+  "prediction": "On the next 1024 fresh greedy plays, double sends will fall below 90 and sword completions will exceed 830.",
+  "revise": [
+    {
+      "gate": "0",
+      "name": "B_keep_log",
+      "reward": "0"
+    },
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and not wood))",
+      "name": "A_split_wood",
+      "reward": "where(role==0,7e-1*(a==10)-3e-1*(a!=10),5e-1*(a==10)-2e-1*(a!=10))"
+    },
+    {
+      "gate": "role==1 and fReady and not fc and not (reqM and not mw and not pick and not wood and not cut and faceF and faceL)",
+      "name": "A_forager_route",
+      "reward": "3e-1*(df-n_df)+2e-1*(n_faceF-faceF)+4e-1*n_fc-3e-1*(a>=1 and a<=4 and n_fx==fx and n_fy==fy and not n_faceF)"
+    }
+  ]
+}

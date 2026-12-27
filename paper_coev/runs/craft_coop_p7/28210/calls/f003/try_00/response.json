@@ -1,0 +1,85 @@
+{
+  "diagnosis": "Greedy wins rose 288\u2192595\u2192770. Iron delivery now reaches 1023/1024, opening a larger opportunity in wood allocation. All 142 double deliveries lost, accounting for 56% of failures. Traces 271 and 714 waste both logs simultaneously, while 505 and 622 win with opposite sole suppliers. Warrior navigation remains costly with 1028 blocked moves and only 923 forge arrivals. Exploring traces 80 and 781 also show premature bench departure delaying upgrades. Preserve iron delivery and finishing, which converted all 770 timely material-ready arrivals.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==5 and not wood)",
+        "(a>=1 and a<=4 and wood and not near)-(a==10)",
+        "(a==0 and near and wood)-(a==10)",
+        "a==7 and wood and fw"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and ((wood and fw) or (not wood and not cut and not fc and faceL and faceF and fReady and not reqI))",
+      "name": "stagger_supply",
+      "purpose": "Let the warrior use simultaneous harvest readiness to request iron early, or yield an existing delivery tie to the forager while retaining forge wood.",
+      "reward": "where(fw,where(n_mwQty>1,-1,n_mw and n_wood and not n_fw),where(n_cut and n_fw,-1,n_fw and n_faceL and n_reqI))",
+      "success": "fw and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "(a==3 or a==4) and ((wleft and where(cut or reserve,tx+ux,lx)<0) or (wright and where(cut or reserve,tx+ux,lx)>0) or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1))",
+        "(a==1 or a==2) and ((wup and where(cut or reserve,ty+uy,ly)<0) or (wdown and where(cut or reserve,ty+uy,ly)>0) or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))",
+        "(prev==1 or prev==2)*((a==4)-(a==3))*sign(where(cut or reserve,ty+uy,ly))",
+        "(prev==3 or prev==4)*((a==2)-(a==1))*sign(where(cut or reserve,tx+ux,lx))",
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not win and ((not reserve and not cut and not faceL) or ((cut or reserve) and not near))",
+      "name": "warrior_detour",
+      "purpose": "Learn perpendicular escapes from obstructed approaches and resume target progress after a sidestep.",
+      "reward": "0",
+      "success": "(((prev==1 or prev==2) and (a==3 or a==4)) or ((prev==3 or prev==4) and (a==1 or a==2))) and where(cut or reserve,n_dt<dt,n_dl<dl)"
+    },
+    {
+      "features": [
+        "sign(db-max(0,abs(bx+(a==1)-(a==2))-1)-max(0,abs(by+(a==3)-(a==4))-1))",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)"
+      ],
+      "gate": "role==2 and not pick and not bench and (reqM or mw)",
+      "name": "bench_return",
+      "purpose": "Recover upgrade access after drifting away while awaiting wood, especially when delivery has already occurred.",
+      "reward": "where(n_bench and mw,1,min(0,db-n_db))",
+      "success": "n_bench and not bench"
+    }
+  ],
+  "prediction": "Round 3 greedy completion will exceed 830/1024 if double deliveries fall below 70 and iron delivery stays above 1000. Regression is plausible if anticipatory requests displace harvesting or early iron requests expire during slow mining.",
+  "priority": [
+    {
+      "score": "where(fw,2-4*(a==10),a==10)",
+      "when": "role==0 and reqM and wood and not mw and not pick and (fw or reserve or slowF or slowM)"
+    },
+    {
+      "score": "2*((a==10)-(a==8))",
+      "when": "role==1 and fw and reqM and not mw and not pick and wood"
+    },
+    {
+      "score": "2*((a==7)-(a==5))",
+      "when": "role==0 and faceL and faceF and fReady and not fc and not cut and not wood and reqM and not mw and not pick and not reqI"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))",
+      "when": "role==0 and not win and (not near or (not reserve and not cut))"
+    },
+    {
+      "score": "-2*(a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "warrior_lumber",
+      "scale": "where(a==5 and faceF and fReady and not fc and reqM and not mw and not pick and not wood and not reqI,0,where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),0,1))"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "2"
+    },
+    {
+      "name": "forge_approach",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),0,where(reqM and wood and fw and not mw and not pick,2,1))"
+    }
+  ]
+}

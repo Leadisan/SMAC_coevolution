@@ -1,0 +1,57 @@
+{
+  "diagnosis": "Greedy now crafts on all 689 observed craft opportunities. Navigation is the next bottleneck. In 522 the warrior repeatedly walks down into an initial wall despite receiving both materials. In 139 the forager repeatedly walks right into a wall. In 284 a late upward sidestep finally opens the route, but table arrival consumes tick ten. Immediately sidestep when direct progress is blocked, then continue around the wall. Preserve the overlapping handoffs and prompt crafting seen in 446. Train PPO to recognize escape moves and avoid immediately undoing them.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown))-1",
+        "2*where(abs(tx)>1,a==3 or a==4,a==1 or a==2)-1",
+        "(a==1 and tx>=0 and not wleft and tx==0) or (a==2 and tx==0 and not wright) or (a==3 and ty==0 and not wup) or (a==4 and ty==0 and not wdown)",
+        "(a==1 and tx<0 and not wleft) or (a==2 and tx>0 and not wright) or (a==3 and ty<0 and not wup) or (a==4 and ty>0 and not wdown)",
+        "a==6 or a==7"
+      ],
+      "gate": "role==0 and not win and not near and t<9 and (abs(tx)<=1 or where(tx<0,wleft,wright)) and (abs(ty)<=1 or where(ty<0,wup,wdown))",
+      "name": "warrior_wall_detour",
+      "purpose": "Find an open sidestep when every direction that reduces table distance is blocked. Keep requests available.",
+      "reward": "-0.9*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (n_faceL and not wood and not cut))",
+      "success": "(abs(tx)>1 and not where(tx<0,n_wleft,n_wright)) or (abs(ty)>1 and not where(ty<0,n_wup,n_wdown))"
+    },
+    {
+      "features": [
+        "2*((a==1 and not fleft) or (a==2 and not fright) or (a==3 and not fup) or (a==4 and not fdown))-1",
+        "2*where(fx==0,a==1 or a==2,a==3 or a==4)-1",
+        "2*(a==prev)-1"
+      ],
+      "gate": "role==1 and not win and not wood and not fw and not faceF and t<8 and (fx==0 or where(fx<0,fleft,fright)) and (fy==0 or where(fy<0,fup,fdown))",
+      "name": "forager_wall_detour",
+      "purpose": "Leave a blocked approach to the tree along an open perpendicular direction.",
+      "reward": "-0.9*(n_fx==fx and n_fy==fy and not n_faceF)",
+      "success": "(fx!=0 and not where(fx<0,n_fleft,n_fright)) or (fy!=0 and not where(fy<0,n_fup,n_fdown))"
+    },
+    {
+      "features": [
+        "2*((a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown))-1",
+        "2*where(mx==0,a==1 or a==2,a==3 or a==4)-1",
+        "2*(a==prev)-1"
+      ],
+      "gate": "role==2 and not win and not stone and not ms and not faceM and t<8 and (mx==0 or where(mx<0,mleft,mright)) and (my==0 or where(my<0,mup,mdown))",
+      "name": "miner_wall_detour",
+      "purpose": "Escape blocked stone approaches early enough to harvest and deliver.",
+      "reward": "-0.9*(n_mx==mx and n_my==my and not n_faceM)",
+      "success": "(mx!=0 and not where(mx<0,n_mleft,n_mright)) or (my!=0 and not where(my<0,n_mup,n_mdown))"
+    },
+    {
+      "features": [
+        "2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))-1",
+        "a==prev",
+        "(a==1 or a==2) and (prev==3 or prev==4) or (a==3 or a==4) and (prev==1 or prev==2)"
+      ],
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and not near and t<9) or (role==1 and not fw and not wood and not faceF and t<8) or (role==2 and not ms and not stone and not faceM and t<8))",
+      "name": "continue_around_wall",
+      "purpose": "After a sidestep, favor continuing forward over reversing into the previous blocked approach. Learn this preference across ordinary travel as well.",
+      "reward": "-0.35*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)) and 1",
+      "success": "(role==0 and n_dt<dt) or (role==1 and (n_df<df or n_faceF)) or (role==2 and (n_dm<dm or n_faceM))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play will craft at least 750 swords per 1024 fresh layouts, up from 689.",
+  "revise": []
+}

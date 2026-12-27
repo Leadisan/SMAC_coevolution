@@ -1,0 +1,124 @@
+{
+  "second": {
+    "diagnosis": "Only warm-start outcomes are available. Greedy teams upgraded 1007 times and delivered 818 irons, but won 266 times. All 266 teams ready at both stations converted. Trace 853 shows productive parallel travel, 149 loses forge position, 806 stalls after upgrading and 537 wastes both logs. Round one's direct supply and replacement skills should make the miner's waiting ticks valuable for approaching iron while retaining bench access.",
+    "invent": [
+      {
+        "features": [
+          "a==6",
+          "a==11",
+          "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+          "(a>=1 and a<=4)*where(max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))<=1,1,-1)",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "a==0 and bench and reqM and not mw"
+        ],
+        "gate": "role==2 and not pick",
+        "name": "bench_staging",
+        "purpose": "Request immediately, approach iron within upgrade range while awaiting wood and upgrade promptly. Save movement before slowM takes effect.",
+        "reward": "where(n_pick,1,where(not n_bench or mw,-1,where(not reqM,n_reqM,dm-n_dm)))",
+        "success": "n_pick and n_dm<i_dm"
+      },
+      {
+        "features": [
+          "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+          "(a==5)*faceM",
+          "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+          "a>=1 and a<=4 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)",
+          "(a==1 or a==2)*(mx==0)+(a==3 or a==4)*(my==0)",
+          "(a==0)*mMove"
+        ],
+        "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+        "name": "ore_route",
+        "purpose": "Use available movement ticks efficiently, turn toward adjacent iron and mine even on movement cooldown.",
+        "reward": "where(n_mi,1,where(n_dm==dm and not n_faceM,-1,dm-n_dm))",
+        "success": "n_mi and t<=15"
+      },
+      {
+        "features": [
+          "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+          "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))"
+        ],
+        "gate": "(role==0 and not near and not win) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)",
+        "name": "avoid_retracing",
+        "purpose": "Break movement reversals seen in 887 and 149 while preserving necessary turns into harvest targets.",
+        "reward": "-((a>=1 and a<=4) and where(role==0,n_tx==tx and n_ty==ty and not (n_faceL and not cut),where(role==1,n_fx==fx and n_fy==fy and not n_faceF,n_mx==mx and n_my==my and not n_faceM)))",
+        "success": "where(role==0,where(cut or reserve,n_dt<dt,n_dl<dl),where(role==1,n_df<df,n_dm<dm))"
+      },
+      {
+        "features": [
+          "a>=1 and a<=4",
+          "a==0 and (reqI or (reqW and not fw))",
+          "a==9",
+          "a==7 and wood and not iron"
+        ],
+        "gate": "role==0 and near and (cut or reserve) and not win",
+        "name": "forge_hold",
+        "purpose": "Keep a valid forge tile throughout remote trades and forge immediately on receipt.",
+        "reward": "where(n_win,1,n_near-1)",
+        "success": "n_win"
+      }
+    ],
+    "prediction": "On 1024 fresh ordinary greedy plays, more than 550 teams will mine by tick 10, against 494 at warm start.",
+    "revise": [
+      {
+        "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+        "name": "retain_forge_wood",
+        "reward": "where(n_mwQty>1,-1,where(n_mw,1,where(role==0 and n_fw and not reqW and not slowM and dt>=3 and t+dm<=11,0,-1)))"
+      }
+    ]
+  },
+  "third": {
+    "diagnosis": "Prospectively, earlier mining should expose late iron orders and unnecessary warrior travel. Trace 660 converts on tick 17, while 696 receives iron one tick too late. Direct forager supply in 628 frees the warrior to retain its harvest. When the warrior supplies instead, the existing replacement skill creates an opportunity to request iron on the same tick as incoming wood. Preserve both routes and the reserve shortcut.",
+    "invent": [
+      {
+        "features": [
+          "a==7",
+          "a==7 and reqW and fw and not wood",
+          "a==6",
+          "a==0 and near and reqI"
+        ],
+        "gate": "role==0 and not iron and not win and (mi or (pick and dm<=2)) and (wood or (reqW and fw) or (fc and not fw and not cut))",
+        "name": "delivery_window",
+        "purpose": "Post iron orders before mining finishes and switch requests during an assured wood transfer. Protect an outstanding wood order until its supplier is ready.",
+        "reward": "where(n_iron,1,where(reqW and fw and not wood and not n_wood,-1,n_reqI-1))",
+        "success": "n_iron and t<=16"
+      },
+      {
+        "features": [
+          "((a==2)-(a==1))*sign(lx)*(sign(lx)==sign(tx+ux-2*lx))+((a==4)-(a==3))*sign(ly)*(sign(ly)==sign(ty+uy-2*ly))",
+          "((a==2)-(a==1))*sign(tx+ux)*(abs(tx+ux)>2)+((a==4)-(a==3))*sign(ty+uy)*(abs(ty+uy)>2)"
+        ],
+        "gate": "role==0 and not reserve and not cut and lx!=0 and ly!=0 and not win",
+        "name": "harvest_exit",
+        "purpose": "Choose between equally short tree approaches using the eventual forge direction. Save return travel when the warrior needs its own tree.",
+        "reward": "-((n_dl<dl) and (n_dt>dt) and (lx*(tx+ux)>0 or ly*(ty+uy)>0))",
+        "success": "n_dl==1 and n_dt<=dt"
+      },
+      {
+        "features": [
+          "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+          "(a==5)*faceF",
+          "(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown",
+          "(a==1 or a==2)*(fx==0)+(a==3 or a==4)*(fy==0)"
+        ],
+        "gate": "role==1 and fReady and not fc",
+        "name": "forager_finish",
+        "purpose": "Recover scarce supply ticks after delayed starts and reduce late tree stalls such as 373.",
+        "reward": "where(n_fc,1,where(n_df==df and not n_faceF,-1,df-n_df))",
+        "success": "n_fc and t<=11"
+      }
+    ],
+    "prediction": "On paired fresh layouts with slowF, slowM or both, round three will increase greedy sword completion over round two, with fewer episodes ending in delivered iron without a sword.",
+    "revise": [
+      {
+        "gate": "role==0 and not iron and (mw or pick) and (wood or (fw and reqW) or (fc and not fw and not cut)) and (t>=6 or mi or (pick and dm<=2)) and not win",
+        "name": "iron_reservation",
+        "reward": "where(n_iron,1,where(reqW and fw and not wood and not n_wood,-1,n_reqI-reqI))"
+      },
+      {
+        "gate": "(mw or pick) and not wood and (fw or not fc) and ((role==0 and not (reqW and fw)) or (role==1 and fw)) and not win",
+        "name": "replace_donated_wood",
+        "reward": "where(n_wood,1,n_reqW-reqW)"
+      }
+    ]
+  }
+}

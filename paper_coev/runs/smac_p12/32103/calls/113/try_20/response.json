@@ -1,0 +1,40 @@
+{
+  "diagnosis": "R2 hit 22/32 wins and 32/32 link-ups, but stalker_far lost 5/8 in Wave 2. wounded_kite_save had 0 flips, 0 LOO, and inverted east bias; engage_focus was under-scaled (0.8) and w2_colossus_counter barely flipped (10/4176 steps).",
+  "prediction": "Silencing wounded_kite_save, closing wounded focus-fire holes, extending isolated Zealot pull to t<9, and boosting engage_focus weak-target routing plus w2_colossus_counter Colossus/de-clump routing will speed stalker_far Wave-1 kills and raise Wave-2 conversion across stalker_far, stalker_near, and zealot_far.",
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and ecol == 0 and ((not zealot and t < 12 and (friends < 2 or (friends < 3 and (shield < 0.25 or hp < 0.80 or ax < -0.35)))) or (zealot and t < 9 and friends < 2))",
+      "name": "fwd_pull_link"
+    },
+    {
+      "gate": "ecol == 0 and not (lead == 1 and ((not zealot and t < 12 and (friends < 2 or (friends < 3 and (shield < 0.25 or hp < 0.80 or ax < -0.35)))) or (zealot and t < 9 and friends < 2))) and (foes == 0 or shoot > 0 or ((zealot or hp >= 0.35 or shield >= 0.10) and ((zealot and dist > 0.22) or (stalker and dist > 0.60) or (colossus and dist > 0.85))))",
+      "name": "engage_focus"
+    },
+    {
+      "gate": "ecol > 0 and (zealot or shoot > 0 or clump > 0 or hp >= 0.30 or shield >= 0.10 or friends == 0 or dist >= 0.65)",
+      "name": "w2_colossus_counter"
+    },
+    {
+      "gate": "0",
+      "name": "wounded_kite_save"
+    }
+  ],
+  "route": [
+    {
+      "name": "fwd_pull_link",
+      "scale": "where(friends < 2, where(zealot, 1.65, 1.85), where(shield < 0.25 or hp < 0.80, 1.35, 0.85))"
+    },
+    {
+      "name": "engage_focus",
+      "scale": "where(foes == 0, 1.15, where(shoot > 0, where(atk and th + ts <= weak + 0.12, where(not zealot and hp < 0.35 and shield < 0.10, 1.25, 1.85), where(atk, 1.15, 1.0)), 1.15))"
+    },
+    {
+      "name": "w2_colossus_counter",
+      "scale": "where(tcol, 2.0, where(atk and th + ts <= 0.28, 1.75, where(atk, 0.85, where(clump > 0, where(not zealot, 1.65, 1.25), 1.0))))"
+    },
+    {
+      "name": "wounded_kite_save",
+      "scale": "0"
+    }
+  ]
+}

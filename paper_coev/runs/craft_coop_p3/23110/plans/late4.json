@@ -1,0 +1,25 @@
+{
+  "diagnosis": "Greedy wins reached 1021/1024. In 585 and 748, switching requests during delivery works. In 95 and 935, both materials arrive but the warrior repeatedly walks right into its uncut tree. In 553, wood arrives on tick 10, too late to craft. Immediately sidestep the obstructing tree and use local wood when the forager has little time. For PPO, share ordinary movement features with obstacle recovery and extend the learned local-tree approach. Preserve the successful delivery pipeline.",
+  "invent": [
+    {
+      "features": [
+        "where((tx>1 and wright) or (tx< -1 and wleft) or (abs(tx)>1 and not cut and ly==0 and lx==sign(tx)),where((a==2 and tx>1) or (a==1 and tx< -1),-1,(a==3 and not wup and (ty<=0 or wdown)) or (a==4 and not wdown and (ty>=0 or wup))),(a==1 and tx< -1) or (a==2 and tx>1))",
+        "where((ty>1 and wdown) or (ty< -1 and wup) or (abs(ty)>1 and not cut and lx==0 and ly==sign(ty)),where((a==4 and ty>1) or (a==3 and ty< -1),-1,(a==1 and not wleft and (tx<=0 or wright)) or (a==2 and not wright and (tx>=0 or wleft))),(a==3 and ty< -1) or (a==4 and ty>1))",
+        "not cut and dl==1 and ((a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0))"
+      ],
+      "gate": "role==0 and not win and not near and (wood or (reqW and fw) or dl>1)",
+      "name": "table_obstacle_recovery",
+      "purpose": "Recognize an uncut tree as a movement obstacle once wood is secured or incoming. Transfer learning from ordinary table approaches to clear perpendicular detours.",
+      "reward": "-0.85*(not cut and dl==1 and a>=1 and a<=4 and n_faceL and n_dt==dt)",
+      "success": "not cut and dl==1 and n_dl==2 and n_dt<=dt and ((lx*tx>1 and n_ty!=ty) or (ly*ty>1 and n_tx!=tx))"
+    }
+  ],
+  "prediction": "After round 4, at most one of 1024 fresh greedy episodes will have both materials by tick nine without crafting, down from two.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not wood and not cut and not fw and t+dt+2*dl+(not stone and not reqS)<=9 and ((dl==2 and (df>=4 or (fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown))) or (dl==3 and t+df>=7))",
+      "name": "approach_local_wood",
+      "reward": "0.35*(t+df>=7 and t==i_dl-dl and n_dl==dl-1 and not n_fw)"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "diagnosis": "Near Stalker starts won 3/4. Near Zealots achieved joint attacks in 4/4 but lost all four. The example Zealot advanced east and died at tick 13 before the first kill at 17. Far starts went 0/8, with four leads dead by tick 12. Preserve supported focus fire and bring the opening fight west. Excessive withdrawal risks surrendering damage and exposing the rear Stalkers.",
+  "invent": [
+    {
+      "features": [
+        "-dx",
+        "where(a == 5,1,-1)",
+        "atk*(prev >= 6)"
+      ],
+      "gate": "lead and t < 6 and friends == 0 and x > 0.26",
+      "name": "OpeningDraw",
+      "purpose": "Pull the incoming pair west while isolated. Allow an opening shot without encouraging repeated stationary attacks.",
+      "reward": "where(a == 5,1,where(a == 4 or (atk and prev >= 6),-1,0))"
+    },
+    {
+      "features": [
+        "2*(dx*ax+dy*ay)",
+        "dy*sign(ay)",
+        "atk*(friends >= 2)"
+      ],
+      "gate": "lead and t < 9 and friends > 0 and ax < 0 and ax*ax+ay*ay > 0.30",
+      "name": "OffsetRendezvous",
+      "purpose": "Steer the lead toward visible but distant reinforcements, including vertically displaced allies. Release the preference once the formation closes.",
+      "reward": "where(dx*ax+dy*ay > 0.35,0.8,where(dx > 0,-0.8,0))"
+    },
+    {
+      "features": [
+        "dx",
+        "where(a == 4,1,-1)",
+        "dy*sign(0.5-y)",
+        "dy*sign(ay)"
+      ],
+      "gate": "lead == 0 and t < 8 and foes == 0 and x < 0.38",
+      "name": "RearAdvance",
+      "purpose": "Reduce opening delays and westward wandering by unseen reinforcements while retaining a learnable vertical correction.",
+      "reward": "where(a == 4,1,where(a == 5,-1,0))"
+    },
+    {
+      "features": [
+        "2*(dx*ex+dy*ey)",
+        "where(dx*ex+dy*ey == max(abs(ex),abs(ey)),1,0)",
+        "2*(dx*ax+dy*ay)",
+        "zealot*(dx*sign(ex)+dy*sign(ey))"
+      ],
+      "gate": "foes > 0 and shoot == 0 and friends > 0 and (lead == 0 or t >= 9 or ax >= 0 or ax*ax+ay*ay <= 0.30)",
+      "name": "SupportedApproach",
+      "purpose": "Bring allies without legal attacks into the fight efficiently. Learn when cohesion should outweigh pursuit, especially for melee units.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(1-abs(tx-ax)-abs(ty-ay))",
+        "ranged-melee",
+        "atk*where(td == close,1,-1)",
+        "atk*tx"
+      ],
+      "gate": "friends > 0 and shoot >= 2",
+      "name": "SharedFront",
+      "purpose": "Learn target preferences favoring enemies accessible to nearby teammates, with separate flexibility for enemy type and personal proximity.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*where(th+ts == weak,1,-1)",
+        "atk*(1-th-ts)",
+        "atk*(a == prev)",
+        "atk*(th+ts < 0.45)"
+      ],
+      "gate": "shoot >= 2 and weak < 2",
+      "name": "FinishTogether",
+      "purpose": "Concentrate damage on vulnerable legal targets while learning when continued fire on the previous target is worthwhile.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "2*(dx*ax+dy*ay)",
+        "-2*(dx*ex+dy*ey)",
+        "atk",
+        "atk*(weak < 0.5)",
+        "(prev >= 6)*(dx*ax+dy*ay)"
+      ],
+      "gate": "friends >= 2 and foes > 0 and shield < 0.25 and ax < -0.08 and dist < 0.65",
+      "name": "FrontRelief",
+      "purpose": "Let an exposed unit with depleted shields yield ground toward support after contact. Retain the option to finish a vulnerable opponent. Overuse could interrupt melee damage.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "where(atk,1,-1)",
+        "atk*(weak < 1)",
+        "atk*(a == 6 or th+ts == weak)-atk*(a == 6 and th+ts != weak)",
+        "-dx*sign(ex)-dy*sign(ey)"
+      ],
+      "gate": "friends >= 2 and shoot > 0 and prev >= 1 and prev < 6",
+      "name": "ResumeFire",
+      "purpose": "Recover supported attack opportunities after movement and limit prolonged retreat once a target is available.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 1, I forecast 4\u20136 wins on a fresh balanced 16-game evaluation, with near Stalkers still strongest and at least one win outside that group. I expect fewer than four lead deaths by tick 12 across eight far starts. Confidence is low given the short training budget.",
+  "priority": [],
+  "route": []
+}

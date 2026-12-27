@@ -1,0 +1,76 @@
+{
+  "diagnosis": "Greedy wins rose from 661 to 1006. All 1024 delivered iron, and all 1006 reaching the forge with materials won. The remaining 18 losses expose navigation errors. In 244 the warrior must initially increase distance to bypass a wall, in 739 a tree obstructs one forge approach, and in 52 repeated reversals waste the deadline. Successful 14 and 385 support retaining the relay and forge hold. Sampled 173 and 1011 show how late mining leaves insufficient time. Reliable requests open a bench-preserving movement opportunity before upgrading. Missing reserves will also make warrior tree navigation essential. These capability changes remain unverified in the supplied traces.",
+  "invent": [
+    {
+      "features": [
+        "2*((((a==1 and not wleft and where(tx==ux,tx<=1 and tx!=-1,max(tx,ux)<=0)) or (a==2 and not wright and where(tx==ux,tx>=-1 and tx!=1,min(tx,ux)>=0))) and (cut or lx!=(a==2)-(a==1) or (ly!=ty and ly!=uy))) or (((a==3 and not wup and where(ty==uy,ty<=1 and ty!=-1,max(ty,uy)<=0)) or (a==4 and not wdown and where(ty==uy,ty>=-1 and ty!=1,min(ty,uy)>=0))) and (cut or ly!=(a==4)-(a==3) or (lx!=tx and lx!=ux))))-1",
+        "(tx==ux and ((a==1 and tx==-1) or (a==2 and tx==1))) or (ty==uy and ((a==3 and ty==-1) or (a==4 and ty==1)))",
+        "(a==1 and wdir==2) or (a==2 and wdir==1) or (a==3 and wdir==4) or (a==4 and wdir==3)",
+        "(a==1 and not wleft and tx*ux<0) or (a==2 and not wright and tx*ux<0) or (a==3 and not wup and ty*uy<0) or (a==4 and not wdown and ty*uy<0)"
+      ],
+      "gate": "role==0 and not win and not near and ((t==0 and reserve) or ((mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and (cut or reserve) and (fw or not fc)))))",
+      "name": "forge_sidestep",
+      "purpose": "Choose the accessible side of the station pair, allowing outward detours and avoiding approaches obstructed by the tree.",
+      "reward": "0",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "2*((by!=0 and bx*mx>=0 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright))) or (bx!=0 and by*my>=0 and ((a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))))-1",
+        "(a==1 and -mx>abs(my)) or (a==2 and mx>abs(my)) or (a==3 and -my>abs(mx)) or (a==4 and my>abs(mx))",
+        "a==0"
+      ],
+      "gate": "role==2 and not pick and reqM and not mw and bench and not faceM and ((by!=0 and bx*mx>=0 and ((mx<0 and not mleft) or (mx>0 and not mright))) or (bx!=0 and by*my>=0 and ((my<0 and not mup) or (my>0 and not mdown))))",
+      "name": "miner_preposition",
+      "purpose": "Use wood delivery latency to approach or face iron while retaining immediate upgrade access, especially before movement cooldowns.",
+      "reward": "where(n_bench and (n_dm<dm or n_faceM),1,-1)",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "2*((a==1 and not wleft and lx<=0) or (a==2 and not wright and lx>=0) or (a==3 and not wup and ly<=0) or (a==4 and not wdown and ly>=0))*(tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3))*(ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3))-1",
+        "2*((a==1 and not wleft and -lx>abs(ly)) or (a==2 and not wright and lx>abs(ly)) or (a==3 and not wup and -ly>abs(lx)) or (a==4 and not wdown and ly>abs(lx)))*(tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3))*(ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3))-1",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and dl>1 and (not reserve or (fc and not fw) or (not reqW and not fw and dl<=2+slowF))",
+      "name": "warrior_tree_detour",
+      "purpose": "Transfer the successful gatherer detour strategy to the warrior, accounting for both stationary obstacles when the second tree is essential.",
+      "reward": "0",
+      "success": "n_dl==1 and dl>1"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "a==7 and mi"
+      ],
+      "gate": "role==0 and not win and near and pick and not wood and not iron and reqW and fw and (mi or faceM)",
+      "name": "overlap_requests",
+      "purpose": "At the forge, request imminent iron on the same tick that the forager fulfills the existing wood request.",
+      "reward": "where(n_wood and n_reqI,1,where(not n_wood and not n_reqW,-1,0))",
+      "success": "n_wood and n_reqI and not wood"
+    }
+  ],
+  "prediction": "After four more batches, fewer than 12 of 1024 greedy dev episodes will deliver iron without forging, down from 18.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick and not (reqM and not mw and bench and not faceM and ((by!=0 and bx*mx>=0 and ((mx<0 and not mleft) or (mx>0 and not mright))) or (bx!=0 and by*my>=0 and ((my<0 and not mup) or (my>0 and not mdown)))))",
+      "name": "prepare_pick",
+      "reward": "where(n_pick or (t==0 and n_reqM) or n_db<db,1,where(n_db>db or (mw and bench) or (not mw and not reqM),-1,0))"
+    },
+    {
+      "gate": "role==0 and not win and not near and ((t==0 and reserve) or ((mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and (cut or reserve) and (fw or not fc)))))",
+      "name": "forge_access",
+      "reward": "where(n_near,1,where((n_tx==tx and n_ty==ty) or (a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,0))"
+    },
+    {
+      "gate": "role==0 and not win and not wood and not cut and (not reserve or (fc and not fw) or (not reqW and not fw and dl<=2+slowF))",
+      "name": "warrior_harvest",
+      "reward": "where(n_cut or n_faceL>faceL,1,where(faceL or n_dl==dl,-1,sign(max(abs(lx),abs(ly))-max(abs(n_lx),abs(n_ly)))))"
+    },
+    {
+      "gate": "role==0 and not win and (mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and (cut or reserve) and (fw or not fc))) and (near or (abs(tx)+abs(ty)!=1 and abs(ux)+abs(uy)!=1 and (cut or dl!=1))) and not (near and pick and not wood and not iron and reqW and fw and (mi or faceM))",
+      "name": "finish_sword",
+      "reward": "where(n_win,1,where(near and (a!=0 or (wood and iron)),-1,0))"
+    }
+  ]
+}

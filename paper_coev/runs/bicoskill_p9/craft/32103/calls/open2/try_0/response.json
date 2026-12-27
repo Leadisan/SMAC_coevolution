@@ -1,0 +1,90 @@
+{
+  "diagnosis": "Both supply routes win, but 149 overlapping deliveries never win. Upgrading is nearly universal, yet 516 episodes stall before mining. Repeated blocked moves waste that opportunity. Another 265 reach iron delivery without forging, exposing warrior positioning as a second bottleneck.",
+  "invent": [
+    {
+      "features": [
+        "db-max(0,abs(by+(a==up)-(a==down))-1)-max(0,abs(bx+(a==left)-(a==right))-1)",
+        "sign(mx)*((a==right)-(a==left))+sign(my)*((a==down)-(a==up))",
+        "(a==left)*mleft+(a==right)*mright+(a==up)*mup+(a==down)*mdown",
+        "where(bench and mw,2*(a==upgrade)-1,(a==askW)*(not reqM and not mw))"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_staging",
+      "purpose": "Move toward iron while retaining upgrade access during the wood wait.",
+      "reward": "n_pick-(bench and mw and not n_pick)",
+      "success": "n_pick and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "(a==right)*(mx>0)*(not mright)+(a==left)*(mx<0)*(not mleft)+(a==down)*(my>0)*(not mdown)+(a==up)*(my<0)*(not mup)",
+        "(a==up or a==down)*((mx>0 and mright) or (mx<0 and mleft))+(a==left or a==right)*((my>0 and mdown) or (my<0 and mup))",
+        "a==mdir",
+        "(a==left and mdir==right) or (a==right and mdir==left) or (a==up and mdir==down) or (a==down and mdir==up)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not faceM",
+      "name": "iron_detour",
+      "purpose": "Find open approaches around walls and maintain direction across movement cooldowns.",
+      "reward": "-1*(a>=left and a<=down and n_dm==dm and not n_faceM)",
+      "success": "n_faceM"
+    },
+    {
+      "features": [
+        "(a==right)*(max(tx,ux)>1)*(not wright)+(a==left)*(min(tx,ux)<-1)*(not wleft)+(a==down)*(max(ty,uy)>1)*(not wdown)+(a==up)*(min(ty,uy)<-1)*(not wup)",
+        "(a==left and wdir==right) or (a==right and wdir==left) or (a==up and wdir==down) or (a==down and wdir==up)",
+        "near*(a==wait)",
+        "(a==forge) or (a==askI and near and wood and not iron)"
+      ],
+      "gate": "role==0 and not win and (wood or cut or (reserve and (mw or pick)))",
+      "name": "forge_position",
+      "purpose": "Reach both stations by open moves and hold position through delivery.",
+      "reward": "n_win-(not near and a>=left and a<=down and n_ty==ty and n_tx==tx)",
+      "success": "n_near and n_wood and n_iron and t<17"
+    }
+  ],
+  "prediction": "Expect fewer than 516 upgrade-only failures, fewer than 149 overlapping deliveries and more than 170 wins per 1024. Deferring to foragers about to harvest should preserve warrior wood but delay some upgrades, particularly costly with slow miners.",
+  "priority": [
+    {
+      "score": "where(fw or (faceF and fReady and not reserve and not slowM),-1,1)*(2*(a==giveM)-1)",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==giveM)-1",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==askW)-1",
+      "when": "role==0 and not wood and (cut or reserve) and not reqW and (fw or not fc)"
+    },
+    {
+      "score": "2*(a==askI)-1",
+      "when": "role==0 and wood and not iron and not reqI and (mi or (pick and (dm<=2 or (near and dm<=5))))"
+    },
+    {
+      "score": "2*(a==do)-1",
+      "when": "(role==0 and faceL and not wood and not cut) or (role==2 and pick and faceM and not mi and not iron)"
+    },
+    {
+      "score": "2*(a==upgrade)-1",
+      "when": "role==2 and bench and mw and not pick"
+    },
+    {
+      "score": "-1*((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or (by==(a==down)-(a==up) and bx==(a==right)-(a==left)))",
+      "when": "role==2 and pick and not mi and not iron and mMove and not faceM"
+    },
+    {
+      "score": "-1*((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left)))",
+      "when": "role==0 and not near"
+    },
+    {
+      "score": "(a==forge)-(a>=left and a<=down)",
+      "when": "role==0 and near and (wood or cut)"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "warrior_navigation",
+      "scale": "where(reserve and not wood and not cut and (mw or pick) and dl>1,0,1)"
+    }
+  ]
+}

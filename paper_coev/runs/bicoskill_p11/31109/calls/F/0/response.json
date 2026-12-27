@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "atk*where(allygap<=0.42,1,-1)",
+        "atk*min(1,0.5*(support-beside))",
+        "atk*(beside>=1)",
+        "atk*(1-repeat)"
+      ],
+      "gate": "stalker and t<32 and prev>=6 and friends>=2 and foes>=2 and shoot>=1 and weak>=1.85",
+      "name": "Relay",
+      "purpose": "When only fresh targets remain after attacking, Stalkers immediately engage an enemy within an ally\u2019s next stride. Predict fewer empty attack transitions.",
+      "reward": "where(atk,where(allygap<=0.42,0.15,0),-0.65)",
+      "success": "atk and allygap<=0.42 and not repeat"
+    },
+    {
+      "features": [
+        "max(-1,min(1,5*(abs(ey*ax-ex*ay)-abs(ey*ax-ex*ay+0.2*((ex-ax)*dy-(ey-ay)*dx)))))",
+        "where(a>=2 and (ex-0.2*dx)*(ex-ax)+(ey-0.2*dy)*(ey-ay)>=0 and (0.2*dx-ax)*(ex-ax)+(0.2*dy-ay)*(ey-ay)>=0,1,0)",
+        "max(-1,min(1,5*(dx*(0.7*ex+0.3*ax)+dy*(0.7*ey+0.3*ay)-0.1*(abs(dx)+abs(dy)))))",
+        "where(a>=2 and abs(0.7*ex+0.3*ax-0.2*dx)+abs(0.7*ey+0.3*ay-0.2*dy)<=0.16,1,0)"
+      ],
+      "gate": "zealot and t<32 and friends>=2 and foes>=3 and fragile<1.2 and hp+shield>=1.45 and shoot==0 and dist<=0.6",
+      "name": "Interpose",
+      "purpose": "When reinforcements expose a wounded teammate, healthy Zealots occupy the near side of an approaching enemy. Predict more protected teammates surviving the next exchange.",
+      "reward": "where(dx*ex+dy*ey<=0.1,-0.55,where(abs(0.7*ex+0.3*ax-0.2*dx)+abs(0.7*ey+0.3*ay-0.2*dy)<=0.16,0.7,where(dx*(0.7*ex+0.3*ax)+dy*(0.7*ey+0.3*ay)>0.1,0,-0.25)))",
+      "success": "a>=2 and dx*ex+dy*ey>0.1 and abs(0.7*ex+0.3*ax-0.2*dx)+abs(0.7*ey+0.3*ay-0.2*dy)<=0.16"
+    },
+    {
+      "features": [
+        "atk*(th+ts<=weak+0.01)*(beside>=2)",
+        "atk*(th+ts<=weak+0.01)*(beside==0)",
+        "atk*ranged*(th+ts>weak+0.01)",
+        "repeat*min(1,0.5*beside)"
+      ],
+      "gate": "stalker and t<36 and friends>=2 and foes>=2 and shoot>=2 and weak<=0.22",
+      "name": "SpareVolley",
+      "purpose": "When two allies surround a nearly defeated opponent, Stalkers redirect surplus shots toward enemy Stalkers. Predict earlier secondary shield damage without delaying kills.",
+      "reward": "where(not atk,-0.8,where(th+ts<=weak+0.01,where(beside>=2,-0.55,0.7),where(ranged,0,-0.15)))",
+      "success": "atk and ranged and th+ts>weak+0.01 and not repeat"
+    }
+  ],
+  "counterexample": "A premature handoff can strand a wounded enemy. Test successor engagement within two ticks and paired fresh-layout wins across all four strata against deployment alone. Repeat fixed-weight head ablations to separate shared learning.",
+  "dependency": "OpenArc flipped 6/114 decisions, saving zero games and losing one. Removing it yielded 19 early kills and 30 wins. Shared PPO plausibly explains most gains. Expect similar handoff opportunities without OpenArc, possibly fewer exposed flanks.",
+  "deploy": {
+    "gate": "zealot and not lead and t<22 and foes>0 and shoot==0 and backup>=1 and dist<=0.7 and min(abs(ex),abs(ey))>=0.6*max(abs(ex),abs(ey)) and abs(ex*ay-ey*ax)>0.005 and (foes<4 or dist>0.42 or dist*dist-0.4*max(abs(ex),abs(ey))<=0.009)",
+    "name": "OpenArc",
+    "reason": "Layout 31 lost after an eastward diversion at rear contact. Suppress crowded detours lacking immediate reach, preserving ordinary approaches. One reversal provides limited evidence.",
+    "scale": "where(foes>=4,0.5,1)"
+  },
+  "diagnosis": "Five alive at rear stayed 32/32. Early kills rose 8\u219218, wins 25\u219229 (Zealot-far 2\u21925/8). Loss 11 dropped from five attack orders to one at kill+1. Win 0 had three attacking together by kill+2."
+}

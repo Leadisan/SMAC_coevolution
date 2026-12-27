@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Greedy won 285/1024 and exploring won 7/1024. In 113 the warrior and forager repeatedly pushed into walls despite an adjacent local tree. In 240 the warrior reached crafting range with wood, then walked away without requesting stone. Execute the delivery handoff seen in 488 immediately. Train deliberate local harvesting during stone delivery and preservation of crafting range. Round 1 and 2 outcomes remain unavailable.",
+  "invent": [
+    {
+      "features": [
+        "where(not stone and not reqS,where(a==7,1,-1),0)",
+        "where((stone or reqS) and not faceL,where(a==where(lx<0,1,where(lx>0,2,where(ly<0,3,4))),1,-1),0)",
+        "where((stone or reqS) and faceL,where(a==5,1,-1),0)"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not fw and dl==1 and (faceL or df>=3) and t+dt+2-faceL+where(stone or reqS,0,1)<=9",
+      "name": "local_wood_during_stone_delivery",
+      "purpose": "Request stone first, turn toward adjacent local wood and harvest while the miner works when remote wood is delayed and sufficient travel time remains.",
+      "reward": "where(n_cut and n_wood,1,where(a==7 and n_reqS,0.4,0.25*(n_faceL-faceL)))",
+      "success": "not cut and n_cut and n_wood and (reqS or stone or n_stone)"
+    },
+    {
+      "features": [
+        "where((a==1 and tx==1 and not wleft) or (a==2 and tx==-1 and not wright) or (a==3 and ty==1 and not wup) or (a==4 and ty==-1 and not wdown),-1,0)",
+        "where((wood and not stone and not reqS and a==7) or (stone and not wood and not reqW and a==6),1,0)",
+        "where((reqW and not wood and stone) or (reqS and not stone and wood),where(a==0,1,0),0)"
+      ],
+      "gate": "role==0 and near and not win and not (wood and stone)",
+      "name": "protect_crafting_range",
+      "purpose": "Keep the warrior within crafting range while requesting the outstanding material or waiting for delivery. Preserve movement choices that remain in range.",
+      "reward": "where(not n_near,-0.8,0)",
+      "success": "near and n_near and n_wood and n_stone and not (wood and stone)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy play will exceed 350 wins on 1024 fresh layouts, with more than 110 warrior harvests.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (not wood and not cut and not fw and dl==1 and (faceL or df>=3) and t+dt+2-faceL+where(stone or reqS,0,1)<=9) and ((wood and stone and not near) or (reqW and not wood and (stone or (not fw and not ms and (faceF or not faceM)))) or (reqS and not stone and (wood or (not fw and not ms and (faceM or not faceF)))))",
+      "name": "table_while_waiting",
+      "reward": "where(a==5 and not cut and n_cut and n_wood,1,where(near,where(n_near,0,-0.6),where(ty==n_ty and tx==n_tx,-0.75,0.35*(dt-n_dt))))"
+    },
+    {
+      "gate": "role==0 and not win and ((reqW and not stone and (wood or fw or ms)) or (reqS and not wood and (stone or ms or fw) and not (not cut and not fw and dl==1 and (faceL or df>=3) and t+dt+2-faceL<=9)))",
+      "name": "delivery_handoff",
+      "reward": "where((a==7 and n_reqS and n_wood) or (a==6 and n_reqW and n_stone),1,where((a==7 and n_reqS and ms) or (a==6 and n_reqW and fw),0.4,0))"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "diagnosis": "Greedy wins rose from 306 to 699 to 780. All 1024 miners upgraded and 990 delivered iron, but 132 double donations produced zero wins. Both suppliers still give in trace 822 despite keep_forge_wood recording zero successes in 132 opportunities. Successful traces 100 and 278 establish warrior-first supply followed by replacement wood. Reliable harvesting now makes transfer timing the largest opportunity. Repeated wall collisions in 967, 238 and 466 explain another recoverable loss. The 780 teams ready to forge all finished.",
+  "invent": [
+    {
+      "features": [
+        "where(reqM and not mw and not pick and ((fw and wood) or (not fc and faceL and not cut and not wood)),1,-1)*(2*(a==0)-1)",
+        "where(fw,where(reqM and not mw and not pick and not wood,(a==10)-(a==0),(a==8)-(a==10)),where(reqM and not mw and not pick and faceL and not cut and not wood,(a==0)-(a==5),(a==5)-(a==0)))",
+        "fw and wood and reqM and not mw and not pick and ((a==8)-(a==10))"
+      ],
+      "gate": "role==1 and fReady and not win and ((not fc and faceF) or (fw and (reqW or (reqM and not mw and not pick))))",
+      "name": "forager_handoff",
+      "purpose": "Learn to stagger simultaneous harvests and retain replacement wood when the warrior can supply the pick. Transfer learning from ordinary harvests and successful deliveries.",
+      "reward": "where(not fc and faceL and not cut and not wood and reqM and not mw and not pick and n_cut,(a==0)-n_fc,0)",
+      "success": "reqM and not mw and not pick and n_mwQty==1 and n_fw"
+    },
+    {
+      "features": [
+        "where(a==1 or a==2,where((a==1 and wleft) or (a==2 and wright),-1,where(lx==0,(ly<0 and wup) or (ly>0 and wdown),sign(lx)*((a==2)-(a==1)))),0)",
+        "where(a==3 or a==4,where((a==3 and wup) or (a==4 and wdown),-1,where(ly==0,(lx<0 and wleft) or (lx>0 and wright),sign(ly)*((a==4)-(a==3)))),0)",
+        "((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy)"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL and not win",
+      "name": "open_tree_axis",
+      "purpose": "Learn a common preference for unobstructed progress and sideways escape from aligned walls. Use forge direction to choose between equally useful approaches.",
+      "reward": "0",
+      "success": "(lx==0 and n_lx!=0 and ((ly<0 and wup and not n_wup) or (ly>0 and wdown and not n_wdown))) or (ly==0 and n_ly!=0 and ((lx<0 and wleft and not n_wleft) or (lx>0 and wright and not n_wright)))"
+    }
+  ],
+  "prediction": "With both interventions, predict over 840 greedy wins per 1024 comparable fresh layouts and fewer than 60 double donations. Regression is plausible if forager deferral coincides with warrior hesitation, particularly under delayed abilities.",
+  "priority": [
+    {
+      "score": "3*(a==10)-1",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==0 or a==8)-2*(a==10)",
+      "when": "role==1 and fw and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==0)-2*(a==5)",
+      "when": "role==1 and fReady and faceF and not fc and faceL and not cut and not wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reserve and wood and reqM and not mw and not pick and not fw"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and not reqM and not mw and not pick and (wood or fw or faceL or faceF)"
+    },
+    {
+      "score": "0-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+      "when": "role==0 and not win and ((not reserve and not cut and not faceL) or ((reserve or cut) and not near))"
+    },
+    {
+      "score": "2*((a==1 and not wleft) or (a==2 and not wright))",
+      "when": "role==0 and not reserve and not cut and not faceL and lx==0 and ((ly<0 and wup) or (ly>0 and wdown))"
+    },
+    {
+      "score": "2*((a==3 and not wup) or (a==4 and not wdown))",
+      "when": "role==0 and not reserve and not cut and not faceL and ly==0 and ((lx<0 and wleft) or (lx>0 and wright))"
+    },
+    {
+      "score": "0-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+      "when": "role==2 and pick and mMove and not mi and not iron and not faceM"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_pick_supply",
+      "scale": "where(wood and fw,0,1)"
+    },
+    {
+      "name": "keep_forge_wood",
+      "scale": "0"
+    },
+    {
+      "name": "warrior_timber",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),0,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),0,1)"
+    },
+    {
+      "name": "warrior_detour",
+      "scale": "1+((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+    },
+    {
+      "name": "tree_bypass",
+      "scale": "1+(lx==0 or ly==0)"
+    },
+    {
+      "name": "miner_passage",
+      "scale": "1+(mx==0 or my==0)"
+    },
+    {
+      "name": "bench_reach",
+      "scale": "1+slowM"
+    }
+  ]
+}

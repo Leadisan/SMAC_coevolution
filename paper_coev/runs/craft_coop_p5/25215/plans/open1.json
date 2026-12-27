@@ -1,0 +1,68 @@
+{
+  "diagnosis": "Prioritize warrior positioning and retaining forge wood. B mines 942 times and delivers 831 despite nearly identical wood and upgrade counts to A. Delivery now exposes 582 unfinished swords. Only 8 of 165 iron-without-wood episodes recover. Trace 553 double-sends, 499 stalls after delivery, and exploring 502 leaves useful position. Trace 100 completes after replenishment and return. All 249 fully equipped arrivals convert. B can spare an occasional tick for direct forager supply that frees the warrior to move.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and where(role==0,lx,fx)<0) or (a==2 and where(role==0,lx,fx)>0) or (a==3 and where(role==0,ly,fy)<0) or (a==4 and where(role==0,ly,fy)>0)",
+        "a==5",
+        "(a==1 and where(role==0,wleft,fleft)) or (a==2 and where(role==0,wright,fright)) or (a==3 and where(role==0,wup,fup)) or (a==4 and where(role==0,wdown,fdown))",
+        "role==0 and a>=1 and a<=4 and ((tx+(a==1)==(a==2) and ty+(a==3)==(a==4)) or (ux+(a==1)==(a==2) and uy+(a==3)==(a==4)))"
+      ],
+      "gate": "(role!=2) and (not win and ((role==0 and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and not fc)))",
+      "name": "secure_local_wood_B",
+      "purpose": "Finish the necessary local harvest even if the forager supplies the miner first. Avoid repeatedly pushing into walls or stations.",
+      "reward": "where(role==0,where(n_cut,1,sign(dl-n_dl+n_faceL-faceL)),where(n_fc,1,sign(df-n_df+n_faceF-faceF)))",
+      "success": "(role==0 and n_cut) or (role==1 and n_fc)"
+    },
+    {
+      "features": [
+        "a==10 and role==1",
+        "a==10 and role==0 and fw",
+        "a==10 and role==0 and not fw and fReady and faceF and not fc and not slowM and dm<=4 and t<6 and dt>=2",
+        "a==10 and role==0 and not fw and (slowM or not fReady or dm>=5 or reserve)",
+        "a==8 and reqM",
+        "a==6"
+      ],
+      "gate": "(role!=2) and (not win and not mw and not pick and (role==0 or (role==1 and fw)))",
+      "name": "preserve_warrior_stock_B",
+      "purpose": "Prefer direct forager supply when ready or about to harvest on short mining routes. Let the warrior supply immediately when the forager is delayed or mining time is tight.",
+      "reward": "where(a==10,where(role==0 and (fw or (not reserve and fReady and faceF and not fc and not slowM and dm<=4 and t<6 and dt>=2)),-1,n_mw),0-(a==6 or (a==8 and reqM)))",
+      "success": "a==10 and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "a==6 and not wood and (cut or reserve) and (fw or not fc)",
+        "a==8 and reqW",
+        "a==7 and (wood or (fc and not fw))",
+        "a==7 and reqW and fw",
+        "a==7 and (mi or (pick and dm<=4) or t>=7)",
+        "a==7 and reqW and not wood and not fw and not fc",
+        "a==6 and fc and not fw"
+      ],
+      "gate": "(role!=2) and (not win and (mw or pick) and ((role==0 and (not wood or not iron)) or (role==1 and fw and not wood)))",
+      "name": "complete_orders_B",
+      "purpose": "Secure replacement wood promptly after warrior donation. Preorder iron during the faster miner's approach and exploit a simultaneous final wood transfer.",
+      "reward": "where((not wood and n_wood) or (role==0 and not iron and n_iron),1,0-((a==6 and fc and not fw) or (a==7 and reqW and not wood and not fw and not fc and (cut or reserve))))",
+      "success": "(role==0 and n_wood and n_iron and (not wood or not iron)) or (role==1 and a==8 and n_wood)"
+    },
+    {
+      "features": [
+        "(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1)",
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "a>=1 and a<=4 and ((tx+(a==1)==(a==2) and ty+(a==3)==(a==4)) or (ux+(a==1)==(a==2) and uy+(a==3)==(a==4)))",
+        "not near and (((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0))",
+        "not near and a==prev and a>=1 and a<=4",
+        "near and a==0",
+        "near and a>=1 and a<=4"
+      ],
+      "gate": "(role!=2) and (role==0 and not win and (cut or (reserve and (wood or fw or not fc))) and not (near and wood and iron))",
+      "name": "reach_and_hold_forge_B",
+      "purpose": "Navigate into the intersection of both station neighborhoods, sidestep blocked approaches, and stop drifting while trades finish.",
+      "reward": "where(near,0-(not n_near),sign(dt-n_dt)-(a<=4 and n_tx==tx and n_ty==ty))",
+      "success": "n_near and n_wood and n_iron and (not near or not wood or not iron)"
+    }
+  ],
+  "prediction": "After three batches with B's miner frozen, I predict B's package beats transferring A's by about 3 percentage points in fresh native sword success, with a higher fraction of deliveries converted. Deferring supply too often on slowM layouts could erase this advantage.",
+  "revise": []
+}

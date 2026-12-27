@@ -1,0 +1,41 @@
+{
+  "diagnosis": "Round 3 greedy won 814/1024. In 185 the warrior had both materials by tick 4 but repeatedly pushed right into a wall. Miner 513 similarly pushed up. In win 21 both escaped initial walls by stepping right before advancing. Replay 185 with up on tick 2, askW during stone delivery on tick 3, then advance right when clear. Train PPO to accept temporary distance increases and avoid immediately undoing detours. Preserve the successful delivery and crafting skills.",
+  "invent": [
+    {
+      "features": [
+        "(a==up and ty<=0 and not wup) or (a==down and ty>=0 and not wdown) or (a==left and tx<=0 and not wleft) or (a==right and tx>=0 and not wright)",
+        "(a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown",
+        "a==askW or a==askS"
+      ],
+      "gate": "role==0 and not win and not near and (wood or cut or not faceL or (reqW and fw)) and ((abs(ty)<=1 and abs(tx)>1 and where(tx>0,wright,wleft)) or (abs(tx)<=1 and abs(ty)>1 and where(ty>0,wdown,wup)))",
+      "name": "table_wall_bypass",
+      "purpose": "Step sideways within the table's acceptable alignment when the only remaining approach axis is blocked. Keep requests available during the detour.",
+      "reward": "where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown),-1,0.6*(n_dt==dt and (n_tx!=tx or n_ty!=ty)))",
+      "success": "n_dt==dt and (n_tx!=tx or n_ty!=ty) and where(abs(tx)>1,not where(tx>0,n_wright,n_wleft),not where(ty>0,n_wdown,n_wup))"
+    },
+    {
+      "features": [
+        "((a==up or a==down) and where(role==1,fy,my)==0) or ((a==left or a==right) and where(role==1,fx,mx)==0)",
+        "where(role==1,(a==left)*fleft+(a==right)*fright+(a==up)*fup+(a==down)*fdown,(a==left)*mleft+(a==right)*mright+(a==up)*mup+(a==down)*mdown)"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and df>1 and ((fy==0 and where(fx>0,fright,fleft)) or (fx==0 and where(fy>0,fdown,fup)))) or (role==2 and not stone and not ms and dm>1 and ((my==0 and where(mx>0,mright,mleft)) or (mx==0 and where(my>0,mdown,mup)))))",
+      "name": "supplier_wall_bypass",
+      "purpose": "Allow a supplier aligned with its resource to step off that line when a wall blocks direct progress, compensating for the existing distance penalty.",
+      "reward": "where(where(role==1,n_fx*n_fy!=0,n_mx*n_my!=0),0.9,-0.6)",
+      "success": "where(role==1,n_fx*n_fy!=0 and where(fy==0,not where(fx>0,n_fright,n_fleft),not where(fy>0,n_fdown,n_fup)),n_mx*n_my!=0 and where(my==0,not where(mx>0,n_mright,n_mleft),not where(my>0,n_mdown,n_mup)))"
+    },
+    {
+      "features": [
+        "(prev==left and a==right) or (prev==right and a==left) or (prev==up and a==down) or (prev==down and a==up)",
+        "((a==right)-(a==left))*sign(where(role==1,fx,mx))*(prev==up or prev==down)+((a==down)-(a==up))*sign(where(role==1,fy,my))*(prev==left or prev==right)"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and fx*fy!=0) or (role==2 and not stone and not ms and mx*my!=0)) and ((prev==left and where(role==1,fx,mx)==1) or (prev==right and where(role==1,fx,mx)==-1) or (prev==up and where(role==1,fy,my)==1) or (prev==down and where(role==1,fy,my)==-1))",
+      "name": "continue_around_wall",
+      "purpose": "After stepping away from an aligned resource, advance along the other axis. Penalize returning to a blocked approach so detour bonuses cannot sustain a two-step loop.",
+      "reward": "-1*where(role==1,(n_fy==0 and where(n_fx>0,n_fright,n_fleft)) or (n_fx==0 and where(n_fy>0,n_fdown,n_fup)),(n_my==0 and where(n_mx>0,n_mright,n_mleft)) or (n_mx==0 and where(n_my>0,n_mdown,n_mup)))",
+      "success": "where(role==1,n_df<df and n_fx*n_fy!=0,n_dm<dm and n_mx*n_my!=0)"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy sword completions will reach at least 860/1024 on fresh layouts.",
+  "revise": []
+}

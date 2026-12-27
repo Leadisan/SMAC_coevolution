@@ -1,0 +1,45 @@
+{
+ "diagnosis": "Round 0 baseline (empty library, so no skill_loo or skill_profiles yet) wins 16/32 overall with an extreme unit-type and near-vs-far split: stalker_near 8/8 (mean_lead_hp_at_link 0.971, first kill t=12.5, 5.0 alive) and stalker_far 7/8 (0.833 HP at link, first kill t=18.25, 4.62 alive) vs zealot_near 1/8 (0.684 HP at link, first kill t=14.75, 4.25 alive) and zealot_far 0/8 (0.318 HP at link, 3/8 lead_dead_by_12, first kill t=20.0, 4.0 alive). Primary root cause: unlike the vanguard Stalker (which kites west from x=46 to x=17-32 to pull enemies into the rear team), the vanguard Zealot walks EAST at t=0-2 (x=46->52) and locks into an isolated 1v2 fight in both zealot_near and zealot_far, arriving with severely depleted HP (especially in zealot_far), dying at t=12-14 before the first kill, and forcing rear Zealots to spend 10-16 ticks walking east to reach melee. Secondary root causes: (1) in the lone stalker_far loss, the isolated lead Stalker stalled attacking at x=47 (t=0-2, friends==0) instead of retreating west, linking late at 0.575 HP; (2) post-link split fire (maxSameTarget 1-2 in late/mid brawl traces of stalker_far, zealot_near, and zealot_far losses) delays kills until after allies fall; and (3) rear Zealots with foes>0 and shoot==0 occasionally kite west or hesitate instead of closing cleanly onto the nearest enemy.",
+ "invent": [
+  {
+   "features": [
+    "where(friends > 0, where(abs(ax) >= abs(ay), dx * sign(ax), dy * sign(ay)), -dx)",
+    "where(friends > 0, dx * ax + dy * ay, -dx)",
+    "where(a == 5, 1, where(a == 4, -1, 0))",
+    "atk"
+   ],
+   "gate": "lead == 1 and t < 11 and x > 0.18 and ((zealot == 1 and (friends < 3 or ax < -0.2 or abs(ay) > 0.35)) or (stalker == 1 and (friends == 0 or ax < -0.35)))",
+   "name": "vanguard_regroup",
+   "purpose": "Pull isolated vanguard (Zealot in near/far and Stalker when far/isolated) west and vertically toward rear allies before engaging, preventing 1v2 vanguard suicide and dragging the enemy vanguard into a 5v2 fight.",
+   "reward": "0.7 * where(friends > 0, where(abs(ax) >= abs(ay), dx * sign(ax), dy * sign(ay)), -dx) - 0.3 * zealot * atk"
+  },
+  {
+   "features": [
+    "where(atk == 1 and th + ts <= weak + 0.05, 1, where(atk == 1, -0.5, 0))",
+    "where(atk == 1, 1 - (th + ts), 0)",
+    "where(atk == 1 and td <= close + 0.06, 1, where(atk == 1, -0.5, 0))",
+    "where(atk == 1, ranged - melee, 0)"
+   ],
+   "gate": "shoot >= 2 and (lead == 0 or (friends >= 2 and ax >= -0.2) or t >= 10)",
+   "name": "focus_fire_finish",
+   "purpose": "Coordinate multi-unit focus fire on the weakest and closest legal enemy target during multi-target brawls to secure the first kill with all 5 allies alive.",
+   "reward": "where(atk == 1 and weak < 1.75, where(th + ts <= weak + 0.08, 0.2, -0.25), 0)"
+  },
+  {
+   "features": [
+    "dx * ex + dy * ey",
+    "where(abs(ey) > abs(ex), dy * sign(ey), dx * sign(ex))",
+    "where(friends > 0, dx * ax + dy * ay, 0)",
+    "where(a == 5, 1, 0)"
+   ],
+   "gate": "zealot == 1 and foes > 0 and shoot == 0 and (lead == 0 or (friends >= 3 and ax >= -0.2 and abs(ay) <= 0.35) or t >= 11)",
+   "name": "zealot_melee_engage",
+   "purpose": "Enable linked and rear Zealots seeing enemies outside melee range to close decisively onto the nearest enemy while staying cohesive with allies rather than hesitating or kiting west.",
+   "reward": "0"
+  }
+ ],
+ "prediction": "In Round 1, vanguard_regroup should flip vanguard Zealot early actions from east/attack to west/ally-aligned (positive west logit, negative east/atk logit in zealot_near and zealot_far skill_profiles), raising mean_lead_hp_at_link from 0.318 to >=0.70 in zealot_far and from 0.684 to >=0.85 in zealot_near, cutting zealot_far lead_dead_by_12 from 3/8 to <=1/8, and increasing wins to >=4/8 in zealot_near and >=3/8 in zealot_far while preserving >=7/8 in both stalker_near and stalker_far (total >=21/32). In Round 1 skill_loo, vanguard_regroup should show positive delta_total, delta_near, and delta_far, and focus_fire_finish should reduce mean_first_kill_tick in Zealot strata by >=2 ticks with non-negative delta_total. If vanguard_regroup shows any near-vs-far offset on Stalkers in Round 1 LOO/profiles, its gate can be tightened in Round 2.",
+ "priority": [],
+ "revise_gate": [],
+ "route": []
+}

@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Greedy wins rose from 238 to 680. All 1024 miners upgraded, opening an opportunity to improve their starting position before mining. The largest coordination loss is simultaneous donation. All 150 overlaps failed, including traces 522 and 67. Trace 571 shows that a forager donation can preserve the warrior's log. Repeated blocked moves still strand miners in 420 and warriors in 761 and 797. Preserve reliable harvesting and finishing. Reinforce exclusive supply, bench positioning and obstacle escape. The main risk is withholding the warrior's log when the forager is delayed.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1,-1)*where(a==10,-1,1)",
+        "fw*((a==7)-(a==10))",
+        "fw*(where(near,a==0,a>=1 and a<=4)-(a==10))",
+        "(not fw)*((a==10)-(a==0))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "wood_priority",
+      "purpose": "Give the warrior a strong choice between donating alone and retaining wood when the forager can supply the miner. Respond to actual inventory across reserve and delay conditions.",
+      "reward": "where(fw,where(a==10,-1,n_mwQty==1),where(a==10 and n_mwQty==1,1,-1))",
+      "success": "n_mwQty==1 and ((fw and n_wood) or (not fw and a==10))"
+    },
+    {
+      "features": [
+        "where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "a>=1 and a<=4 and where(role==0,(ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)),by==(a==4)-(a==3) and bx==(a==2)-(a==1))",
+        "role==0 and reserve and not cut and a>=1 and a<=4 and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)",
+        "where(role==0 and (cut or reserve) and not near,where(ty==uy,(ty==0)-(ty+(a==3)-(a==4)==0),where(tx==ux,(tx==0)-(tx+(a==1)-(a==2)==0),0)),0)"
+      ],
+      "gate": "not win and ((role==0 and (not near or (not cut and not reserve))) or (role==2 and not mi and not iron and (not pick or mMove)))",
+      "name": "clear_step",
+      "purpose": "Separate wall and station collisions from useful detours. Approach aligned forge stations from a passable neighboring row or column.",
+      "reward": "0-((a>=1 and a<=4) and where(role==0,ty==n_ty and tx==n_tx and not n_faceL,my==n_my and mx==n_mx and not n_faceM))",
+      "success": "a>=1 and a<=4 and where(role==0,ty!=n_ty or tx!=n_tx,my!=n_my or mx!=n_mx)"
+    },
+    {
+      "features": [
+        "where(a==prev,-1,1)",
+        "where(prev<=2,a==3 or a==4,a==1 or a==2)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==0"
+      ],
+      "gate": "prev>=1 and prev<=4 and not win and ((role==0 and (not near or (not cut and not reserve)) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or (ty==(prev==4)-(prev==3) and tx==(prev==2)-(prev==1)) or (uy==(prev==4)-(prev==3) and ux==(prev==2)-(prev==1)))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown) or (by==(prev==4)-(prev==3) and bx==(prev==2)-(prev==1)))))",
+      "name": "blocked_turn",
+      "purpose": "Learn a sideways escape or necessary retreat when the preceding direction now leads into an obstacle.",
+      "reward": "0-(a==prev)",
+      "success": "a>=1 and a<=4 and where(role==0,ty!=n_ty or tx!=n_tx,my!=n_my or mx!=n_mx)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4 and abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1 and (by!=(a==4)-(a==3) or bx!=(a==2)-(a==1)),((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),0)",
+        "bench and a>=1 and a<=4 and (abs(by+(a==3)-(a==4))>1 or abs(bx+(a==1)-(a==2))>1)",
+        "a==0",
+        "dm>2 and ((abs(mx)==1 and mx==(a==2)-(a==1)) or (abs(my)==1 and my==(a==4)-(a==3)))"
+      ],
+      "gate": "role==2 and reqM and not mw and not pick",
+      "name": "bench_head_start",
+      "purpose": "Use the wait for wood to shorten the ore route while retaining immediate upgrade access. This saves scarce movement opportunities for a slow miner.",
+      "reward": "where(n_mw,where(n_bench,sign(i_dm-n_dm+n_faceM-i_faceM),-1),0)",
+      "success": "n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+    }
+  ],
+  "prediction": "After round 2, fewer than 75 of 1024 matched fresh greedy episodes will contain overlapping donations, while at least 1000 miners will upgrade.",
+  "revise": [
+    {
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve)) and wleft+wright+wup+wdown+(abs(ty)+abs(tx)==1)+(abs(uy)+abs(ux)==1)<3) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron and not win and mleft+mright+mup+mdown+(abs(by)+abs(bx)==1)<3)",
+      "name": "break_reversals",
+      "reward": "0-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+    }
+  ]
+}

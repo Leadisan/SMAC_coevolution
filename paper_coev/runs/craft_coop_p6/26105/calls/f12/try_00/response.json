@@ -1,0 +1,78 @@
+{
+  "diagnosis": "Greedy upgrades reached 1024 and mines rose from 613 to 819, opening more time for parallel forge preparation. Yet 205 stopped before mining and 334 after delivery. All 464 timely assemblies forged. Traces 290 and 954 repeat blocked moves, 829 stalls against a station, and 800 loses both logs to the miner. Overlaps rose from 115 to 153 with zero wins, also 0/120 exploring. Preserve both successful supply routes from 725 and 881. Give the forager priority on ties and use spare bench time to shorten mining, especially under slowM. The risk is delaying pickup if the forager fails to dispatch.",
+  "invent": [
+    {
+      "features": [
+        "where(a==giveM,-1,1)",
+        "a==wait"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "retain_forge_log",
+      "purpose": "Train the warrior to yield simultaneous supply opportunities to the ready forager.",
+      "reward": "where(a==giveM,-1,n_mwQty==1)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or ((a==right)-(a==left)==bx and (a==down)-(a==up)==by),-1,((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)>0)",
+        "((a==left and not mleft) or (a==right and not mright)) and mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))",
+        "((a==up and not mup) or (a==down and not mdown)) and my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))",
+        "((a==right)-(a==left))*sign(mx)*(abs(mx)>abs(my))+((a==down)-(a==up))*sign(my)*(abs(my)>abs(mx))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and mMove and not faceM",
+      "name": "iron_detour",
+      "purpose": "Choose open approaches and sidestep a wall or bench blocking the direct iron route.",
+      "reward": "0",
+      "success": "n_faceM>faceM or n_dm<dm"
+    },
+    {
+      "features": [
+        "where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or ((a==right)-(a==left)==tx and (a==down)-(a==up)==ty) or ((a==right)-(a==left)==ux and (a==down)-(a==up)==uy),-1,((a==right)-(a==left))*sign(lx)+((a==down)-(a==up))*sign(ly)>0)",
+        "((a==left and not wleft) or (a==right and not wright)) and lx==0 and ((ly<0 and wup) or (ly>0 and wdown))",
+        "((a==up and not wup) or (a==down and not wdown)) and ly==0 and ((lx<0 and wleft) or (lx>0 and wright))"
+      ],
+      "gate": "role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw))",
+      "name": "tree_detour",
+      "purpose": "Recover warrior harvesting when a direct approach hits a wall.",
+      "reward": "0",
+      "success": "n_faceL>faceL or n_dl<dl"
+    },
+    {
+      "features": [
+        "where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or ((a==right)-(a==left)==tx and (a==down)-(a==up)==ty) or ((a==right)-(a==left)==ux and (a==down)-(a==up)==uy),-1,(a==left and min(tx,ux)<-1) or (a==right and max(tx,ux)>1) or (a==up and min(ty,uy)<-1) or (a==down and max(ty,uy)>1))",
+        "((a==left and not wleft) or (a==right and not wright)) and (tx==0 and ux==0 or (min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown))",
+        "((a==up and not wup) or (a==down and not wdown)) and (ty==0 and uy==0 or (min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright))",
+        "(tx==0 and ux==0)+(ty==0 and uy==0)-(tx==ux and tx==(a==right)-(a==left))-(ty==uy and ty==(a==down)-(a==up))",
+        "near and a>=left and a<=down"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_access",
+      "purpose": "Approach a usable square beside both stations, stepping off their shared axis and retaining access while awaiting deliveries.",
+      "reward": "0",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After round 2, greedy play on 1024 fresh layouts will produce at least 550 swords with fewer than 100 overlapping donations.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,0,where(a==giveM,1,-1))"
+    },
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_ready",
+      "reward": "where(n_pick,1,where((mw and bench) or (not n_mw and not n_reqM),-1,where(bench and n_bench and reqM,sign(dm-n_dm+n_faceM-faceM),sign(db-n_db))))"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron",
+      "name": "extract_iron",
+      "reward": "where(n_mi,1,where(mMove,sign(dm-n_dm+n_faceM-faceM+2*((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))))-2*((n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown) or (n_bx==0 and n_by==sign(n_my)))) or (n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright) or (n_by==0 and n_bx==sign(n_mx)))))),0))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "stage_forge",
+      "reward": "where(n_win,1,sign(dt-n_dt+(ty==0 and uy==0)+(tx==0 and ux==0)-(n_ty==0 and n_uy==0)-(n_tx==0 and n_ux==0)))"
+    }
+  ]
+}

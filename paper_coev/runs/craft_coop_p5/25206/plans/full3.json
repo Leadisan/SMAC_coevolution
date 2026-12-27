@@ -1,0 +1,77 @@
+{
+  "diagnosis": "Greedy swords rose from 561 to 771. All 998 mines reached the warrior, and every timely material-ready arrival forged. Yet all 137 double donations failed, accounting for 60% of the 227 failures after delivery. The 1160 eligible donor ticks equal 1023 receipts plus 137 overlaps. Neither donor reliably yields. Switch tie priority to the warrior, exploiting the established replacement trade seen in 780 and 961. Stagger simultaneous harvests like sampled 123. Traces 335 and 737 expose persistent navigation loops. Miner prepositioning achieved its diagnostic only twice and scored -718, favoring bench retention. Capability adjustments remain prospective because the supplied traces show ordinary starts.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-(a==5)",
+        "(a==0)-(a>=1 and a<=4)"
+      ],
+      "gate": "role==1 and fReady and not fc and faceF and faceL and not cut and not wood and not reserve and reqM and not mw and not pick and prev!=0",
+      "name": "stagger_harvest",
+      "purpose": "Let the forager wait one tick when both trees are ready, then harvest during the warrior's donation.",
+      "reward": "where(n_cut,where(n_fc,-1,a==0),0)",
+      "success": "n_cut and not n_fc and n_faceF"
+    },
+    {
+      "features": [
+        "(1-2*role)*(2*(a==10)-1)",
+        "(role==1)*((a==0)-(a==10))",
+        "(role==1 and reqW)*((a==8)-(a==10))"
+      ],
+      "gate": "role<2 and wood and fw and reqM and not mw and not pick",
+      "name": "stocked_donors",
+      "purpose": "Have the stocked warrior supply the miner while the forager retains the replacement log or sends it to the warrior.",
+      "reward": "where(role==1,where(a==10,-1,n_mwQty==1),where(a==10,n_mwQty==1,-0.25))",
+      "success": "n_mwQty==1 and (n_fw or n_wood)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(1-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))))",
+        "((a==3 or a==4)-(a==1 or a==2))*((wleft or wright or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1))-(wup or wdown or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1)))",
+        "(a>=1 and a<=4 and prev>=1 and prev<=4)*(1-2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+        "(a==wdir and a==prev)*((a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown)"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and (not reserve or (not wood and fc and not fw))))",
+      "name": "warrior_detour",
+      "purpose": "Learn lateral escapes around walls and stations and suppress immediate reversals during both journeys.",
+      "reward": "-0.65*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))*(not n_near)*(cut or not n_faceL)",
+      "success": "(not near and n_near) or (not cut and not faceL and n_faceL)"
+    },
+    {
+      "features": [
+        "(not mw)*((a==0)-(a>=1 and a<=4))",
+        "mw*(2*(a==11)-1)",
+        "(a>=1 and a<=4)*(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1)",
+        "slowM*(a==0)*(not mw)"
+      ],
+      "gate": "role==2 and not pick and bench and (reqM or mw)",
+      "name": "bench_retention",
+      "purpose": "Keep the miner ready for immediate upgrade, particularly when movement cooldown makes detours expensive.",
+      "reward": "where(n_pick,0.6,-0.5*(not n_bench)-0.25*(n_dm>dm))",
+      "success": "mw and n_pick"
+    }
+  ],
+  "prediction": "After three batches, greedy play will complete at least 850 swords on 1024 fresh ordinary layouts.",
+  "revise": [
+    {
+      "gate": "role==1 and fReady and not fc and not (faceF and faceL and not cut and not wood and not reserve and reqM and not mw and not pick and prev!=0)",
+      "name": "forager_harvest",
+      "reward": "where(n_fc,0.8,0.2*(df-n_df)+0.3*(n_faceF-faceF))"
+    },
+    {
+      "gate": "role<2 and reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "single_donor",
+      "reward": "(a==10)*(n_mwQty==1)"
+    },
+    {
+      "gate": "role==0 and wood and reqM and not mw and not pick and not fw",
+      "name": "donor_priority",
+      "reward": "0"
+    },
+    {
+      "gate": "role==2 and not pick and not bench and (reqM or mw)",
+      "name": "bench_position",
+      "reward": "0.4*(db-n_db)+0.4*n_bench"
+    }
+  ]
+}

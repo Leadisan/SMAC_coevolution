@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Warm-start greedy lost 331 of 1011 upgrades before mining and 381 of 619 iron deliveries before forging. Trace 528 repeatedly moves into a station, while 198 completes the supply chain in parallel. All 140 duplicate shipments lost. Round 1 is unmeasured. If exclusive supply and routing improve, miners can spend waiting ticks approaching iron, and warriors can accept early iron during forager delays. Preserve supplier priority. Switching requests too early risks canceling an imminent wood delivery.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown)))",
+        "role==0 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))",
+        "role==2 and by==(a==4)-(a==3) and bx==(a==2)-(a==1)"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve))) or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and not win and ((pick and mMove) or (not pick and reqM and not mw)))",
+      "name": "avoid_blockers",
+      "purpose": "Distinguish blocked moves from open detours, including when both score poorly on distance.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,ty!=n_ty or tx!=n_tx,where(role==1,fy!=n_fy or fx!=n_fx,my!=n_my or mx!=n_mx))"
+    },
+    {
+      "features": [
+        "(ty==0 and uy==0 and (a==3 or a==4)) or (tx==0 and ux==0 and (a==1 or a==2))",
+        "(ty==uy and abs(ty)==1 and ty==(a==4)-(a==3)) or (tx==ux and abs(tx)==1 and tx==(a==2)-(a==1))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve)",
+      "name": "forge_side",
+      "purpose": "Approach aligned stations from a usable side and avoid getting trapped on their shared axis.",
+      "reward": "(ty==0 and uy==0 or tx==0 and ux==0)-(n_ty==0 and n_uy==0 or n_tx==0 and n_ux==0)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and (abs(by+(a==3)-(a==4))>1 or abs(bx+(a==1)-(a==2))>1)",
+        "dm==1 and not faceM and my==(a==4)-(a==3) and mx==(a==2)-(a==1)",
+        "a==0 and (dm==1 or faceM)",
+        "slowM and a>=1 and a<=4 and abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1 and abs(my+(a==3)-(a==4))+abs(mx+(a==1)-(a==2))<dm"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Use wood transit time to approach and face iron while retaining upgrade access, especially before slow miner movement starts.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,0)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "a==7",
+        "a==6 and reqI and mi",
+        "a==6 and not (reqI and mi)"
+      ],
+      "gate": "role==0 and (cut or reserve) and pick and not wood and not fw and not iron and not win and (mi or faceM)",
+      "name": "early_iron",
+      "purpose": "Request iron when mining is imminent and replacement wood is still unavailable. Reopen the wood request during iron receipt.",
+      "reward": "where(a==7,n_reqI and (mi or n_mi),where(a==6,where(n_iron,1,-1),0))",
+      "success": "not iron and n_iron and n_reqW and not n_wood"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy layouts with warm-start capabilities, over 75% of upgraded miners will mine by t=15, versus 671/1011 at warm start.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick) and (wood or cut or reserve) and (wood or fw or iron or not pick or not (mi or faceM))",
+      "name": "request_sequence",
+      "reward": "where(a==6,where(not wood and (fw or not fc),1,-1),where(a==7,where(n_wood,1,-1),0))"
+    }
+  ]
+}

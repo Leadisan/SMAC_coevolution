@@ -1,0 +1,120 @@
+{
+ "diagnosis": "Wins rose from 3/16 to 4/16 to 6/16. Stalker leads now win 6/8, including two far layouts. Preserve their opening shot, withdrawal and supported fire. Zealot leads lost all eight despite seven joint attacks. Both illustrated Zealots charged east immediately and died at tick 13 before an enemy fell. The remaining opportunity is to bring the first fight west, keep melee reinforcements attacking and convert concentrated damage into earlier kills. Excessive withdrawal could sacrifice damage or expose the rear.",
+ "prediction": "For round 3, I forecast 7–9 wins on a comparable fresh 16-game sample, including at least one Zealot-lead win and five Stalker-lead wins. I expect fewer than half of Zealot leads to be east of their starting position at tick 2. Continued Zealot losses despite successful withdrawal would weaken the opening-position diagnosis.",
+ "invent": [
+  {
+   "name": "ZealotTurn",
+   "purpose": "Teach the melee lead to draw opponents west even when one ally is already visible, avoid immediately reversing direction and engage once support closes.",
+   "gate": "lead and zealot and t < 8 and foes > 0 and x > 0.27",
+   "features": [
+    "where(a == 5,1,-1)*(t < 2 or friends == 0 or ax < -0.35)",
+    "(a == 4)*(prev == 5)*(friends < 2 or ax < -0.3)",
+    "dy*sign(ay)*(abs(ay) > 0.25)",
+    "atk*(friends >= 2 and ax >= -0.3)",
+    "atk*(weak < 0.55)"
+   ],
+   "reward": "where(t == 0 and x > 0.38,where(a == 5,1,where(a == 4,-1,0)),0)"
+  },
+  {
+   "name": "ClearMeleeLane",
+   "purpose": "Let approaching Zealots learn when to take a perpendicular step around clustered allies instead of repeatedly pushing along the same axis. Excessive sidestepping delays contact.",
+   "gate": "zealot and friends >= 2 and foes > 0 and shoot == 0 and dist < 0.7 and prev >= 2 and prev <= 5 and (lead == 0 or t >= 6)",
+   "features": [
+    "where(prev == 2 or prev == 3,dx*sign(ex),dy*sign(ey))",
+    "where(prev == 2 or prev == 3,-dx*sign(ax),-dy*sign(ay))",
+    "(a == prev)*(dx*ex+dy*ey > 0)",
+    "3*(dx*ex+dy*ey)*(ax*ax+ay*ay < 0.12)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "RetargetMargin",
+   "purpose": "Learn when the vitality advantage of switching targets justifies interrupting an existing attack. Preserve continuity on nearly tied targets and exploit clear finishing opportunities.",
+   "gate": "shoot >= 2 and prev >= 6 and weak < 2",
+   "features": [
+    "atk*(a == prev)*min(1,2*(th+ts-weak))",
+    "atk*(a == prev)*(th+ts <= weak+0.15)",
+    "atk*(a != prev)*(th+ts == weak)*(weak < 0.65)",
+    "atk*(a != prev)*(th+ts == weak)*(td <= close+0.12)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "StalkerSpacing",
+   "purpose": "Explore one-step spacing after attacking at close range, including when enemies flank the formation. Learn the tradeoff between escaping melee pressure and maintaining fire without assuming weapon readiness.",
+   "gate": "stalker and friends > 0 and prev >= 6 and shoot > 0 and dist < 0.35 and weak > 0.55",
+   "features": [
+    "-3*(dx*ex+dy*ey)",
+    "2*(dx*(ax-ex)+dy*(ay-ey))",
+    "atk*melee*(td < 0.32)",
+    "atk*(a == prev)",
+    "(dx*ex+dy*ey < 0)*(shield < 0.2)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "OpeningDraw",
+   "scale": "1"
+  },
+  {
+   "name": "OffsetRendezvous",
+   "scale": "1"
+  },
+  {
+   "name": "RearAdvance",
+   "scale": "1"
+  },
+  {
+   "name": "SupportedApproach",
+   "scale": "where(lead and zealot and t < 3 and x > 0.29,0.15,1)"
+  },
+  {
+   "name": "SharedFront",
+   "scale": "where(weak < 0.65,0.65,1)"
+  },
+  {
+   "name": "FinishTogether",
+   "scale": "1"
+  },
+  {
+   "name": "FrontRelief",
+   "scale": "1"
+  },
+  {
+   "name": "ResumeFire",
+   "scale": "where(lead and t < 6 and x > 0.32 and ax < -0.4 and weak > 0.6,0.35,1)"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and zealot and t < 7 and x > 0.29 and weak > 0.55 and (t < 2 or friends == 0 or (ax < -0.28 and ax*ax+ay*ay > 0.22))",
+   "score": "where(a == 5,1.25,where(a == 4 or atk,-1.25,where(dy*ay > 0.32,0.7,-0.55)))"
+  },
+  {
+   "when": "lead and stalker and t > 0 and t < 7 and x > 0.32 and weak > 0.55 and (friends == 0 or (friends == 1 and ax < -0.45))",
+   "score": "where(a == 5,1.2,where(a == 4 or (atk and prev >= 6),-1.2,0.8*dy*ay))"
+  },
+  {
+   "when": "lead == 0 and t < 8 and foes == 0 and x < 0.4",
+   "score": "0.95*dx+0.25*dy*sign(0.5-y)"
+  },
+  {
+   "when": "zealot and foes > 0 and shoot == 0 and friends > 0 and (lead == 0 or t >= 7)",
+   "score": "0.8*(dx*ex+dy*ey)+0.35*(dx*ex+dy*ey == max(abs(ex),abs(ey)))"
+  },
+  {
+   "when": "friends >= 1 and shoot >= 2 and weak >= 1.95",
+   "score": "atk*(0.3-0.55*tx+0.15*(td == close))"
+  },
+  {
+   "when": "friends >= 1 and shoot >= 2 and weak < 1.95 and (lead == 0 or t >= 7 or ax >= -0.28 or weak <= 0.55)",
+   "score": "atk*(0.18+0.47*(th+ts == weak)+0.35*(weak < 0.75 and th+ts == weak)-0.45*min(1,th+ts-weak)-0.15*tx)"
+  },
+  {
+   "when": "shoot > 0 and weak < 0.45",
+   "score": "0.45*atk*(th+ts == weak)"
+  }
+ ]
+}

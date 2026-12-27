@@ -1,0 +1,75 @@
+{
+  "diagnosis": "Round 1 greedy play upgraded all 1024 miners, but 138 never mined and 241 stopped after iron delivery. All 638 teams reaching both stations with materials forged. Trace 480 repeatedly hits a wall, 803 loses forge position, and 238 wastes both logs. Traces 129 and 948 validate both supply routes. Round 2 is unmeasured. Preserve its forager priority and station holding. Reliable upgrades open opportunities to save harvest turns, bypass blocked approaches and overlap requests with deliveries. The main risk is that premature request replacement strands the forge log.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*where(role==0,lx,where(role==1,fx,mx))*(abs(where(role==0,lx,where(role==1,fx,mx)))==1)+((a==4)-(a==3))*where(role==0,ly,where(role==1,fy,my))*(abs(where(role==0,ly,where(role==1,fy,my)))==1)"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and dl>=3 and min(abs(lx),abs(ly))==1) or (role==1 and fReady and not fc and df>=3 and min(abs(fx),abs(fy))==1) or (role==2 and pick and mMove and not mi and not iron and dm>=3 and min(abs(mx),abs(my))==1))",
+      "name": "Straight harvest finish",
+      "purpose": "Remove the smaller offset first to finish facing the resource, saving a turn that is especially costly under miner cooldown.",
+      "reward": "0",
+      "success": "where(role==0,n_dl<dl and (n_lx==0 or n_ly==0),where(role==1,n_df<df and (n_fx==0 or n_fy==0),n_dm<dm and (n_mx==0 or n_my==0)))"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)),-1,where(((a==2)-(a==1))*mx+((a==4)-(a==3))*my>=0,1,0)),0)",
+        "(mx==0 and (a==1 or a==2)) or (my==0 and (a==3 or a==4))",
+        "a==0"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and ((mx!=0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))) or (my!=0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))))",
+      "name": "Miner blocked approach",
+      "purpose": "Choose an open alternative when a wall or bench obstructs the desired direction, including sideways escape from an aligned obstacle.",
+      "reward": "-1*(a==0)",
+      "success": "n_faceM or ((mx!=n_mx or my!=n_my) and n_dm<=dm)"
+    },
+    {
+      "features": [
+        "where(a==1 or a==2,where(tx==0 and ux==0,1,where((a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1),1,-1)),where(a==3 or a==4,where(ty==0 and uy==0,1,where((a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1),1,-1)),0))",
+        "(tx==ux and abs(tx)==1 and (a==2)-(a==1)==tx) or (ty==uy and abs(ty)==1 and (a==4)-(a==3)==ty)",
+        "reqM and wood and fw and not mw and not pick and where(a==10,-1,a>=1 and a<=4)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve) and not near and not (reqM and wood and not fw and not mw and not pick)",
+      "name": "Forge approach lane",
+      "purpose": "Approach along the outside of paired stations and avoid stepping onto their common axis. Start this travel immediately when the forager can fund the pick.",
+      "reward": "0",
+      "success": "n_near or (n_dt<dt and not (n_tx==0 and n_ux==0) and not (n_ty==0 and n_uy==0))"
+    },
+    {
+      "features": [
+        "where(a==6,1,where(a==7,-1,0))*where((reqW and fw) or (mi and not reqI and not fw),-1,1)",
+        "a==6 and reqI and mi",
+        "a==7 and reqW and fw and (mi or dm<=3 or near)",
+        "a==7 and not fw and not mi and reqW"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (cut or reserve) and not wood and not iron and (fw or not fc)",
+      "name": "Request during delivery",
+      "purpose": "Use simultaneous transfer ordering to request the second material while receiving the first. Allow iron first when the forager is delayed.",
+      "reward": "(n_wood and n_reqI) or (n_iron and n_reqW)",
+      "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 3, more than 830 of 1024 fresh greedy plays will have mined iron by the end of tick 12, compared with 790 in round 1.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM)))",
+      "name": "Resource approach",
+      "reward": "where(role==0,where(n_cut,1,sign(dl+(dl==2 and abs(lx)==1)+(dl==1 and not faceL)-n_dl-(n_dl==2 and abs(n_lx)==1)-(n_dl==1 and not n_faceL))),where(role==1,where(n_fc,1,sign(df+(df==2 and abs(fx)==1)+(df==1 and not faceF)-n_df-(n_df==2 and abs(n_fx)==1)-(n_df==1 and not n_faceF))),where(n_mi,1,sign(dm+(dm==2 and abs(mx)==1)+(dm==1 and not faceM)-n_dm-(n_dm==2 and abs(n_mx)==1)-(n_dm==1 and not n_faceM)))))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or reserve)",
+      "name": "Forge positioning",
+      "reward": "where(n_win,1,where(near,-1*(not n_near),sign(dt+(tx==0 and ux==0)+(ty==0 and uy==0)-n_dt-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))))"
+    },
+    {
+      "gate": "role==0 and not win and (mw or pick) and (not wood or not iron)",
+      "name": "Request sequencing",
+      "reward": "where(not wood and (cut or reserve) and (fw or not fc) and not (mi and not fw and not iron),-1*(not n_wood and not n_reqW and (fw or n_fw or a==7)),-1*(not iron and (mi or n_mi or (pick and dm<=2)) and not n_reqI and not n_iron))"
+    },
+    {
+      "gate": "role==2 and not pick and not win",
+      "name": "Bench preparation",
+      "reward": "where(n_pick,1,where(not reqM and not mw,-1*(a!=6),where(bench,where(not n_bench or (mw and not (slowM and (t==4 or t==7 or t==10 or t==13 or t==16))),-1,where(n_faceM and not faceM,1,sign(dm-n_dm))),sign(db-n_db))))"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "diagnosis": "All 16 near teams shared targets, yet wins fell from 13 to 8. Far won 1/16 despite 12 shared-target games. Its winner lost the lead early, then concentrated four survivors' attacks. DrawBack recorded zero successes.",
+  "invent": [
+    {
+      "features": [
+        "atk",
+        "atk*(a == prev)",
+        "atk*(shoot > 1 and th+ts <= weak+0.01)",
+        "atk*(td <= 0.14)"
+      ],
+      "gate": "zealot and friends > 0 and shoot > 0 and (lead == 0 or t >= 9 or (ax >= -0.35 and abs(ay) <= 0.45))",
+      "name": "HoldContact",
+      "purpose": "Keep supported Zealots attacking through contested engagements.",
+      "reward": "where(hp > 0.5 or weak < 0.35,0.4*(atk-1),0)",
+      "success": "atk and th+ts <= weak+0.01"
+    },
+    {
+      "features": [
+        "-3*(dx*ex+dy*ey)",
+        "dx*ax+dy*ay",
+        "atk",
+        "atk*(a == prev)"
+      ],
+      "gate": "stalker and friends > 0 and prev >= 6 and shoot > 0 and dist < 0.36 and weak > 0.35 and (lead == 0 or t >= 9)",
+      "name": "StalkerSpacing",
+      "purpose": "Learn when to create space after attacking under close pressure.",
+      "reward": "0",
+      "success": "dx*ex+dy*ey < 0"
+    }
+  ],
+  "prediction": "Stronger convergence should reduce early lead attacks and far Stalker deaths by tick 12. Sustained melee pressure and ranged spacing may improve far wins, while delayed opening damage risks some near wins.",
+  "priority": [
+    {
+      "score": "where(friends == 0 or -ax >= abs(ay),where(a == 5,0.85,-0.85),where(dy*ay > 0,0.85,-0.85))",
+      "when": "lead and t < 8 and (friends == 0 or ax < -0.45 or abs(ay) > 0.45)"
+    },
+    {
+      "score": "where(foes == 0,0.75*dx,0.8*(dx*ex+dy*ey))",
+      "when": "lead == 0 and t < 13 and shoot == 0"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "DrawBack",
+      "scale": "where(friends == 0 or -ax >= abs(ay),2,0.6)"
+    },
+    {
+      "name": "Reinforce",
+      "scale": "where(foes == 0,0.35,1)"
+    }
+  ]
+}

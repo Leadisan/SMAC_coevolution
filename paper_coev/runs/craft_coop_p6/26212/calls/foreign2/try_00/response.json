@@ -1,0 +1,70 @@
+{
+  "diagnosis": "Greedy wins rose from 352 to 738, with 1004 iron deliveries and perfect conversion on timely arrivals with materials. The previous overlap prediction failed. Double sends rose to 143, with zero wins. Trace 319 shows the resulting shortage and request cycling. Traces 532 and 812 demonstrate that either supplier can succeed. Reliable upgrades now make preserving the second wood and finishing forge travel especially valuable. Traces 704 and 907 expose persistent movement stalls. Earlier miner positioning could protect against cooldowns. The main risk is a warrior yielding while the forager delays its transfer.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,-1,1)*where(a==10,1,-1)",
+        "fw and a!=10 and a!=6 and a!=7",
+        "fw and near and a==0"
+      ],
+      "gate": "role==0 and not win and wood and reqM and not mw and not pick",
+      "name": "donation_priority",
+      "purpose": "Train a strong warrior preference for immediate solo donation and yielding when the forager already holds wood.",
+      "reward": "where(fw,where(a==10,-1,n_mw),0.3*(a==10))",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "a==1 and not wleft and min(tx,ux)<-1 or a==2 and not wright and max(tx,ux)>1 or a==3 and not wup and min(ty,uy)<-1 or a==4 and not wdown and max(ty,uy)>1",
+        "a>=1 and a<=4 and abs(tx+ux+2*((a==1)-(a==2)))==1+(tx==ux) and abs(ty+uy+2*((a==3)-(a==4)))==1+(ty==uy)",
+        "(a==1 or a==2) and tx==0 and ux==0 or (a==3 or a==4) and ty==0 and uy==0",
+        "tx==ux and abs(tx)==1 and tx==(a==2)-(a==1) or ty==uy and abs(ty)==1 and ty==(a==4)-(a==3)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve and (wood or fw or not fc))",
+      "name": "forge_alignment",
+      "purpose": "Close the final distance to both stations, including the approach where only the farther station remains out of range.",
+      "reward": "0.4*(dt-n_dt)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "role==0 and a>=1 and a<=4 and not (a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown or tx==(a==2)-(a==1) and ty==(a==4)-(a==3) or ux==(a==2)-(a==1) and uy==(a==4)-(a==3))",
+        "role==1 and (a==1 and not fleft or a==2 and not fright or a==3 and not fup or a==4 and not fdown)",
+        "role==2 and a>=1 and a<=4 and not (a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown or bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "(a==1 or a==2) and (prev==3 and where(role==0,wup,where(role==1,fup,mup)) or prev==4 and where(role==0,wdown,where(role==1,fdown,mdown)))",
+        "(a==3 or a==4) and (prev==1 and where(role==0,wleft,where(role==1,fleft,mleft)) or prev==2 and where(role==0,wright,where(role==1,fright,mright)))"
+      ],
+      "gate": "not win and (role==0 and (not near or not cut and not reserve) or role==1 and fReady and not fc or role==2 and pick and mMove and not mi and not iron)",
+      "name": "clear_moves",
+      "purpose": "Contrast traversable moves with wall and station collisions while retaining turns toward harvestable resources.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,tx!=n_tx or ty!=n_ty,where(role==1,fx!=n_fx or fy!=n_fy,mx!=n_mx or my!=n_my))"
+    },
+    {
+      "features": [
+        "abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1 and (a==1 and mx<0 and not mleft or a==2 and mx>0 and not mright or a==3 and my<0 and not mup or a==4 and my>0 and not mdown)",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "faceM and a==0",
+        "slowM and a==0 and not faceM"
+      ],
+      "gate": "role==2 and not win and reqM and bench and not mw and not pick",
+      "name": "bench_head_start",
+      "purpose": "Use wood delivery time to approach iron without losing upgrade access, especially with a delayed forager or slow miner.",
+      "reward": "0.3*n_bench*(dm-n_dm+n_faceM-faceM)",
+      "success": "n_bench and (n_dm<dm or n_faceM and not faceM)"
+    }
+  ],
+  "prediction": "After round 2, fewer than 100 of 1024 fresh greedy plays will contain simultaneous wood donations to the miner.",
+  "revise": [
+    {
+      "gate": "not win and (role==0 and (not near or not cut and not reserve) or role==1 and fReady and not fc or role==2 and pick and mMove and not mi and not iron)",
+      "name": "escape_obstacles",
+      "reward": "-0.9*(a>=1 and a<=4 and where(role==0,tx==n_tx and ty==n_ty and not (n_faceL and not faceL and not cut),where(role==1,fx==n_fx and fy==n_fy and not (n_faceF and not faceF),mx==n_mx and my==n_my and not (n_faceM and not faceM))))"
+    },
+    {
+      "gate": "not win and (role==0 and wood and reqM and not mw and not pick or role==1 and fw and (reqM or reqW))",
+      "name": "single_supplier",
+      "reward": "where(role==0,where(fw,0.6*(n_mw and n_wood)-1*(a==10),0.4*(a==10)),0.8*(a==10 and not mw and not pick)+0.6*(a==8 and (mw or pick))-0.5*(a==8 and reqM and not mw and not pick))"
+    }
+  ]
+}

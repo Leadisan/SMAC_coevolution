@@ -1,0 +1,38 @@
+{
+  "diagnosis": "Greedy swords rose from 685 to 860 with 1020 iron deliveries. All 79 double donations failed. Trace 937 loses both logs on a tie, while 389 and 543 demonstrate viable opposite supply routes. Reliable mining opens time for parallel forge travel, but 13 and 523 repeatedly walk into stations with both materials. Trace 852 shows the same problem before harvest. Preserve mining and strengthen conditional donation, request timing and obstacle escape.",
+  "invent": [
+    {
+      "features": [
+        "where(reqM and not mw and not pick,(2*(a==10)-1)*(1-2*fw),where(near and wood and iron,2*(a==9)-1,0))",
+        "where(a==10,1-2*fw,where(a==6,2*(not wood and (fw or not fc) and (iron or fw or (mi and reqI) or (not mi and not reqI)))-1,0))",
+        "where(a==10,1-2*fw,where(a==7,2*((reqW and fw and (t>=6 or dm+2*slowM<=6)) or ((mi or (pick and (dm+2*slowM<=5 or t>=7))) and (wood or (not fw and df+max(0,4*slowF-t)>dm+2*slowM))))-1,0))",
+        "where(a==10,1-2*fw,near and wood and (fw or mw or pick) and ((a==0 and reqI) or a==9))"
+      ],
+      "gate": "role==0 and not win and ((wood and reqM and not mw and not pick) or ((mw or pick) and (wood or cut or reserve)))",
+      "name": "dispatch_priority",
+      "purpose": "Train donation restraint together with frequent successful requests and forging. Give the forager priority on ties and use observable delays to schedule replacement wood and iron.",
+      "reward": "0",
+      "success": "not mw and not pick and n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)),-1,where(cut or (reserve and (wood or fw or not fc)),(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1) or ((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0),(a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0))),0)",
+        "((a==1 or a==2)-(a==3 or a==4))*where(cut or (reserve and (wood or fw or not fc)),(tx==0 and ux==0)-(ty==0 and uy==0),(lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))))-(ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))",
+        "a==prev and a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))"
+      ],
+      "gate": "role==0 and not win and where(cut or (reserve and (wood or fw or not fc)),not near,dl>1)",
+      "name": "open_approach",
+      "purpose": "Learn a common preference for unobstructed progress during tree collection and forge travel. Step off the station axis before walking into either station.",
+      "reward": "0",
+      "success": "where(cut or (reserve and (wood or fw or not fc)),n_near,n_faceL)"
+    }
+  ],
+  "prediction": "On 1024 comparable fresh greedy layouts, double donations will fall below 45 and swords will exceed 900. The main risk is postponing replacement wood too long when a delayed forager and early iron delivery compete for the warrior's request.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not cut and (not reserve or (not wood and fc and not fw)) and dl>1",
+      "name": "tree_bypass",
+      "reward": "2*(((lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))-(n_dl>1 and ((n_lx==0 and (where(n_ly<0,n_wup,n_wdown) or (n_tx==0 and n_ty==sign(n_ly)) or (n_ux==0 and n_uy==sign(n_ly)))) or (n_ly==0 and (where(n_lx<0,n_wleft,n_wright) or (n_ty==0 and n_tx==sign(n_lx)) or (n_uy==0 and n_ux==sign(n_lx)))))))"
+    }
+  ]
+}

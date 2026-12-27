@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Greedy wins rose from 303 to 625. All 1024 miners upgrade, but 110 fail to mine and 280 deliveries fail to convert. All 155 duplicate wood transfers lose, including traces 395 and 787. Successful 127 and exploring 3 demonstrate both supply routes. Reliable upgrades make advance positioning valuable. Repeated blocked moves still strand miners and warriors in 561 and 786. Capability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a>=1 and a<=4)-(a==10)",
+        "(a==7)-(a==10)",
+        "dt-max(0,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))-1)-max(0,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))-1)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "retain_wood",
+      "purpose": "When both suppliers are ready, let the forager supply the miner and spend the warrior tick approaching the forge or requesting iron.",
+      "reward": "where(a==10,0-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and a!=10"
+    },
+    {
+      "features": [
+        "1-2*(a==prev)",
+        "where(prev<=2,a==3 or a==4,a==1 or a==2)-(a==prev)",
+        "(a==1 and not where(role==0,wleft,where(role==1,fleft,mleft)) and prev>=3) or (a==2 and not where(role==0,wright,where(role==1,fright,mright)) and prev>=3) or (a==3 and not where(role==0,wup,where(role==1,fup,mup)) and prev<=2) or (a==4 and not where(role==0,wdown,where(role==1,fdown,mdown)) and prev<=2)"
+      ],
+      "gate": "prev>=1 and prev<=4 and ((role==0 and not win and where(cut or reserve,not near,not faceL) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or (ty==(prev==4)-(prev==3) and tx==(prev==2)-(prev==1)) or (uy==(prev==4)-(prev==3) and ux==(prev==2)-(prev==1)))) or (role==1 and fReady and not fc and not faceF and ((prev==1 and fleft) or (prev==2 and fright) or (prev==3 and fup) or (prev==4 and fdown))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown) or (by==(prev==4)-(prev==3) and bx==(prev==2)-(prev==1)))))",
+      "name": "detour",
+      "purpose": "Turn sideways when the preceding movement direction encounters a wall or occupied station. Preserve deliberate resource-facing moves.",
+      "reward": "0-(a==prev)",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_df!=df,n_dm!=dm))"
+    },
+    {
+      "features": [
+        "(a==6 and not reqW and (fw or (fReady and faceF)))",
+        "(a==7 and reqW and fw)",
+        "(a==0 and (fw or faceF))"
+      ],
+      "gate": "role==0 and (mw or pick) and (cut or reserve) and not wood and not iron and (fw or not fc) and not reqI",
+      "name": "wood_handoff",
+      "purpose": "Request replacement wood as the forager finishes and switch to iron on the actual wood transfer, saving a tick during parallel travel.",
+      "reward": "n_wood and n_reqI and fw and reqW",
+      "success": "n_wood and n_reqI and fw and reqW"
+    }
+  ],
+  "prediction": "Round 2 greedy evaluation will exceed 700 swords per 1024 fresh layouts. Explicit supplier priority should preserve forge wood, with the main risk that the warrior defers while the forager sends elsewhere.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(a==10 and n_mw,1,0)"
+    },
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick and mMove",
+      "name": "bench_position",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,0-1)"
+    },
+    {
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and not fc)",
+      "name": "tree_approach",
+      "reward": "where(role==0,n_cut,n_fc)"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)) or (wood and (mw or pick)))",
+      "name": "forge_position",
+      "reward": "n_win-(near and not n_near and not n_win)"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Greedy wins rose from 656 to 762. All 1024 miners mined, and all 762 timely forge arrivals converted. Overlap nevertheless rose to 162, accounting for 62% of losses. Traces 308 and 862 show synchronized harvests defeating the donation safeguard. Successful 711 and 660 show how staggered supply enables replacement wood during mining. Reliable harvesting now opens an earlier coordination opportunity. Trace 844 also exposes repeated station collisions, while 826 loses the final tick to late requests.",
+  "invent": [
+    {
+      "features": [
+        "where(faceL,(a==0)-(a==5),(a==5)-(a==0))",
+        "faceL*((a==0)-(a!=0))",
+        "(a==5)*(1-2*faceL)"
+      ],
+      "gate": "role==1 and fReady and faceF and not fc and not wood and not cut and not reserve and not mw and not pick and reqM",
+      "name": "StaggerHarvest",
+      "purpose": "Let the warrior harvest first when both trees are ready together, preserving the forager's log for replacement.",
+      "reward": "where(faceL and n_cut,where(n_fc,-1,where(a==0,0.8,0)),where(faceL,-0.15,0))",
+      "success": "faceL and n_cut and not n_fc and a==0"
+    },
+    {
+      "features": [
+        "where(wood,where(fw,1,-1)*((a!=10)-(a==10)),(a==6)-(a!=6))",
+        "where(not wood,(a==6)-(a==7),where(fw,(a>=1 and a<=4)-(a==10),a==10))",
+        "where(wood and fw,(a==0 and near)-(a==10),(a==10 and wood) or (a==6 and not wood))"
+      ],
+      "gate": "role==0 and not win and (cut or reserve) and ((wood and reqM and not mw and not pick) or (not wood and (mw or pick) and (fw or not fc) and not reqW and (fw or not mi or reqI)))",
+      "name": "WoodRelay",
+      "purpose": "Learn donation, yielding and replacement requests together so ordinary exchanges reinforce the conditional choice at ties.",
+      "reward": "-0.3*(not wood and fw and a!=6)",
+      "success": "(wood and n_mwQty==1 and n_wood==fw) or (not wood and n_reqW)"
+    },
+    {
+      "features": [
+        "where(a==10,-1,(a==1 or a==2)*(tx==ux)*(abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1))+(a==3 or a==4)*(ty==uy)*(abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1)))",
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "((a==1 or a==2)-(a==3 or a==4))*((tx==0 and ux==0)-(ty==0 and uy==0))",
+        "(a==10)-(a>=1 and a<=4 and wood and fw and reqM)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick))) and not (wood and reqM and not mw and not pick and not fw)",
+      "name": "StationEntry",
+      "purpose": "Approach an unoccupied tile adjacent to both stations, stepping off their shared axis before getting trapped.",
+      "reward": "0.3*((tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),-1,a>=1 and a<=4)",
+        "(a>=1 and a<=4)*(1-2*((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==3 or a==4)-(a==1 or a==2))*(((prev==1 and wleft) or (prev==2 and wright))-((prev==3 and wup) or (prev==4 and wdown)))"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near)) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1 or (prev>=1 and prev<=4))",
+      "name": "EscapeObstruction",
+      "purpose": "Break persistent warrior collisions and avoid immediately reversing a useful detour.",
+      "reward": "-0.45*(a==prev and a>=1 and a<=4 and tx==n_tx and ty==n_ty and not n_faceL)",
+      "success": "a>=1 and a<=4 and (tx!=n_tx or ty!=n_ty) and (n_dt<dt or (not cut and not reserve and n_dl<dl))"
+    }
+  ],
+  "prediction": "After round 3, simultaneous donations will fall below 110 per 1024 comparable fresh greedy plays. The main risk is that delaying the forager also delays mining when the warrior fails to harvest as expected.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "SingleSupplier",
+      "reward": "where(role==0 and fw,0,where(a==10,where(n_mwQty==1,0.55,0),-0.3))"
+    }
+  ]
+}

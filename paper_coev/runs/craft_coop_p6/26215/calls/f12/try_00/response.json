@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Greedy swords rose from 340 to 769. All 1024 miners upgraded and 997 delivered iron, opening room to optimize wood allocation and warrior navigation. Traces 495 and 766 win with different suppliers, but all 149 double donations lost. Trace 426 strands delivered iron without wood. Traces 355 and 872 repeatedly push into obstacles, while 234 oscillates near the forge. Preserve both supply routes and specialize their contested decision. Early iron requests risk expiring under miner slowdown.",
+  "invent": [
+    {
+      "features": [
+        "where(reqI,0,2*(a==7)-1)",
+        "(a==7)-(a==10)",
+        "(fw and reqM and not mw and not pick)*(1-2*(a==10))"
+      ],
+      "gate": "role==0 and wood and not iron and ((fw and reqM and not mw and not pick) or ((mw or pick) and not reqI and (mi or t>=7)))",
+      "name": "protect_forge_wood",
+      "purpose": "When both suppliers are ready, keep warrior wood and let the forager supply the miner. Reuse the iron request as a productive alternative to donating.",
+      "reward": "where(fw and reqM and not mw and not pick,where(a==10,-1,n_wood and n_mwQty==1),n_reqI-1)",
+      "success": "fw and reqM and not mw and not pick and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,1-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1))),0)",
+        "((a==1 and not wleft) or (a==2 and not wright))*((wup and where(cut or reserve,ty+uy,ly)<0) or (wdown and where(cut or reserve,ty+uy,ly)>0))",
+        "((a==3 and not wup) or (a==4 and not wdown))*((wleft and where(cut or reserve,tx+ux,lx)<0) or (wright and where(cut or reserve,tx+ux,lx)>0))",
+        "(a==prev and a>=1 and a<=4)*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not win and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near)) and (wleft or wright or wup or wdown or abs(ty)+abs(tx)==1 or abs(uy)+abs(ux)==1)",
+      "name": "warrior_clear_path",
+      "purpose": "Prefer traversable steps near walls and stations, with lateral alternatives when the direct tree or forge approach is blocked.",
+      "reward": "0",
+      "success": "where(cut or reserve,n_dt<dt,n_dl<dl)"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,where(abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (by==(a==4)-(a==3) and bx==(a==2)-(a==1))),((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1),0)",
+        "slowM*((a==2 and mx>0 and not mright) or (a==1 and mx<0 and not mleft) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM",
+      "name": "bench_head_start",
+      "purpose": "Use supply waiting time to gain legal ore progress while retaining immediate upgrade access, especially before miner movement cooldowns.",
+      "reward": "where(n_bench,n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "After round 2, greedy double donations will fall below 75 and sword completions will reach at least 820 per 1024 fresh layouts with the measured capability mix.",
+  "revise": [
+    {
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron))",
+      "name": "avoid_blockers",
+      "reward": "-1*(a>=1 and a<=4 and not where(role==0,n_faceL and not faceL and not cut,where(role==1,n_faceF and not faceF,n_faceM and not faceM)) and (where(role==0,ty==n_ty and tx==n_tx,where(role==1,fy==n_fy and fx==n_fx,my==n_my and mx==n_mx)) or ((role==0 or (role==2 and pick)) and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))))"
+    },
+    {
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw)) and not (wood and reqM and not fw)) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "harvest_alignment",
+      "reward": "where(role==0,dl-n_dl+n_faceL-faceL+2*n_cut,where(role==1,df-n_df+n_faceF-faceF+2*n_fc,dm-n_dm+n_faceM-faceM+2*n_mi))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc))) and not (wood and reqM and not fw and not mw and not pick)",
+      "name": "forge_route",
+      "reward": "dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)+n_win"
+    }
+  ]
+}

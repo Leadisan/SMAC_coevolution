@@ -1,0 +1,66 @@
+{
+  "diagnosis": "Warm-start greedy play lost 361 episodes after upgrade and 341 after delivery. Trace 34 oscillates around the bench, 42 abandons forge range, and all 134 double supplies fail. Successful 690 and 251 show that warrior donation permits parallel restocking and mining. Round 1 may have improved those routes. Exploit spare bench time and simultaneous request replacement next. Delayed foraging makes premature replacement risky.",
+  "invent": [
+    {
+      "features": [
+        "where(faceM,2*(a==0)-1,where(dm==1,2*(mx==(a==2)-(a==1) and my==(a==4)-(a==3))-1,where(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)),((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),-1)))",
+        "a==0 and (faceM or (abs(bx-mx)>1 and abs(by-my)>1))"
+      ],
+      "gate": "role==2 and not win and not pick and reqM and not mw and bench",
+      "name": "Bench staging",
+      "purpose": "Use supply latency to shorten the miner's post-upgrade route while preserving immediate upgrade access, especially with slow movement.",
+      "reward": "where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1)",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))",
+        "(abs(mx)==1 and abs(my)>1 and mx==(a==2)-(a==1)) or (abs(my)==1 and abs(mx)>1 and my==(a==4)-(a==3))",
+        "(my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx*mx>0 and abs(bx)<abs(mx))) and ((a==3 and not mup) or (a==4 and not mdown))) or (mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by*my>0 and abs(by)<abs(my))) and ((a==1 and not mleft) or (a==2 and not mright)))"
+      ],
+      "gate": "role==2 and pick and mMove and dm>1 and not mi and not iron and not win",
+      "name": "Ore clearance",
+      "purpose": "Avoid blocked approaches and align the final straight approach to save a facing turn.",
+      "reward": "0-(n_dm==dm)-(n_dm==1 and not n_faceM)",
+      "success": "n_faceM and not faceM"
+    },
+    {
+      "features": [
+        "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+        "not near and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "near*(1-2*(a>0 and a<5))",
+        "not near and a>0 and a<5 and max(max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2))),max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4))))<=1"
+      ],
+      "gate": "role==0 and not win and not (near and wood and iron) and (cut or reserve or (wood and (mw or pick or fw)))",
+      "name": "Forge clearance",
+      "purpose": "Sidestep the station pair when approaching along its axis and retain a usable forging tile during remote trades.",
+      "reward": "((ty==0 and uy==0) or (tx==0 and ux==0))-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0))-(near and not n_near)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "where((reqW and fw) or (mi and not fw and not reqI),2*(a==7)-1,2*(a==6)-1)",
+        "reqI and mi and a==6",
+        "reqW and fw and a==7"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and (cut or reserve) and pick and (fw or (mi and not fc))",
+      "name": "Concurrent orders",
+      "purpose": "Request the second material on the first transfer tick. Accept iron first when the forager is still gathering.",
+      "reward": "where(n_wood or n_iron,2*((n_wood and n_reqI) or (n_iron and n_reqW))-1,0-(not ((fw and n_reqW) or (mi and n_reqI))))",
+      "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 2, greedy play on 1024 fresh layouts with the warm-start capability mix will mine by t=12 in at least 650 episodes, versus 511 initially.",
+  "revise": [
+    {
+      "gate": "not win and ((reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))) or (role==1 and fw and reqW and not wood and (mw or pick)))",
+      "name": "Single wood supplier",
+      "reward": "where(mw or pick,n_wood,where(role==0 and fw,0-(a==10),where(a==10,n_mwQty==1,-1)))"
+    },
+    {
+      "gate": "role==0 and not win and ((not wood and (cut or reserve) and (fw or not fc)) or (pick and not iron)) and not (not wood and not iron and (cut or reserve) and pick and (fw or (mi and not fc)))",
+      "name": "Order sequencing",
+      "reward": "where(mi and wood and not reqI and not n_reqI,-1,n_iron-iron+n_wood-wood)"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Greedy won 957/1024. In #157 and #118 the miner sidesteps an aligned wall, then repeatedly returns to the starting square. At distance three, supplier_final_approach actually favors that reversal. In #740 the forager wastes four ticks against a wall. Execute an open sidestep followed by forward movement along the obstacle. Train that sequence by sharing action features with ordinary approaches and removing the conflicting preference. In #230 an uncut local tree blocks a warrior already holding wood. Preserve the useful local harvest in #66 and simultaneous request handoff in #273.",
+  "invent": [
+    {
+      "features": [
+        "((a==1 and prev!=2 and where(role==1,fleft,mleft)==0) or (a==2 and prev!=1 and where(role==1,fright,mright)==0)) and where(role==1,where(fx==0,where(fy<0,fup,fdown),a==where(fx<0,1,2)),where(mx==0,where(my<0,mup,mdown),a==where(mx<0,1,2)))",
+        "((a==3 and prev!=4 and where(role==1,fup,mup)==0) or (a==4 and prev!=3 and where(role==1,fdown,mdown)==0)) and where(role==1,where(fy==0,where(fx<0,fleft,fright),a==where(fy<0,3,4)),where(my==0,where(mx<0,mleft,mright),a==where(my<0,3,4)))",
+        "where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,0)"
+      ],
+      "gate": "win==0 and ((role==1 and fw==0 and wood==0 and faceF==0) or (role==2 and ms==0 and stone==0 and faceM==0))",
+      "name": "supplier_clear_path",
+      "purpose": "Prefer unobstructed progress without immediately undoing a sidestep. When aligned behind a wall, use an open perpendicular move.",
+      "reward": "-1*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "where(role==1,(i_fx==0 and fx!=0 and abs(n_fy)<abs(fy)) or (i_fy==0 and fy!=0 and abs(n_fx)<abs(fx)),(i_mx==0 and mx!=0 and abs(n_my)<abs(my)) or (i_my==0 and my!=0 and abs(n_mx)<abs(mx)))"
+    },
+    {
+      "features": [
+        "where((a==1 and (wleft or (cut==0 and dl==1 and lx==-1))) or (a==2 and (wright or (cut==0 and dl==1 and lx==1))) or (a==3 and (wup or (cut==0 and dl==1 and ly==-1))) or (a==4 and (wdown or (cut==0 and dl==1 and ly==1))),-1,0)",
+        "abs(tx)>1 and (where(tx<0,wleft,wright) or (cut==0 and dl==1 and lx==sign(tx))) and ((a==3 and ty<=0 and wup==0) or (a==4 and ty>=0 and wdown==0))",
+        "abs(ty)>1 and (where(ty<0,wup,wdown) or (cut==0 and dl==1 and ly==sign(ty))) and ((a==1 and tx<=0 and wleft==0) or (a==2 and tx>=0 and wright==0))"
+      ],
+      "gate": "role==0 and win==0 and near==0 and (wood or (reqW and fw))",
+      "name": "bypass_spare_tree",
+      "purpose": "Treat an uncut tree as an obstacle once wood is secured or arriving. Share detour preferences with ordinary walls.",
+      "reward": "-0.9*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "cut==0 and dl==1 and n_dl>1 and n_dt<=dt and ((abs(tx)>1 and lx==sign(tx)) or (abs(ty)>1 and ly==sign(ty)))"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy wins will reach at least 970/1024 fresh layouts, with fewer than 20 failures missing stone alone, down from 30.",
+  "revise": [
+    {
+      "gate": "win==0 and ((role==1 and fw==0 and wood==0 and not (df==3 and ((prev==1 and fx==1) or (prev==2 and fx==-1) or (prev==3 and fy==1) or (prev==4 and fy==-1)))) or (role==2 and ms==0 and stone==0 and not (dm==3 and ((prev==1 and mx==1) or (prev==2 and mx==-1) or (prev==3 and my==1) or (prev==4 and my==-1)))))",
+      "name": "supplier_final_approach",
+      "reward": "-0.45*where(role==1,df==3 and abs(n_fx)==1 and abs(n_fy)==1,dm==3 and abs(n_mx)==1 and abs(n_my)==1)"
+    },
+    {
+      "gate": "win==0 and ((role==1 and fw==0 and wood==0 and (fx==0 or where(fx<0,fleft,fright)) and (fy==0 or where(fy<0,fup,fdown))) or (role==2 and ms==0 and stone==0 and (mx==0 or where(mx<0,mleft,mright)) and (my==0 or where(my<0,mup,mdown))))",
+      "name": "supplier_detour",
+      "reward": "where(where(role==1,(fx==0 and n_fx!=0) or (fy==0 and n_fy!=0),(mx==0 and n_mx!=0) or (my==0 and n_my!=0)),0.85,where(where(role==1,n_df>df,n_dm>dm),0.25,-0.9))"
+    }
+  ]
+}

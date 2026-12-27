@@ -1,0 +1,38 @@
+{
+  "diagnosis": "In 839 the warrior received wood on tick 6 and left stocked stone unrequested. In 914 both suppliers were stocked by tick 6, yet the warrior kept pressing up. Execute 409's simultaneous delivery and request switch whenever possible. For learning, penalize missed requests at the table and teach the short local-tree approach seen in 682. In 242 that approach could have replaced a stalled wood request. Only baseline outcomes are available.",
+  "invent": [
+    {
+      "features": [
+        "(a==7 and ms) or (a==6 and fw)",
+        "a==7 and ms and fw",
+        "a==7 and reqW and fw",
+        "a==6 and reqS and ms",
+        "a==prev and a>=1 and a<=4",
+        "a==0",
+        "a==5 and faceL and not wood"
+      ],
+      "gate": "role==0 and not win and near and t<=7 and ((ms and not stone and not reqS and (not reqW or wood or fw)) or (fw and not wood and not reqW and (not reqS or stone or ms)))",
+      "name": "clear_waiting_stock",
+      "purpose": "Stop wasting table ticks when a supplier can fulfill a new request. Preserve an outstanding delivery during a switch.",
+      "reward": "-0.55*(not ((a==7 and ms) or (a==6 and fw) or (a==5 and not cut and n_cut and not wood)))",
+      "success": "(a==7 and ms and n_reqS and (not reqW or n_wood)) or (a==6 and fw and n_reqW and (not reqS or n_stone))"
+    },
+    {
+      "features": [
+        "(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown)",
+        "a==5 and faceL",
+        "a==7 and not stone and not reqS",
+        "a==6",
+        "a==prev and faceL and a>=1 and a<=4",
+        "(a==1 and lx<0 and tx<0) or (a==2 and lx>0 and tx>0) or (a==3 and ly<0 and ty<0) or (a==4 and ly>0 and ty>0)"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not fw and not faceF and (dl==1 or (dl==2 and (ly==0 or lx==0))) and t+dt+1+(not faceL)+(dl==2)+(not stone and not reqS)<=9",
+      "name": "short_local_harvest",
+      "purpose": "Learn to face and cut nearby local wood while the forager is delayed, reserving time for the table and stone request.",
+      "reward": "0",
+      "success": "(not faceL and n_faceL) or (a==5 and n_cut and n_wood)"
+    }
+  ],
+  "prediction": "After round 3, at least 100 of 1024 fresh greedy episodes will craft by tick 10, compared with 3 at baseline.",
+  "revise": []
+}

@@ -1,0 +1,33 @@
+{
+  "diagnosis": "Greedy won 991/1024. In 425 and 246, the warrior switched away from the supplier harvesting that tick, delaying the second delivery until tick 10. Successful 186 switched during delivery instead. Immediately preserve the imminent harvest request, then chain the other request during transfer. Train that timing explicitly. Also train sideways escapes after blocked approaches, as the forager repeatedly moved down in 658 and the exploring warrior repeatedly moved left in 452.",
+  "invent": [
+    {
+      "features": [
+        "(faceF and a==askW) or (faceM and a==askS)",
+        "(faceF and a==askS) or (faceM and a==askW)",
+        "near and a==wait and ((faceF and reqW) or (faceM and reqS))",
+        "((faceF and reqW) or (faceM and reqS)) and a>=left and a<=down"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and not fw and not ms and faceF!=faceM",
+      "name": "HarvestTiming",
+      "purpose": "Anticipate which supplier will stock first and preserve its request through harvest. Reuse ChainRequests for the subsequent transfer.",
+      "reward": "0.5*(n_fw!=n_ms)*where((n_fw and n_reqW) or (n_ms and n_reqS),1,-1)",
+      "success": "(n_fw and not n_ms and n_reqW) or (n_ms and not n_fw and n_reqS)"
+    },
+    {
+      "features": [
+        "a==prev",
+        "(prev==left or prev==right) and ((a==up and not where(role==0,wup,fup)) or (a==down and not where(role==0,wdown,fdown)))",
+        "(prev==up or prev==down) and ((a==left and not where(role==0,wleft,fleft)) or (a==right and not where(role==0,wright,fright)))",
+        "role==0 and ((a==left and tx<=0 and not wleft) or (a==right and tx>=0 and not wright) or (a==up and ty<=0 and not wup) or (a==down and ty>=0 and not wdown))"
+      ],
+      "gate": "not win and ((role==0 and not near and ((prev==left and wleft and tx< -1) or (prev==right and wright and tx>1) or (prev==up and wup and ty< -1) or (prev==down and wdown and ty>1))) or (role==1 and not wood and not fw and df>1 and ((prev==left and fleft and fx<0) or (prev==right and fright and fx>0) or (prev==up and fup and fy<0) or (prev==down and fdown and fy>0))))",
+      "name": "WallExit",
+      "purpose": "Break repeated approaches into a wall by selecting an open perpendicular step, preserving table proximity where possible.",
+      "reward": "-0.2*(a==prev)",
+      "success": "(role==0 and (n_tx!=tx or n_ty!=ty) and n_dt<=dt) or (role==1 and (n_fx!=fx or n_fy!=fy) and ((prev==left and not n_fleft) or (prev==right and not n_fright) or (prev==up and not n_fup) or (prev==down and not n_fdown)))"
+    }
+  ],
+  "prediction": "After three more PPO batches, at most 8/1024 fresh greedy teams will first obtain both materials on tick 10, down from 12/1024.",
+  "revise": []
+}

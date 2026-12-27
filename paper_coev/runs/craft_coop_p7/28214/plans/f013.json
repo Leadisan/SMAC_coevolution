@@ -1,0 +1,90 @@
+{
+  "diagnosis": "Greedy wins rose from 615 to 764. All 1024 miners upgraded, 1003 delivered iron, and every timely forge opportunity converted. Supply is now fast enough that simultaneous donations dominate failures. All 143 overlaps lost, as in 330, while 682 and 516 show successful replacement wood trades. In 910 and 894 the warrior repeatedly walks into a station before harvesting. Preserve the working handoff and forge finish. Use synchronized harvest time for an iron request and teach obstacle clearance before cutting.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)*(1-reqI)",
+        "(a==5)*faceF",
+        "(a==0)*(faceL or (wood and near))",
+        "(a>=1 and a<=4)*(1-near)*where(wood,1,-1)",
+        "(a==7)*wood*fw*(dm>4)"
+      ],
+      "gate": "role==0 and not mw and not pick and ((not wood and not cut and fReady and not fc and dl<=2 and df<=2 and dl-faceL+(abs(lx)==1 and abs(ly)==1)==df-faceF+(abs(fx)==1 and abs(fy)==1)) or (reqM and wood and fw))",
+      "name": "harvest_stagger",
+      "purpose": "Use an imminent harvest tie to request iron while the forager collects, then retain warrior wood if both suppliers are ready.",
+      "reward": "where(not fw and n_fw,where(n_wood,-1,n_faceL and n_reqI),0)",
+      "success": "(not fw and n_fw and n_faceL and n_reqI) or (wood and n_wood and n_mwQty==1)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 or a==2)*((tx==(a==2)-(a==1) and ty*(ly-ty)>0) or (ux==(a==2)-(a==1) and uy*(ly-uy)>0))",
+        "(a==3 or a==4)*((ty==(a==4)-(a==3) and tx*(lx-tx)>0) or (uy==(a==4)-(a==3) and ux*(lx-ux)>0))",
+        "(dl>1)*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+        "(lx==0 and ((ly<0 and wup) or (ly>0 and wdown)))*((a==1)*(1-wleft)+(a==2)*(1-wright))+(ly==0 and ((lx<0 and wleft) or (lx>0 and wright)))*((a==3)*(1-wup)+(a==4)*(1-wdown))"
+      ],
+      "gate": "role==0 and not cut and not win and (not reserve or (not wood and fc and not fw))",
+      "name": "timber_clearance",
+      "purpose": "Recognize stations blocking the warrior tree route, choose a clear approach lane and avoid immediately undoing a detour.",
+      "reward": "((tx==0 and ty*(ly-ty)>0) or (ux==0 and uy*(ly-uy)>0) or (ty==0 and tx*(lx-tx)>0) or (uy==0 and ux*(lx-ux)>0))-((n_tx==0 and n_ty*(n_ly-n_ty)>0) or (n_ux==0 and n_uy*(n_ly-n_uy)>0) or (n_ty==0 and n_tx*(n_lx-n_tx)>0) or (n_uy==0 and n_ux*(n_lx-n_ux)>0))",
+      "success": "not faceL and n_faceL"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ty-(a==4)+(a==3)))==1 and max(abs(ux-(a==2)+(a==1)),abs(uy-(a==4)+(a==3)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "(a==0)*wood*iron",
+        "(a>=1 and a<=4)*wood*(iron or (mi and reqI))"
+      ],
+      "gate": "role==0 and not near and not win and dt<=2 and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Select an open square adjacent to both stations and finish the approach even while awaiting delivery.",
+      "reward": "where(wood and iron and a==0,-1,0)",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 810 greedy swords per 1024 fresh plays and fewer than 100 overlaps. Premature iron requests expiring during slow mining could offset gains.",
+  "priority": [
+    {
+      "score": "2*((a!=10 and a!=6)-(a==10))",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==7)+(a==0 and faceL and faceF)-2*(a==5 or a==6 or (a>=1 and a<=4 and not faceL))",
+      "when": "role==0 and not wood and not cut and not mw and not pick and not reqI and fReady and not fc and dl<=2 and df<=2 and dl-faceL+(abs(lx)==1 and abs(ly)==1)==df-faceF+(abs(fx)==1 and abs(fy)==1)"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))",
+      "when": "role==0 and not win and (not near or (not cut and not reserve))"
+    },
+    {
+      "score": "-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "when": "role==0 and not cut and not reserve and dl>1"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)))-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "when": "role==2 and pick and mMove and not mi and not iron and not win and dm>1"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where((a==5 and faceF and fReady and not fc and not reqI and not wood and not mw and not pick) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))),0,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(wood and fw and reqM and not mw and not pick and not near,2,1)"
+    },
+    {
+      "name": "bench_staging",
+      "scale": "where(slowM and bench and reqM and not mw and dm>1,2,1)"
+    }
+  ]
+}

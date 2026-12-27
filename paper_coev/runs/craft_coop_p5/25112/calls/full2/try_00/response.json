@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Greedy wins rose from 116 to 401. With 1018 upgrades, mining is now the largest loss (295), followed by 277 failures after delivery. Miner 521 oscillates after upgrading. Warrior 582 never reaches the forge despite receiving both materials. In contrast, 918 positions early and wins at t=12. Faster harvesting also exposes simultaneous donations, with zero wins in 136 overlaps. Preserve the successful replacement and iron-request sequence. Teach the miner to use supply delays and give the forager exclusive priority on ties. Capability shifts remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my))*(max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))==1)",
+        "1<=a<=4 and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))>1",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "a==wait"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Use time awaiting wood to approach iron without losing upgrade access, especially during forager delay or before miner cooldowns begin.",
+      "reward": "where(not n_bench,-1,0.5*sign(dm-n_dm+n_faceM-faceM))",
+      "success": "n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "1<=a<=4 and by==(a==down)-(a==up) and bx==(a==right)-(a==left)",
+        "dm==1 and (my==(a==down)-(a==up) and mx==(a==right)-(a==left))",
+        "a==do"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "mine_iron",
+      "purpose": "Convert upgrades into early mining through directed movement, obstacle avoidance, facing and immediate extraction. Permit extraction on cooldown ticks.",
+      "reward": "where(n_mi,1,where(faceM,-1,where(n_faceM or n_dm<dm,0.6,where(n_dm==dm,-1,-0.6))))",
+      "success": "n_mi and t<=15"
+    },
+    {
+      "features": [
+        "1<=a<=4 and (a+prev==3 or a+prev==7)",
+        "1<=a<=4 and a==prev",
+        "1<=a<=4 and ((a<=2 and prev>=3) or (a>=3 and prev<=2))"
+      ],
+      "gate": "1<=prev<=4 and ((role==0 and not win and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not faceM and not mi and not iron and not win))",
+      "name": "avoid_reversal",
+      "purpose": "Learn to continue around obstacles instead of immediately undoing a detour. Restrict the penalty to active navigation so trades, harvests and cooldowns remain available.",
+      "reward": "where(1<=a<=4 and (a+prev==3 or a+prev==7),-0.9,0)",
+      "success": "1<=a<=4 and ((a<=2 and prev>=3) or (a>=3 and prev<=2)) and where(role==0,n_ty!=ty or n_tx!=tx,where(role==1,n_fy!=fy or n_fx!=fx,n_my!=my or n_mx!=mx))"
+    }
+  ],
+  "prediction": "After three more batches, fresh greedy sword completion will exceed 50% on comparable layouts, up from 39.2%.",
+  "revise": [
+    {
+      "gate": "role!=2 and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "immediate_supply",
+      "reward": "where(role==0 and fw,where(a==giveM,-1,n_mw),where(a==giveM and n_mw,1,-1))"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc)",
+      "name": "early_harvest",
+      "reward": "where(a==do,where(role==0,n_cut,n_fc),where(1<=a<=4,where(role==0,where(dl==n_dl and not n_faceL,-1,0.6*sign(dl-n_dl+n_faceL-faceL)),where(df==n_df and not n_faceF,-1,0.6*sign(df-n_df+n_faceF-faceF))),where(a==askW and reqM and not mw and not pick,-1,0)))"
+    },
+    {
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(1<=a<=4,where((n_ty==ty and n_tx==tx) or (near and not n_near),-1,0.6*sign(dt+(ty==0 and uy==0)+(tx==0 and ux==0)-n_dt-(n_ty==0 and n_uy==0)-(n_tx==0 and n_ux==0))),0))"
+    }
+  ]
+}

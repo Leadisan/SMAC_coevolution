@@ -1,0 +1,59 @@
+{
+  "diagnosis": "I expect earlier mining to increase the value of timely iron orders and retaining forge wood. Trace 549 shows direct forager supply working, while 100 succeeds through warrior donation and replenishment. The 136 simultaneous donations produced zero wins. Preserve both routes, assign a single supplier using observable readiness and remaining mining time, and exploit simultaneous request replacement. Residual movement loops like 194 and 386 could still waste the saved ticks.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "a==10 and fw",
+        "a==10 and not reserve and fReady and not fc and df<=2 and 2*(t+df+1-faceF+dm)+slowM*dm<=24",
+        "a==10 and (reserve or not fReady or slowM or dm>=5)",
+        "a==6"
+      ],
+      "gate": "role==0 and not win and wood and reqM and not mw and not pick",
+      "name": "choose_supplier",
+      "purpose": "Let the ready forager supply first. Briefly defer warrior donation when the forager is close and mining has slack. Spend the reserve promptly when needed.",
+      "reward": "where(fw or (not reserve and fReady and not fc and df<=2 and 2*(t+df+1-faceF+dm)+slowM*dm<=24),0-(a==10 or a==6),where(a==10,n_mwQty==1,-1))",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw",
+        "a==6 and reqI and mi and not wood and (cut or reserve) and (fw or not fc)",
+        "a==7 and not reqI and (wood or (fc and not fw)) and (mi or t>=6 or (pick and dm+slowM*2<=4))",
+        "a==7 and mi and not reqI and not fw",
+        "a==6 and not wood and (cut or reserve) and (fw or not fc) and (iron or not reqI or mi)"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+      "name": "overlap_orders",
+      "purpose": "Overlap a replacement request with the incoming transfer. Preorder iron late enough to cover a slow approach and recover wood after an early iron delivery.",
+      "reward": "where((a==7 and reqW and fw and n_wood and n_reqI) or (a==6 and reqI and mi and n_iron and n_reqW),1,0-(mi and not reqI and a!=7 and (wood or not fw)))",
+      "success": "(n_wood and not wood and n_reqI) or (n_iron and not iron and n_reqW)"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a>=1 and a<=2 and prev>=3) or (a>=3 and a<=4 and prev<=2)",
+        "a==prev",
+        "(a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown)))"
+      ],
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and not cut and not reserve and dl>1) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and not mi and not iron and mMove and dm>1))",
+      "name": "escape_reversals",
+      "purpose": "Teach harvesters and the upgraded miner to distinguish immediate backtracking from a perpendicular detour around an obstruction.",
+      "reward": "0",
+      "success": "where(role==0,n_dl<dl,where(role==1,n_df<df,n_dm<dm))"
+    }
+  ],
+  "prediction": "Round 3 will improve fresh greedy native sword completion by at least 3 percentage points over round 2 on a matched evaluation with combined capability flags represented.",
+  "revise": [
+    {
+      "gate": "not win and not mw and not pick and ((role==0 and not (wood and reqM)) or (role==1 and fw))",
+      "name": "preserve_warrior_stock_B",
+      "reward": "where(a==10,n_mwQty==1,0-(a==6 or (a==8 and reqM)))"
+    },
+    {
+      "gate": "not win and (mw or pick) and ((role==0 and (not wood or not iron)) or (role==1 and fw and not wood))",
+      "name": "complete_orders_B",
+      "reward": "where((not wood and n_wood) or (role==0 and not iron and n_iron),1,0-((a==6 and fc and not fw) or (a==7 and reqW and not wood and not fw and not fc and (cut or reserve) and not mi)))"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "diagnosis": "Greedy wins rose from 682 to 939. Double donations fell from 127 to zero, and both donor routes succeed in 934 and 719. Reliable supply and mining now expose warrior navigation as the main bottleneck. Of 85 losses, 81 follow iron delivery. Warriors repeatedly push into walls in 374 and 852, into stations in 586 and 630, and fail to reach forge range in 244. All 939 timely arrivals with materials win. Retain donor arbitration and miner positioning. Replace competing tree movement preferences with obstacle-aware travel and exploit simultaneous wood receipt and iron ordering. The displayed traces lack capability changes, so benefits under delays remain prospective.",
+  "invent": [
+    {
+      "features": [
+        "where(a<1 or a>4 or (a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)) or (reserve and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)),-1,where(cut or reserve,(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1),lx*((a==2)-(a==1))+ly*((a==4)-(a==3))>0))",
+        "2*(a>=1 and a<=4 and (prev<1 or prev>4 or (a+prev!=3 and a+prev!=7)) and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))) and where(cut or reserve,(tx+ux)*((a==2)-(a==1))+(ty+uy)*((a==4)-(a==3))>=0,lx*((a==2)-(a==1))+ly*((a==4)-(a==3))>=0))-1",
+        "where(cut or reserve,sign((tx+ux)*((a==2)-(a==1))+(ty+uy)*((a==4)-(a==3))),sign(lx*((a==2)-(a==1))+ly*((a==4)-(a==3))))*(a>=1 and a<=4)*(prev<1 or prev>4 or (a+prev!=3 and a+prev!=7))"
+      ],
+      "gate": "role==0 and not win and where(cut or reserve,not near and not (wood and reqM and not mw and not pick) and not (not wood and not reqW and (mw or pick) and (fw or not fc)) and not ((wood or (reqW and fw)) and not iron and not reqI and pick and (mi or t>=6)),not faceL)",
+      "name": "warrior_passage",
+      "purpose": "Learn both travel legs together. Prefer clear progress, then unobstructed sidesteps over blocked moves and immediate reversals. Account for an uncut tree when using reserve wood.",
+      "reward": "where(cut or reserve,0,dl-n_dl+n_faceL-faceL)-(a==0)",
+      "success": "where(cut or reserve,not near and n_near,not faceL and n_faceL)"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "(reqW and fw)*(2*(a==7)-1)"
+      ],
+      "gate": "role==0 and not win and pick and not iron and not reqI and (mi or t>=6) and (wood or ((cut or reserve) and reqW and fw))",
+      "name": "overlap_orders",
+      "purpose": "Transfer the established iron-order preference to the tick when the forager delivers requested replacement wood. Save a tick after delayed harvesting while preserving the delivery window for slower mining.",
+      "reward": "where(a==7,2*(n_wood and n_reqI)-1,0)",
+      "success": "reqW and fw and not wood and n_wood and n_reqI"
+    }
+  ],
+  "prediction": "After four more batches, at least 960 of 1024 fresh greedy plays under the current evaluation conditions will forge within 18 ticks, up from 939.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (cut or reserve or faceL)",
+      "name": "warrior_supply",
+      "reward": "where(a==10,where(reserve or not fw,n_mwQty==1,-1),where(a==6,2*(not wood and (cut or reserve) and (mw or pick) and (fw or not fc))-1,where(not reserve and not cut,where(n_cut,1,dl-n_dl+n_faceL-faceL),0)))"
+    },
+    {
+      "gate": "role==0 and not win and where((cut or reserve) and near,(wood and not iron and (reqI or ((mw or pick) and not mi and t<6))) or (not wood and reqW and not fw),((not reserve and not cut and not faceL) or ((cut or reserve) and not near)) and not (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1 or (reserve and not cut and dl==1)))",
+      "name": "warrior_route",
+      "reward": "0"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Both wood routes won, but all 146 double deliveries lost. Of 431 failures after iron delivery, 279 already had wood at receipt. Warrior oscillation in 606 and miner stalls in 545 suggest navigation also limits completion.",
+  "invent": [
+    {
+      "features": [
+        "where(a==giveM,1,-1)*where(role==0 and fw,-1,1)",
+        "(a==giveM) and role==0 and fw"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "purpose": "Send the first available wood, favoring the forager when both suppliers are ready.",
+      "reward": "where(role==0 and fw,where(a==giveM,-1,n_mw and n_wood),a==giveM)",
+      "success": "n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a==left)*(min(tx,ux)<-1)+(a==right)*(max(tx,ux)>1)+(a==up)*(min(ty,uy)<-1)+(a==down)*(max(ty,uy)>1)",
+        "(a==left)*(max(tx,ux)>=1)+(a==right)*(min(tx,ux)<=-1)+(a==up)*(max(ty,uy)>=1)+(a==down)*(min(ty,uy)<=-1)",
+        "(a==askW)*(not wood)",
+        "(a==askI)*(wood or mi)"
+      ],
+      "gate": "role==0 and (wood or cut) and not win",
+      "name": "forge_position",
+      "purpose": "Reach and retain simultaneous station adjacency while requesting missing materials.",
+      "reward": "n_near-near",
+      "success": "n_near and n_wood and n_iron"
+    },
+    {
+      "features": [
+        "(a==left)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==right)*where(role==0,wright,where(role==1,fright,mright))+(a==up)*where(role==0,wup,where(role==1,fup,mup))+(a==down)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "role==0 and a>=left and a<=down and ((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)))",
+        "role==2 and a>=left and a<=down and bx==(a==right)-(a==left) and by==(a==down)-(a==up)",
+        "(role!=0 or (not cut and not wood))*(((a==right)-(a==left))*sign(where(role==0,lx,where(role==1,fx,mx)))+((a==down)-(a==up))*sign(where(role==0,ly,where(role==1,fy,my))))"
+      ],
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron))",
+      "name": "clear_path",
+      "purpose": "Approach harvest sites and avoid wasting movement against walls or stations.",
+      "reward": "-(a>=left and a<=down and where(role==0,n_dl==dl and (cut or n_faceL<=faceL),where(role==1,n_df==df and n_faceF<=faceF,n_dm==dm and n_faceM<=faceM)))",
+      "success": "a>=left and a<=down and where(role==0,n_dl!=dl or n_faceL>faceL,where(role==1,n_df!=df or n_faceF>faceF,n_dm!=dm or n_faceM>faceM))"
+    }
+  ],
+  "prediction": "On 1,024 comparable fresh episodes, expect fewer than 80 double deliveries and over 470 wins. Warrior-to-miner transfers should fall below 773 as foragers take simultaneous opportunities, occasionally delaying upgrades when warriors defer.",
+  "priority": [],
+  "revise_gate": [],
+  "route": []
+}

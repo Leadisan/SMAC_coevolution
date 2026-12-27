@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Prospectively, faster mining should expose more late forge arrivals and request conflicts. In 787 and 52 the warrior already has both materials but never forges. Earlier exclusive supply also opens time for the miner to improve position before upgrading. Preserve the learned routes and exploit simultaneous request replacement, especially when slowF delays the second wood.",
+  "invent": [
+    {
+      "features": [
+        "where(a>=1 and a<=4 and abs(bx-(a==2)+(a==1))<=1 and abs(by-(a==4)+(a==3))<=1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),0)",
+        "a==0",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "D_bench_position",
+      "purpose": "Use waiting ticks to approach iron without sacrificing immediate upgrade access. This saves scarce post-upgrade moves under slowM.",
+      "reward": "where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1)",
+      "success": "n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and abs(tx-(a==2)+(a==1))<=1 and abs(ux-(a==2)+(a==1))<=1 and abs(ty-(a==4)+(a==3))<=1 and abs(uy-(a==4)+(a==3))<=1",
+        "(a==1 and tx==-1 and ux==-1) or (a==2 and tx==1 and ux==1) or (a==3 and ty==-1 and uy==-1) or (a==4 and ty==1 and uy==1)",
+        "a>=1 and a<=4 and not cut and lx==(a==2)-(a==1) and ly==(a==4)-(a==3)",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and ((a<=2 and prev<=2 and a+prev==3) or (a>=3 and prev>=3 and a+prev==7))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "D_forge_entry",
+      "purpose": "Recognize moves that enter both station neighborhoods and avoid moving onto the occupied station line. Hand off to the existing hold skill.",
+      "reward": "0",
+      "success": "n_near and n_wood and n_iron and t<=16"
+    },
+    {
+      "features": [
+        "a==8",
+        "a==7 and reqW and fw and not iron",
+        "a==6 and reqI and mi and not wood and (cut or reserve) and (fw or not fc)",
+        "a==7 and pick and dm<=2 and not reqI and not iron and (wood or (not cut and not reserve))",
+        "a==6 and not wood and (cut or reserve) and fw and not reqW and not (reqI and not mi and not iron)"
+      ],
+      "gate": "not win and t<=16 and ((role==0 and (mw or pick)) or (role==1 and fw and reqW and not wood and (mw or pick)) or (role==2 and mi and reqI and not iron))",
+      "name": "D_exchange",
+      "purpose": "Prepare iron requests on the final approach, replace requests during actual transfers and give immediately when the receiver is ready.",
+      "reward": "where(role==0,(n_wood and not wood and fw and n_reqI and not iron) or (n_iron and not iron and n_reqW and not wood and (fw or not fc)),2*where(role==1,n_wood,n_iron)-1)",
+      "success": "n_wood and n_iron and not (wood and iron) and t<=16"
+    }
+  ],
+  "prediction": "On matched fresh greedy layouts, round 3 will improve native sword completion by at least 3 percentage points over round 2 and reduce the fraction of delivered episodes ending without a sword.",
+  "revise": []
+}

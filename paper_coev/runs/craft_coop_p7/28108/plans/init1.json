@@ -1,0 +1,99 @@
+{
+  "diagnosis": "Greedy reaches 1007 upgrades but only 588 mines, 523 deliveries and 266 swords. Exploration also loses 469 episodes after upgrade. Trace 992 oscillates after upgrading, 6 misses the forge after delivery, and 939 repeatedly pushes into walls. All 266 greedy material-ready arrivals convert. Reliable upgrades open opportunities for earlier ore positioning and parallel forge travel. Preserve both successful supply routes seen in 60 and 835, while resolving simultaneous donations like 959. All 120 greedy overlaps fail. Capability adaptations remain prospective.",
+  "invent": [
+    {
+      "features": [
+        "sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3))",
+        "(a==1 and mx==-1 or a==2 and mx==1 or a==3 and my==-1 or a==4 and my==1) and dm>2",
+        "(a==1 and mx==-1 or a==2 and mx==1 or a==3 and my==-1 or a==4 and my==1) and dm==1",
+        "a==5 and faceM",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_approach",
+      "purpose": "Learn direct ore pursuit, alignment and immediate extraction, including mining during movement cooldown.",
+      "reward": "where(n_mi,1,dm-n_dm)",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1)",
+        "(a==1 and max(tx,ux)>=1) or (a==2 and min(tx,ux)<=-1) or (a==3 and max(ty,uy)>=1) or (a==4 and min(ty,uy)<=-1)",
+        "near and a>=1 and a<=4",
+        "near and a==0 and (not wood or not iron)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_position",
+      "purpose": "Travel toward the intersection of both station neighborhoods while supplies are in transit and retain a usable forging position.",
+      "reward": "where(n_win,1,dt-n_dt)",
+      "success": "n_near and n_wood and n_iron and not (near and wood and iron)"
+    },
+    {
+      "features": [
+        "(a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown)))",
+        "a>=1 and a<=4 and ((role==0 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))) or (role==2 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)))",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "not win and ((role==0 and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)) or (role==1 and fReady and not fc and (fleft or fright or fup or fdown)) or (role==2 and mMove and not mi and not iron and (mleft or mright or mup or mdown or abs(bx)+abs(by)==1)))",
+      "name": "avoid_obstacles",
+      "purpose": "Learn to avoid walls and occupied station tiles while preserving productive facing turns.",
+      "reward": "0-(a>=1 and a<=4 and where(role==0,tx==n_tx and ty==n_ty and (cut or faceL or not n_faceL),where(role==1,fx==n_fx and fy==n_fy and (faceF or not n_faceF),mx==n_mx and my==n_my and (faceM or not n_faceM))))",
+      "success": "a>=1 and a<=4 and where(role==0,tx!=n_tx or ty!=n_ty,where(role==1,fx!=n_fx or fy!=n_fy,mx!=n_mx or my!=n_my))"
+    },
+    {
+      "features": [
+        "(a==1 and bx<-1) or (a==2 and bx>1) or (a==3 and by<-1) or (a==4 and by>1)",
+        "(a==1 and bx>=1) or (a==2 and bx<=-1) or (a==3 and by>=1) or (a==4 and by<=-1)",
+        "(sign(mx)*((a==2)-(a==1))+sign(my)*((a==4)-(a==3)))*bench*reqM",
+        "a==11 and mw and bench",
+        "a==6 and not mw and not reqM"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "bench_position",
+      "purpose": "Use wood delivery latency to approach ore within bench reach and avoid delayed upgrades.",
+      "reward": "where(n_pick,1,0-(n_db>db or (mw and bench)))",
+      "success": "not pick and n_pick"
+    },
+    {
+      "features": [
+        "sign(where(role==0,lx,fx))*((a==2)-(a==1))+sign(where(role==0,ly,fy))*((a==4)-(a==3))",
+        "where(role==0,dl,df)==1 and ((a==1 and where(role==0,lx,fx)==-1) or (a==2 and where(role==0,lx,fx)==1) or (a==3 and where(role==0,ly,fy)==-1) or (a==4 and where(role==0,ly,fy)==1))",
+        "a==5 and where(role==0,faceL,faceF)"
+      ],
+      "gate": "(role==1 and fReady and not fc) or (role==0 and not cut and not reserve)",
+      "name": "tree_approach",
+      "purpose": "Improve harvest timing on fresh layouts, including the first available forager moves and warrior harvesting without spare wood.",
+      "reward": "where(role==0,where(n_cut,1,dl-n_dl),where(n_fc,1,df-n_df))",
+      "success": "where(role==0,n_cut and not cut,n_fc and not fc)"
+    },
+    {
+      "features": [
+        "(a==10)*where(role==0 and fw,-1,1)",
+        "role==1 and a==8",
+        "role==0 and a==10 and reserve and not fw"
+      ],
+      "gate": "reqM and not pick and not mw and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "purpose": "Let the ready forager supply the miner when both hold wood. Enable immediate warrior supply when the forager is delayed or still gathering.",
+      "reward": "where(n_mwQty>1,-1,n_mw and (not wood or not fw or n_wood))",
+      "success": "mwQty==0 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "((a==6)-(a==7))*(not wood and (cut or reserve) and (fw or not fc) and not (reqW and fw))",
+        "((a==7)-(a==6))*(not iron and (mi or (pick and dm<=4)) and (wood or (not cut and not reserve) or (reqW and fw)))",
+        "a==7 and reqW and fw and not iron and pick",
+        "a==6 and not wood and cut and fw and not reqW"
+      ],
+      "gate": "role==0 and not win and (mw or pick)",
+      "name": "material_requests",
+      "purpose": "Recover warrior wood after donation, preserve pending wood trades, and time iron requests to observed mining progress.",
+      "reward": "where(n_iron and not iron or n_wood and not wood and fw and not n_fw,1,0-(mi and wood and not n_iron and not n_reqI))",
+      "success": "(not iron and n_iron) or (not wood and n_wood and fw and not n_fw)"
+    }
+  ],
+  "prediction": "After three batches I predict over 320 greedy swords per 1024 comparable fresh layouts, with more than 650 mines and fewer than 80 overlaps. Excessive preference for direct movement could regress obstacle detours, especially under miner cooldown.",
+  "priority": [],
+  "route": []
+}

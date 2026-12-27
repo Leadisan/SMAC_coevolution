@@ -1,0 +1,66 @@
+{
+  "diagnosis": "Greedy upgrades reached 1024/1024 and mining rose from 827 to 942. Faster harvesting now exposes simultaneous supply as a major bottleneck. All 150 overlaps lost, including traces 421 and 58. Trace 925 shows the winning alternative of retaining warrior wood when the forager supplies the miner. Reliable upgrades also expose blocked approaches in 605 and 609. Preserve immediate warrior supply when the forager is delayed and exploit reserve wood. The main risk is an early iron request expiring under miner cooldown.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1-2*(a==10),2*(a==10)-1)",
+        "where(fw,a==7,a==10)"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "Retain forge wood",
+      "purpose": "Give the forager priority on simultaneous availability and use the warrior's freed action to request iron. Supply immediately when the forager lacks wood.",
+      "reward": "where(a==10,where(fw,0-1,n_mwQty==1),(fw and n_wood and n_mwQty==1)*(0.7+0.3*n_reqI))",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "where(role==0,a==1 and wleft or a==2 and wright or a==3 and wup or a==4 and wdown,a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown)",
+        "a>=1 and a<=4 and where(role==0,tx==(a==2)-(a==1) and ty==(a==4)-(a==3) or ux==(a==2)-(a==1) and uy==(a==4)-(a==3),bx==(a==2)-(a==1) and by==(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not win and (not near or not cut and not reserve) or role==2 and pick and mMove and not faceM and not mi and not iron",
+      "name": "Clear movement",
+      "purpose": "Penalize wasted moves into walls and stations during harvesting, mining and forge travel while preserving resource-facing turns.",
+      "reward": "0-(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and (cut or not n_faceL),n_mx==mx and n_my==my and not n_faceM))",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty or n_faceL>faceL,n_mx!=mx or n_my!=my or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "where(role==2,where(mx==0,a==1 and not mleft or a==2 and not mright,a==3 and not mup or a==4 and not mdown),where(lx==0,a==1 and not wleft or a==2 and not wright,a==3 and not wup or a==4 and not wdown))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1 and (my==0 and (mx<0 and mleft or mx>0 and mright or by==0 and bx==sign(mx)) or mx==0 and (my<0 and mup or my>0 and mdown or bx==0 and by==sign(my))) or role==0 and not reserve and not cut and dl>1 and (ly==0 and (lx<0 and wleft or lx>0 and wright or ty==0 and tx==sign(lx) or uy==0 and ux==sign(lx)) or lx==0 and (ly<0 and wup or ly>0 and wdown or tx==0 and ty==sign(ly) or ux==0 and uy==sign(ly)))",
+      "name": "Sideways escape",
+      "purpose": "Learn a perpendicular detour when the sole direct harvest or mining direction is obstructed.",
+      "reward": "0",
+      "success": "where(role==2,n_mx!=mx or n_my!=my,n_lx!=lx or n_ly!=ly)"
+    },
+    {
+      "features": [
+        "a==6",
+        "a==7 and not reqI and not iron and (mi or pick and dm<=3)"
+      ],
+      "gate": "role==0 and (mw or pick) and not win and (wood or fc and not fw)",
+      "name": "Protect iron request",
+      "purpose": "Stop replacing iron requests with impossible wood orders after the forager has delivered, and renew expired iron requests promptly.",
+      "reward": "0.4*(a==7 and not reqI and n_reqI and mi)-(a==6)",
+      "success": "not iron and n_iron"
+    }
+  ],
+  "prediction": "After round 3, greedy sword completions will reach at least 750 of 1024 fresh plays with the same capability mix, versus 678 currently.",
+  "revise": [
+    {
+      "gate": "role==0 and not mw and not pick and not win and not (reqM and fw and wood)",
+      "name": "Miner first",
+      "reward": "0-(a==6 or a==7)"
+    },
+    {
+      "gate": "role==0 and (mw or pick) and (cut or reserve) and not wood and not reqW and (fw or not fc)",
+      "name": "Replace warrior wood",
+      "reward": "0.5*(a==6 and n_reqW)"
+    },
+    {
+      "gate": "role==0 and not cut and (not reserve or faceL and not fw and (not wood or t==0 and slowF))",
+      "name": "Warrior harvest",
+      "reward": "where(n_cut,1,0.35*(dl-n_dl+n_faceL-faceL)-0.04*(a<=4))"
+    }
+  ]
+}

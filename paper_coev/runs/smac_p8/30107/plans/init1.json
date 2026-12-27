@@ -1,0 +1,43 @@
+{
+ "diagnosis": "Round 0 baseline (library empty, no prior skill_loo/skill_profiles yet) wins 6/32 dev games (18.75%) with a stark near-vs-far gap: near wins 6/16 (stalker_near 4/8, zealot_near 2/8; 16/16 links, 0/16 lead_dead_by_12) while far wins 0/16 (stalker_far 0/8, zealot_far 0/8; 8/16 links, 7/16 lead_dead_by_12, mean_lead_hp_at_link 0.450/0.199, mean_first_kill_tick 30.25/25.50). Traces expose three orthogonal failures: (1) Isolated vanguard suicide—in stalker_far lead Stalker stands at x=45 shooting 1v2 until dying at t=12, and in zealot_far/zealot_near lead Zealot charges east (x=46->51/52, widening gap 12.28->13.07) and dies at t=12..13, whereas stalker_near wins when lead kites west early (x=46->37->31, first_loss=20). (2) Rear-squad wandering and oscillation when foes==0—rear allies move west (act=5) in stalker_far/zealot_far/stalker_near (gap in stalker_far only closes 12.08->11.14 over 9 ticks), and in zealot_near rear Zealots oscillate 4/5 for 16 ticks (spread 19..21) without joining the fight. (3) Combat split fire and dropped DPS—engaged allies split attacks across targets (stalker_near loss t=9,20,28; zealot_far t=20,22) or idle/move instead of firing when targets are legal (zealot_near loss t=20,28; stalker_near loss t=6,12). We invent three mutually exclusive, state-partitioned skills covering pullback, rally/close-in, and focus-fire combat with cycle-neutral, early-bounded shaping rewards; T arrays remain empty since library is empty.",
+ "invent": [
+  {
+   "features": [
+    "-dx",
+    "where(friends > 0 and abs(ay) > 0.08, dy * sign(ay), 0)",
+    "atk"
+   ],
+   "gate": "lead == 1 and t < 18 and x > 0.12 and (friends < 2 or ax < -0.25)",
+   "name": "vanguard_pullback",
+   "purpose": "Pull isolated vanguard west and align vertically toward approaching allies while suppressing premature 1v2 commitment until linked up.",
+   "reward": "where(dx < 0, 0.6, where(dx > 0, -0.6, where(friends > 0 and abs(ay) > 0.15, 0.4 * dy * sign(ay), where(friends == 0 and atk == 1, -0.4, 0))))"
+  },
+  {
+   "features": [
+    "where(foes > 0, where(abs(ex) > 0.05, dx * sign(ex), 0), dx)",
+    "where(foes > 0, where(abs(ey) > 0.05, dy * sign(ey), 0), where(friends > 0 and ax > 0.08, where(abs(ay) > 0.08, dy * sign(ay), 0), where(abs(0.5 - y) > 0.10, dy * sign(0.5 - y), 0)))",
+    "where(foes > 0, where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey)), where(friends > 0 and ax > 0.08 and abs(ay) > abs(ax), dy * sign(ay), dx))"
+   ],
+   "gate": "shoot == 0 and (lead == 0 or t >= 18 or x <= 0.12 or (friends >= 2 and ax >= -0.25))",
+   "name": "rear_rally_advance",
+   "purpose": "Eliminate rear-unit westward wandering and oscillation by marching east/midline when foes==0 and closing along the dominant axis onto visible enemies when out of attack range.",
+   "reward": "where(t < 25, where(foes == 0, 0.35 * dx + 0.15 * where(friends > 0 and ax > 0.08, where(abs(ay) > 0.08, dy * sign(ay), 0), where(abs(0.5 - y) > 0.10, dy * sign(0.5 - y), 0)), 0.3 * where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))), 0)"
+  },
+  {
+   "features": [
+    "atk * max(0, 1 - 3 * ((th + ts) - weak))",
+    "where(shoot > 1, atk * max(0, 1 - 2 * max(0, td - close)), 0)",
+    "where(shoot > 1, atk * (ranged - melee), 0)",
+    "stalker * where(abs(ex) >= abs(ey), -dx * sign(ex), -dy * sign(ey))"
+   ],
+   "gate": "shoot > 0 and (lead == 0 or t >= 18 or x <= 0.12 or (friends >= 2 and ax >= -0.25))",
+   "name": "focus_fire_combat",
+   "purpose": "Synchronize team DPS onto the lowest-vitality legal target (tie-breaking by distance and target type) while allowing injured Stalkers to kite close pursuers.",
+   "reward": "where(shoot > 1 and atk == 1, where((th + ts) <= weak + 0.05, 0.2, -0.15), 0)"
+  }
+ ],
+ "prediction": "In Round 1 dev evaluation (32 games): far link rate rises from 8/16 to >=13/16, far lead_dead_by_12 drops from 7/16 to <=2/16, mean_lead_hp_at_link rises above 0.65 in both stalker_far and zealot_far, far mean_first_kill_tick drops from 25.5-30.25 to <=22, and far wins rise from 0/16 to >=5/16. Near wins improve from 6/16 to >=9/16 (zealot_near >=4/8 as rear Zealots stop oscillating and vanguard pulls back; stalker_near >=5/8 without regression), bringing total wins from 6/32 to >=14/32 with positive LOO delta_total across the invented skills.",
+ "priority": [],
+ "revise_gate": [],
+ "route": []
+}

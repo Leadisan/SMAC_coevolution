@@ -1,0 +1,28 @@
+{
+  "diagnosis": "In 1009 both suppliers started six steps away, entered diagonal positions one square off each axis, then spent tick 6 turning and tick 7 harvesting. Both deliveries barely fit. In 713 both finished with straight approaches and harvested in their starting Manhattan distances. Keep the successful request switches during delivery. For learning, transfer feedback from common straight approaches to earlier alignment, and from productive requests to the rare craft action. Only 5 of 56 sampled teams holding both materials by tick nine won. Later rounds remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "role==1 and where(fw,a==give,where(faceF,a==do,(fx!=0 and a==where(fx<0,left,right) and not where(fx<0,fleft,fright) and (fy==0 or (abs(fx)==1 and abs(fy)>1 and prev!=where(fx<0,right,left)))) or (fy!=0 and a==where(fy<0,up,down) and not where(fy<0,fup,fdown) and (fx==0 or (abs(fy)==1 and abs(fx)>1 and prev!=where(fy<0,down,up))))))",
+        "role==2 and where(ms,a==give,where(faceM,a==do,(mx!=0 and a==where(mx<0,left,right) and not where(mx<0,mleft,mright) and (my==0 or (abs(mx)==1 and abs(my)>1 and prev!=where(mx<0,right,left)))) or (my!=0 and a==where(my<0,up,down) and not where(my<0,mup,mdown) and (mx==0 or (abs(my)==1 and abs(mx)>1 and prev!=where(my<0,down,up))))))"
+      ],
+      "gate": "not win and ((role==1 and not wood and (not fw or reqW)) or (role==2 and not stone and (not ms or reqS)))",
+      "name": "straight_arrival",
+      "purpose": "Clear the one-square offset first when the other axis has at least two steps remaining. Learn this preference through the same coefficient as ordinary straight approaches and successful interactions. Preserve wall detours.",
+      "reward": "0.25*((role==1 and df==3 and fx!=0 and fy!=0 and n_df==2 and ((n_fx==0 and not where(n_fy<0,n_fup,n_fdown)) or (n_fy==0 and not where(n_fx<0,n_fleft,n_fright)))) or (role==2 and dm==3 and mx!=0 and my!=0 and n_dm==2 and ((n_mx==0 and not where(n_my<0,n_mup,n_mdown)) or (n_my==0 and not where(n_mx<0,n_mleft,n_mright)))))",
+      "success": "(role==1 and df==2 and n_df==1 and n_faceF) or (role==2 and dm==2 and n_dm==1 and n_faceM)"
+    },
+    {
+      "features": [
+        "2*(a==craft or (a==askW and not wood and not reqW and (fw or (reqS and ms) or (faceF and not ms))) or (a==askS and not stone and not reqS and (ms or (reqW and fw) or (faceM and not fw))))-1"
+      ],
+      "gate": "role==0 and not win and (near or (not wood and (fw or faceF)) or (not stone and (ms or faceM)))",
+      "name": "request_through_craft",
+      "purpose": "Share one learned preference across booking a ready supplier, switching during delivery and crafting immediately. Frequent successful requests provide training signal for the scarce finishing decision.",
+      "reward": "0",
+      "success": "n_win>win or (a==askW and n_reqW and (n_fw or n_stone>stone)) or (a==askS and n_reqS and (n_ms or n_wood>wood))"
+    }
+  ],
+  "prediction": "After round 4, greedy play will craft at least 370 swords per 1024 fresh layouts, compared with 279 at round 0.",
+  "revise": []
+}

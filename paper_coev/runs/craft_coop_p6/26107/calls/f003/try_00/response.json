@@ -1,0 +1,54 @@
+{
+  "diagnosis": "Only warm-start outcomes are available. Greedy play upgraded 1006 times but mined 479 times, and 298 deliveries ended without a sword. All 139 timely material-ready arrivals forged. Trace 888 demonstrates successful replenishment, 872 stalls against a wall, and 951 oscillates returning to the forge. Earlier allocation and routing skills may now make precise final approaches and coordinated waiting worthwhile. A delayed forager also creates time to receive iron first. The risk is replacing the wood request before replenishment.",
+  "invent": [
+    {
+      "features": [
+        "2*where(role==0,((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)),(a==1 and not fleft) or (a==2 and not fright) or (a==3 and not fup) or (a==4 and not fdown))-1",
+        "where(role==0,((a==1 or a==2) and lx==0) or ((a==3 or a==4) and ly==0),((a==1 or a==2) and fx==0) or ((a==3 or a==4) and fy==0))",
+        "a>=1 and a<=4 and a==prev",
+        "a==1 or a==3"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not wood and dl>1 and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown) or (abs(tx)+abs(ty)==1 and tx*lx+ty*ly>0) or (abs(ux)+abs(uy)==1 and ux*lx+uy*ly>0))) or (role==1 and fReady and not fc and df>1 and ((fx<0 and fleft) or (fx>0 and fright) or (fy<0 and fup) or (fy>0 and fdown)))",
+      "name": "tree_bypass",
+      "purpose": "Take an open route around blocked tree approaches, including after forager delay.",
+      "reward": "-5e-1*(a<=4)*where(role==0,n_lx==lx and n_ly==ly,n_fx==fx and n_fy==fy)",
+      "success": "where(role==0,n_lx!=lx or n_ly!=ly,n_fx!=fx or n_fy!=fy)"
+    },
+    {
+      "features": [
+        "2*((a==1 and mx==-1 and not mleft and prev!=2) or (a==2 and mx==1 and not mright and prev!=1) or (a==3 and my==-1 and not mup and prev!=4) or (a==4 and my==1 and not mdown and prev!=3))-1",
+        "bx==(a==2)-(a==1) and by==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and not win and dm==3 and mx!=0 and my!=0 and (bx!=sign(mx) or by!=sign(my))",
+      "name": "iron_alignment",
+      "purpose": "Finish the short axis first when it leaves a straight approach to iron, saving a facing move especially under cooldown.",
+      "reward": "-3e-1*(n_dm>=dm or (n_dm==2 and n_mx!=0 and n_my!=0))",
+      "success": "n_dm==2 and (n_mx==0 or n_my==0)"
+    },
+    {
+      "features": [
+        "2*where(role==2,a==8,where(wood and iron,a==9,where(not iron and not reqI and ((wood and (mi or dm<=3 or t>=7)) or (reqW and fw) or (mi and not fc and df>=2)),a==7,where(not wood and not reqW and (fw or not fc),a==6,a==0))))-1",
+        "role==0 and mi and reqI and not wood and not fc and a==6",
+        "role==0 and a>=1 and a<=4"
+      ],
+      "gate": "(role==0 and near and not win and (wood or cut or reserve) and (mw or pick or mi or iron)) or (role==2 and mi and reqI and not iron)",
+      "name": "forge_orders",
+      "purpose": "Hold the forge intersection, receive available iron during a long wood delay, and restore the wood request on the transfer tick.",
+      "reward": "where(role==2,-8e-1*(not n_iron),where(n_win,1,where(not n_near,-1,-4e-1*((wood and iron) or (mi and not wood and not fc and df>=2 and not n_reqI and not n_iron)))))",
+      "success": "not iron and n_iron and n_near"
+    }
+  ],
+  "prediction": "After round 3, at least 350 of 1024 fresh greedy plays under the warm-start capability mix will forge by t=17.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and ((not wood and (cut or reserve) and (fw or not fc)) or (wood and not iron and (pick or mi))) and not (reqW and fw and not wood and not iron and (mw or pick) and (mi or (pick and dm<=3) or t>=7)) and not (near and mi and not wood and not fc and df>=2)",
+      "name": "request_timing",
+      "reward": "-4e-1*where(wood,(mi or dm<=3 or t>=7) and not n_reqI and not n_iron,not n_reqW and not n_wood)"
+    },
+    {
+      "gate": "(role==0 and not win) or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron)",
+      "name": "obstacle_avoidance",
+      "reward": "-5e-1*(a>=1 and a<=4)*where(role==0,n_ty==ty and n_tx==tx and not (n_faceL and not faceL and not cut),where(role==1,n_fy==fy and n_fx==fx and not (n_faceF and not faceF),n_my==my and n_mx==mx and not (n_faceM and not faceM)))-3e-1*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))*where(role==0,not n_near and not n_faceL,where(role==1,not n_faceF,pick and not n_faceM))"
+    }
+  ]
+}

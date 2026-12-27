@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Greedy wins reached 997/1024. Every miner delivered iron, but 26 warriors never harvested. In 1012, 854 and 869 the warrior repeatedly approaches a tree through a station. Reliable remote supply now makes bypassing stations the main opportunity. Exploring 1012 also exposes a profitable request-switching loop. Preserve both successful supply routes (432 and 923), zero duplicate donations and perfect conversion at the forge. Miner 535 shows why productive detours during supply waits matter when movement slows.",
+  "invent": [
+    {
+      "features": [
+        "where(a==5,1,where(ly==0 and (lx*wleft<0 or lx*wright>0 or (ty==0 and tx*(lx-tx)>0) or (uy==0 and ux*(lx-ux)>0)),(a==3 or a==4)-(a==1 or a==2),where(lx==0 and (ly*wup<0 or ly*wdown>0 or (tx==0 and ty*(ly-ty)>0) or (ux==0 and uy*(ly-uy)>0)),(a==1 or a==2)-(a==3 or a==4),((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))))",
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-1,a==5 or (lx==0 and ((a==2)-(a==1))*(tx+ux)<0) or (ly==0 and ((a==4)-(a==3))*(ty+uy)<0))",
+        "where(((a==1 or a==2) and lx==(a==2)-(a==1) and ((tx==lx and ty*(ly-ty)>0) or (ux==lx and uy*(ly-uy)>0))) or ((a==3 or a==4) and ly==(a==4)-(a==3) and ((ty==ly and tx*(lx-tx)>0) or (uy==ly and ux*(lx-ux)>0))),-1,a==5 or dl>abs(lx+(a==1)-(a==2))+abs(ly+(a==3)-(a==4)))",
+        "(a==5)-(a==0 or a==6)"
+      ],
+      "gate": "role==0 and not wood and not cut and (not reserve or (fc and not fw))",
+      "name": "station_bypass",
+      "purpose": "Leave a blocked tree approach even while near the forge, favor the open flank and avoid returning behind a station.",
+      "reward": "0.75*((ly==0 and ((ty==0 and tx*(lx-tx)>0) or (uy==0 and ux*(lx-ux)>0)) or lx==0 and ((tx==0 and ty*(ly-ty)>0) or (ux==0 and uy*(ly-uy)>0)))-(n_ly==0 and ((n_ty==0 and n_tx*(n_lx-n_tx)>0) or (n_uy==0 and n_ux*(n_lx-n_ux)>0)) or n_lx==0 and ((n_tx==0 and n_ty*(n_ly-n_ty)>0) or (n_ux==0 and n_uy*(n_ly-n_uy)>0))))-0.35*(a==0)",
+      "success": "n_faceL>faceL or n_cut>cut"
+    },
+    {
+      "features": [
+        "where(a==5,1,where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)) or (not pick and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1),-1,where(my==0 and (mx*mleft<0 or mx*mright>0 or (by==0 and bx*(mx-bx)>0)),a==3 or a==4,where(mx==0 and (my*mup<0 or my*mdown>0 or (bx==0 and by*(my-by)>0)),a==1 or a==2,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)))))",
+        "where(faceM,(a==5 or (not pick and a==0))-(a>=1 and a<=4),where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,dm>abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))))"
+      ],
+      "gate": "role==2 and not mi and not iron and ((not pick and bench and reqM and not mw) or (pick and (mMove or faceM)))",
+      "name": "ore_bypass",
+      "purpose": "Learn lateral movement around a blocked ore line during bench-safe waiting and reuse it on scarce post-upgrade movement ticks.",
+      "reward": "0.85*((my==0 and (mx*mleft<0 or mx*mright>0) or mx==0 and (my*mup<0 or my*mdown>0))-(n_my==0 and (n_mx*n_mleft<0 or n_mx*n_mright>0) or n_mx==0 and (n_my*n_mup<0 or n_my*n_mdown>0)))",
+      "success": "n_faceM>faceM or n_mi>mi"
+    }
+  ],
+  "prediction": "After round 4, fewer than 20 of 1024 fresh greedy plays with the same capability mix will finish with iron delivered but no sword, down from 27.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (not wood or not iron)",
+      "name": "warrior_orders",
+      "reward": "where(a==6,where(not wood and (cut or reserve) and (fw or not fc) and not reqI,0.5,-0.85),where(a==7,where(pick and (wood or n_wood or (not cut and not reserve) or (fc and not fw)),0.25,-0.65),0))"
+    },
+    {
+      "gate": "role==0 and not iron and not reqI and (mi or (pick and (not slowM or dm<=5))) and (wood or (reqW and fw) or (not cut and not reserve))",
+      "name": "iron_order_handoff",
+      "reward": "0.35*(a==7 and n_reqI and (not reqW or n_wood>wood))"
+    }
+  ]
+}

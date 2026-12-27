@@ -1,0 +1,82 @@
+{
+  "diagnosis": "Warm-start greedy delivered 885 iron but forged only 339 swords. All 339 timely arrivals with materials succeeded. Traces 36 and 1005 show late arrival and premature waiting, while 648 shows successful staging. Double donations lost all 120 cases. Existing access and supply skills may now open time for miner prepositioning and earlier forge commitment. Round-one gains remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "not near and ((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3))",
+        "not near and (((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0))",
+        "not near and a==0",
+        "near and a==0 and (wood or reqW) and (iron or reqI) and not (wood and iron)",
+        "not near and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_commitment",
+      "purpose": "Learn unobstructed approaches, sideways entry around aligned stations and deliberate waiting once positioned.",
+      "reward": "0-(near and not n_near)-(not near and a==0)",
+      "success": "n_near and n_wood and n_iron and not (near and wood and iron) and t<17"
+    },
+    {
+      "features": [
+        "a==6 and not reqM and not mw",
+        "reqM and not mw and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "bench and a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1",
+        "a==11 and bench and mw",
+        "a==0 and reqM and not mw and bench and faceM"
+      ],
+      "gate": "role==2 and not pick and not mi and not iron and not win",
+      "name": "bench_preposition",
+      "purpose": "Use wood transit time to shorten the ore approach while retaining immediate upgrade access, especially before movement cooldowns.",
+      "reward": "where(n_pick,1,where(bench and (mw or not n_bench),-1,(bench and n_bench and reqM)*(dm-n_dm+n_faceM-faceM)))",
+      "success": "n_pick and not pick and n_dm-n_faceM<i_dm-i_faceM"
+    }
+  ],
+  "prediction": "The next fresh greedy evaluation will exceed 339 swords per 1024 episodes through fewer losses after delivery. Regression is plausible if miners leave bench range while anticipating wood.",
+  "priority": [
+    {
+      "score": "(1-2*(role==1))*(a==10)",
+      "when": "reqM and not mw and not pick and wood and fw and role<=1"
+    },
+    {
+      "score": "0-(a==6)",
+      "when": "role==0 and not cut and not reserve and not wood and not mw and not pick"
+    },
+    {
+      "score": "a==6",
+      "when": "role==0 and (mw or pick) and (cut or reserve) and not wood and not reqW and (fw or not fc) and not win"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and not reqI and (wood or (reqW and fw) or (not cut and not reserve)) and (mi or (pick and dm<=3)) and not win"
+    },
+    {
+      "score": "a==8",
+      "when": "role==1 and fw and reqW and (mw or pick) and not wood"
+    },
+    {
+      "score": "(a==0)-(a>=1 and a<=4)",
+      "when": "role==0 and near and (wood or reqW) and (iron or reqI) and not (wood and iron) and not win"
+    },
+    {
+      "score": "0-(a==0)",
+      "when": "role==0 and not near and (cut or reserve or (wood and (mw or pick))) and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "forge_position",
+      "scale": "where(not near and (iron or mi),2,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "request_handoff",
+      "scale": "where((mi and not reqI) or (reqW and fw),2,1)"
+    },
+    {
+      "name": "ore_access",
+      "scale": "where(slowM and mMove,2,1)"
+    }
+  ]
+}

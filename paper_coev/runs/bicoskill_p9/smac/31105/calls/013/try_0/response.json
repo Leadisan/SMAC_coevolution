@@ -1,0 +1,58 @@
+{
+  "diagnosis": "Despite 31/32 joint attacks, far Stalkers went 0/8 with six early lead deaths. The near Zealot win killed before losing its lead. The loss reversed that order. Removing FirstKill gained two near wins and lost two far.",
+  "invent": [
+    {
+      "features": [
+        "atk*min(1,th+ts-weak)",
+        "atk*(abs(tx-ax)+abs(ty-ay))",
+        "atk*(a==prev)",
+        "atk*(td-close)"
+      ],
+      "gate": "friends>0 and shoot>=2 and t>=9",
+      "name": "SharedTarget",
+      "purpose": "Concentrate follow-up attacks on vulnerable enemies accessible to nearby allies.",
+      "reward": "-0.45*atk*min(1,th+ts-weak)",
+      "success": "atk and a==prev and th+ts<=weak+0.04"
+    },
+    {
+      "features": [
+        "-3*(dx*ex+dy*ey)",
+        "dx*ax+dy*ay",
+        "atk",
+        "atk*(th+ts<=weak+0.04)"
+      ],
+      "gate": "stalker and friends>0 and prev>=6 and shoot>0 and dist<0.36 and shield<0.5 and weak>0.3",
+      "name": "StalkerSpacing",
+      "purpose": "Learn when an exposed Stalker can withdraw between attack attempts while allies engage.",
+      "reward": "0",
+      "success": "dx*ex+dy*ey<0 and dx*ax+dy*ay>=0"
+    }
+  ],
+  "prediction": "Expect fewer isolated opening shots, fewer far Stalker deaths by tick 12 and better far win rates. Retreat may delay near first kills. Better target selection should reduce split fire during subsequent engagements.",
+  "priority": [
+    {
+      "score": "0.85*(a==5)-0.85*(a==4)-0.75*atk*(friends==0 or prev>=6)",
+      "when": "lead and t<8 and (friends==0 or ax< -0.5)"
+    },
+    {
+      "score": "where(foes==0,0.8*dx,1.4*(dx*ex+dy*ey))",
+      "when": "lead==0 and t<15 and shoot==0"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "0",
+      "name": "Reinforce"
+    }
+  ],
+  "route": [
+    {
+      "name": "DrawWest",
+      "scale": "where(atk,0,where(a==5,2,1))"
+    },
+    {
+      "name": "FirstKill",
+      "scale": "where(t<7,0.25,where(stalker and prev>=6 and shield<0.5 and dist<0.36 and weak>0.3,0.35,1))"
+    }
+  ]
+}

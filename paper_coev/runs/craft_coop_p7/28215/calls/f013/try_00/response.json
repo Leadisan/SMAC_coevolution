@@ -1,0 +1,109 @@
+{
+  "diagnosis": "Round 2 reached 824/1024 greedy wins and 1003 iron deliveries. All 128 double donations failed, accounting for 64% of losses. In 587 and 56 simultaneous harvests led to both donors sending. In 877 the warrior sent one tick before the forager harvested, and in 18 the forager supplied while the warrior cut. Reliable harvesting now makes donor timing decisive. Remaining failures include repeated blocked approaches in 402 and 570 and miner reversals in 477. Preserve the established delivery and forging sequence. Capability adjustments are prospective.",
+  "invent": [
+    {
+      "features": [
+        "(a==5)*(2*fw-1)",
+        "(a==0)*(not fw)",
+        "(a==7)*(not fw)",
+        "(a==6)*fw"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and faceL and reqM and not mw and not pick and (fw or (fReady and faceF and not fc))",
+      "name": "stagger_harvest",
+      "purpose": "Let the forager harvest first on a tie, then cut while the forager supplies the miner. This preserves both wood allocations without delaying the upgrade.",
+      "reward": "where(n_cut,-n_fw,(not fw and n_fw and n_faceL and (a==0 or a==7)))",
+      "success": "n_cut and n_wood and n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft or a==2 and not wright)*((ly<0 and wup) or (ly>0 and wdown))",
+        "(a==3 and not wup or a==4 and not wdown)*((lx<0 and wleft) or (lx>0 and wright))",
+        "(a==1 and lx<0 and not wleft or a==2 and lx>0 and not wright)*(abs(lx)>abs(ly))+(a==3 and ly<0 and not wup or a==4 and ly>0 and not wdown)*(abs(ly)>abs(lx))",
+        "(a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3)*(lx!=0 and ly!=0)"
+      ],
+      "gate": "role==0 and not cut and not reserve and not faceL",
+      "name": "tree_detour",
+      "purpose": "Learn an open lateral step around a blocked tree approach and continue along the longer clear axis after stepping aside.",
+      "reward": "0",
+      "success": "not faceL and n_faceL"
+    },
+    {
+      "features": [
+        "(a==1 and not mleft or a==2 and not mright)*((my<0 and mup) or (my>0 and mdown) or (bx==0 and abs(by)==1 and by*my>0))",
+        "(a==3 and not mup or a==4 and not mdown)*((mx<0 and mleft) or (mx>0 and mright) or (by==0 and abs(bx)==1 and bx*mx>0))",
+        "(a==1 and mx<0 and not mleft or a==2 and mx>0 and not mright)*(abs(mx)>abs(my))+(a==3 and my<0 and not mup or a==4 and my>0 and not mdown)*(abs(my)>abs(mx))",
+        "(a==1 and mdir==2 or a==2 and mdir==1 or a==3 and mdir==4 or a==4 and mdir==3)*(mx!=0 and my!=0)"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron",
+      "name": "mine_detour",
+      "purpose": "Learn to pass walls and the bench without undoing the sidestep, using facing across miner cooldowns.",
+      "reward": "0",
+      "success": "not faceM and n_faceM"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 900/1024 greedy wins on comparable fresh layouts and fewer than 50 double donations. Regression is plausible if staggering delays both donors or early iron requests expire during slow mining.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "4*(a==10)-2",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "2*((a==0)+(a==7)-(a==5))",
+      "when": "role==0 and not reserve and not cut and not wood and faceL and reqM and not mw and not pick and fReady and faceF and not fc"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and not mw and not pick and wood and not fw and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and not reqM and not mw and not pick and (reserve or slowM)"
+    },
+    {
+      "score": "(a==6)-(a==7)",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and not (reqW and fw)"
+    },
+    {
+      "score": "-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+      "when": "role==0 and not win and (not near or (not cut and not reserve))"
+    },
+    {
+      "score": "-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+      "when": "role==2 and pick and mMove and not faceM and not mi and not iron"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_donor",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "harvest_handoff",
+      "scale": "where(fw,2,1)"
+    },
+    {
+      "name": "essential_tree",
+      "scale": "where(reqM and not mw and not pick and faceL and faceF and fReady and not fc and not wood,0,1)"
+    },
+    {
+      "name": "obstacle_clearance",
+      "scale": "where(role==1,1,2)"
+    },
+    {
+      "name": "turn_around_block",
+      "scale": "2"
+    },
+    {
+      "name": "safe_bench_step",
+      "scale": "where(slowM,2,1)"
+    },
+    {
+      "name": "replacement_and_iron",
+      "scale": "where(not wood and (reserve or cut) and (fw or not fc),2,1)"
+    }
+  ]
+}

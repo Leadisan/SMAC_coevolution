@@ -1,0 +1,31 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy won 203/1024. In 357 the warrior reaches the table before requesting either material, while 49 efficiently combines the final approach with stone delivery. In 554 the warrior spends eight ticks bumping the table while the forager is blocked. Preserve immediate giving and crafting. Train the warrior to schedule travel alongside deliveries and pursue feasible local wood when remote supply lags.",
+  "invent": [
+    {
+      "features": [
+        "(a == askS and not stone and not reqS and (wood or not reqW or fw)) or (a == askW and not wood and not reqW and (stone or not reqS or ms))",
+        "dt == 1 and ((a == askS and not stone and not reqS and (wood or not reqW or fw)) or (a == askW and not wood and not reqW and (stone or not reqS or ms)))",
+        "(dt > 1 or ((wood or (reqW and fw)) and (stone or (reqS and ms)))) and ((a == left and tx < -1 and not wleft) or (a == right and tx > 1 and not wright) or (a == up and ty < -1 and not wup) or (a == down and ty > 1 and not wdown))"
+      ],
+      "gate": "role == 0 and not win and not (near and wood and stone)",
+      "name": "schedule_final_approach",
+      "purpose": "Request before spending the last travel tick, then enter crafting range during delivery. Reward reductions in remaining travel, uncovered requests and delivery latency.",
+      "reward": "0.45*(max(dt,1-wood*stone)-max(n_dt,1-n_wood*n_stone)+max(n_wood,n_reqW)-max(wood,reqW)+max(n_stone,n_reqS)-max(stone,reqS))",
+      "success": "dt == 1 and n_near and n_wood and n_stone and (not wood or not stone)"
+    },
+    {
+      "features": [
+        "where(faceL,a == do,(a == left and lx < 0 and not wleft and not (tx == -1 and ty == 0)) or (a == right and lx > 0 and not wright and not (tx == 1 and ty == 0)) or (a == up and ly < 0 and not wup and not (ty == -1 and tx == 0)) or (a == down and ly > 0 and not wdown and not (ty == 1 and tx == 0)))",
+        "a == askS and not stone and not reqS",
+        "a == askW"
+      ],
+      "gate": "role == 0 and not win and not wood and not cut and not fw and not reqW and not faceF and (dl <= df or (fx == 0 and where(fy < 0,fup,fdown)) or (fy == 0 and where(fx < 0,fleft,fright))) and t + dl + (not faceL) + where(dl == 1,dt,1+max(0,abs(ty-ly)-1)+max(0,abs(tx-lx)-1)) + (not stone and not reqS) <= 9",
+      "name": "local_wood_fallback",
+      "purpose": "Approach the local tree when the forager is slower or visibly blocked and the estimated harvest, return and stone request fit before crafting. Use existing harvest rewards.",
+      "reward": "0",
+      "success": "not cut and n_cut and n_wood and t + 1 + n_dt + (not n_stone and not n_reqS) <= 9"
+    }
+  ],
+  "prediction": "After round 3, greedy play will craft at least 340 swords per 1024 fresh layouts, with at least 360 episodes holding both materials by tick nine.",
+  "revise": []
+}

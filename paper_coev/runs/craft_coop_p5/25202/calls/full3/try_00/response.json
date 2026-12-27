@@ -1,0 +1,76 @@
+{
+  "diagnosis": "Greedy wins rose from 687 to 818. Iron arrived 1022 times and every timely forge opportunity converted. Of 206 losses, 138 were double donations. B_keep_second_wood failed on all 138 activations despite its penalty. Switch responsibility to the forager. Solo warrior donations won 651/681, including trace 955. Trace 329 still repeats a blocked tree approach. Miner upgrades are reliable, but pre-upgrade positioning produced 630 negative versus 7 positive transitions. Preserve the successful mining and forging policies. Capability-specific gains remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "where((fw and wood) or (not fw and faceL and not cut and not wood),2*(a==0)-1,where(fw,2*(a==10)-1,2*(a==5)-1))",
+        "(a==10 and wood)-(a==0 and fw and wood)",
+        "(a==5 and faceL and not cut and not wood)-(a==0 and faceF and faceL and not cut and not wood)"
+      ],
+      "gate": "role==1 and fReady and reqM and not mw and not pick and (fw or (faceF and not fc))",
+      "name": "C_forager_yield",
+      "purpose": "Let the warrior supply simultaneous wood. Delay a synchronized harvest by one tick or retain forager wood for replacement. Supply immediately when the warrior lacks wood.",
+      "reward": "where(fw,where(wood,where(a==10,-1,n_mw and n_fw),n_mw and not n_fw),where(not cut and not wood and n_cut,1-2*n_fc,0))",
+      "success": "fw and wood and n_mwQty==1 and n_fw and not n_wood"
+    },
+    {
+      "features": [
+        "where(a>=1 and a<=4,1-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))),0)",
+        "((a==1 or a==2) and lx==0) or ((a==3 or a==4) and ly==0)",
+        "((a==2)-(a==1))*sign(tx+ux)*(lx==0)+((a==4)-(a==3))*sign(ty+uy)*(ly==0)",
+        "a==prev and a==wdir"
+      ],
+      "gate": "role==0 and not win and not cut and not faceL and (not reserve or (fc and not fw and not wood)) and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown) or faceT or (abs(ux)+abs(uy)==1))",
+      "name": "C_tree_detour",
+      "purpose": "Escape blocked warrior tree approaches using an open perpendicular move, favoring the side nearer the forge.",
+      "reward": "0-(a>=1 and a<=4 and n_lx==lx and n_ly==ly and not n_faceL)",
+      "success": "n_faceL or (n_dl!=dl and ((lx==0 and n_lx!=0) or (ly==0 and n_ly!=0)))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1",
+        "a==0 and not mw",
+        "where(mw,2*(a==11)-1,0)"
+      ],
+      "gate": "role==2 and bench and not pick and (reqM or mw)",
+      "name": "C_bench_wait",
+      "purpose": "Approach iron during wood transit only when the move preserves upgrade range. Otherwise hold the bench and upgrade promptly, especially before slowM movement restrictions.",
+      "reward": "where(mw,2*n_pick-1,where(n_bench,dm-n_dm+n_faceM-faceM,-1))",
+      "success": "n_pick and not pick"
+    }
+  ],
+  "prediction": "After three batches, greedy double donations will fall below 100 per 1024 fresh layouts with the round-2 capability mix.",
+  "revise": [
+    {
+      "gate": "0",
+      "name": "B_keep_second_wood",
+      "reward": "0"
+    },
+    {
+      "gate": "not pick and not mw and ((role==0 and not fw) or (role==1 and fReady and fw and not wood))",
+      "name": "A_single_supplier",
+      "reward": "where(role==1,(a==10 and n_mw)-(a==8 and reqM),where(wood and reqM and (reserve or slowM or not fReady or df>2 or t+dm>10),2*(a==10)-1,0-(a==6)))"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "B_miner_position",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and not cut and not win and (not reserve or (fc and not fw and not wood))",
+      "name": "A_local_wood",
+      "reward": "where(a<=5,where(n_cut or (n_faceL and not faceL),1,where(n_lx==lx and n_ly==ly,-1,dl-n_dl)),0)"
+    },
+    {
+      "gate": "role==0 and (cut or (reserve and (wood or fw or not fc))) and not near and not win",
+      "name": "A_forge_route",
+      "reward": "where(a<=4,2*(n_near or n_dt<dt or (n_dt==dt and ((ty==0 and uy==0 and n_ty!=0) or (tx==0 and ux==0 and n_tx!=0))))-1,0)"
+    },
+    {
+      "gate": "role==0 and near and (cut or (reserve and (wood or fw or not fc))) and not win",
+      "name": "A_hold_forge",
+      "reward": "n_win-(not n_near)"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "diagnosis": "Round 1 is unmeasured. Greedy upgraded 1023/1024 times but mined only 4. Reliable upgrading opens a chance to approach iron while waiting for wood, especially before slowM cooldowns. Trace 247 repeatedly pushed into a wall. Both sampled wins used replacement wood, and 397 received iron too late. Exploit simultaneous requests and transfers, preserve supplier priority and retain the existing extraction and forge policies.",
+  "invent": [
+    {
+      "features": [
+        "2*where(faceM,a==0,where(dm==1,(a==1 and mx==-1) or (a==2 and mx==1) or (a==3 and my==-1) or (a==4 and my==1),((a==1 and mx<0 and bx<=0 and not mleft) or (a==2 and mx>0 and bx>=0 and not mright) or (a==3 and my<0 and by<=0 and not mup) or (a==4 and my>0 and by>=0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))))-1",
+        "a==0",
+        "faceM and a==0"
+      ],
+      "gate": "role==2 and not pick and bench and reqM and not mw",
+      "name": "stage_at_bench",
+      "purpose": "Miner approaches or faces iron during wood delays without losing upgrade access.",
+      "reward": "where(not n_bench,-1,where(n_dm<dm or n_faceM>faceM,1,where(a==0,0,-1)))",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "a==7 and mi"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and reqW and fw and fReady and (mw or pick) and (cut or reserve)",
+      "name": "overlap_requests",
+      "purpose": "Warrior requests iron on the same tick the forager supplies replacement wood.",
+      "reward": "where(n_wood and n_reqI,1,where(n_wood,0,-1))",
+      "success": "n_wood and n_reqI and not wood"
+    },
+    {
+      "features": [
+        "fx==0 and ((a==1 and not fleft) or (a==2 and not fright))",
+        "fy==0 and ((a==3 and not fup) or (a==4 and not fdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==1 and fReady and not fc and df>1 and ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)) or (fx!=0 and fy!=0 and (fx==(prev==1)-(prev==2) or fy==(prev==3)-(prev==4))))",
+      "name": "forager_detour",
+      "purpose": "Forager sidesteps a wall directly blocking the tree and avoids immediately undoing the detour.",
+      "reward": "where(fx==0 or fy==0,where(n_fx!=0 and n_fy!=0,1,0),where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,0))",
+      "success": "(fx==0 or fy==0) and n_fx!=0 and n_fy!=0"
+    }
+  ],
+  "prediction": "After this round, at least 64/1024 greedy dev episodes will receive iron by the end of tick 15, up from zero in the supplied baseline.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick and (mw or not reqM or not bench)",
+      "name": "prepare_pick",
+      "reward": "where(n_pick or (t==0 and n_reqM) or n_db<db,1,where(n_db>db or (mw and bench) or (not mw and not reqM),-1,0))"
+    },
+    {
+      "gate": "role==0 and not win and ((wood and not reqM and not mw and not pick) or ((mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and (cut or reserve) and (fw or not fc) and (iron or not fw or not fReady)))))",
+      "name": "finish_sword",
+      "reward": "where(n_win or n_dt<dt,1,where(near and a==0 and (not wood or not iron),0,-1))"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Greedy wins 162/1024, exploring just 5/1024. Greedy suppliers harvest 688 wood and 675 stone but deliver only 288 and 460. Trace 29 switches requests during delivery and wins. Trace 701 misses that switch despite both suppliers being stocked. Traces 384 and 480 repeatedly push into walls. Immediately prioritize clear approaches, harvest, simultaneous handoff and request switching, then craft. For PPO, reinforce these transitions separately so exploration learns their timing.",
+  "invent": [
+    {
+      "features": [
+        "where(role==1,(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown),(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "where(role==1,(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==0",
+        "((a==2)-(a==1))*sign(where(role==1,fx,mx))*(abs(where(role==1,fx,mx))==1 and abs(where(role==1,fy,my))>=2)+((a==4)-(a==3))*sign(where(role==1,fy,my))*(abs(where(role==1,fy,my))==1 and abs(where(role==1,fx,mx))>=2)"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and not faceF) or (role==2 and not stone and not ms and not faceM))",
+      "name": "supplier_approach",
+      "purpose": "Approach or turn toward the resource along an unblocked axis. Learn to detour when the direct route is blocked.",
+      "reward": "-0.5*where(role==1,n_df==df and not n_faceF,n_dm==dm and not n_faceM)",
+      "success": "where(role==1,n_faceF,n_faceM)"
+    },
+    {
+      "features": [
+        "where(a==5 or a==8 or a==9,1,-1)",
+        "a==8"
+      ],
+      "gate": "not win and ((role==0 and near and wood and stone) or (role==1 and not wood and ((faceF and not fw) or (fw and reqW))) or (role==2 and not stone and ((faceM and not ms) or (ms and reqS))))",
+      "name": "complete_interaction",
+      "purpose": "Harvest immediately when facing the resource, give on an active request, and craft immediately when eligible.",
+      "reward": "where(role==0,n_win,0.6*((a==5 and (n_fw or n_ms)) or (a==8 and where(role==1,n_wood,n_stone))))",
+      "success": "(role==0 and n_win) or (role==1 and ((a==5 and n_fw) or (a==8 and n_wood))) or (role==2 and ((a==5 and n_ms) or (a==8 and n_stone)))"
+    },
+    {
+      "features": [
+        "where((a==6 and fw) or (a==7 and ms),1,-1)",
+        "(a==6 and faceF and not fw) or (a==7 and faceM and not ms)",
+        "where((a==7 and reqW and fw and not stone) or (a==6 and reqS and ms and not wood),1,-1)",
+        "(a==6 and reqS and not ms) or (a==7 and reqW and not fw)",
+        "(a==6 and df<dm) or (a==7 and dm<=df)",
+        "(a==6 or a==7) and not reqW and not reqS",
+        "(a==6 or a==7) and near",
+        "a==5 and faceL and not wood and not (fw and reqW)"
+      ],
+      "gate": "role==0 and not win and (not wood or not stone)",
+      "name": "request_pipeline",
+      "purpose": "Request stocked or imminent resources and use the outgoing delivery tick to request the other missing material. Retain opportunistic local harvesting.",
+      "reward": "0.6*(max(n_wood,n_reqW*n_fw)+max(n_stone,n_reqS*n_ms)-max(wood,reqW*fw)-max(stone,reqS*ms))+0.3*((a==7 and reqW and not wood and n_wood) or (a==6 and reqS and not stone and n_stone))",
+      "success": "(a==7 and reqW and not wood and n_wood and n_reqS) or (a==6 and reqS and not stone and n_stone and n_reqW)"
+    },
+    {
+      "features": [
+        "(a==1 and tx< -1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty< -1 and not wup) or (a==4 and ty>1 and not wdown)",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "near and ((a==1 and tx==1) or (a==2 and tx== -1) or (a==3 and ty==1) or (a==4 and ty== -1))",
+        "a==0 and near",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not (near and wood and stone)",
+      "name": "table_position",
+      "purpose": "Use spare warrior ticks to reach crafting range, avoid blocked moves and preserve adjacency while transfers complete.",
+      "reward": "-0.5*(near and not n_near)-0.45*(not near and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)))",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After three more batches, greedy both-materials-by-tick-nine will rise from 203 to at least 300/1024 on fresh layouts.",
+  "revise": []
+}

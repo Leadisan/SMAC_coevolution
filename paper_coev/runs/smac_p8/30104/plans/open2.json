@@ -1,0 +1,72 @@
+{
+ "diagnosis": "Latest measured round is 0 (6/32 wins), so skill_profiles and skill_loo for the 3 Round-1 library skills are not yet reported in the feedback packet; near-vs-far diagnosis therefore combines Round-0 per-stratum traces with a structural gate audit of the existing library. Round 0 exhibits a severe near-vs-far gap: 6/16 near wins (stalker_near 4/8, zealot_near 2/8; 16/16 link, 16/16 joint, 0/16 lead_dead_by_12, mean_first_kill_tick 16.0-16.6) versus 0/16 far wins (stalker_far 0/8, zealot_far 0/8; 8/16 link, 5/16 joint, 7/16 lead_dead_by_12, mean_first_kill_tick 25.5-30.25). Traces expose four bottlenecks: (1) isolated FAR vanguards die 1v2 before link-up (stalker_far lead stands at x=0.45 shooting until dying at t=12; zealot_far lead charges east to x=0.51, linking at 0.075 hp and dying at t=12); (2) rear units dither east/west (actions 4/5) when foes==0 in stalker_far and zealot_near (rear Zealots 2-3 remain at spread 19-21 and seeing=2 through t=17-20, leaving zealot_near at mean_alive_at_first_kill 4.0); (3) post-link split fire (e.g. stalker_near loss t=20 [10,0,10,8,8]) and lack of wounded aggro-peel kill the vanguard before first enemy death (stalker_near loss first_loss=14 vs enemy_down=17, whereas win kites lead to t=20); (4) structural gate audit of the existing library flags a near-vs-far boundary risk: vanguard_pullback's gate (t<16 and (friends<2 or ax<-0.35)) keeps blocking focus_fire_and_kite even after NEAR link-up (when 2+ allies sit ~3.5-4 tiles west, ax~-0.40), wasting the 5v2 timing window, and rear_march_engage pulls critically wounded units (shield==0, hp<0.35) back into enemies whenever shoot==0. We tighten and align all three library gates with near-vs-far routing, add lightweight mutually-exclusive opening/focus priorities, and invent two orthogonal micro skills (wounded_peel_and_kite and joint_focus_finish).",
+ "invent": [
+  {
+   "features": [
+    "where(atk == 0, -(dx * max(-1, min(1, ex * 3)) + dy * max(-1, min(1, ey * 3))), 0)",
+    "where(atk == 0, dx * max(-1, min(1, ax * 3)) + dy * max(-1, min(1, ay * 3)), 0)",
+    "atk * where(th + ts <= 0.45, 1, 0)",
+    "atk * where(th + ts > 0.45, 1, 0)"
+   ],
+   "gate": "foes > 0 and friends > 0 and ((stalker == 1 and (dist < 0.42 or (shield == 0 and hp < 0.55 and dist < 0.68))) or (zealot == 1 and shield == 0 and hp < 0.32 and dist < 0.45))",
+   "name": "wounded_peel_and_kite",
+   "purpose": "Kite rushed Stalkers away from melee threats and peel critically wounded units behind visible allies to transfer enemy aggro while still executing low-HP kills.",
+   "reward": "where(stalker == 1 and dist < 0.32 and atk == 0, 0.25 * max(0, -(dx * max(-1, min(1, ex * 3)) + dy * max(-1, min(1, ey * 3)))), 0)"
+  },
+  {
+   "features": [
+    "atk * where(th + ts <= 0.45, 1, 0)",
+    "atk * where(friends > 0, max(0, 1 - (abs(tx - ax) + abs(ty - ay))), max(0, 1 - td))",
+    "atk * where(prev >= 6 and a == prev and th + ts <= weak + 0.15, 1, 0)",
+    "atk * max(0, 1 - (td - close) * 3)"
+   ],
+   "gate": "shoot > 1 and (lead == 0 or t >= 13 or x <= 0.20 or (friends >= 2 and ax >= -0.48) or (friends == 1 and ax >= -0.25))",
+   "name": "joint_focus_finish",
+   "purpose": "Converge multi-target team fire onto killable, ally-centroid, sticky, and closest threats post-link to eliminate split fire.",
+   "reward": "0"
+  }
+ ],
+ "prediction": "In Round 2 greedy dev evaluation (32 games), total wins will increase from 6/32 to at least 16/32, with FAR wins rising from 0/16 to at least 6/16 (stalker_far >= 3/8, zealot_far >= 3/8) and NEAR wins improving from 6/16 to at least 10/16 (stalker_near >= 5/8, zealot_near >= 5/8). Across FAR strata, lead_dead_by_12 will drop from 7/16 to <= 2/16, link rate will rise from 8/16 to >= 14/16, mean_lead_hp_at_link will exceed 0.65 in stalker_far and 0.55 in zealot_far, and mean_first_kill_tick will fall below 21.0. In zealot_near, eliminating rear Zealot dithering will raise mean_alive_at_first_kill from 4.0 to >= 4.5, and LOO will show vanguard_pullback delta_far > 0 with delta_near >= 0.",
+ "priority": [
+  {
+   "score": "0.45 * (-dx) + 0.15 * where(friends > 0 and abs(ay) > 0.25, dy * sign(ay), 0)",
+   "when": "lead == 1 and t < 10 and x > 0.22 and (friends == 0 or ax < -0.55)"
+  },
+  {
+   "score": "0.45 * dx + 0.15 * where(friends > 0 and ax > 0.10, dy * max(-1, min(1, ay * 3)), dy * max(-1, min(1, (0.5 - y) * 3)))",
+   "when": "lead == 0 and foes == 0 and t < 16 and x < 0.65"
+  },
+  {
+   "score": "0.35 * atk * min(1, max(0, 1 - (th + ts - weak) * 3))",
+   "when": "shoot > 1 and weak < 1.90 and (lead == 0 or (friends >= 2 and ax >= -0.48))"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "lead == 1 and t < 13 and x > 0.20 and (friends == 0 or (friends == 1 and ax < -0.25) or ax < -0.48)",
+   "name": "vanguard_pullback"
+  },
+  {
+   "gate": "shoot == 0 and not (foes > 0 and friends > 0 and shield == 0 and hp < 0.35 and dist < 0.75) and ((lead == 0 and (foes > 0 or x < 0.75)) or (lead == 1 and foes > 0 and (t >= 13 or x <= 0.20 or (friends >= 2 and ax >= -0.48) or (friends == 1 and ax >= -0.25))))",
+   "name": "rear_march_engage"
+  },
+  {
+   "gate": "shoot > 0 and (lead == 0 or t >= 13 or x <= 0.20 or (friends >= 2 and ax >= -0.48) or (friends == 1 and ax >= -0.25))",
+   "name": "focus_fire_and_kite"
+  }
+ ],
+ "route": [
+  {
+   "name": "vanguard_pullback",
+   "scale": "where(friends == 0 or ax < -0.60, 1.35, where(stalker == 1 and shoot > 0 and friends >= 1, 0.75, 1.0))"
+  },
+  {
+   "name": "rear_march_engage",
+   "scale": "where(foes == 0 and t < 16, 1.35, where(zealot == 1 and foes > 0, 1.2, 1.0))"
+  },
+  {
+   "name": "focus_fire_and_kite",
+   "scale": "where(shoot > 1, 1.25, 1.0)"
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy delivered 880 irons but forged 347 swords. All 120 duplicate supplies failed. Traces 904 and 41 validate both supply routes, 557 repeatedly requests exhausted wood, 223 arrives one tick late, and 993 stalls against a wall. If earlier supplier arbitration and tree collection improved, timely orders and unobstructed return should convert more deliveries. Bench positioning also creates opportunities to save scarce miner moves before cooldowns. The main risk is spending warrior travel ticks on premature requests.",
+  "invent": [
+    {
+      "features": [
+        "where(mi and not reqI,(a==7)-(a==6),(a==6)-(a==7))",
+        "(a==7 and reqW and fw) or (a==6 and reqI and mi)"
+      ],
+      "gate": "role==0 and not win and ((mi and not iron and not reqI) or (fw and not wood and not reqW and (mw or pick)))",
+      "name": "ready_order",
+      "purpose": "Request an available material immediately, including while receiving the other material.",
+      "reward": "where(mi and not reqI,n_reqI,n_reqW)-1",
+      "success": "where(mi and not reqI,n_reqI,n_reqW)"
+    },
+    {
+      "features": [
+        "a==6",
+        "a==6 and reqI"
+      ],
+      "gate": "role==0 and not win and not iron and ((fc and not fw) or (wood and (mw or pick)))",
+      "name": "spent_wood",
+      "purpose": "Protect iron orders and travel time once further wood requests are useless.",
+      "reward": "0-(a==6)",
+      "success": "reqI and n_iron"
+    },
+    {
+      "features": [
+        "(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)>0) and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))",
+        "dm==1 and not faceM and (a==2)-(a==1)==mx and (a==4)-(a==3)==my",
+        "faceM and a==0"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "bench_step",
+      "purpose": "Exploit the supply wait to approach or face ore while retaining immediate upgrade access, especially for slow miners.",
+      "reward": "0",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and not where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),where(role==1,(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)))",
+        "a==prev and a>=1 and a<=4",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "not win and ((role==0 and (wleft or wright or wup or wdown) and ((not reserve and not cut and not faceL) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and not faceF and (fleft or fright or fup or fdown)) or (role==2 and pick and mMove and not mi and not iron and not faceM and (mleft or mright or mup or mdown)))",
+      "name": "open_step",
+      "purpose": "Learn passable alternatives to repeated wall collisions without penalizing turns toward harvest targets.",
+      "reward": "0-(a==0 or (a>=1 and a<=4 and where(role==0,n_ty==ty and n_tx==tx and not n_faceL,where(role==1,n_fy==fy and n_fx==fx and not n_faceF,n_my==my and n_mx==mx and not n_faceM))))",
+      "success": "a>=1 and a<=4 and where(role==0,n_ty!=ty or n_tx!=tx,where(role==1,n_fy!=fy or n_fx!=fx,n_my!=my or n_mx!=mx))"
+    }
+  ],
+  "prediction": "After round 3, at least 60% of greedy iron deliveries will convert to swords across 1024 fresh layouts with warm-start capabilities.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,n_wood*n_mw-(a==10),where(a==10 and n_mw,1,-1))"
+    },
+    {
+      "gate": "role==2 and not pick and not mw and reqM",
+      "name": "bench_position",
+      "reward": "where(bench and n_bench,dm-n_dm+n_faceM-faceM,0)"
+    }
+  ]
+}

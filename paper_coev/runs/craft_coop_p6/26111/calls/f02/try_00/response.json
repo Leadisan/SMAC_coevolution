@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Warm-start greedy play upgraded 1001 times but mined only 603 times. Of 531 iron deliveries, 212 became swords. All 212 timely arrivals with materials forged successfully. Trace 176 shows effective parallel collection and replacement. Traces 545 and 700 expose lost bench access and repeated forge approaches. All 119 overlapping donations failed. Round 1 may have improved direct travel and allocation, opening opportunities to save facing turns, prepare iron access before upgrade and overlap requests with deliveries. No intervening improvement has been measured.",
+  "invent": [
+    {
+      "features": [
+        "((a==right)-(a==left))*where(role==0,lx,where(role==1,fx,mx))==1 and abs(where(role==0,ly,where(role==1,fy,my)))!=1",
+        "((a==down)-(a==up))*where(role==0,ly,where(role==1,fy,my))==1 and abs(where(role==0,lx,where(role==1,fx,mx)))!=1",
+        "((a==right)-(a==left))*where(role==0,lx,where(role==1,fx,mx))+((a==down)-(a==up))*where(role==0,ly,where(role==1,fy,my))==1 and where(role==0,dl,where(role==1,df,dm))==1"
+      ],
+      "gate": "not win and ((role==0 and not cut and (not reserve or (fc and not fw and not wood)) and not faceL) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "harvest_alignment",
+      "purpose": "Align with a resource before the last approach and complete the facing turn promptly. Save scarce miner moves and avoid reversing a detour.",
+      "reward": "where(where(role==0,n_faceL,where(role==1,n_faceF,n_faceM)),1,-((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)))",
+      "success": "where(role==0,n_faceL,where(role==1,n_faceF,n_faceM))"
+    },
+    {
+      "features": [
+        "(a==left or a==right)*where(role==0,lx==0,where(role==1,fx==0,mx==0))+(a==up or a==down)*where(role==0,ly==0,where(role==1,fy==0,my==0))"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and dl>1 and ((lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))) or (role==1 and fReady and not fc and df>1 and ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))))))",
+      "name": "blocked_approach",
+      "purpose": "Take a lateral step when a wall or station blocks the only direct harvest direction.",
+      "reward": "where(role==0,n_dl>dl,where(role==1,n_df>df,n_dm>dm))",
+      "success": "where(role==0,n_dl>dl,where(role==1,n_df>df,n_dm>dm))"
+    },
+    {
+      "features": [
+        "(tx==0 and ux==0)-(tx==ux and tx==(a==right)-(a==left))+(ty==0 and uy==0)-(ty==uy and ty==(a==down)-(a==up))",
+        "max(abs(tx+(a==left)-(a==right)),abs(ux+(a==left)-(a==right)))<=1 and max(abs(ty+(a==up)-(a==down)),abs(uy+(a==up)-(a==down)))<=1",
+        "near and (a==wait or a==askI or a==askW or a==giveM or a==forge)"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_access",
+      "purpose": "Approach an accessible side of the station pair and preserve joint adjacency during remote trades.",
+      "reward": "(tx==0 and ux==0)-(n_tx==0 and n_ux==0)+(ty==0 and uy==0)-(n_ty==0 and n_uy==0)+n_near-near",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==askI)*(not iron and (mi or (pick and faceM)) and (not reqW or fw or wood or fc))",
+        "(a==askW)*(not wood and (fw or (fReady and not fc and faceF)) and (not reqI or mi))",
+        "(a==askI)*reqW*fw*(1-iron)+(a==askW)*reqI*mi*(1-wood)*(fw or not fc)"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (not iron or not wood)",
+      "name": "delivery_timing",
+      "purpose": "Prepare requests on harvest ticks and switch requests on receipt ticks. Adapt to delayed foragers and actual miner readiness.",
+      "reward": "(not mi and n_mi and n_reqI) or (not fw and n_fw and n_reqW and not n_wood) or (not wood and n_wood and cut and n_reqI) or (not iron and n_iron and n_reqW and not n_wood and n_fw)",
+      "success": "(not iron and n_iron and (n_wood or n_reqW)) or (not wood and n_wood and cut and (n_iron or n_reqI))"
+    }
+  ],
+  "prediction": "After round 2, at least 360 of 1024 fresh greedy plays under the warm-start evaluation distribution will forge within 18 ticks. Earlier mining and overlapping requests should leave more time for assembly. The main risk is that aggressive alignment causes backtracking around obstacles, especially with slowM.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_position",
+      "reward": "where(n_pick or (t==0 and a==askW),1,where(bench and mw,-1,where(bench and n_bench,dm-n_dm+n_faceM-faceM,db-n_db)))"
+    },
+    {
+      "gate": "not win and ((role==0 and wood and reqM and not mw and not pick) or (role==1 and fw and (reqM or reqW)))",
+      "name": "wood_allocation",
+      "reward": "where(role==1,where(reqM and not mw and not pick,2*(a==giveM and n_mw)-1,where(reqW and not wood,2*(a==giveW and n_wood)-1,0)),where(a==giveM,where(n_mwQty>1,-1,n_mwQty==1),-(not fw)))"
+    },
+    {
+      "gate": "not win and ((role==0 and not cut and (not reserve or (fc and not fw and not wood))) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM)))",
+      "name": "harvest_approach",
+      "reward": "where(a==do,1,where(role==0,dl-n_dl,where(role==1,df-n_df,dm-n_dm)))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_position",
+      "reward": "where(n_win,1,where(near and wood and iron,-1,dt-n_dt))"
+    }
+  ]
+}

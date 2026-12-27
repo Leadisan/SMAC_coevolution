@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Only warm-start outcomes are available. Greedy forged 419 of 904 iron deliveries. Double donations lost all 137 games, but even preserving wood leaves a substantial navigation problem. Trace 579 oscillates with both materials, 535 repeatedly walks into an obstruction, and 653 switches requests while the miner loses bench access. Successful traces 337 and 916 establish both supply routes. Round 1 may now free the warrior to travel during mining. Prioritize obstacle detours, uninterrupted requests and immediate miner readiness. The risk is that premature iron orders delay replacement wood.",
+  "invent": [
+    {
+      "features": [
+        "((a==1 or a==2)-(a==3 or a==4))*sign(where(role==0,where(cut or reserve,max(abs(tx),abs(ux))-max(abs(ty),abs(uy)),abs(lx)-abs(ly)),where(role==1,abs(fx)-abs(fy),abs(mx)-abs(my))))",
+        "a==prev and a>=1 and a<=4",
+        "(a==1 or a==2) and where(role==0,(wup and where(cut or reserve,min(ty,uy)<-1,ly<0)) or (wdown and where(cut or reserve,max(ty,uy)>1,ly>0)),where(role==1,(fup and fy<0) or (fdown and fy>0),(mup and my<0) or (mdown and my>0)))",
+        "(a==3 or a==4) and where(role==0,(wleft and where(cut or reserve,min(tx,ux)<-1,lx<0)) or (wright and where(cut or reserve,max(tx,ux)>1,lx>0)),where(role==1,(fleft and fx<0) or (fright and fx>0),(mleft and mx<0) or (mright and mx>0)))"
+      ],
+      "gate": "(role==0 and not win and where(cut or reserve,not near,not faceL)) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and mMove and not faceM and not mi and not iron)",
+      "name": "route_axis",
+      "purpose": "Keep alternative paths open by reducing the larger coordinate first and continuing productive movement around obstacles.",
+      "reward": "-1*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))*where(role==0,where(cut or reserve,n_dt>=dt,n_dl>=dl),where(role==1,n_df>=df,n_dm>=dm))",
+      "success": "where(role==0,where(cut or reserve,n_near,n_faceL),where(role==1,n_faceF,n_faceM))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1",
+        "near and a==0",
+        "near and a>=1 and a<=4 and (max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))>1 or max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))>1)",
+        "near and wood and iron and a==9"
+      ],
+      "gate": "role==0 and (cut or reserve) and dt<=1 and not win",
+      "name": "forge_entry",
+      "purpose": "Recognize the final legal step into both station neighborhoods and stay there while deliveries finish.",
+      "reward": "where(n_win,1,-1*(near and not n_near))",
+      "success": "n_win or (n_near and not iron and n_iron)"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw and pick",
+        "a==6 and reqI and mi and not wood and (fw or not fc)",
+        "a==7 and reqW and not fw and not fc and not wood",
+        "a==6 and reqI and (wood or (fc and not fw))"
+      ],
+      "gate": "role==0 and (mw or pick) and not win and (reqW or reqI)",
+      "name": "request_handoff",
+      "purpose": "Use simultaneous receipt and replacement requests to save a tick while protecting undelivered orders.",
+      "reward": "where((a==7 and reqW and not wood and n_wood) or (a==6 and reqI and not iron and n_iron and not wood and (fw or not fc)),1,-1*((a==7 and reqW and not n_wood and not fc) or (a==6 and reqI and not n_iron and (wood or (fc and not fw)))))",
+      "success": "(a==7 and reqW and not wood and n_wood and n_reqI) or (a==6 and reqI and not iron and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "After round 2, at least 60% of iron deliveries will yield native swords within 18 ticks on 1024 fresh greedy layouts with the warm-start capability mix, versus 46.3% initially.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_readiness",
+      "reward": "where(n_pick,1,where(not mw and not reqM,where(n_reqM,1,-1),db-n_db))"
+    },
+    {
+      "gate": "role==0 and pick and not iron and (wood or (reqW and fw) or (not cut and not reserve)) and (mi or dm<=4 or t>=8 or (slowM and t>=7))",
+      "name": "iron_order",
+      "reward": "where(n_iron,1,n_reqI-reqI)"
+    },
+    {
+      "gate": "role==0 and (mw or pick) and (cut or reserve) and not wood and (fw or not fc) and (not reqI or mi or fw or dm>2)",
+      "name": "replace_donated_wood",
+      "reward": "where(n_wood,1,n_reqW-reqW)"
+    }
+  ]
+}

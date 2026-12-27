@@ -1,0 +1,82 @@
+{
+ "diagnosis": "Round 2 jumped from 17/32 to 28/32: stalker_near (8/8), stalker_far (8/8), and zealot_near (8/8) are solved with 5.00 mean_alive_at_first_kill, leaving only zealot_far at 4/8 (4.50 mean_alive_at_first_kill, 16.25 mean_first_kill_tick). LOO confirms vanguard_regroup (+9 total: +6 near, +3 far, 0 lost) and zealot_vanguard_retreat (+7 total: +4 near, +3 far, 0 lost) lifted zealot_far mean_lead_hp_at_link to 0.870 (matching stalker_far 0.871) and cut lead_dead_by_12 to 0. However, skill_profiles reveals a clear near-vs-far offset on Zealot regroup: for Stalkers vanguard_regroup ran 91 steps in stalker_far vs 28 in stalker_near (3.25x), whereas for Zealots Round 2 removed abs(ay)>0.35 and loosened ax<-0.35, so vanguard_regroup ran only 40 steps in zealot_far vs 32 in zealot_near while zealot_vanguard_retreat stayed active for 73 steps in zealot_far vs 35 in zealot_near. Across those 33 extra zealot_far steps, vanguard_regroup's -2.614 atk suppression was off and zealot_vanguard_retreat's -0.536 atk could not stop lead Zealot from engaging at t=6 at x=38..39 while rear Zealots took until t=12..15 to arrive, causing lead to die at t=16..17 before the first kill (t=18 in loss trace). Compounding this: (1) zealot_melee_engage (LOO 0, saved=1, lost=1; lost=1 must be in zealot_far since all other strata are 8/8) learned inverted movement signs across all strata (zealot_far east=-0.189, west=+0.189, chosen=-0.238), impeding rear Zealot engagement; (2) crit_hp_aggro_drop (LOO 0, saved=0, lost=0) learned strong positive atk (+0.79 to +1.23) rather than aggro drop; (3) post-link split fire at t=16 in zealot_far loss (act=[6,6,8,8,6]) left enemy 6 alive until t=18, costing a 4-kill near-loss. Round 3 fixes the Zealot regroup gate/routing to match Stalker's ax<-0.25 / abs(ay)>0.35 geometry through t<10, silences zealot_melee_engage and crit_hp_aggro_drop, adds clean non-negative post-link focus-fire (focus_finish_damaged + priority) and anti-farming Zealot gap-closing (zealot_close_gap + gentle priority), while leaving Stalker regroup behavior untouched.",
+ "invent": [
+  {
+   "features": [
+    "where(atk, where(th + ts <= weak + 0.08, 1, 0), 0)",
+    "where(atk, max(0, min(1, (1.80 - (th + ts)) * 0.6)), 0)",
+    "where(atk, where(td <= close + 0.08, 1, 0), 0)"
+   ],
+   "gate": "shoot >= 2 and weak < 1.80 and (lead == 0 or (stalker and (t >= 12 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35))) or (zealot and (t >= 10 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35))))",
+   "name": "focus_finish_damaged",
+   "purpose": "Coordinate post-link focus fire onto already-damaged legal targets without penalizing attacks relative to movement, preventing late split-fire losses.",
+   "reward": "where(atk and weak < 1.75, where(th + ts <= weak + 0.08, 0.45, -0.35), 0)"
+  },
+  {
+   "features": [
+    "where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))",
+    "where(abs(ex) >= abs(ey), dy * sign(ey), dx * sign(ex))",
+    "dx * ex + dy * ey"
+   ],
+   "gate": "zealot == 1 and foes > 0 and shoot == 0 and (shield >= 0.08 or hp >= 0.35) and (lead == 0 or t >= 10 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35))",
+   "name": "zealot_close_gap",
+   "purpose": "Drive healthy post-link Zealots out of melee range rapidly toward the closest visible enemy along dominant and bypass axes without westward drift.",
+   "reward": "where(abs(ex) >= abs(ey), where(dx * sign(ex) > 0, 0.35, where(dy * sign(ey) > 0 and abs(ey) > 0.08, 0.15, -0.40)), where(dy * sign(ey) > 0, 0.35, where(dx * sign(ex) > 0 and abs(ex) > 0.08, 0.15, -0.40)))"
+  }
+ ],
+ "prediction": "Stalker_near, stalker_far, and zealot_near will hold at >=23/24 wins combined (target 24/24), while zealot_far will rise from 4/8 to >=6/8 wins (total >=30/32). In zealot_far specifically, vanguard_regroup active steps will increase from 40 to ~60-85, mean_first_kill_tick will drop from 16.25 to <=14.5, and mean_alive_at_first_kill will climb from 4.50 to >=4.85. Both focus_finish_damaged and zealot_close_gap will learn positive attack/closing logits with non-negative LOO.",
+ "priority": [
+  {
+   "score": "-0.85 * dx - 0.85 * atk + where(friends > 0 and abs(ay) > 0.30, 0.35 * dy * sign(ay), 0)",
+   "when": "lead == 1 and zealot == 1 and t < 10 and x > 0.15 and (friends < 3 or ax < -0.25)"
+  },
+  {
+   "score": "0.85 * dy * sign(ay) - 0.85 * atk",
+   "when": "lead == 1 and zealot == 1 and t < 10 and x > 0.15 and friends >= 3 and ax >= -0.25 and abs(ay) > 0.35"
+  },
+  {
+   "score": "where(atk and th + ts <= weak + 0.08, 0.50, 0)",
+   "when": "shoot >= 2 and weak < 1.75 and (lead == 0 or (stalker and (t >= 12 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35))) or (zealot and (t >= 10 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35))))"
+  },
+  {
+   "score": "0.35 * where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))",
+   "when": "zealot == 1 and foes > 0 and shoot == 0 and (shield >= 0.08 or hp >= 0.35) and (lead == 0 or t >= 10 or (friends >= 3 and ax >= -0.25 and abs(ay) <= 0.35))"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "lead == 1 and x > 0.15 and where(stalker, t < 12 and (friends < 3 or ax < -0.25 or abs(ay) > 0.35), t < 10 and (friends < 3 or ax < -0.25 or abs(ay) > 0.35))",
+   "name": "vanguard_regroup"
+  },
+  {
+   "gate": "lead == 1 and zealot == 1 and t < 10 and x > 0.15 and (friends < 3 or ax < -0.25 or abs(ay) > 0.35)",
+   "name": "zealot_vanguard_retreat"
+  },
+  {
+   "gate": "0",
+   "name": "focus_fire_execute"
+  },
+  {
+   "gate": "0",
+   "name": "damaged_pullback"
+  },
+  {
+   "gate": "0",
+   "name": "crit_hp_aggro_drop"
+  },
+  {
+   "gate": "0",
+   "name": "zealot_melee_engage"
+  }
+ ],
+ "route": [
+  {
+   "name": "vanguard_regroup",
+   "scale": "where(zealot, where(friends < 3 or ax < -0.25, 2.0, 1.4), 1.0)"
+  },
+  {
+   "name": "zealot_vanguard_retreat",
+   "scale": "where(friends < 3 or ax < -0.25, 1.0, 1.2)"
+  }
+ ]
+}

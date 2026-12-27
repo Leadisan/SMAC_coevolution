@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Prospectively, faster mining makes request timing and warrior arrival more important. At warm start 473 greedy episodes ended after delivery without a sword, yet all 386 timely arrivals with materials succeeded. Trace 780 stalls returning, 136 repeats blocked moves, and 459 succeeds after a delayed iron request. Preserve finishing and harvest weights, teach obstacle escape, and coordinate outstanding requests with actual supplier readiness.",
+  "invent": [
+    {
+      "features": [
+        "(a==1)*where(role==0,wleft,where(role==1,fleft,mleft))+(a==2)*where(role==0,wright,where(role==1,fright,mright))+(a==3)*where(role==0,wup,where(role==1,fup,mup))+(a==4)*where(role==0,wdown,where(role==1,fdown,mdown))",
+        "a>=1 and a<=4 and a==prev",
+        "(prev==1 and a==3) or (prev==3 and a==2) or (prev==2 and a==4) or (prev==4 and a==1)",
+        "(prev==1 and a==4) or (prev==4 and a==2) or (prev==2 and a==3) or (prev==3 and a==1)"
+      ],
+      "gate": "(role==0 and not win and (not near or (not cut and not reserve)) and (wleft or wright or wup or wdown or abs(ty)+abs(tx)==1 or abs(uy)+abs(ux)==1)) or (role==1 and fReady and not fc and (fleft or fright or fup or fdown)) or (role==2 and pick and not mi and not iron and mMove and (mleft or mright or mup or mdown or abs(by)+abs(bx)==1))",
+      "name": "obstacle_escape",
+      "purpose": "Learn lateral detours and avoid repeated blocked moves across all three routes while preserving necessary turns into harvest sites.",
+      "reward": "-0.35*(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not (not cut and n_faceL and not faceL),where(role==1,n_fx==fx and n_fy==fy and not (n_faceF and not faceF),n_mx==mx and n_my==my and not (n_faceM and not faceM))))",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw",
+        "a==6 and reqI and mi",
+        "a==7 and reqW and fw and (mi or faceM or dm<=3)"
+      ],
+      "gate": "role==0 and pick and not iron and not wood and ((reqW and fw) or (reqI and mi and (fw or not fc)))",
+      "name": "exchange_requests",
+      "purpose": "Use the transfer tick to request the other missing material, particularly when delayed wood arrives after iron.",
+      "reward": "0.45*((reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW))",
+      "success": "(reqW and n_wood and n_reqI) or (reqI and n_iron and n_reqW)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "a==11"
+      ],
+      "gate": "role==2 and slowM and mw and bench and not pick and not faceM and (t==1 or t==4 or t==7 or t==10 or t==13)",
+      "name": "cooldown_upgrade",
+      "purpose": "When the next tick would prohibit upgraded movement, take a safe ore approach first and upgrade on that tick.",
+      "reward": "0.55*(n_bench and (n_dm<dm or n_faceM))",
+      "success": "n_bench and not n_pick and (n_dm<dm or n_faceM)"
+    }
+  ],
+  "prediction": "On matched fresh greedy layouts, round three will convert a higher fraction of iron deliveries into swords than round two, including within the slowF=1 subset.",
+  "revise": [
+    {
+      "gate": "role==0 and pick and not iron and not reqI and ((reqW and fw) or ((wood or (fc and not fw)) and (mi or dm<=2 or near or t>=13)) or (mi and not fw and not faceF and (near or t>=13)))",
+      "name": "anticipate_delivery",
+      "reward": "-0.3*(not n_reqI and not n_iron and (mi or faceM or t>=13))"
+    },
+    {
+      "gate": "role<2 and (mw or pick) and not wood and (fw or not fc) and (role==1 or not reqI or mi or (fw and dm>2 and not faceM))",
+      "name": "replace_donated_wood",
+      "reward": "0.7*(fw and n_wood and not n_fw)-0.2*(role==0 and fw and not n_wood and not n_reqW and not (reqI and faceM))"
+    },
+    {
+      "gate": "role==0 and not cut and (not reserve or (not wood and ((fc and not fw) or faceL or (slowF and not fw and not faceF and dl<=2 and not near))))",
+      "name": "warrior_harvest",
+      "reward": "where(n_cut,1,0.25*(dl-n_dl)+0.35*(n_faceL-faceL))"
+    }
+  ]
+}

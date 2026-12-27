@@ -1,0 +1,54 @@
+{
+  "diagnosis": "Greedy rose from 706 to 868 wins. All 1024 upgraded and all 868 ready to forge succeeded. Of 156 failures, 142 received iron, including 30 at t=17. Trace 602 shows the warrior-first supply chain working. In 299 and 832 repeated blocked moves prevent forge entry or harvesting. In 526 the miner retreats from ore while awaiting wood. Reliable trades now make obstacle recovery and preserving mining time especially valuable under delays. Keep allocation, ordering and execution intact.",
+  "invent": [
+    {
+      "features": [
+        "where(reqM and not mw,a==0,a==6 or a==11)",
+        "reqM and not mw and a>=1 and a<=4"
+      ],
+      "gate": "role==2 and bench and not pick and (not reqM or mw or faceM or (dm>1 and (mx==0 or by==0 or mx*bx<0 or (mx<0 and mleft) or (mx>0 and mright)) and (my==0 or bx==0 or my*by<0 or (my<0 and mup) or (my>0 and mdown))))",
+      "name": "bench_hold",
+      "purpose": "Preserve ore distance when no unobstructed approach maintains bench access, especially before a slow miner upgrades.",
+      "reward": "-0.75*(reqM and not mw and a!=0)",
+      "success": "n_mw>mw and n_bench and n_dm<=i_dm"
+    },
+    {
+      "features": [
+        "(role==0)*((a==1 or a==2)-(a==3 or a==4))*((lx!=0)*where(where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)),-1,1)-(ly!=0)*where(where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)),-1,1))",
+        "(role==2)*((a==1 or a==2)-(a==3 or a==4))*((mx!=0)*where(where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)),-1,1)-(my!=0)*where(where(my<0,mup,mdown) or (bx==0 and by==sign(my)),-1,1))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "(role==0 and not wood and not cut and (not reserve or (fc and not fw)) and dl>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)",
+      "name": "open_resource_axis",
+      "purpose": "Reuse ordinary approach decisions to favor the perpendicular axis when a wall or station blocks progress toward wood or ore.",
+      "reward": "-0.45*(a>=1 and a<=4 and ((role==0 and n_dl==dl) or (role==2 and n_dm==dm)))",
+      "success": "(role==0 and n_dl<dl) or (role==2 and n_dm<dm)"
+    },
+    {
+      "features": [
+        "((a==1 or a==2)-(a==3 or a==4))*((abs(tx+ux)>2)*where(where(tx<0,wleft,wright),-1,1)-(abs(ty+uy)>2)*where(where(ty<0,wup,wdown),-1,1))",
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-1,a>=1 and a<=4)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==1 or a==2)-(a==3 or a==4))*(((wup and min(ty,uy)<-1) or (wdown and max(ty,uy)>1))-((wleft and min(tx,ux)<-1) or (wright and max(tx,ux)>1)))"
+      ],
+      "gate": "role==0 and not win and not near and (wood or cut or (reserve and (not fc or fw)))",
+      "name": "forge_bypass",
+      "purpose": "Choose an open approach axis, sidestep a blocked direct route and avoid immediately undoing the detour. Leave final positioning to forge_entry.",
+      "reward": "-0.75*(a>=1 and a<=4 and n_tx==tx and n_ty==ty)-0.55*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))*(not n_near)",
+      "success": "n_near>near"
+    }
+  ],
+  "prediction": "After round 4, at least 900 of 1024 fresh greedy episodes will forge by t=17.",
+  "revise": [
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_staging",
+      "reward": "0.35*(dm-n_dm)+0.45*(n_faceM-faceM)-0.8*(not n_bench or (a!=0 and n_dm==dm and not n_faceM))"
+    },
+    {
+      "gate": "(role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1) or (role==0 and not wood and not cut and (not reserve or (fc and not fw)) and dl>1)",
+      "name": "route_recovery",
+      "reward": "-where(role==1,0.18,0.6)*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+    }
+  ]
+}

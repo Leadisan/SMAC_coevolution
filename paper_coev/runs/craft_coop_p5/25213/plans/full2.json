@@ -1,0 +1,78 @@
+{
+  "diagnosis": "Greedy wins rose from 393 to 646. All 1024 miners upgraded and 1006 delivered iron, exposing 360 unfinished deliveries. All 135 double sends lost (865, 667). Direct forager supply works in 104, and warrior supply followed by replacement works in 317 and 487. Preserve both routes. Repeated blocked moves in 412 and oscillation in 794 waste the forge window. Exploring traces 300 and 499 expose a new opportunity to position the miner productively before upgrade. Slow and reserve variants remain unverified.",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,1,-1)*where(role==0 and fw,-1,1)",
+        "(a==10)*(role==0 and fw)",
+        "(a==10)*(role==0 and not fw and (not fReady or slowM or reserve))"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "B_single_supplier",
+      "purpose": "Give the stocked forager priority on simultaneous supply. Dispatch warrior wood immediately when the forager is unavailable, especially with a reserve or movement-limited miner.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (role==1 or not fw or n_wood)"
+    },
+    {
+      "features": [
+        "where(a==1,wleft,where(a==2,wright,where(a==3,wup,where(a==4,wdown,0))))",
+        "a>0 and a<5 and prev>0 and prev<5 and (a+prev==3 or a+prev==7)",
+        "(a==1)*(lx<0)*(min(tx,ux)<-1)+(a==2)*(lx>0)*(max(tx,ux)>1)+(a==3)*(ly<0)*(min(ty,uy)<-1)+(a==4)*(ly>0)*(max(ty,uy)>1)"
+      ],
+      "gate": "role==0 and not cut and not reserve and not faceL",
+      "name": "B_tree_entry",
+      "purpose": "Break warrior tree approach stalls and favor approach directions that shorten the return to both stations.",
+      "reward": "0",
+      "success": "n_faceL"
+    },
+    {
+      "features": [
+        "where(a>0 and a<5,where((a==1 and not wleft and (min(tx,ux)<-1 or (tx==0 and ux==0))) or (a==2 and not wright and (max(tx,ux)>1 or (tx==0 and ux==0))) or (a==3 and not wup and (min(ty,uy)<-1 or (ty==0 and uy==0))) or (a==4 and not wdown and (max(ty,uy)>1 or (ty==0 and uy==0))),1,-1),0)",
+        "a>0 and a<5 and prev>0 and prev<5 and (a+prev==3 or a+prev==7)",
+        "(a==1 and tx==-1 and ux==-1) or (a==2 and tx==1 and ux==1) or (a==3 and ty==-1 and uy==-1) or (a==4 and ty==1 and uy==1)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "B_joint_approach",
+      "purpose": "Reach a usable square beside both stations. Step sideways off their common axis and suppress immediate reversals.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "a==6 and not reqM and not mw",
+        "a==11 and mw and bench",
+        "(a==1)*(bx<-1)*(1-mleft)+(a==2)*(bx>1)*(1-mright)+(a==3)*(by<-1)*(1-mup)+(a==4)*(by>1)*(1-mdown)",
+        "(bench and reqM and not mw and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)*(sign(mx)*((a==2)*(1-mright)-(a==1)*(1-mleft))+sign(my)*((a==4)*(1-mdown)-(a==3)*(1-mup)))",
+        "bench and a>0 and a<5 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "a==0 and bench and reqM and not mw"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "B_bench_position",
+      "purpose": "Use wood transit time to approach iron while retaining immediate upgrade access. This saves scarce post-upgrade moves under slowM.",
+      "reward": "(n_bench-bench)+n_pick*(n_dm<i_dm)",
+      "success": "n_pick and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "where(faceM,a==5,(a==1)*(mx<0)*(1-mleft)+(a==2)*(mx>0)*(1-mright)+(a==3)*(my<0)*(1-mup)+(a==4)*(my>0)*(1-mdown))",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>0 and a<5 and by+(a==3)==(a==4) and bx+(a==1)==(a==2)",
+        "a>0 and a<5 and prev>0 and prev<5 and (a+prev==3 or a+prev==7)",
+        "a==5 and faceM"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "B_iron_path",
+      "purpose": "Recover sampled mining losses and conserve available movement ticks. Harvest immediately when facing the deposit, including on movement cooldown.",
+      "reward": "n_mi-(a>0 and a<5 and n_dm==dm and not n_faceM)",
+      "success": "n_mi"
+    }
+  ],
+  "prediction": "After three batches, fresh greedy double sends will fall below 70 per 1024 and sword completions will exceed 700 per 1024.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "B_preserve_wood",
+      "reward": "where(role==1,where(a==10,1,0),where(fw,where(a==10,-1,n_mw),n_mw))"
+    }
+  ]
+}

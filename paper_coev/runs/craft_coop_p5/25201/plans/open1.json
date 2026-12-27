@@ -1,0 +1,65 @@
+{
+  "diagnosis": "The miner moves before upgrade more often and mines reliably. Identical greedy wood receipt timing produces 1023 upgrades, 958 mined and 852 delivered. Exploring mining reaches 894. The main opportunity is warrior positioning and wood retention. Of 852 deliveries, 462 fail to convert. Trace 496 oscillates after delivery, 387 loses both woods to the miner, and 99 succeeds with direct forager supply. All 390 timely material-and-position states forge successfully.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1)",
+        "(tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown)))",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "near and ((a==1 and max(tx,ux)>=1) or (a==2 and min(tx,ux)<=-1) or (a==3 and max(ty,uy)>=1) or (a==4 and min(ty,uy)<=-1))",
+        "near and a==0 and reqI and not iron",
+        "a==9 and near and wood and iron"
+      ],
+      "gate": "(role!=2) and (role==0 and not win and (cut or reserve or (wood and (mw or pick))))",
+      "name": "forge_position",
+      "purpose": "Prioritize reaching and holding a usable tile beside both stations while iron is in transit. Exploit reliable mining and skip the warrior tree when reserve covers team demand.",
+      "reward": "sign(dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)+n_near-near)",
+      "success": "n_near and n_wood and (n_iron or n_reqI) and not (near and wood and (iron or reqI))"
+    },
+    {
+      "features": [
+        "a==10 and role==1",
+        "a==10 and role==0 and fw",
+        "a==10 and role==0 and not fw and (bench or slowM or not fReady or not faceF)",
+        "a==10 and role==0 and not fw and fReady and faceF and not bench and not slowM",
+        "a==8 and role==1"
+      ],
+      "gate": "(role!=2) and (reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw)))",
+      "name": "retain_forge_wood",
+      "purpose": "Route ready forager wood directly to the miner. Let the warrior continue toward the forge when the forager is one harvest away and the miner is off bench. Preserve immediate warrior supply when waiting would be costly.",
+      "reward": "where(n_mwQty>1,-1,(n_mwQty==1)*(1+(n_wood and wood)))",
+      "success": "n_mwQty==1 and (n_wood or not cut or n_fw or not n_fc)"
+    },
+    {
+      "features": [
+        "a==7 and (wood or (fw and reqW and (mw or pick))) and (mi or (pick and (dm<=3 or t>=6)))",
+        "a==7 and mi and not reqI",
+        "a==6 and not wood and (mw or pick) and (cut or reserve) and (fw or not fc)",
+        "a==8 and role==1 and not wood",
+        "a==6 and (wood or (fc and not fw) or (reqI and mi))",
+        "a==7 and reqW and not wood and not fw"
+      ],
+      "gate": "(role!=2) and (not win and ((role==0 and not iron) or (role==1 and fw and (mw or pick) and reqW)))",
+      "name": "iron_handoff",
+      "purpose": "Keep the iron request live through the miner's likely arrival. Recover the warrior's wood first when it funded the pick, allowing a simultaneous request switch and forager transfer.",
+      "reward": "where(role==1,n_wood and not wood,(n_iron and not iron and n_wood)-(a==6 and (wood or (fc and not fw))))",
+      "success": "where(role==1,n_wood and not wood,n_iron and not iron and n_wood)"
+    },
+    {
+      "features": [
+        "where(role==0,sign(lx),sign(fx))*((a==2)-(a==1))+where(role==0,sign(ly),sign(fy))*((a==4)-(a==3))",
+        "a==5 and where(role==0,faceL,faceF)",
+        "where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown))",
+        "role==0 and a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "(role!=2) and (not win and ((role==0 and not cut and not reserve) or (role==1 and fReady and not fc)))",
+      "name": "tree_access",
+      "purpose": "Recover blocked harvest approaches such as 421 and 23. Keep both ordinary trees productive without encouraging unnecessary reserve harvesting.",
+      "reward": "-1*(a>=1 and a<=4 and where(role==0,n_lx==lx and n_ly==ly and not (n_faceL and not faceL),n_fx==fx and n_fy==fy and not (n_faceF and not faceF)))",
+      "success": "where(role==0,n_cut,n_fc)"
+    }
+  ],
+  "prediction": "After three frozen-miner batches, I predict B's package beats A's by about 2 percentage points on fresh greedy sword success, increasing timely forge readiness and reducing iron deliveries without wood. Direct forager supply should help most when the warrior already has wood and the forager is ready.",
+  "revise": []
+}

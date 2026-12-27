@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Warm-start greedy play reaches 1023 upgrades, 981 extractions and 786 deliveries, but only 305 swords. Trace 942 loses bench access while waiting for wood. Trace 735 misses the forge after delivery, whereas 678 holds position successfully. B's harvest and allocation skills should make parallel positioning more valuable. The newly trainable miner can spend supply latency approaching iron without sacrificing upgrade access.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1)*(bx==1)+(a==2)*(bx==-1)+(a==3)*(by==1)+(a==4)*(by==-1)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a==0"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "C_stage_miner",
+      "purpose": "Approach and face iron while waiting for wood, preserving immediate upgrade access.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)",
+        "a==5",
+        "a==0"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "C_extract",
+      "purpose": "Convert staged positions into early mining, avoiding blocked moves and reversals on scarce movement ticks.",
+      "reward": "where(n_mi,1,where(my==n_my and mx==n_mx and not n_faceM,-1,dm-n_dm+n_faceM-faceM))",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "((a==1 or a==2) and tx==0 and ux==0) or ((a==3 or a==4) and ty==0 and uy==0)",
+        "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1",
+        "near and a>=1 and a<=4",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc))) and not (near and wood and iron)",
+      "name": "C_forge_position",
+      "purpose": "Complement B_forge_route by stepping around aligned stations, recognizing arrival moves and holding position through trades.",
+      "reward": "where(near or n_near,n_near-near,(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0))",
+      "success": "not near and n_near and n_wood"
+    }
+  ],
+  "prediction": "On 1024 fresh greedy plays with the baseline capabilities, round 2 will exceed the warm-start 512 extractions by t=10.",
+  "revise": []
+}

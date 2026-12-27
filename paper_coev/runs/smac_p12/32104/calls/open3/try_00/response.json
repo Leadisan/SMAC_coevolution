@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Baseline wins 6/32 (0/22 when <4 reach Wave 2) as forward units trade 2v3 before linkup. Tightening linkup thresholds, fixing wounded-peel frontline rotation, and deconflicting focus/anti-splash gates prevents early deaths and Wave-2 splash collapses.",
+  "prediction": "Decisive forward retreat and sharper focus fire should raise w2_reach_4p well above 10/32 across far and zealot strata, while deconflicted peeling and boosted anti-splash spreading should convert most 4+ Wave-2 arrivals into wins.",
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and t < 14 and x > 0.25 and (friends <= 1 or (friends == 2 and ax < -0.15) or ax < -0.22)",
+      "name": "fwd_link_retreat"
+    },
+    {
+      "gate": "shoot >= 2 and not (lead == 1 and t < 14 and x > 0.25 and (friends <= 1 or (friends == 2 and ax < -0.15) or ax < -0.22))",
+      "name": "focus_weak_target"
+    },
+    {
+      "gate": "foes > 0 and friends >= 1 and not (lead == 1 and t < 14 and x > 0.25 and (friends <= 1 or (friends == 2 and ax < -0.15) or ax < -0.22)) and ((zealot == 0 and shield < 0.12 and hp < 0.85 and (hp + shield <= whp + 0.05 or (hp < 0.65 and ex > 0 and fx < 0.08 and ax < 0.02)) and (dist < 0.48 or (ex > 0 and fx < 0.15 and dist < 0.62))) or (zealot == 1 and shield < 0.10 and hp < 0.58 and (friends >= 2 or whp > hp + shield + 0.20) and (hp + shield <= whp + 0.02 or (hp < 0.45 and ex > 0 and fx < 0.08 and ax < 0.02)) and dist < 0.42))",
+      "name": "wounded_kite_peel"
+    },
+    {
+      "gate": "ecol > 0 and not (friends >= 1 and ((zealot == 0 and shield < 0.12 and hp < 0.85 and (hp + shield <= whp + 0.05 or (hp < 0.65 and ex > 0 and fx < 0.08 and ax < 0.02)) and (dist < 0.48 or (ex > 0 and fx < 0.15 and dist < 0.62))) or (zealot == 1 and shield < 0.10 and hp < 0.58 and (friends >= 2 or whp > hp + shield + 0.20) and (hp + shield <= whp + 0.02 or (hp < 0.45 and ex > 0 and fx < 0.08 and ax < 0.02)) and dist < 0.42)))",
+      "name": "colossus_anti_splash"
+    }
+  ],
+  "route": [
+    {
+      "name": "fwd_link_retreat",
+      "scale": "where(friends <= 1, 1.6, 1.2)"
+    },
+    {
+      "name": "focus_weak_target",
+      "scale": "where(ecol > 0 and clump > 0, 0.3, where(weak > 0.30 and ((zealot == 0 and shield < 0.12 and hp < 0.85 and (hp + shield <= whp + 0.05 or (hp < 0.65 and ex > 0 and fx < 0.08 and ax < 0.02)) and (dist < 0.48 or (ex > 0 and fx < 0.15 and dist < 0.62))) or (zealot == 1 and shield < 0.10 and hp < 0.58 and (friends >= 2 or whp > hp + shield + 0.20) and (hp + shield <= whp + 0.02 or (hp < 0.45 and ex > 0 and fx < 0.08 and ax < 0.02)) and dist < 0.42)), 0.25, where(ecol == 0, 1.5, 1.25)))"
+    },
+    {
+      "name": "wounded_kite_peel",
+      "scale": "where(hp < 0.45, 1.45, where(zealot == 0 and ecol == 0, 1.3, where(ecol == 0, 1.15, 1.0)))"
+    },
+    {
+      "name": "colossus_anti_splash",
+      "scale": "where(clump >= 2, 1.7, where(clump > 0, 1.4, where(shoot == 0, 1.3, 1.1)))"
+    }
+  ]
+}

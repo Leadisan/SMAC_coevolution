@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Warm greedy wins 273/1024. Trace 1018 shows parallel preparation works, while 811 loses the bench before upgrading, 942 oscillates after upgrading and 613 stalls at trees. Round-one collection and supplier training should make wood arrivals more predictable. Use that waiting time to position the miner and preserve both donation routes.",
+  "invent": [
+    {
+      "features": [
+        "a==askW and not mw",
+        "a==upgrade",
+        "a==wait and bench and reqM and not mw",
+        "1<=a<=4 and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))<=1",
+        "((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)",
+        "((a==right)-(a==left))*sign(bx)+((a==down)-(a==up))*sign(by)",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "1<=a<=4 and by==(a==down)-(a==up) and bx==(a==right)-(a==left)"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_setup",
+      "purpose": "Request early, approach iron while retaining bench access, then upgrade immediately.",
+      "reward": "where(n_pick,1,where(bench and (mw or not n_bench),-1,where(not bench,sign(db-n_db),sign(dm-n_dm+n_faceM-faceM))))",
+      "success": "mw and bench and n_pick"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "1<=a<=4 and by==(a==down)-(a==up) and bx==(a==right)-(a==left)",
+        "1<=a<=4 and abs(my+(a==up)-(a==down))==1 and abs(mx+(a==left)-(a==right))==1",
+        "1<=a<=4 and my==(a==down)-(a==up) and mx==(a==right)-(a==left)",
+        "a==do",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "mine_iron",
+      "purpose": "Use available movement ticks efficiently, avoid the bench and walls, and finish facing the deposit even under cooldown.",
+      "reward": "where(n_mi,1,where(1<=a<=4 and dm==n_dm and not n_faceM,-1,sign(dm-n_dm+n_faceM-faceM)))",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "role==0 and 1<=a<=4 and ((ty==(a==down)-(a==up) and tx==(a==right)-(a==left)) or (uy==(a==down)-(a==up) and ux==(a==right)-(a==left)))",
+        "1<=a<=4 and where(role==0,ly,fy)==(a==down)-(a==up) and where(role==0,lx,fx)==(a==right)-(a==left)",
+        "1<=a<=4 and abs(where(role==0,ly,fy)+(a==up)-(a==down))==1 and abs(where(role==0,lx,fx)+(a==left)-(a==right))==1",
+        "1<=a<=4 and a==prev and ((a==left and where(role==0,wleft,fleft)) or (a==right and where(role==0,wright,fright)) or (a==up and where(role==0,wup,fup)) or (a==down and where(role==0,wdown,fdown)))"
+      ],
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc)",
+      "name": "tree_access",
+      "purpose": "Complement collection with station avoidance, efficient final turns and escape from repeated blocked moves.",
+      "reward": "0",
+      "success": "where(role==0,n_cut,n_fc)"
+    }
+  ],
+  "prediction": "On matched fresh layouts, round two will increase the fraction mined by t=9 by at least 5 percentage points over round one. Warm greedy reached 355/1024.",
+  "revise": [
+    {
+      "gate": "(role==0 and not cut and not reserve) or (role==1 and fReady and not fc)",
+      "name": "collect_wood",
+      "reward": "where(a==do,where(role==0,n_cut,n_fc),where(1<=a<=4,where(role==0,where(dl==n_dl and not n_faceL,-1,sign(dl-n_dl+n_faceL-faceL)),where(df==n_df and not n_faceF,-1,sign(df-n_df+n_faceF-faceF))),0))"
+    }
+  ]
+}

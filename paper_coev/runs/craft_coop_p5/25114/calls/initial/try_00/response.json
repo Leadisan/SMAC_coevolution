@@ -1,0 +1,155 @@
+{
+  "A": {
+    "diagnosis": "Prioritize warrior wood retention and forge positioning. The miner upgrades in 1007 games, mines in 990 and delivers in 818, yet only 266 win. All 266 ready at both stations succeed. Trace 853 converts an early handoff, whereas 149 loses positioning and 537 wastes both logs. Reliable mining makes saving warrior travel and trade ticks valuable. Let a ready forager supply the miner directly, including an imminent harvest when there is mining slack.",
+    "invent": [
+      {
+        "features": [
+          "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+          "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+          "(a==5)*faceL",
+          "a==6"
+        ],
+        "gate": "role==0 and not reserve and not cut and not win",
+        "name": "warrior_harvest",
+        "purpose": "Secure the indispensable second log before pursuing the forge. Suppress premature wood requests.",
+        "reward": "where(n_cut,1,dl-n_dl)",
+        "success": "n_cut and not cut"
+      },
+      {
+        "features": [
+          "(a==10)*where(role==0 and fw,-1,1)",
+          "(a==10)*(role==0 and faceF and fReady and not fc and not reqW and not slowM and dt>=3 and t+dm<=11)",
+          "a==8"
+        ],
+        "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+        "name": "retain_forge_wood",
+        "purpose": "Give the forager priority when loaded. Allow one tick for an imminent harvest on longer warrior routes when the miner has slack. Otherwise send warrior wood promptly.",
+        "reward": "where(n_mwQty>1,-1,where(role==0 and n_fw and not reqW and not slowM and dt>=3 and t+dm<=11,n_wood-wood,n_mw))",
+        "success": "n_mwQty==1 and not mw"
+      },
+      {
+        "features": [
+          "a==6 or a==8",
+          "(a==7)*(not fw)"
+        ],
+        "gate": "(mw or pick) and not wood and (fw or not fc) and (role==0 or (role==1 and fw)) and not win",
+        "name": "replace_donated_wood",
+        "purpose": "After the miner is supplied, request and deliver the remaining forager log to the warrior.",
+        "reward": "where(n_wood,1,n_reqW-reqW)",
+        "success": "n_wood and not wood"
+      },
+      {
+        "features": [
+          "a==7",
+          "a==6",
+          "(a==7)*(mi or faceM)"
+        ],
+        "gate": "role==0 and not iron and (mw or pick) and (wood or (fw and reqW) or (fc and not fw)) and (t>=6 or mi or (pick and faceM)) and not win",
+        "name": "iron_reservation",
+        "purpose": "Cover the delivery window once wood is secured or inbound. Allow early orders for an imminent strike and preserve the request through delivery.",
+        "reward": "where(n_iron,1,n_reqI-reqI)",
+        "success": "n_iron and not iron and t<17"
+      },
+      {
+        "features": [
+          "((a==2)-(a==1))*sign(tx+ux)*(abs(tx+ux)>2)+((a==4)-(a==3))*sign(ty+uy)*(abs(ty+uy)>2)",
+          "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+          "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+          "(a==0)*near*wood*reqI*(not iron)",
+          "(a==9)*near*wood*iron"
+        ],
+        "gate": "role==0 and (cut or reserve) and not win",
+        "name": "forge_position",
+        "purpose": "Approach the shared station neighborhood while trades run. Sidestep along the blocked station axis and hold a valid forge tile until delivery.",
+        "reward": "dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)",
+        "success": "n_near and n_wood and n_iron and not (near and wood and iron) and t<17"
+      }
+    ],
+    "prediction": "With the miner frozen, A's package should beat transferring B's by about +2 percentage points on fresh sword completion, mainly through more warriors ready at both stations before delivery.",
+    "revise": []
+  },
+  "B": {
+    "diagnosis": "Prioritize the earliest single wood delivery, then prepare for opportunistic iron. Despite 1008 upgrades, only 508 mine and 419 deliver. Exploring confirms the gap with 338 mines against A's 895. Trace 103 wanders after upgrading, 852 duplicates wood, and 719 leaves mined iron unrequested. Early supply can buy search ticks, although teammates cannot repair the frozen miner's navigation. Preserve warrior harvesting and positioning to convert scarce deliveries.",
+    "invent": [
+      {
+        "features": [
+          "((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly)",
+          "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+          "(a==5)*faceL",
+          "a==6",
+          "(a==5)*(not fReady or slowM)"
+        ],
+        "gate": "role==0 and not reserve and not cut and not win",
+        "name": "warrior_first_log",
+        "purpose": "Harvest immediately when there is no reserve. Make warrior wood available early, especially during forager delay.",
+        "reward": "where(n_cut,1,dl-n_dl-(a==6 and not mw and not pick))",
+        "success": "n_cut and not cut"
+      },
+      {
+        "features": [
+          "((a==2)-(a==1))*sign(fx)+((a==4)-(a==3))*sign(fy)",
+          "(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown",
+          "(a==5)*faceF",
+          "a==0"
+        ],
+        "gate": "role==1 and fReady and not fc and not wood and not mw and not pick",
+        "name": "forager_first_log",
+        "purpose": "Accelerate the forager when neither supplier has wood yet. Escape blocked approaches and harvest on first facing.",
+        "reward": "where(n_fc,1,where(n_df<df,1,-(not n_faceF)))",
+        "success": "n_fc and not fc"
+      },
+      {
+        "features": [
+          "(a==10)*where(role==0 and fw,-1,1)",
+          "a==8",
+          "(a==10)*bench",
+          "(a==10)*(slowM or not fReady)"
+        ],
+        "gate": "not mw and not pick and ((role==0 and wood and reqM) or (role==1 and fw))",
+        "name": "immediate_miner_supply",
+        "purpose": "Send the first available log directly, including a warrior reserve. Give the forager priority only when already loaded. Avoid relays and simultaneous donations.",
+        "reward": "where(not reqM,-(a==8),where(n_mwQty>1,-1,2*n_mw-1))",
+        "success": "n_mwQty==1 and not mw and t<=4"
+      },
+      {
+        "features": [
+          "a==6 or a==8",
+          "(a==7)*(not fw)"
+        ],
+        "gate": "(mw or pick) and not wood and (fw or not fc) and (role==0 or (role==1 and fw)) and not win",
+        "name": "restore_warrior_wood",
+        "purpose": "Immediately arrange replacement after a warrior donation so iron can be accepted without sacrificing the forge log.",
+        "reward": "where(n_wood,1,n_reqW-reqW)",
+        "success": "n_wood and not wood"
+      },
+      {
+        "features": [
+          "a==7",
+          "a==6",
+          "(a==7)*(mi or faceM)"
+        ],
+        "gate": "role==0 and not iron and (mw or pick) and (wood or (fw and reqW) or (fc and not fw)) and (t>=6 or mi or (pick and faceM)) and not win",
+        "name": "cover_iron_delivery",
+        "purpose": "Keep an iron request live for unpredictable strikes from tick six onward, with earlier coverage when the miner faces iron. Avoid replacing it with redundant wood orders.",
+        "reward": "where(n_iron,1,n_reqI-reqI)",
+        "success": "n_iron and not iron and t<17"
+      },
+      {
+        "features": [
+          "((a==2)-(a==1))*sign(tx+ux)*(abs(tx+ux)>2)+((a==4)-(a==3))*sign(ty+uy)*(abs(ty+uy)>2)",
+          "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+          "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+          "(a==0)*near*wood*reqI*(not iron)",
+          "(a==9)*near*wood*iron"
+        ],
+        "gate": "role==0 and (cut or reserve) and not win",
+        "name": "forge_staging",
+        "purpose": "Use mining time to reach and hold a shared station tile, including sidesteps around the station pair. Forge immediately when supplied.",
+        "reward": "dt-n_dt+(tx==0 and ux==0)+(ty==0 and uy==0)-(n_tx==0 and n_ux==0)-(n_ty==0 and n_uy==0)",
+        "success": "n_near and n_wood and n_iron and not (near and wood and iron) and t<17"
+      }
+    ],
+    "prediction": "With the miner frozen, B's package should beat transferring A's by about +1 percentage point on fresh sword completion. Earlier upgrades should help some marginal searches, with a smaller gain because many mining failures persist.",
+    "revise": []
+  }
+}

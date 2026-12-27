@@ -1,0 +1,77 @@
+{
+  "diagnosis": "Greedy swords rose from 226 to 464. All 1024 upgraded, opening opportunities to stage nearer ore before upgrade and navigate around obstacles afterward. Of 798 deliveries, 334 failed to forge. Trace 829 repeatedly walks into a station, 954 into a wall, and 290 stalls en route to ore. All 153 double sends lost. Wins 725 and 881 support retaining both supply routes while protecting the warrior's wood when both suppliers are ready.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "2*((near and a==0) or (not near and a>=1 and a<=4))-1"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick and not win",
+      "name": "protect_sword_wood",
+      "purpose": "Let the stocked forager supply the miner while the warrior retains wood and approaches the forge.",
+      "reward": "where(a==10,-1,n_mw and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "2*(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1)-1",
+        "where(max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1,sign(dm-abs(mx+(a==1)-(a==2))-abs(my+(a==3)-(a==4))),-1)",
+        "faceM*(2*(a==0)-1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_position",
+      "purpose": "Use supply delays to approach ore without losing immediate upgrade access, especially before movement cooldowns begin.",
+      "reward": "where(not n_bench,-1,where(n_bench and n_mw and n_dm<i_dm,1,0-(n_dm>dm)))",
+      "success": "n_mw and n_bench and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "2*where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown))-1",
+        "2*(a>=1 and a<=4 and where(role==0,(tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),bx==(a==2)-(a==1) and by==(a==4)-(a==3)))-1",
+        "2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))-1"
+      ],
+      "gate": "not win and ((role==0 and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near))) or (role==2 and pick and mMove and not mi and not iron and not faceM))",
+      "name": "blocked_step",
+      "purpose": "Strengthen avoidance of walls and occupied station tiles during navigation while preserving resource-facing turns.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    },
+    {
+      "features": [
+        "where(my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx))),2*(a==3 or a==4)-1,0)",
+        "where(mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my))),2*(a==1 or a==2)-1,0)",
+        "(a==1 and mx<0 and abs(mx)>abs(my) and not mleft) or (a==2 and mx>0 and abs(mx)>abs(my) and not mright) or (a==3 and my<0 and abs(my)>abs(mx) and not mup) or (a==4 and my>0 and abs(my)>abs(mx) and not mdown)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1 and not win",
+      "name": "ore_detour",
+      "purpose": "Step sideways around a blocked direct route and favor the longer displacement axis after sidestepping.",
+      "reward": "0",
+      "success": "n_dm<dm"
+    },
+    {
+      "features": [
+        "2*(max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1)-1",
+        "(tx==ux)*((tx==0)-(tx+(a==1)-(a==2)==0))+(ty==uy)*((ty==0)-(ty+(a==3)-(a==4)==0))",
+        "where(tx==ux and tx==0,2*(a==1 or a==2)-1,where(ty==uy and ty==0,2*(a==3 or a==4)-1,0))"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_access",
+      "purpose": "Approach an unoccupied tile beside both stations and leave their shared row or column when it blocks access.",
+      "reward": "(tx==ux)*((tx==0)-(n_tx==0))+(ty==uy)*((ty==0)-(n_ty==0))",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "The next 1024 greedy plays will produce at least 550 swords within 18 ticks. Fewer duplicate transfers and better station access should improve conversion, though unnecessary detours could cost slow miners their final movement opportunity.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and wood and reqM and not mw and not pick) or (role==1 and fw and (reqM or reqW)))",
+      "name": "single_wood_transfer",
+      "reward": "where(role==0,where(fw,where(a==10,-1,n_mw and n_wood),n_mw and not n_wood),where(reqM and not mw and not pick,a==10 and n_mw,a==8 and n_wood))"
+    },
+    {
+      "gate": "role==0 and not win",
+      "name": "warrior_requests",
+      "reward": "where((not iron and n_iron) or (not wood and n_wood and fw and not n_fw),1,0-((a==6 and (wood or not (mw or pick) or (fc and not fw))) or (a==7 and reqW and not wood and (fw or not fc))))"
+    }
+  ]
+}

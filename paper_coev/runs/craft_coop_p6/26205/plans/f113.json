@@ -1,0 +1,43 @@
+{
+  "diagnosis": "Greedy wins rose from 522 to 799, with 1006 iron deliveries. Reliable mining and forge positioning now expose double donations as the largest loss, accounting for 159 of 225 failures. Traces 677, 155 and 902 show simultaneous cuts followed by simultaneous transfers. Trace 678 demonstrates the alternative when the forager cuts first, while 778 shows successful warrior-first supply. Existing donor arbitration has not resolved ties. Intervene one tick earlier and preserve both successful sequences. Blocked approaches in 979 and 355 remain a secondary opportunity.",
+  "invent": [
+    {
+      "features": [
+        "where(wood or faceL,1-2*(a==5 or a==10),((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))",
+        "where(wood or faceL,1-2*(a==5 or a==10),2*(a>=1 and a<=4)-1)",
+        "where(wood or faceL,2*(a==7 or a==0)-1,1-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)))",
+        "(wood or faceL)*((a==7)+(a==0)-(a==5)-(a==10))"
+      ],
+      "gate": "role==0 and not win and ((not reserve and not cut and not wood and (not faceL or (reqM and faceF and fReady and not fc))) or (reqM and wood and fw and not mw and not pick))",
+      "name": "stagger_logging",
+      "purpose": "Let the forager harvest first on exact ties, then cut while the forager supplies the miner. Reinforce warrior restraint again if both already hold wood. Learn the same signed preference from ordinary productive approaches.",
+      "reward": "where(wood,where(n_mwQty>1,-1,n_mw and n_wood),where(faceL,where(n_cut,-1,n_fw and n_faceL),0))",
+      "success": "(wood and n_wood and n_mwQty==1) or (faceL and not wood and n_fw and n_faceL and not n_cut)"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*(1-2*where(role==0,(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown),(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)))",
+        "(a>=1 and a<=4)*(1-2*where(role==0,(ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)),by==(a==4)-(a==3) and bx==(a==2)-(a==1)))",
+        "((a==1 or a==2)-(a==3 or a==4))*where(role==0,((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1))-((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1)),((my<0 and mup) or (my>0 and mdown) or (bx==0 and abs(by)==1))-((mx<0 and mleft) or (mx>0 and mright) or (by==0 and abs(bx)==1)))"
+      ],
+      "gate": "(role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw))) or (role==2 and pick and mMove and not faceM and not mi and not iron)",
+      "name": "clear_approach",
+      "purpose": "Choose an open perpendicular step when walls or stations obstruct logging or mining. Preserve scarce upgraded miner movement opportunities.",
+      "reward": "where(a>=1 and a<=4 and where(role==0,n_ly==ly and n_lx==lx and not n_faceL,n_my==my and n_mx==mx and not n_faceM),-1,0)",
+      "success": "where(role==0,n_faceL,n_faceM)"
+    }
+  ],
+  "prediction": "After round 3, greedy swords will exceed 850/1024 on fresh standard layouts, primarily through fewer double donations. The main risk is unnecessary warrior delay when the forager is unavailable, so staggering requires observable readiness and simultaneous facing.",
+  "revise": [
+    {
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw)) and not (reqM and faceL and faceF and fReady and not fc)) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "harvest_path",
+      "reward": "where(a==5,1,where(a>=1 and a<=4,where(where(role==0,n_dl<dl or n_faceL>faceL,where(role==1,n_df<df or n_faceF>faceF,n_dm<dm or n_faceM>faceM)),1,-1),0))"
+    },
+    {
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw)) and not (reqM and faceL and faceF and fReady and not fc)) or (role==2 and pick and not mi and not iron and mMove)",
+      "name": "harvest_detour",
+      "reward": "0"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "diagnosis": "Greedy wins rose from 680 to 865, with 1023 mines and 994 deliveries. Double donations now account for 132 of 159 losses. Traces 946 and 230 waste both logs, while 607 and 463 win through opposite suppliers. The learned single_supplier gate excludes precisely the warrior states where its feature reverses sign. Reuse that weight alongside yield_wood. Reliable upgrades also open time for earlier ore positioning. Exploring 449 leaves bench range, 112 leaves forge range, and greedy 754 repeatedly walks into a station.",
+  "invent": [
+    {
+      "features": [
+        "2*where(fw,a<=4,a==10)-1",
+        "fw and where(near,a==0,(a==1 and not wleft and min(tx,ux)<-1) or (a==2 and not wright and max(tx,ux)>1) or (a==3 and not wup and min(ty,uy)<-1) or (a==4 and not wdown and max(ty,uy)>1))"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick and not win",
+      "name": "dispatch_or_depart",
+      "purpose": "Send immediately when the forager lacks wood, including reserve and delayed starts. Otherwise let the forager supply the miner and begin forge travel.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "2*(((a==1 and mx<0 and bx<=0 and not mleft) or (a==2 and mx>0 and bx>=0 and not mright) or (a==3 and my<0 and by<=0 and not mup) or (a==4 and my>0 and by>=0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "a==0",
+        "abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and dm>1",
+      "name": "bench_stride",
+      "purpose": "Use wood delivery time to shorten the ore route without sacrificing immediate upgrade range, particularly before movement cooldowns begin.",
+      "reward": "where(n_bench,dm-n_dm,-1)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "2*where(iron,a==9,where(not reqI and (mi or t>=7 or (pick and dm<=2)),a==7,a==0))-1",
+        "a>=1 and a<=4"
+      ],
+      "gate": "role==0 and near and wood and not win and (mw or pick or iron)",
+      "name": "hold_for_delivery",
+      "purpose": "Keep both stations accessible while awaiting iron, request within the delivery window and forge immediately on receipt.",
+      "reward": "where(n_win,1,where(not n_near,-1,0))",
+      "success": "n_win or (not iron and n_iron and n_near and n_wood)"
+    }
+  ],
+  "prediction": "On 1024 comparable fresh greedy layouts after round 3, I predict at least 925 swords. Coordinated yielding should preserve forging wood while the warrior travels. The main risk is that stronger yielding delays supply if the carrying forager hesitates.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mwQty==1 and n_wood),where(a==10 and n_mw,1,where(not n_mw,-1,0)))"
+    },
+    {
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw)) and (dl==1 or (lx!=0 and not where(lx<0,wleft,wright) and (ty!=0 or tx!=sign(lx)) and (uy!=0 or ux!=sign(lx))) or (ly!=0 and not where(ly<0,wup,wdown) and (tx!=0 or ty!=sign(ly)) and (ux!=0 or uy!=sign(ly))))) or (role==1 and fReady and not fc)",
+      "name": "needed_timber",
+      "reward": "where(role==0,0.24*(dl-n_dl)+0.18*(n_faceL-faceL)+0.45*n_cut,0.16*(df-n_df)+0.12*(n_faceF-faceF)+0.25*n_fc)"
+    }
+  ]
+}

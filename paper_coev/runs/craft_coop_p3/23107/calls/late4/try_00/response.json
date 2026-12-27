@@ -1,0 +1,23 @@
+{
+  "diagnosis": "Greedy won 1017/1024. Every failure acquired both materials, but six warriors never reached the table. In 970, 95, 935 and 396, the warrior repeatedly walked into its uncut tree. TableBypass recognizes walls only. Immediately use down then right in 970 and 95, up then right in 935, and left then up in 396. Preserve the overlapping deliveries seen in successful 14. Train obstacle-aware movement on ordinary approaches too, since these failures are rare.",
+  "invent": [
+    {
+      "features": [
+        "where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or (not cut and dl==1 and lx*((a==right)-(a==left))+ly*((a==down)-(a==up))==1),-1,tx*((a==right)-(a==left))+ty*((a==down)-(a==up))>where(not cut and lx==tx-sign(tx) and ly==ty-sign(ty),0,1))"
+      ],
+      "gate": "role==0 and not win and not near and (wood or fw or dl>1)",
+      "name": "ClearTableRoute",
+      "purpose": "Share learning between ordinary table progress and detours. When the tree occupies the nearest table-adjacent square, allow an extra step toward alignment on either axis. Distinguish blocked moves from useful progress.",
+      "reward": "0.4*((not cut and lx==tx-sign(tx) and ly==ty-sign(ty))-(not n_cut and n_lx==n_tx-sign(n_tx) and n_ly==n_ty-sign(n_ty)))",
+      "success": "not cut and lx==tx-sign(tx) and ly==ty-sign(ty) and n_dt==dt and (n_lx!=n_tx-sign(n_tx) or n_ly!=n_ty-sign(n_ty))"
+    }
+  ],
+  "prediction": "After round 4, at most two of 1024 fresh greedy episodes will finish with both materials but no table visit, down from six.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and ((abs(ty)<=1 and ((tx< -1 and wleft) or (tx>1 and wright))) or (abs(tx)<=1 and ((ty< -1 and wup) or (ty>1 and wdown))) or (not cut and (wood or fw) and dl==1 and ((abs(ty)<=1 and tx*lx>1) or (abs(tx)<=1 and ty*ly>1))))",
+      "name": "TableBypass",
+      "reward": "-0.5*(a>=left and a<=down and n_tx==tx and n_ty==ty)"
+    }
+  ]
+}

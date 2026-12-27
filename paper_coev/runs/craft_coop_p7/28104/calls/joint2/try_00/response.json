@@ -1,0 +1,107 @@
+{
+  "diagnosis": "Greedy wins rose from 263 to 554. Mining reached 900 and delivery 879, opening a larger opportunity at the forge. Of 325 delivery-stage failures, duplicate supply is especially costly: all 132 overlaps lost. Trace 712 preserves both wood uses, while 885 loses one to duplication. Traces 759 and 613 repeatedly walk into obstacles despite improved approach skills. Earlier miner requests and better obstacle clearance should recover time without disrupting successful handovers.",
+  "invent": [
+    {
+      "features": [
+        "a==6",
+        "a==6 and (wood or fw or faceL or faceF)",
+        "a==6 and (reserve or slowM)"
+      ],
+      "gate": "role==2 and not reqM and not mw and not pick",
+      "name": "early_miner_request",
+      "purpose": "Open the supply window before either supplier has to wait, including when reserve is available.",
+      "reward": "0-(not n_reqM and not n_mw)",
+      "success": "n_reqM or n_mw"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1",
+        "((a==1 or a==2) and tx==ux and abs(tx+(a==1)-(a==2))==0) or ((a==3 or a==4) and ty==uy and abs(ty+(a==3)-(a==4))==0)",
+        "((a==1 or a==2) and ty==uy and abs(ty)==1) or ((a==3 or a==4) and tx==ux and abs(tx)==1)"
+      ],
+      "gate": "role==0 and not near and (wood or cut or (reserve and (fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Learn the actual usable squares beside both stations and avoid entering their shared axis.",
+      "reward": "0-(a>=1 and a<=4 and n_tx==tx and n_ty==ty)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and where(role==0,wup or wdown or (tx==0 and abs(ty)==1) or (ux==0 and abs(uy)==1),mup or mdown or (bx==0 and abs(by)==1))",
+        "(a==3 or a==4) and where(role==0,wleft or wright or (ty==0 and abs(tx)==1) or (uy==0 and abs(ux)==1),mleft or mright or (by==0 and abs(bx)==1))",
+        "((a==1 or a==2) and (prev==3 or prev==4)) or ((a==3 or a==4) and (prev==1 or prev==2))",
+        "a==where(role==0,wdir,mdir)"
+      ],
+      "gate": "(role==0 and not faceL and (not near or (not cut and not wood and not reserve)) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)) or (role==2 and pick and mMove and not mi and not iron and not faceM and (mleft or mright or mup or mdown or abs(bx)+abs(by)==1))",
+      "name": "obstacle_turn",
+      "purpose": "Learn perpendicular exits around walls and stations where direct approach repeatedly stalls.",
+      "reward": "0-(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not (n_faceL and not cut),n_mx==mx and n_my==my and not n_faceM))",
+      "success": "where(role==0,n_near or (n_faceL and not cut) or n_dt<dt or (not cut and n_dl<dl),n_faceM or n_dm<dm)"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)*(abs(mx)>abs(my))+((a==4)-(a==3))*sign(my)*(abs(my)>abs(mx))",
+        "dm==1 and abs(mx+(a==1)-(a==2))+abs(my+(a==3)-(a==4))==0",
+        "slowM and a==0"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron",
+      "name": "ore_axis_choice",
+      "purpose": "Use scarce upgraded moves on the longer remaining axis and learn when to finish a cardinal turn.",
+      "reward": "0",
+      "success": "n_faceM or n_dm<dm"
+    }
+  ],
+  "prediction": "With both interventions, next-round greedy wins should exceed 620/1024 and overlaps fall below 50. Excessive avoidance of reversals could regress layouts requiring a short detour around a station.",
+  "priority": [
+    {
+      "score": "a==6",
+      "when": "role==2 and not reqM and not mw and not pick"
+    },
+    {
+      "score": "0-(a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1)",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "where(role==0,2-4*(a==10),4*(a==10)-2)",
+      "when": "reqM and not mw and not pick and wood and fw and (role==0 or role==1)"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (slowF or reserve or not fReady)"
+    },
+    {
+      "score": "(a==6 and not reqW)-(a==7 and not (reqW and fw))",
+      "when": "role==0 and (mw or pick) and not wood and (cut or reserve) and (fw or not fc)"
+    },
+    {
+      "score": "0-(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (wood or cut or (reserve and (fw or not fc)))"
+    },
+    {
+      "score": "0-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4))==0 or abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4))==0)",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "0-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0)",
+      "when": "role==2 and not mi and not iron and mMove"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "forge_return",
+      "scale": "where(not near and ((tx==0 and ux==0) or (ty==0 and uy==0)),2,1)"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "where(fw and not wood,2,1)"
+    },
+    {
+      "name": "break_oscillation",
+      "scale": "where((role==0 and faceL) or (role==1 and faceF) or (role==2 and faceM),0,1)"
+    }
+  ]
+}

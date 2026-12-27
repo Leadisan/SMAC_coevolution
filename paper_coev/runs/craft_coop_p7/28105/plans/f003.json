@@ -1,0 +1,92 @@
+{
+  "diagnosis": "Greedy wins rose 235\u2192605\u2192778. All 1024 miners upgraded and 1002 delivered iron, opening a much larger opportunity for wood conservation and timely forge arrival. All 778 forge-ready episodes won. Warrior supply followed by forager replenishment works (104), but simultaneous donations stranded both logs in 144 episodes, with zero wins (417). The existing supply feature has changed little. Iron arrived without wood in 177 episodes, only three recovered. Repeated blocked moves also cost harvests (753) and mining time (547). Sampled play still loses 112 episodes before mining. Preserve the successful relay and train contention resolution and obstacle bypass.",
+  "invent": [
+    {
+      "features": [
+        "(a>=1 and a<=4 and not near)-(a==10)",
+        "(a==0 and near)-(a==10)",
+        "(a==7)-(a==10)"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "retain_forge_stock",
+      "purpose": "Teach the warrior productive alternatives to donating when the forager can supply immediately. Existing supply rewards already distinguish clean transfers from double spending.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw and a!=10"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and where(role==0,lx==0 and where(ly<0,wup,wdown),mx==0 and where(my<0,mup,mdown))",
+        "(a==3 or a==4) and where(role==0,ly==0 and where(lx<0,wleft,wright),my==0 and where(mx<0,mleft,mright))",
+        "(prev==1 or prev==2) and where(role==0,abs(lx)==1 and ((a==4)-(a==3))*ly>0,abs(mx)==1 and ((a==4)-(a==3))*my>0)",
+        "(prev==3 or prev==4) and where(role==0,abs(ly)==1 and ((a==2)-(a==1))*lx>0,abs(my)==1 and ((a==2)-(a==1))*mx>0)"
+      ],
+      "gate": "(role==0 and not cut and not reserve and dl>1) or (role==2 and pick and not mi and not iron and mMove and dm>1)",
+      "name": "blocked_lane",
+      "purpose": "Teach warrior and miner to leave an obstructed straight approach and continue toward the target after sidestepping. A potential difference offsets the misleading distance reward without paying for repeated excursions.",
+      "reward": "where(role==0,(lx*ly==0 and where(lx==0,where(ly<0,wup,wdown),where(lx<0,wleft,wright)))-(n_lx*n_ly==0 and n_dl>1 and where(n_lx==0,where(n_ly<0,n_wup,n_wdown),where(n_lx<0,n_wleft,n_wright))),(mx*my==0 and where(mx==0,where(my<0,mup,mdown),where(mx<0,mleft,mright)))-(n_mx*n_my==0 and n_dm>1 and where(n_mx==0,where(n_my<0,n_mup,n_mdown),where(n_mx<0,n_mleft,n_mright))))",
+      "success": "where(role==0,lx*ly==0 and n_lx*n_ly!=0 and where(lx==0,where(ly<0,wup,wdown),where(lx<0,wleft,wright)),mx*my==0 and n_mx*n_my!=0 and where(mx==0,where(my<0,mup,mdown),where(mx<0,mleft,mright)))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and abs(ty+(a==3)-(a==4))<=1 and abs(tx+(a==1)-(a==2))<=1 and abs(uy+(a==3)-(a==4))<=1 and abs(ux+(a==1)-(a==2))<=1 and (ty!=(a==4)-(a==3) or tx!=(a==2)-(a==1)) and (uy!=(a==4)-(a==3) or ux!=(a==2)-(a==1))",
+        "tx==ux and abs(tx)==1 and ((a==4)-(a==3))*(ty+uy)>0",
+        "ty==uy and abs(ty)==1 and ((a==2)-(a==1))*(tx+ux)>0",
+        "not cut and a>=1 and a<=4 and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve)",
+      "name": "forge_entry",
+      "purpose": "Recognize a usable destination adjacent to both stations and approach alongside aligned stations before colliding with them. Practice during the increasingly reliable iron pipeline.",
+      "reward": "0",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "With both interventions I predict at least 850 greedy swords per 1024 comparable fresh layouts next round. The main regression risk is suppressing warrior donations when the forager is delayed, making slow miners upgrade too late.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "reqM and not mw and not pick and fw and wood and role==0"
+    },
+    {
+      "score": "4*(a==10)-2",
+      "when": "reqM and not mw and not pick and fw and wood and role==1"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF)"
+    },
+    {
+      "score": "2*(a==6)*(not reqW)-2*(a==7)*reqW*(not fw)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and (reserve or slowF) and fReady"
+    },
+    {
+      "score": "-2*(a==6)+(a==5 and faceL)",
+      "when": "role==0 and not cut and not wood and fc and not fw and (mw or pick)"
+    },
+    {
+      "score": "2*(a>=1 and a<=4 and abs(by+(a==3)-(a==4))<=1 and abs(bx+(a==1)-(a==2))<=1 and (by!=(a==4)-(a==3) or bx!=(a==2)-(a==1)) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))",
+      "when": "role==2 and slowM and bench and reqM and not mw and not pick and dm>1"
+    },
+    {
+      "score": "where((lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown))),2,-2)",
+      "when": "role==0 and not cut and not reserve and dl>1 and lx*ly==0 and (where(lx==0,where(ly<0,wup,wdown),where(lx<0,wleft,wright)) or (tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)))"
+    },
+    {
+      "score": "where((mx==0 and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and ((a==3 and not mup) or (a==4 and not mdown))),2,-2)",
+      "when": "role==2 and pick and not mi and not iron and mMove and dm>1 and mx*my==0 and (where(mx==0,where(my<0,mup,mdown),where(mx<0,mleft,mright)) or (bx==sign(mx) and by==sign(my)))"
+    }
+  ],
+  "route": [
+    {
+      "name": "exclusive_supply",
+      "scale": "where(fw and wood,2,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(reqM and wood and fw,2,1)"
+    },
+    {
+      "name": "obstacle_escape",
+      "scale": "where((role==0 and not cut and dl>1 and lx*ly==0) or (role==2 and pick and dm>1 and mx*my==0),2,1)"
+    }
+  ]
+}

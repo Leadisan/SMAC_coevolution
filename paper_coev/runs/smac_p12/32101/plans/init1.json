@@ -1,0 +1,32 @@
+{
+ "diagnosis": "Baseline wins 6/32 (6/10 when w2_reach_4p, 0/22 otherwise). Forward units stand and trade 2v3 for 11-16 ticks, losing a unit by t=16-17, while rear allies wander on contact and split fire, delaying kills until t=16-21.",
+ "prediction": "Forward pullback cuts linkup time and prevents early vanguard deaths; coordinated closing and weak-target focus-fire accelerate Wave-1 kills, raising w2_reach_4p, mean_hp_at_w2, and overall wins across all strata while exposing Wave-2 Colossus bottlenecks for Round 2.",
+ "invent": [
+  {
+   "features": [
+    "-dx",
+    "where(foes > 0, -approach, 0)",
+    "where(atk > 0, -1, where(a == 1, -0.5, 0))",
+    "where(friends >= 2 and abs(ay) > 0.12, dy * sign(ay), 0)"
+   ],
+   "gate": "lead == 1 and ecol == 0 and t < 13 and (friends < 3 or ax < -0.35)",
+   "name": "vanguard_pullback",
+   "purpose": "Pull isolated forward units west away from Wave-1 contact until linked with rear allies.",
+   "reward": "where(dx < 0, where(foes > 0, 0.6 + 0.4 * max(0, -approach), 0.9), where(dx > 0, -1.0, where(atk > 0, -0.7, where(friends >= 2 and abs(ay) > 0.2 and dy * sign(ay) > 0, 0.35, -0.5))))"
+  },
+  {
+   "features": [
+    "where(shoot == 0, approach, 0)",
+    "where(shoot > 0 and atk > 0, min(1, max(-1, 1 + 2 * (weak - (th + ts)))), 0)",
+    "where(shoot > 0 and atk > 0, min(1, 0.25 * focus), 0)",
+    "where(shoot > 0 and atk > 0, min(1, max(-1, 1 + 2 * (close - td))), 0)"
+   ],
+   "gate": "foes > 0 and not (lead == 1 and ecol == 0 and t < 13 and (friends < 3 or ax < -0.35))",
+   "name": "focus_engage",
+   "purpose": "Close cleanly into weapon range and focus fire the shared weakest enemy once grouped.",
+   "reward": "where(shoot == 0, 0.5 * approach - where(a == 1, 0.5, 0), where(atk > 0, min(1, max(-0.6, 0.5 + 2 * (weak - (th + ts)) + 0.125 * focus)), -0.25))"
+  }
+ ],
+ "route": [],
+ "revise_gate": []
+}

@@ -1,0 +1,68 @@
+{
+  "diagnosis": "Greedy wins rose from 375 to 769. All 1024 miners upgrade, and 997 deliver iron. The main remaining loss is simultaneous donation. All 149 overlaps lose, including 426, while 495 and 766 demonstrate successful opposite supply routes. Reliable mining now makes preserving forge wood especially valuable. Traces 355 and 872 also show repeated blocked warrior moves. Give the ready forager priority while preserving immediate warrior supply during forager delays. The risk is hesitation when both donors are ready.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "(a==7)-(a==10)",
+        "(a>=1 and a<=4)-(a==10)",
+        "near*(a==0)-(a==10)",
+        "(a==1)*(min(tx,ux)<-1)+(a==2)*(max(tx,ux)>1)+(a==3)*(min(ty,uy)<-1)+(a==4)*(max(ty,uy)>1)"
+      ],
+      "gate": "role==0 and wood and fw and reqM and not mw and not pick",
+      "name": "retain_forge_wood",
+      "purpose": "When both donors are ready, let the forager supply the miner while the warrior travels, requests iron or holds position.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and a!=10"
+    },
+    {
+      "features": [
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "(a==1)*((tx==-1 and ty==0) or (ux==-1 and uy==0))+(a==2)*((tx==1 and ty==0) or (ux==1 and uy==0))+(a==3)*((ty==-1 and tx==0) or (uy==-1 and ux==0))+(a==4)*((ty==1 and tx==0) or (uy==1 and ux==0))",
+        "(not cut and not reserve and dl>1)*((a==1 or a==2)*(lx==0)+(a==3 or a==4)*(ly==0))",
+        "(cut or reserve)*((a==1 or a==2)*(abs(tx)<=1 and abs(ux)<=1)+(a==3 or a==4)*(abs(ty)<=1 and abs(uy)<=1))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve)) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "warrior_obstacles",
+      "purpose": "Avoid walking into walls and stations on both collection and forge routes. Learn sideways escape when the direct approach is obstructed.",
+      "reward": "-(a>=1 and a<=4 and n_ty==ty and n_tx==tx and not (not cut and not reserve and n_faceL and not faceL))",
+      "success": "(n_ty!=ty or n_tx!=tx) and where(cut or reserve,n_dt<dt,n_dl<dl)"
+    },
+    {
+      "features": [
+        "(a==1)*(bx==-1 and by==0)+(a==2)*(bx==1 and by==0)+(a==3)*(by==-1 and bx==0)+(a==4)*(by==1 and bx==0)",
+        "(a==1)*(mx<0 and not mleft and (by!=0 or bx!=-1) and (pick or bx<=0))+(a==2)*(mx>0 and not mright and (by!=0 or bx!=1) and (pick or bx>=0))+(a==3)*(my<0 and not mup and (bx!=0 or by!=-1) and (pick or by<=0))+(a==4)*(my>0 and not mdown and (bx!=0 or by!=1) and (pick or by>=0))",
+        "(dm==1 and not faceM)*(((a==2)-(a==1))*mx+((a==4)-(a==3))*my)",
+        "(a==5)*faceM*pick",
+        "(a==0)*faceM*(not pick)"
+      ],
+      "gate": "role==2 and not mi and not iron and ((bench and reqM and not mw and not pick) or (pick and (mMove or faceM)))",
+      "name": "ore_access",
+      "purpose": "Use waiting time to approach iron without colliding with the bench, and conserve movement opportunities after upgrade when the miner is slow.",
+      "reward": "-(a>=1 and a<=4 and n_mx==mx and n_my==my and not (n_faceM and not faceM))",
+      "success": "n_mi or (not faceM and n_faceM and (pick or n_bench))"
+    },
+    {
+      "features": [
+        "(a==7)-(a==6)",
+        "(a==7)*(mi or faceM)",
+        "(a==7)*reqW*fw",
+        "(a==6)*reqI"
+      ],
+      "gate": "role==0 and not iron and (mi or (pick and dm<=3)) and (wood or (reqW and fw) or (not cut and not reserve))",
+      "name": "iron_handoff",
+      "purpose": "Request iron as mining approaches completion, including during an incoming wood transfer. Preserve the replacement wood request while a delayed forager is gathering.",
+      "reward": "-(not reqI and a!=7 and (mi or faceM) and not (a==5 and faceL))",
+      "success": "n_iron"
+    }
+  ],
+  "prediction": "On 1024 comparable fresh greedy layouts after round 2, simultaneous donations will fall below 80 from 149.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "a==10"
+    }
+  ]
+}

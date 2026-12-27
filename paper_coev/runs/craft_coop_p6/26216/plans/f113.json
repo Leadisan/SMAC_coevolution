@@ -1,0 +1,62 @@
+{
+  "diagnosis": "Greedy delivered iron in all 1024 games and forged 825 swords. Duplicate wood deliveries account for 168 of 199 losses despite the existing priority skill. In 676 and 293 both harvest together and immediately double-send. Trace 502 shows the alternative of harvesting warrior wood during forager delivery. Warrior supply followed by replacement also wins 668/674 times. Reliable mining now makes protecting the second wood decisive. Preserve both supply routes and forge travel. The main risk is delaying harvest when the forager unexpectedly hesitates.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-(a==5)",
+        "(a==7)-(a==5)",
+        "(a>=1 and a<=4)",
+        "a==6"
+      ],
+      "gate": "role==0 and not reserve and not cut and not wood and faceL and fReady and not fc and faceF and reqM and not mw and not pick",
+      "name": "stagger_harvest",
+      "purpose": "When both trees are ready together, let the forager harvest first. The warrior can harvest during the subsequent transfer, avoiding competing donations without delaying the upgrade.",
+      "reward": "where(n_cut and n_fw,-1,where(n_fw and n_faceL and not n_cut,1,0))",
+      "success": "n_fw and n_faceL and not n_cut"
+    },
+    {
+      "features": [
+        "(2*(a==10)-1)*(1-2*fw)",
+        "fw*((a==0)-(a==10))",
+        "fw*((a==7)-(a==10))",
+        "fw*(((a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1))-(a==10))"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "retain_forge_wood",
+      "purpose": "Teach the warrior opposite donation choices from observable forager stock. Travel or hold position while the ready forager supplies the miner. Donate promptly when alone, including with reserve or delayed foraging.",
+      "reward": "where(fw,where(a==10,-1,n_wood and n_mwQty==1),where(n_mwQty==1,1,-1))",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "(a==7)*reqW",
+        "(a==6)*reqI",
+        "(a==7)*mi",
+        "(a==6)*fw"
+      ],
+      "gate": "role==0 and not wood and not iron and (cut or reserve) and (mw or pick) and ((reqW and fw and (mi or (pick and dm<=3))) or (reqI and mi and (fw or not fc)))",
+      "name": "parallel_requests",
+      "purpose": "Use the current transfer tick to request the remaining material. Accommodate delayed replacement wood and slower mining through actual supplier readiness.",
+      "reward": "where(reqW,where(n_wood and n_reqI,1,0-(a==7)),where(n_iron and n_reqW,1,0-(a==6)))",
+      "success": "(n_wood and n_reqI) or (n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "Round 3 greedy overlap will fall below 100 episodes per 1024 fresh layouts with the round-2 ability mix.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and (not fw or not reqW)) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty==1,1,-1)"
+    },
+    {
+      "gate": "(role==0 and not cut and not reserve and not (faceL and fReady and not fc and faceF and reqM and not mw and not pick)) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM))",
+      "name": "harvest_route",
+      "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL),where(role==1,where(n_fc,1,df-n_df+n_faceF-faceF),where(n_mi,1,dm-n_dm+n_faceM-faceM)))"
+    },
+    {
+      "gate": "(role==0 and not win and not (not wood and not iron and (cut or reserve) and (mw or pick) and ((reqW and fw and (mi or (pick and dm<=3))) or (reqI and mi and (fw or not fc))))) or (role==1 and fw and reqW and (mw or pick))",
+      "name": "request_sequence",
+      "reward": "where(role==1,where(n_wood and not n_fw,1,-1),0-(a==6 and (wood or (not mw and not pick) or (fc and not fw)))-(n_fw and not n_wood and (n_cut or reserve) and not n_reqW and not n_win)-(n_mi and n_wood and not n_reqI))"
+    }
+  ]
+}

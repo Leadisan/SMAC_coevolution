@@ -1,0 +1,45 @@
+{
+  "diagnosis": "Greedy won 285/1024, exploring only 7/1024. In 295 the miner repeatedly moved right into a wall despite an available downward approach. In 696 the miner faced a blocked straight route requiring a sideways step. Warriors in 113 and 846 showed the same failure. Existing routing favors open moves but can undo a necessary detour. Successful 409 also shows that requesting on the harvest tick enables immediate next-tick delivery. Execute these maneuvers now and train explicit detour and anticipatory request features. Round 1 outcomes remain unavailable.",
+  "invent": [
+    {
+      "features": [
+        "where(where(role==0,tx,where(role==1,fx,mx))==0,where(a==1 or a==2,1,-1),where(a==3 or a==4,1,-1))",
+        "where((a==1 and not where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and not where(role==0,wright,where(role==1,fright,mright))) or (a==3 and not where(role==0,wup,where(role==1,fup,mup))) or (a==4 and not where(role==0,wdown,where(role==1,fdown,mdown))),1,-1)"
+      ],
+      "gate": "not win and ((role==0 and not near and (reqW or reqS) and ((tx==0 and where(ty<0,wup,wdown)) or (ty==0 and where(tx<0,wleft,wright)))) or (role==1 and not wood and not fw and df>1 and ((fx==0 and where(fy<0,fup,fdown)) or (fy==0 and where(fx<0,fleft,fright)))) or (role==2 and not stone and not ms and dm>1 and ((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)))))",
+      "name": "blocked_axis_detour",
+      "purpose": "Step sideways through an open square when the only direction toward the target is blocked. Preserve the existing approach policy elsewhere.",
+      "reward": "where(where(role==0,n_dt-dt,where(role==1,n_df-df,n_dm-dm))>0,0.3,0)",
+      "success": "where(role==0,abs(n_tx)+abs(n_ty)>abs(tx)+abs(ty),where(role==1,n_df>df,n_dm>dm)) and where(role==0,tx*n_ty!=ty*n_tx,where(role==1,fx*n_fy!=fy*n_fx,mx*n_my!=my*n_mx))"
+    },
+    {
+      "features": [
+        "where((prev==1 and a==2) or (prev==2 and a==1) or (prev==3 and a==4) or (prev==4 and a==3),-1,0)",
+        "where(prev==1 or prev==2,where(a==where(where(role==0,ty,where(role==1,fy,my))<0,3,4),1,0),where(a==where(where(role==0,tx,where(role==1,fx,mx))<0,1,2),1,0))"
+      ],
+      "gate": "not win and ((role==0 and not near and ((abs(tx)==1 and abs(ty)>1 and where(tx>0,prev==1,prev==2)) or (abs(ty)==1 and abs(tx)>1 and where(ty>0,prev==3,prev==4)))) or (role==1 and not wood and not fw and ((abs(fx)==1 and abs(fy)>1 and where(fx>0,prev==1,prev==2)) or (abs(fy)==1 and abs(fx)>1 and where(fy>0,prev==3,prev==4)))) or (role==2 and not stone and not ms and ((abs(mx)==1 and abs(my)>1 and where(mx>0,prev==1,prev==2)) or (abs(my)==1 and abs(mx)>1 and where(my>0,prev==3,prev==4)))))",
+      "name": "continue_around_wall",
+      "purpose": "After stepping off a straight approach, advance along the original axis before correcting the lateral offset. Discourage immediately undoing the sidestep.",
+      "reward": "0",
+      "success": "where(role==0,max(abs(n_tx),abs(n_ty))<max(abs(tx),abs(ty)),where(role==1,max(abs(n_fx),abs(n_fy))<max(abs(fx),abs(fy)),max(abs(n_mx),abs(n_my))<max(abs(mx),abs(my))))"
+    },
+    {
+      "features": [
+        "where(a==where(reqW,7,6),1,-1)"
+      ],
+      "gate": "role==0 and not win and not wood and not stone and not fw and not ms and ((reqW and faceM and not faceF) or (reqS and faceF and not faceM))",
+      "name": "request_on_harvest",
+      "purpose": "When the requested supplier is still approaching and the other is facing its resource, switch during harvest to make delivery legal next tick.",
+      "reward": "where((a==7 and n_reqS and n_ms) or (a==6 and n_reqW and n_fw),0.65,0)",
+      "success": "role==0 and ((reqW and not ms and a==7 and n_ms and n_reqS) or (reqS and not fw and a==6 and n_fw and n_reqW))"
+    }
+  ],
+  "prediction": "After the next three PPO batches, greedy miner harvests will exceed 750/1024 and sword wins will exceed 350/1024 on fresh layouts.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and ((wood and stone and not near) or (reqW and not wood and (stone or (not fw and not ms and (faceF or not faceM)))) or (reqS and not stone and (wood or (not fw and not ms and (faceM or not faceF)))))",
+      "name": "table_while_waiting",
+      "reward": "where(a==5 and not cut and n_cut and n_wood,1,where(near,where(a==0,0,-0.6),where(ty==n_ty and tx==n_tx,-0.75,0.35*(dt-n_dt))))"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Greedy wins rose from 725 to 838. All 1024 teams delivered iron, but all 136 simultaneous wood transfers lost. The existing supplier reward still produced 144 overlaps in exploration. Successful 626 shows the warrior can harvest while the forager supplies the miner. Learn to create that timing before competing transfers become available. Another 40 greedy episodes missed the warrior harvest, including repeated wall collisions in 967. Preserve mining, request handover and forge return. Capability changes remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "a==0",
+        "a==7 and not reqI",
+        "(a==5 and not fw) or (a==10 and fw)",
+        "fw and not near and a>=1 and a<=4",
+        "not fw and faceL and a==wdir"
+      ],
+      "gate": "role==0 and not mw and not pick and ((reqM and fw and wQty==1) or (not reserve and not cut and not wood and not fc and fReady and dl<=2 and dl-faceL==df-faceF))",
+      "name": "stagger_supply",
+      "purpose": "Warrior delays a predicted simultaneous harvest by one tick or retains its wood when both suppliers are ready.",
+      "reward": "where(fw,0,n_fw*((n_faceL and not n_cut)-n_cut))",
+      "success": "where(fw,n_mwQty==1 and n_wood,n_fw and n_faceL and not n_cut)"
+    },
+    {
+      "features": [
+        "lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly))) and ((a==1 and not wleft) or (a==2 and not wright))",
+        "ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))) and ((a==3 and not wup) or (a==4 and not wdown))",
+        "(a==1 and lx<-1) or (a==2 and lx>1) or (a==3 and ly<-1) or (a==4 and ly>1)",
+        "(abs(lx)==1 and ((prev==1 and a==2) or (prev==2 and a==1))) or (abs(ly)==1 and ((prev==3 and a==4) or (prev==4 and a==3)))"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1 and min(abs(lx),abs(ly))<=1",
+      "name": "tree_detour",
+      "purpose": "Warrior sidesteps a blocked straight approach and advances along the longer axis before turning back toward the tree.",
+      "reward": "0",
+      "success": "min(abs(lx),abs(ly))==1 and max(abs(n_lx),abs(n_ly))<max(abs(lx),abs(ly))"
+    }
+  ],
+  "prediction": "With both interventions, I predict more than 870 greedy wins and fewer than 100 overlaps per 1024 comparable fresh layouts. Mistimed yielding could delay upgrades and erase gains on slowM layouts.",
+  "priority": [
+    {
+      "score": "1-3*(a==10)",
+      "when": "role==0 and reqM and fw and wQty==1 and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==1 and reqM and fw and wood and not mw and not pick"
+    },
+    {
+      "score": "2*(a==0 or a==7)-2*(a==5)",
+      "when": "role==0 and not reserve and not cut and not wood and not mw and not pick and fReady and not fc and faceL and faceF"
+    },
+    {
+      "score": "2*((lx==0 and ((a==1 and not wleft) or (a==2 and not wright))) or (ly==0 and ((a==3 and not wup) or (a==4 and not wdown))))-2*(a==prev and a>=1 and a<=4)",
+      "when": "role==0 and not reserve and not cut and dl>1 and ((lx==0 and ((ly<0 and wup) or (ly>0 and wdown))) or (ly==0 and ((lx<0 and wleft) or (lx>0 and wright))))"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or not fReady)"
+    },
+    {
+      "score": "((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))* (max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1)",
+      "when": "role==2 and slowM and reqM and bench and not mw and not pick and dm>1"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and wQty==1,0,1)"
+    },
+    {
+      "name": "harvest_approach",
+      "scale": "where(role==0 and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)) and dl>1,0,1)"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "diagnosis": "Greedy wins rose from 602 to 784. All 1024 miners upgraded and all 784 forge-ready teams won. The largest remaining loss is simultaneous wood donation, with 143 overlaps and zero wins. The sampled supplier diagnostic (893 successes, 131 overlaps) suggests almost no successful tie-breaking despite the existing penalty. Prevent ties before harvest and reinforce warrior restraint afterward. Preserve both supply routes (96 and 794), while addressing blocked warrior approaches (492 and 935) and miner collisions (985).",
+  "invent": [
+    {
+      "features": [
+        "(2*(dl-faceL==df-faceF)-1)*(2*(a==wait or a==askI)-1)",
+        "(a==do)*(1-2*faceF)",
+        "a==askI and dl-faceL==df-faceF"
+      ],
+      "gate": "role==0 and not reserve and not cut and not fc and fReady and max(dl-faceL,df-faceF)<=2",
+      "name": "offset_harvest",
+      "purpose": "Let the warrior spend one tick on a request or wait when both harvests are imminent and synchronized. The forager can then supply the miner while the warrior harvests.",
+      "reward": "where(n_cut and n_fc,-1,where(dl-faceL==df-faceF and (a==wait or a==askI) and (n_fc or n_df-n_faceF<df-faceF),1,0))",
+      "success": "dl-faceL==df-faceF and n_fc and not n_cut"
+    },
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==giveM)-1)",
+        "fw and (a==wait or a==askI)",
+        "fw*((a==right)-(a==left))*sign(tx+ux)+fw*((a==down)-(a==up))*sign(ty+uy)"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "retain_wood",
+      "purpose": "Transfer the sole-supplier preference into its opposite when the forager already holds wood. Let the warrior advance toward the forge during the handoff.",
+      "reward": "where(n_mwQty>1,-1,where(n_mwQty==1 and n_wood==fw,1,0))",
+      "success": "fw and n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "(a==left or a==right) and lx==0 and where(ly<0,wup,wdown)",
+        "(a==up or a==down) and ly==0 and where(lx<0,wleft,wright)",
+        "((a==right)-(a==left))*sign(lx)*(abs(lx)>abs(ly))+((a==down)-(a==up))*sign(ly)*(abs(ly)>abs(lx))",
+        "(a==left and not wleft) or (a==right and not wright) or (a==up and not wup) or (a==down and not wdown)"
+      ],
+      "gate": "role==0 and not cut and not reserve and dl>1",
+      "name": "tree_detour",
+      "purpose": "Step around a wall directly between the warrior and its tree, then continue along the longer axis before realigning.",
+      "reward": "0",
+      "success": "((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright))) and n_lx!=0 and n_ly!=0"
+    },
+    {
+      "features": [
+        "(a==left or a==right) and mx==0 and where(my<0,mup,mdown)",
+        "(a==up or a==down) and my==0 and where(mx<0,mleft,mright)",
+        "1<=a<=4 and by==(a==down)-(a==up) and bx==(a==right)-(a==left)",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "slowM and 1<=a<=4 and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))<=1 and ((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)>0"
+      ],
+      "gate": "role==2 and not mi and not iron and ((not pick and reqM and bench and not mw) or (pick and mMove and not faceM))",
+      "name": "miner_clearance",
+      "purpose": "Learn unobstructed approaches across bench staging and mining. Use the delivery interval to save movement ticks for slow miners.",
+      "reward": "-1*(1<=a<=4 and n_my==my and n_mx==mx and not n_faceM)",
+      "success": "n_faceM and not faceM"
+    }
+  ],
+  "prediction": "After three batches, fresh greedy play will produce fewer than 90 overlaps and more than 825 swords per 1024 episodes at the same capability distribution.",
+  "revise": [
+    {
+      "gate": "(role==0 and not cut and not reserve and not (fReady and not fc and dl-faceL==df-faceF and dl-faceL<=2)) or (role==1 and fReady and not fc)",
+      "name": "collect_wood",
+      "reward": "where(a==do,where(role==0,n_cut,n_fc),where(1<=a<=4,where(role==1,sign(df-n_df+n_faceF-faceF),sign(dl-n_dl+n_faceL-faceL+2*((lx==0 and where(ly<0,wup,wdown)) or (ly==0 and where(lx<0,wleft,wright)))-2*((n_lx==0 and where(n_ly<0,n_wup,n_wdown)) or (n_ly==0 and where(n_lx<0,n_wleft,n_wright))))),0))"
+    },
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(a==giveM and n_mw,1,0)"
+    },
+    {
+      "gate": "role==2 and not pick and (reqM or mw)",
+      "name": "bench_staging",
+      "reward": "where(n_pick,1,where(bench and (mw or not n_bench),-1,where(bench and n_bench,sign(dm-n_dm+n_faceM-faceM),0)))"
+    }
+  ]
+}

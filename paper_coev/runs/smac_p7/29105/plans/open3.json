@@ -1,0 +1,118 @@
+{
+ "diagnosis": "Round 0 won 6/8 near and 0/8 far, despite early joint attacks in 6/8 far games. All six traces lost the lead before the first kill, including both illustrated wins. Preserve rapid reinforcement and wounded-target focus. Buy more time on distant layouts, improve interception across vertical offsets and let exposed units yield the front. Excessive withdrawal risks sacrificing decisive attacks. Later skill effects remain unmeasured.",
+ "prediction": "For round 3 on 16 fresh equally balanced layouts, I forecast 7 wins, with 5 near and 2 far. I expect the largest improvement on far Zealot starts. Continued zero far wins would undermine the longer opening withdrawal strategy.",
+ "invent": [
+  {
+   "name": "incoming_cutoff",
+   "purpose": "Let reinforcements correct vertical separation earlier when approaching enemies are likely to continue west toward them.",
+   "gate": "lead==0 and t<14 and foes>0 and shoot==0 and ex>0",
+   "features": [
+    "where(2*abs(ey)>ex,dy*sign(ey),dx)",
+    "dy*sign(ey)*(abs(ey)<ex)*(2*abs(ey)>ex)",
+    "dy*sign(ey)*(ay*ey>0)",
+    "dx*(2*abs(ey)<=ex)*(prev==2 or prev==3)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "clear_firing_lane",
+   "purpose": "Allow a forward Stalker to step sideways after firing so approaching Zealots can enter combat without forcing a long retreat.",
+   "gate": "stalker and prev>=6 and shoot>0 and friends>=2 and weak>1 and ax*ex+ay*ey<0",
+   "features": [
+    "2*sign(ex*ay-ey*ax)*(dx*ey-dy*ex)",
+    "abs(dx*ey-dy*ex)-abs(dx*ex+dy*ey)",
+    "atk*(a==prev)",
+    "-dx*(ex>0)*(2*dist<1)"
+   ],
+   "reward": "0"
+  },
+  {
+   "name": "pass_the_front",
+   "purpose": "Let either badly damaged unit continue withdrawing while ahead of its allies and resume attacking once teammates are between it and the threat.",
+   "gate": "friends>0 and foes>0 and shield==0 and 4*hp<3 and 2*dist<1 and 2*weak>1",
+   "features": [
+    "(a==prev)*(dx*ex+dy*ey<0)*(ax*ex+ay*ey<0)",
+    "where(ax*ex+ay*ey<0,2*(dx*ax+dy*ay),atk)",
+    "atk*(th+ts==weak)*(weak<=1)",
+    "(dx*ex+dy*ey<0)*(ax*ex+ay*ey>=0)"
+   ],
+   "reward": "0"
+  }
+ ],
+ "route": [
+  {
+   "name": "western_lure",
+   "scale": "1"
+  },
+  {
+   "name": "rear_advance",
+   "scale": "1"
+  },
+  {
+   "name": "intercept",
+   "scale": "1"
+  },
+  {
+   "name": "shared_reach",
+   "scale": "where(weak<=1,0,1)"
+  },
+  {
+   "name": "finish_together",
+   "scale": "1"
+  },
+  {
+   "name": "stalker_relief",
+   "scale": "where(weak<=1,0,1)"
+  },
+  {
+   "name": "handoff",
+   "scale": "where(weak<=1 and atk==0,0,1)"
+  },
+  {
+   "name": "side_entry",
+   "scale": "1"
+  },
+  {
+   "name": "shield_rotation",
+   "scale": "1"
+  },
+  {
+   "name": "target_switch",
+   "scale": "1"
+  }
+ ],
+ "priority": [
+  {
+   "when": "lead and t<6 and (friends==0 or 2*ax< -1) and (foes==0 or ex>0) and weak>1",
+   "score": "where(shoot>0 and ((stalker and prev<6 and (t==0 or t>=3)) or (zealot and 3*close<=1)),atk-(dx>0),-2*dx-atk+dy*sign(ay)*(3*abs(ay)>1))"
+  },
+  {
+   "when": "lead==0 and t<9 and foes==0",
+   "score": "dx-(a==1)"
+  },
+  {
+   "when": "foes>0 and shoot==0 and (lead==0 or t>=6 or ex<=0 or (friends>0 and 2*ax>=-1))",
+   "score": "2*(dx*ex+dy*ey)-(a==1)"
+  },
+  {
+   "when": "lead and t<12 and friends>0 and 2*ax>=-1 and shoot>0",
+   "score": "-(a==4)"
+  },
+  {
+   "when": "stalker and t>=6 and friends>0 and foes>0 and prev>=6 and 2*shield<1 and 2*dist<1 and weak>1 and ax*ex+ay*ey<0",
+   "score": "2*(dx*(ax-ex)+dy*(ay-ey))"
+  },
+  {
+   "when": "shoot>1 and weak==2",
+   "score": "atk*(1-tx-td)"
+  },
+  {
+   "when": "shoot>0 and weak<2 and (weak<=1 or shoot>1)",
+   "score": "atk*(1-min(2,4*(th+ts-weak)))"
+  },
+  {
+   "when": "t>=9 and friends>0 and foes==0 and shoot==0",
+   "score": "2*(dx*ax+dy*ay)-(a==1)"
+  }
+ ]
+}

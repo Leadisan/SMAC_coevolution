@@ -1,0 +1,59 @@
+{
+  "diagnosis": "No round-one outcomes are available. At baseline, greedy upgraded 697 of 699 receipts but never mined. Exploration reached mining three times, delivery once and forging zero times. Trace 117 shows post-upgrade waiting, 260 double supply, 332 missing iron demand and 235 missed forging. Reliable upgrades open mining practice. Earlier warrior harvesting also makes supplier priority and replacement requests consequential.",
+  "invent": [
+    {
+      "features": [
+        "2*where(role==0,(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown),where(role==1,(a==1 and fx<0 and not fleft) or (a==2 and fx>0 and not fright) or (a==3 and fy<0 and not fup) or (a==4 and fy>0 and not fdown),(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)))-1",
+        "where(role==0,(abs(ly)>1 and a==where(lx<0,1,2) and abs(lx)==1) or (abs(lx)>1 and a==where(ly<0,3,4) and abs(ly)==1),where(role==1,(abs(fy)>1 and a==where(fx<0,1,2) and abs(fx)==1) or (abs(fx)>1 and a==where(fy<0,3,4) and abs(fy)==1),(abs(my)>1 and a==where(mx<0,1,2) and abs(mx)==1) or (abs(mx)>1 and a==where(my<0,3,4) and abs(my)==1)))"
+      ],
+      "gate": "(role==0 and not reserve and not cut and not faceL) or (role==1 and fReady and not fc and not faceF) or (role==2 and pick and not mi and not iron and mMove and not faceM)",
+      "name": "clear_approach",
+      "purpose": "Prefer unobstructed harvest approaches and align before the final step to save a facing turn.",
+      "reward": "0",
+      "success": "where(role==0,n_faceL,where(role==1,n_faceF,n_faceM))"
+    },
+    {
+      "features": [
+        "2*(a==where(mi,8,where(pick,5,11)))-1"
+      ],
+      "gate": "role==2 and not iron and ((bench and mw and not pick) or (pick and not mi and faceM) or (mi and reqI))",
+      "name": "miner_commit",
+      "purpose": "Transfer frequent upgrade decisions to immediate mining and delivery, including movement cooldown ticks.",
+      "reward": "2*((not pick and n_pick) or (not mi and n_mi) or n_iron)-1",
+      "success": "mi and n_iron"
+    },
+    {
+      "features": [
+        "2*(a==where(not fw,5,where(mw or pick,8,where(reserve and wood,0,10))))-1"
+      ],
+      "gate": "role==1 and fReady and ((not fc and faceF) or (fw and ((reqM and not (mw or pick)) or (reqW and not wood and (mw or pick)))))",
+      "name": "forager_commit",
+      "purpose": "Share harvest and dispatch learning while yielding to an available warrior reserve to prevent duplicate transfers.",
+      "reward": "where(not fw,2*n_fc-1,where(mw or pick,2*(a==8 and n_wood)-1,where(reserve and wood,0-(a==10),2*(a==10 and n_mwQty==1)-1)))",
+      "success": "fw and not n_fw and ((a==10 and n_mwQty==1) or (a==8 and n_wood))"
+    },
+    {
+      "features": [
+        "2*(a==where(not (cut or reserve),5,where(near and wood and iron,9,where(not (mw or pick),10,where(not wood and not reqW,6,7)))))-1"
+      ],
+      "gate": "role==0 and not win and ((not reserve and not cut and faceL) or (near and wood and iron) or (wood and reqM and not (mw or pick) and (reserve or not fw)) or ((cut or reserve) and not wood and not reqW and (mw or pick) and (fw or not fc)) or (not iron and not reqI and (mi or (pick and t>=6)) and (wood or (reqW and fw))))",
+      "name": "warrior_commit",
+      "purpose": "Use common harvest and trade decisions to train immediate forging. Send first during forager delay and switch to iron demand as replacement wood arrives.",
+      "reward": "2*where(not (cut or reserve),n_cut,where(near and wood and iron,n_win,where(not (mw or pick),a==10 and n_mwQty==1,where(not wood and not reqW,n_reqW,n_reqI and n_wood))))-1",
+      "success": "not win and n_win"
+    }
+  ],
+  "prediction": "After this round, at least 100 of 1024 fresh greedy episodes will deliver iron, compared with zero at baseline.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (cut or reserve)",
+      "name": "warrior_finish",
+      "reward": "where(n_win,1,where(a==7,2*((mi or (pick and t>=6)) and (wood or (reqW and fw and n_wood)))-1,dt-n_dt))"
+    },
+    {
+      "gate": "role==0 and not win",
+      "name": "warrior_supply",
+      "reward": "where(a==10,2*(n_mwQty==1)-1,where(a==6,0-(wood or not (cut or reserve) or not (mw or pick) or (fc and not fw)),where(not reserve and not cut,where(n_cut,1,dl-n_dl+n_faceL-faceL),0)))"
+    }
+  ]
+}

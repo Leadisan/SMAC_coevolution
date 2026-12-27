@@ -1,0 +1,63 @@
+{
+  "diagnosis": "Greedy wins rose from 595 to 783. All 1024 miners upgrade and all 783 equipped forge arrivals convert. Of 982 deliveries, 199 still fail. Double donations cost 134 episodes with zero wins. The warrior donated on every sampled single_supplier activation despite its penalty. Traces 196 and 343 expose an earlier decision when both harvest together. Faster mining now makes preordering iron during that collision useful. Preserve both successful supply routes (953, 368's opening), while addressing blocked approaches and reversals (205, 974, 368).",
+  "invent": [
+    {
+      "features": [
+        "where(a==10,1-2*fw,where(a==7,1-2*(wood and not fw and not mw and not pick),0))",
+        "where(wood and not fw and not mw and not pick,2*(a==10)-1,1-2*(a==10))",
+        "a==7 and not wood and faceL and faceF",
+        "a==7 and (fw or pick or mi)",
+        "a==5 and not wood and faceF and not fc"
+      ],
+      "gate": "role==0 and not win and not iron and ((reqM and not mw and not pick and (wood or (not cut and faceL and fReady and faceF and not fc and not reqI))) or (wood and not reqI and (mi or (pick and (dm<=4 or t>=7)))))",
+      "name": "coordinate_orders",
+      "purpose": "Learn opposite donation preferences from common solo supplies and contested supplies. Preorder iron when both harvesters are ready, letting the warrior harvest during the forager's transfer. Reuse the iron preference after upgrade.",
+      "reward": "where(mw or pick,n_reqI,where(not wood,where(a==7 and n_reqI,1,-1),where(fw,where(a==10,-1,n_mwQty==1 and n_wood),where(a==10 and n_mwQty==1,1,0))))",
+      "success": "(not wood and n_reqI and n_fw and not n_cut) or (wood and fw and n_mwQty==1 and n_wood and not n_fw)"
+    },
+    {
+      "features": [
+        "where((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown)),-1,a>=1 and a<=4)",
+        "where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-1,a>=1 and a<=4 and prev>=1 and prev<=4 and a!=prev)",
+        "((a==1 and not where(role==0,wleft,mleft)) or (a==2 and not where(role==0,wright,mright))) and (prev==3 or prev==4)",
+        "((a==3 and not where(role==0,wup,mup)) or (a==4 and not where(role==0,wdown,mdown))) and (prev==1 or prev==2)"
+      ],
+      "gate": "not win and ((role==0 and (not near or (not cut and not reserve)) and (wleft or wright or wup or wdown)) or (role==2 and pick and not mi and not iron and mMove and (mleft or mright or mup or mdown)))",
+      "name": "clear_passage",
+      "purpose": "Teach the warrior and upgraded miner to choose traversable steps over wall pushes and turn around obstacles without immediately retracing the sidestep.",
+      "reward": "0-((a==1 and where(role==0,wleft,mleft)) or (a==2 and where(role==0,wright,mright)) or (a==3 and where(role==0,wup,mup)) or (a==4 and where(role==0,wdown,mdown)))",
+      "success": "a>=1 and a<=4 and where(role==0,(n_tx!=tx or n_ty!=ty) and (n_near or n_dt<dt or (not cut and n_dl<dl)),(n_mx!=mx or n_my!=my) and n_dm<dm)"
+    },
+    {
+      "features": [
+        "ty==uy and abs(ty)==1 and ((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright))",
+        "tx==ux and abs(tx)==1 and ((a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))",
+        "(ty==uy and ((a==3 and ty==-1) or (a==4 and ty==1))) or (tx==ux and ((a==1 and tx==-1) or (a==2 and tx==1)))",
+        "(ty==uy and ty==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==ux and tx==0 and ((a==1 and not wleft) or (a==2 and not wright)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_flank",
+      "purpose": "Approach along an open row or column beside the stations. Avoid stepping back onto their shared axis before reaching a usable forge tile.",
+      "reward": "0",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After three batches, greedy double donations will fall below 90 per 1024 fresh layouts from the same capability mix.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not cut and (not reserve or (not wood and fc and not fw)) and not (reqM and not mw and not pick and not wood and faceL and fReady and faceF and not fc and not reqI)) or (role==1 and fReady and not fc))",
+      "name": "secure_local_wood_B",
+      "reward": "where(role==0,where(n_cut,1,sign(dl-n_dl+n_faceL-faceL)),where(n_fc,1,where(a>=1 and a<=4 and n_df==df and not n_faceF,-1,sign(df-n_df+n_faceF-faceF))))"
+    },
+    {
+      "gate": "role!=2 and not win and not mw and not pick and (role==0 or (role==1 and fw))",
+      "name": "preserve_warrior_stock_B",
+      "reward": "where(a==10,where(role==0 and fw,-1,n_mwQty==1),0-(a==6 or (a==8 and reqM)))"
+    },
+    {
+      "gate": "role==0 and not win and reqM and not mw and not pick and wood and fw",
+      "name": "single_supplier",
+      "reward": "0"
+    }
+  ]
+}

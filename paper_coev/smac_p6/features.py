@@ -1,0 +1,103 @@
+"""Read-only vector expressions. No eval, code execution, attribute access, imports, assignment or loops."""
+import ast,functools
+from core import *
+FUN={'min':np.minimum,'max':np.maximum,'abs':np.abs,'where':np.where,'sign':np.sign}
+OPS={ast.Add:np.add,ast.Sub:np.subtract,ast.Mult:np.multiply,ast.BitAnd:np.logical_and,ast.BitOr:np.logical_or,
+     ast.Gt:np.greater,ast.Lt:np.less,ast.GtE:np.greater_equal,ast.LtE:np.less_equal,ast.Eq:np.equal,ast.NotEq:np.not_equal,
+     ast.USub:np.negative,ast.Not:np.logical_not,ast.Invert:np.logical_not,ast.UAdd:np.positive,ast.And:np.logical_and,ast.Or:np.logical_or}
+@functools.lru_cache(None)
+def parse(s):
+    tr=ast.parse(s.strip(),mode='eval').body
+    if sum(1 for _ in ast.walk(tr))>600:raise ValueError('split overlong expression')
+    return tr
+def interpret(n,d):
+    E=lambda z:interpret(z,d)
+    if isinstance(n,ast.Constant)and type(n.value)in (int,bool,float)and abs(n.value)<=1e6:return np.float32(n.value)
+    if isinstance(n,ast.Name):return d[n.id]
+    if isinstance(n,ast.BoolOp):return np.asarray(functools.reduce(OPS[type(n.op)],map(E,n.values)),np.float32)
+    if isinstance(n,ast.UnaryOp):return np.asarray(OPS[type(n.op)](E(n.operand)),np.float32)
+    if isinstance(n,ast.BinOp):return np.asarray(OPS[type(n.op)](E(n.left),E(n.right)),np.float32)
+    if isinstance(n,ast.Compare):
+        a=E(n.left)
+        z=True
+        for op,b in zip(n.ops,n.comparators):
+            b=E(b)
+            z=np.logical_and(z,OPS[type(op)](a,b))
+            a=b
+        return np.asarray(z,dtype=np.float32)
+    if isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id in FUN and not n.keywords:
+        args=list(map(E,n.args))
+        k=n.func.id
+        if k in ('min','max')and len(args)>=2:return functools.reduce(FUN[k],args)
+        if len(args)!=(3 if k=='where' else 1):raise ValueError(k+' arity')
+        return FUN[k](*args)
+    raise ValueError('invalid expression: '+ast.dump(n)[:100])
+def expr(s,d):
+    with np.errstate(over='raise',invalid='raise'):
+        v=np.asarray(interpret(parse(s),d),np.float32)
+        if not np.isfinite(v).all():raise ValueError('nonfinite expression')
+        return v
+def extend(old,plan):
+    bank=[dict(x) for x in old]
+    lookup={v['name']:v for v in bank}
+    for item in plan['revise']:
+        entry=lookup[item['name']]
+        entry['gate']=item['gate']
+        entry['reward']=item['reward']
+    for v in plan['invent']:
+        if not v['name'].strip() or v['name'] in lookup or not v['features']:raise ValueError('new names must be unique, nonempty, with action features')
+        lookup[v['name']]=v
+        bank.append(dict(v))
+    return bank
+def dim(bank):return sum(len(v['features']) for v in bank)
+def compute(o,av,prev,t):
+    n=o.shape[0]
+    E=o[:,:,4:49].reshape(n,5,5,9)
+    A=o[:,:,49:85].reshape(n,5,4,9)
+    hp,sh,x,y,s,z,_=o[:,:,85:].transpose(2,0,1)
+    vis=E[:,:,:,4]>0
+    ally=A[:,:,:,0]
+    can=av[:,:,6:]
+    ne=vis.sum(-1)
+    na=ally.sum(-1)
+    ii=np.arange(n)[:,None]
+    jj=np.arange(5)[None,:]
+    near=E[ii,jj,np.where(vis,E[:,:,:,1],10).argmin(-1)]
+    d=dict(t=t[:,None]+np.zeros_like(hp),prev=prev,hp=hp,shield=sh,x=x,y=y,stalker=s,zealot=z,
+        friends=na,foes=ne,shoot=can.sum(-1),ax=A[:,:,:,2].sum(-1)/np.maximum(na,1),
+        ay=A[:,:,:,3].sum(-1)/np.maximum(na,1),ex=near[:,:,2],ey=near[:,:,3],dist=near[:,:,1],
+        weak=np.where(can>0,E[:,:,:,4]+E[:,:,:,5],3).min(-1),
+        close=np.where(can>0,E[:,:,:,1],2).min(-1))
+    d={k:v[:,:,None].astype('f') for k,v in d.items()}
+    u=dict(a=np.arange(11,dtype='f')[None,None,:],atk=(np.arange(11)>=6).astype('f')[None,None,:],
+          dx=np.array([0,0,0,0,1,-1,0,0,0,0,0],dtype='f')[None,None,:],
+          dy=np.array([0,0,1,-1,0,0,0,0,0,0,0],dtype='f')[None,None,:])
+    for name,j in zip(['td','tx','ty','th','ts','ranged','melee'],range(1,8)):
+        u[name]=np.concatenate([np.zeros((n,5,6),'f'),E[:,:,:,j]],2)
+    return d,u
+def signals(lib,o,av,prev,t):
+    n=len(o)
+    b=np.zeros((n,5,11,dim(lib)),'f')
+    w=np.zeros((n,5,11),'f')
+    events=[]
+    if lib:
+        d,u=compute(o,av,prev,t)
+        inp={**d,**u}
+        j=0
+        for h in lib:
+            g=np.broadcast_to(expr(h['gate'],d)>0,(n,5,1))&(av[:,:,:1]==0)
+            f=j
+            for q in h['features']:
+                assert any(isinstance(v,ast.Name) and v.id in u for v in ast.walk(parse(q)))
+                b[:,:,:,j]=g*expr(q,inp).clip(-1,1)
+                j+=1
+            vv=b[:,:,:,f:j]
+            delta=np.where(av[...,None]>0,vv,-10).max(2)-np.where(av[...,None]>0,vv,10).min(2)
+            events.append(np.stack([g[...,0],(delta>1e-6).any(-1)],-1))
+            w+=g*expr(h['reward'],inp).clip(-1,1)
+    return b,w.clip(-1,1),events
+def validate(lib):
+    o=np.zeros((2,5,92),'f')
+    av=np.ones((2,5,11),'f')
+    av[:,:,0]=0
+    signals(lib,o,av,av[:,:,0],np.arange(2))

@@ -1,0 +1,115 @@
+{
+  "diagnosis": "Greedy wins rose from 356 to 614. All 1024 upgraded and 982 received iron, opening a much larger opportunity to finish the warrior's route. All 614 ready-to-forge episodes won. The remaining bottlenecks include 140 simultaneous wood donations with zero wins (897), repeated blocked moves (287, 477), and walking into aligned stations (135). ClearStep still penalized 2443 greedy actions. Preserve the successful supply and request sequences in 904 and 810. Capability adaptations remain prospective.",
+  "invent": [
+    {
+      "features": [
+        "(not wood and not cut)*((a==6)-(a==5))",
+        "(not wood and not cut)*(a>=1 and a<=4)",
+        "fw*wood*((a==10)-(a==7))",
+        "fw*wood*(not near)*((a>=1 and a<=4)-(a==10))",
+        "fw*wood*near*((a==0)-(a==10))"
+      ],
+      "gate": "role==0 and not win and not mw and not pick and ((not reserve and not cut and not wood and not fc) or (reqM and fw))",
+      "name": "DirectWood",
+      "purpose": "Teach the warrior to avoid unnecessary wood relays and spend simultaneous supply opportunities advancing toward the forge while the forager supplies the miner.",
+      "reward": "where(n_mwQty>1 or (fw and not n_fw and not n_mw),-1,fw and not n_fw and n_mwQty==1 and (not wood or n_wood))",
+      "success": "fw and not n_fw and n_mwQty==1 and (not wood or n_wood)"
+    },
+    {
+      "features": [
+        "a==prev",
+        "(prev<=2 and (a==3 or a==4)) or (prev>=3 and (a==1 or a==2))",
+        "(prev<=2 and ((a==3 and not where(role==0,wup,where(role==1,fup,mup))) or (a==4 and not where(role==0,wdown,where(role==1,fdown,mdown))))) or (prev>=3 and ((a==1 and not where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and not where(role==0,wright,where(role==1,fright,mright)))))",
+        "a==0"
+      ],
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and (not near or (not wood and not cut and not reserve)) and not (faceL and not cut and not wood) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or (ty==(prev==4)-(prev==3) and tx==(prev==2)-(prev==1)) or (uy==(prev==4)-(prev==3) and ux==(prev==2)-(prev==1)))) or (role==1 and fReady and not fc and not faceF and ((prev==1 and fleft) or (prev==2 and fright) or (prev==3 and fup) or (prev==4 and fdown))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown) or (by==(prev==4)-(prev==3) and bx==(prev==2)-(prev==1)))))",
+      "name": "ObstacleTurn",
+      "purpose": "Learn perpendicular escape when the preceding heading now meets a wall or station, including blocked approaches to harvest sites.",
+      "reward": "0-(a==0)",
+      "success": "a>=1 and a<=4 and where(role==0,n_ty!=ty or n_tx!=tx,where(role==1,n_fy!=fy or n_fx!=fx,n_my!=my or n_mx!=mx))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and (ty!=(a==4)-(a==3) or tx!=(a==2)-(a==1)) and (uy!=(a==4)-(a==3) or ux!=(a==2)-(a==1)) and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "(ty==uy and abs(ty)==1 and ty==(a==4)-(a==3)) or (tx==ux and abs(tx)==1 and tx==(a==2)-(a==1))",
+        "(ty==uy and abs(ty)==1)*((a==2)-(a==1))*sign(tx+ux)+(tx==ux and abs(tx)==1)*((a==4)-(a==3))*sign(ty+uy)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve or (wood and (mw or pick or fw)))",
+      "name": "ForgeLane",
+      "purpose": "Recognize accessible finishing tiles and maintain the offset needed to pass aligned stations after a sidestep.",
+      "reward": "where(n_near,1,0-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "(not mw and not pick and not fw and reqM)*((a==10)-(a==5))",
+        "(mw or pick)*(not wood and not reqW and not fc)*((a==6)-(a==5))",
+        "(mw or pick)*(not near)*(((a==2)-(a==1))*sign(tx+ux)+((a==4)-(a==3))*sign(ty+uy))",
+        "(a==5)*faceL*slowF*(not fw and not fc)"
+      ],
+      "gate": "role==0 and reserve and not cut and not win and not iron",
+      "name": "SpareDeparture",
+      "purpose": "Use reserve wood to launch mining immediately and depart for the forge without depending on a local harvest, while retaining an inexpensive fallback when the forager is delayed.",
+      "reward": "where(not mw and not pick and n_mwQty==1 and not fw,1,0)",
+      "success": "not near and n_near and not n_cut and (n_mw or n_pick)"
+    }
+  ],
+  "prediction": "After another three batches, I predict at least 680 greedy wins per 1024 comparable fresh layouts and fewer than 70 overlapping donations. Regression is plausible if suppressing warrior donations delays upgrades when the forager is slow, especially with miner cooldowns.",
+  "priority": [
+    {
+      "score": "where(role==0,2-4*(a==10),4*(a==10)-2)",
+      "when": "reqM and not mw and not pick and fw and wood and (role==0 or role==1)"
+    },
+    {
+      "score": "(a==10)*(1+slowF+slowM+reserve)",
+      "when": "role==0 and reqM and wood and not mw and not pick and not fw"
+    },
+    {
+      "score": "0-(a==6)",
+      "when": "role==0 and not reserve and not cut and not wood and not mw and not pick"
+    },
+    {
+      "score": "0-2*(a==7)",
+      "when": "role==0 and not wood and (cut or reserve) and reqW and (mw or pick) and not fc"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and reqW and fw and not wood and pick and not iron and (mi or dm<=4-slowM)"
+    },
+    {
+      "score": "0-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and ((ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)))))",
+      "when": "role==0 and not win and (not near or (not reserve and not cut and not wood))"
+    },
+    {
+      "score": "(ty==0 and uy==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==0 and ux==0 and ((a==1 and not wleft) or (a==2 and not wright)))",
+      "when": "role==0 and not near and not win and (cut or reserve) and ((ty==0 and uy==0) or (tx==0 and ux==0))"
+    }
+  ],
+  "route": [
+    {
+      "name": "ClearStep",
+      "scale": "where(role==0 and near and (wood or cut or reserve),1,2)"
+    },
+    {
+      "name": "LocalTimber",
+      "scale": "where(reserve,faceL,1)"
+    },
+    {
+      "name": "SingleSupplier",
+      "scale": "where(fw and wood,2,where(role==0 and (slowF or slowM or reserve),2,1))"
+    },
+    {
+      "name": "BenchPosition",
+      "scale": "where(slowM and not mw,2,1)"
+    },
+    {
+      "name": "IronHandoff",
+      "scale": "where(mi,2,1)"
+    },
+    {
+      "name": "ForgeAccess",
+      "scale": "where(not near and (cut or reserve) and (ty==0 and uy==0 or tx==0 and ux==0),2,1)"
+    }
+  ]
+}

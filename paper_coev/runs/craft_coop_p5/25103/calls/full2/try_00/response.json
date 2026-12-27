@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Greedy wins rose from 235 to 461. Earlier supply opened 1021 upgrades, but 266 failed to mine and 274 deliveries failed to forge. In 699 the miner abandoned the bench, in 283 it repeatedly moved right, and in 267 the warrior waited outside forge range. All 137 double sends lost, including the pattern in sampled 660. Successful 668 and 856 show that replenishment and timed iron requests already combine well. Preserve those skills and specialize simultaneous supply, miner positioning and final approach.",
+  "invent": [
+    {
+      "features": [
+        "a==10",
+        "a>=1 and a<=4"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "B Yield simultaneous supply",
+      "purpose": "Let the forager supply when both hold wood, freeing the warrior to approach the forge with wood intact.",
+      "reward": "where(a==10,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a==6 and not mw and not reqM",
+        "a==11",
+        "a==0 and bench and reqM and not mw",
+        "a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))>1",
+        "where(max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my),0)",
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)"
+      ],
+      "gate": "role==2 and not pick",
+      "name": "B Bench positioning",
+      "purpose": "Request promptly, approach iron within bench range while waiting, then upgrade immediately. Preserve the option to wait through delayed supply.",
+      "reward": "where(n_pick,1,where(mw and bench,-1,where(not n_bench,db-n_db-1,where(bench,dm-n_dm+n_faceM-faceM,0))))",
+      "success": "n_pick and not pick"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==5)-((a>=1 and a<=4) and faceM)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==0 and mMove"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win",
+      "name": "B Iron navigation",
+      "purpose": "Spend available movement ticks approaching iron, avoid walls and the bench, turn into the deposit and mine even during movement cooldown.",
+      "reward": "where(n_mi,1,dm-n_dm+n_faceM-faceM-(mMove and dm==n_dm and not n_faceM))",
+      "success": "n_mi and not mi"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ty-(a==4)+(a==3)))==1 and max(abs(ux-(a==2)+(a==1)),abs(uy-(a==4)+(a==3)))==1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "a==0",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "((a==1 or a==2) and ((min(ty,uy)<-1 and wup) or (max(ty,uy)>1 and wdown))) or ((a==3 or a==4) and ((min(tx,ux)<-1 and wleft) or (max(tx,ux)>1 and wright)))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "B Forge entry",
+      "purpose": "Recognize an exact free landing beside both stations and escape premature waiting or repeated blocked approaches.",
+      "reward": "n_near-(a==0)",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After three more batches, greedy native sword completion will exceed 550/1024 on fresh layouts drawn from the current evaluation distribution.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw))",
+      "name": "A Immediate supply",
+      "reward": "where(a==10,1,-1)"
+    }
+  ]
+}

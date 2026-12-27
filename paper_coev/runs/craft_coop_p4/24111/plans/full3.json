@@ -1,0 +1,41 @@
+{
+  "diagnosis": "Greedy completion rose from 208 to 1016/1024. Every miner delivered iron, and every timely forge arrival succeeded. All eight remaining failures missed positioning. Traces 89, 369 and 948 reverse repeatedly beside stations, while 427 reaches the forge before delivery. Sampled failures 646 and 477 also lose upgrade time by leaving the bench. Preserve the successful trade sequence. Share warrior navigation learning across forge approaches and mandatory local harvests without reserve. Delayed foraging makes premature request replacement particularly costly.",
+  "invent": [
+    {
+      "features": [
+        "2*(a>=1 and a<=4 and not ((a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown) and ((a==2)-(a==1)!=tx or (a==4)-(a==3)!=ty) and ((a==2)-(a==1)!=ux or (a==4)-(a==3)!=uy) and where(wood or cut or reserve,(cut or (a==2)-(a==1)!=lx or (a==4)-(a==3)!=ly) and where(dt==1 and ((tx==0 and ux==0) or (ty==0 and uy==0)),(a<=2)==(tx==0) and prev!=where(a<=2,3-a,7-a),(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1)),((a==2)-(a==1))*lx+((a==4)-(a==3))*ly>0))-1",
+        "a==prev and ((a>=1 and a<=2 and tx==0 and ux==0) or (a>=3 and a<=4 and ty==0 and uy==0))",
+        "not (wood or cut or reserve) and dl==1 and (a==2)-(a==1)==lx and (a==4)-(a==3)==ly"
+      ],
+      "gate": "role==0 and not win and ((not (reserve or wood or cut or faceL)) or (not near and ((wood and (mw or pick or not reqM) and (iron or reqI or not pick or (not mi and dm>3 and t<7))) or (not wood and (cut or (reserve and not faceL)) and reqW and not (fw or mi)))))",
+      "name": "warrior_path",
+      "purpose": "Learn clear progress toward the required tree or forge, continuing around a station when it blocks the final approach.",
+      "reward": "-((wood or cut or reserve) and dt==1 and ((tx==0 and ux==0) or (ty==0 and uy==0)) and a>=1 and a<=4 and prev==where(a<=2,3-a,7-a) and not ((prev==1)*wleft+(prev==2)*wright+(prev==3)*wup+(prev==4)*wdown))",
+      "success": "where(wood or cut or reserve,n_near>near,n_faceL>faceL)"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "near and a==0"
+      ],
+      "gate": "role==0 and reqW and (mw or pick) and (reserve or cut) and not (wood or iron or fw or mi or win)",
+      "name": "keep_wood_request",
+      "purpose": "Keep the replacement request live while both suppliers are still working, freeing ticks for positioning. Release control to iron_handoff when either resource becomes available.",
+      "reward": "-(a==7)",
+      "success": "n_fw and n_reqW"
+    },
+    {
+      "features": [
+        "2*(a==where(mw,11,0))-1",
+        "a>=1 and a<=4 and (abs(bx-(a==2)+(a==1))>1 or abs(by-(a==4)+(a==3))>1)"
+      ],
+      "gate": "role==2 and bench and not (pick or win) and (mw or (reqM and bx!=0 and by!=0 and mx*bx<=0 and my*by<=0))",
+      "name": "secure_upgrade",
+      "purpose": "Share action selection between waiting safely and upgrading immediately when no bench-preserving step can approach iron.",
+      "reward": "0",
+      "success": "n_pick>pick or (n_mw>mw and n_bench)"
+    }
+  ],
+  "prediction": "After four more batches, at least 1020/1024 fresh greedy episodes under the measured capability settings will forge within 18 ticks.",
+  "revise": []
+}

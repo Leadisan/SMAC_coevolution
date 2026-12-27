@@ -1,0 +1,101 @@
+{
+  "diagnosis": "Greedy wins 158/1024. Reliable wood delivery and 1009 upgrades open two major opportunities. 490 episodes stop after upgrading, and 323 stop after iron delivery. Traces 482 and 632 show repeated blocked moves and oscillation. All 158 timely forge-ready episodes win. Successful traces 102 and 401 use opposite wood allocations, while all 129 double donations fail. Preserve both allocations and learn arbitration, navigation and request timing. No existing skills to reroute.",
+  "invent": [
+    {
+      "features": [
+        "where(faceM,2*(a==5)-1,2*((a==1 and mx<0 and not mleft and (bx!=-1 or by!=0)) or (a==2 and mx>0 and not mright and (bx!=1 or by!=0)) or (a==3 and my<0 and not mup and (by!=-1 or bx!=0)) or (a==4 and my>0 and not mdown and (by!=1 or bx!=0)))-1)",
+        "(1-faceM)*((a==2)-(a==1))*sign(mx)",
+        "(1-faceM)*((a==4)-(a==3))*sign(my)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "(a==5)-(a==0)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "iron_approach",
+      "purpose": "Convert upgrades into mining through directed movement, obstacle avoidance and final facing.",
+      "reward": "where(n_mi,1,where(dm==n_dm and faceM==n_faceM,-1,max(dm,2)-max(n_dm,2)+n_faceM-faceM))",
+      "success": "not mi and n_mi"
+    },
+    {
+      "features": [
+        "(a==1 and bx<=0 and mx<0 and not mleft) or (a==2 and bx>=0 and mx>0 and not mright) or (a==3 and by<=0 and my<0 and not mup) or (a==4 and by>=0 and my>0 and not mdown)",
+        "(a==1 and bx>0) or (a==2 and bx<0) or (a==3 and by>0) or (a==4 and by<0)",
+        "a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_staging",
+      "purpose": "Use wood transit time to approach iron while retaining upgrade access, particularly before slow miner cooldowns begin.",
+      "reward": "where(n_bench,dm-n_dm,-1)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "where(faceL,2*(a==5)-1,2*((a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown))-1)",
+        "(1-faceL)*(((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))",
+        "a==5"
+      ],
+      "gate": "role==0 and not reserve and not cut and not (wood and (mw or pick))",
+      "name": "warrior_timber",
+      "purpose": "Secure the second wood when there is no reserve, including layouts where stations obstruct the tree.",
+      "reward": "where(n_cut,1,max(dl,2)-max(n_dl,2)+n_faceL-faceL)",
+      "success": "not cut and n_cut"
+    },
+    {
+      "features": [
+        "where(near,1-2*(a>=1 and a<=4),2*((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))-1)",
+        "((a==2)-(a==1))*sign(tx+ux)*(max(abs(tx),abs(ux))>1)",
+        "((a==4)-(a==3))*sign(ty+uy)*(max(abs(ty),abs(uy))>1)",
+        "near*(a==0)*(1-iron)",
+        "near*wood*iron*(a==9)",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "forge_position",
+      "purpose": "Return to the intersection of both station neighborhoods and stay available for deliveries and forging. A reserve permits immediate positioning.",
+      "reward": "where(n_win,1,dt-n_dt)",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+        "a>=1 and a<=4 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy))",
+        "a==prev and a>=1 and a<=4 and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+      "name": "warrior_clearance",
+      "purpose": "Learn to detour around walls and occupied station tiles during both warrior journeys.",
+      "reward": "-1*(a>=1 and a<=4 and n_ty==ty and n_tx==tx and not (n_faceL and not faceL and not cut))",
+      "success": "a>=1 and a<=4 and (n_ty!=ty or n_tx!=tx) and (wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)"
+    },
+    {
+      "features": [
+        "where(role==0 and fw,1-2*(a==10),2*(a==10)-1)",
+        "(a==10)*(role==0 and (reserve or not fReady))",
+        "(a==8)*(role==1 and reqW)",
+        "(a==10)*(role==1 and wood)"
+      ],
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and fReady))",
+      "name": "single_donor",
+      "purpose": "Let the first available supplier serve the miner. Favor the forager on simultaneous availability so the warrior can retain forge wood.",
+      "reward": "where(n_mwQty>1,-1,n_mw)",
+      "success": "mwQty==0 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "(a==6)*(2*((mw or pick) and not wood and (fw or not fc))-1)",
+        "(a==7)*(2*((pick or mi) and (wood or (fc and not fw) or (reqW and fw)))-1)",
+        "(a==7)*(mi or (pick and dm<=2))",
+        "(a==6)*reqI-(a==7)*reqW",
+        "(a==6)*fw*(1-wood)"
+      ],
+      "gate": "role==0 and not win and (not iron or not wood)",
+      "name": "material_requests",
+      "purpose": "Request replacement wood after supplying the miner, then switch to iron in time for delivery. Adapt to actual teammate progress.",
+      "reward": "-1*((fw and (mw or pick) and not wood and not n_wood and not n_reqW) or ((mi or (pick and dm<=2)) and wood and not iron and not n_iron and not n_reqI))",
+      "success": "(not iron and n_iron) or (not wood and n_wood and fw and not n_fw)"
+    }
+  ],
+  "prediction": "After three practice batches with these skills, greedy completion will exceed 200/1024 on fresh standard layouts. Premature bench departures or suppressed wood donations could offset navigation gains, especially with delayed teammates.",
+  "priority": [],
+  "route": []
+}

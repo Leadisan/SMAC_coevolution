@@ -1,0 +1,92 @@
+{
+ "diagnosis": "Round 2 reached 22/32 wins (stalker_near 8/8, stalker_far 7/8, zealot_near 7/8, zealot_far 0/8). Key near-vs-far offsets in skill_loo and skill_profiles: (1) clean_focus_fire shows a negative far offset (delta_far=-1 vs delta_near=0, delta_total=-1, saved=1, lost=2); its largest weight is on closest-target (0.318), splitting fire on spread-out far layouts, and its +0.42..+0.63 atk logit (+0.72 chosen on stalker_far) fights stalker_low_hp_kite (-0.76 atk), causing the lead Stalker in the stalker_far loss to stand still at x=22 and die at t=20 instead of kiting; (2) stalker_low_hp_kite has delta_near=+1, delta_far=0 (saved=2, lost=1) and is held back on stalker_far by clean_focus_fire and priority[1]'s +0.8 atk boost; (3) rear_march_engage is net positive on far (delta_far=+1, delta_near=0); (4) vanguard_pullback drives +8 total wins (delta_near=+5, delta_far=+3, saved=9, lost=1) while zealot_vanguard_retreat has LOO=0 because it shares the same gate under vanguard_pullback's 2.0 scale. Root cause of zealot_far 0/8: despite link=8/8, lead_dead_by_12=0, and mean_lead_hp_at_link=0.821, zealot_far is the only stratum where a unit dies before the first kill (mean_alive_at_first_kill=4.12 vs 5.00 in all other strata) and first kill is delayed to 17.88 ticks (vs 12.50 in zealot_near). skill_profiles shows vanguard_pullback only fires 42/8=5.25 steps/game in zealot_far (barely above zealot_near's 4.38): the gate (friends<2 or ax<-0.35) shuts off around t=5 as soon as the 2 faster Stalkers enter sight, ignoring both vertical offset (abs(ay)) and the 2 slower rear Zealots still 6-10 tiles behind. The lead Zealot stops at x=0.39 (gapLeadNearest=3.303) and tanks 100% of enemy fire alone, dying at t=15 while all 4 rear allies still sit near 100% total vitality (totalVit*10=80) and rear Zealots do not reach melee until t=15..20. Secondary failure in zealot_near loss and zealot_far: rear Zealots close sluggishly or overshoot east because rear_march_engage saturates ex*4 and ey*4 equally instead of prioritizing the dominant closing axis.",
+ "invent": [
+  {
+   "features": [
+    "where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))",
+    "where(abs(ex) >= abs(ey), dy * sign(ey), dx * sign(ex))",
+    "where(friends > 0, dx * max(-1, min(1, ax * 4)) + dy * max(-1, min(1, ay * 4)), 0)",
+    "where(a == 1, -1, 0)"
+   ],
+   "gate": "zealot == 1 and shoot == 0 and foes > 0 and (lead == 0 or t >= 16 or x <= 0.18 or (friends >= 2 and ax >= -0.35 and (t >= 13 or prev == 4 or prev >= 6 or (friends >= 4 and ax >= -0.10 and abs(ay) <= 0.25))))",
+   "name": "zealot_melee_intercept",
+   "purpose": "Close post-link Zealots rapidly into melee range along the dominant enemy axis, sidestep body-blocks along the secondary axis, and stay cohesive with allies instead of stalling or overshooting east.",
+   "reward": "where(t < 24, 0.45 * where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey)) + 0.15 * where(abs(ex) >= abs(ey), dy * sign(ey), dx * sign(ex)) - 0.25 * (a == 1), 0)"
+  },
+  {
+   "features": [
+    "-(dx * max(-1, min(1, ex * 4)) + dy * max(-1, min(1, ey * 4)))",
+    "dx * max(-1, min(1, ax * 4)) + dy * max(-1, min(1, ay * 4))",
+    "atk * where(weak < 1.3, max(0, 1 - (th + ts - weak) * 4), 0)",
+    "where(atk == 0 and a != 1, -dx, 0)"
+   ],
+   "gate": "zealot == 1 and shield == 0 and hp < 0.55 and foes > 0 and friends >= 2 and (lead == 0 or t >= 16 or x <= 0.18 or (friends >= 2 and ax >= -0.35 and (t >= 13 or prev == 4 or prev >= 6 or (friends >= 4 and ax >= -0.10 and abs(ay) <= 0.25))))",
+   "name": "zealot_low_hp_peel",
+   "purpose": "Let a shield-depleted wounded Zealot in active team combat learn from pure native PPO reward when to peel behind healthier allies to force enemy retargeting versus stay and finish a weak target.",
+   "reward": "0"
+  }
+ ],
+ "prediction": "Holding stalker vanguard gates unchanged while silencing clean_focus_fire and excluding threatened low-HP Stalkers from priority[1] will keep stalker_near at 7-8/8 and raise stalker_far to 7-8/8. Requiring the Zealot vanguard to regroup until friends>=4, ax>=-0.10, and abs(ay)<=0.25 before first engagement (with prev!=4 and prev<6 hysteresis and damped west routing during pure vertical alignment) plus adding dominant-axis Zealot closing (priority[2] and zealot_melee_intercept) and pure-PPO zealot_low_hp_peel will increase zealot_far vanguard_pullback steps from 5.25 to ~7.5-9.5 steps/game, bring rear Zealots into melee before t=12, cut zealot_far mean_first_kill_tick from 17.88 to <=15.0, raise zealot_far mean_alive_at_first_kill from 4.12 to >=4.6, lift zealot_far from 0/8 to >=4/8 wins, hold zealot_near at 7-8/8, and raise total dev wins from 22/32 to >=26/32.",
+ "priority": [
+  {
+   "score": "where(zealot == 1 and friends >= 2 and ax > -0.22 and abs(ay) > 0.25, where(a == 4 or atk == 1, -0.85, where(a == 1, -0.5, where(dy * sign(ay) > 0, 0.85, where(a == 5, -0.25, -0.45)))), where(a == 5, 0.85, where(a == 4 or atk == 1, -0.85, where(a == 1, -0.5, where(friends > 0 and abs(ay) > 0.22, 0.45 * dy * sign(ay), 0.25 * dy * sign(0.5 - y))))))",
+   "when": "(lead == 1 and stalker == 1 and t < 16 and x > 0.22 and friends == 0) or (lead == 1 and zealot == 1 and x > 0.18 and ((t < 13 and prev != 4 and prev < 6 and (friends < 4 or ax < -0.10 or abs(ay) > 0.25)) or (t < 16 and (friends < 2 or ax < -0.35))))"
+  },
+  {
+   "score": "atk * where(weak < 1.95, 0.8 * max(0, 1 - (th + ts - weak) * 4), 0.55 * max(0, min(1, 0.7 - tx)))",
+   "when": "shoot > 1 and not (stalker == 1 and shield == 0 and hp < 0.75 and dist < 0.38 and friends >= 2) and (lead == 0 or (stalker == 1 and (t >= 16 or x <= 0.22 or (friends >= 2 and ax >= -0.35))) or (zealot == 1 and (t >= 16 or x <= 0.18 or (friends >= 2 and ax >= -0.35 and (t >= 13 or prev == 4 or prev >= 6 or (friends >= 4 and ax >= -0.10 and abs(ay) <= 0.25))))))"
+  },
+  {
+   "score": "where(abs(ex) >= abs(ey), 0.55 * dx * sign(ex) + 0.2 * dy * sign(ey), 0.55 * dy * sign(ey) + 0.2 * dx * sign(ex)) - 0.45 * (a == 1)",
+   "when": "zealot == 1 and shoot == 0 and foes > 0 and (lead == 0 or t >= 16 or x <= 0.18 or (friends >= 2 and ax >= -0.35 and (t >= 13 or prev == 4 or prev >= 6 or (friends >= 4 and ax >= -0.10 and abs(ay) <= 0.25))))"
+  }
+ ],
+ "revise_gate": [
+  {
+   "gate": "0",
+   "name": "focus_fire_and_kite"
+  },
+  {
+   "gate": "0",
+   "name": "clean_focus_fire"
+  },
+  {
+   "gate": "lead == 1 and ((stalker == 1 and t < 16 and x > 0.22 and (friends < 2 or ax < -0.35)) or (zealot == 1 and x > 0.18 and ((t < 13 and prev != 4 and prev < 6 and (friends < 4 or ax < -0.10 or abs(ay) > 0.25)) or (t < 16 and (friends < 2 or ax < -0.35)))))",
+   "name": "vanguard_pullback"
+  },
+  {
+   "gate": "lead == 1 and zealot == 1 and x > 0.18 and ((t < 13 and prev != 4 and prev < 6 and (friends < 4 or ax < -0.10 or abs(ay) > 0.25)) or (t < 16 and (friends < 2 or ax < -0.35)))",
+   "name": "zealot_vanguard_retreat"
+  },
+  {
+   "gate": "shoot == 0 and ((lead == 0 and (foes > 0 or x < 0.65)) or (lead == 1 and (foes > 0 or x < 0.65) and ((stalker == 1 and (t >= 16 or x <= 0.22 or (friends >= 2 and ax >= -0.35))) or (zealot == 1 and (t >= 16 or x <= 0.18 or (friends >= 2 and ax >= -0.35 and (t >= 13 or prev == 4 or prev >= 6 or (friends >= 4 and ax >= -0.10 and abs(ay) <= 0.25))))))))",
+   "name": "rear_march_engage"
+  }
+ ],
+ "route": [
+  {
+   "name": "focus_fire_and_kite",
+   "scale": "0"
+  },
+  {
+   "name": "clean_focus_fire",
+   "scale": "0"
+  },
+  {
+   "name": "vanguard_pullback",
+   "scale": "where(zealot == 1, where(friends >= 2 and ax > -0.22 and abs(ay) > 0.25, 0.25, 2.0), where(friends == 0, 1.35, 1.0))"
+  },
+  {
+   "name": "zealot_vanguard_retreat",
+   "scale": "where(friends >= 2 and ax > -0.22 and abs(ay) > 0.25, 0.2, 1.2)"
+  },
+  {
+   "name": "rear_march_engage",
+   "scale": "1.0"
+  },
+  {
+   "name": "stalker_low_hp_kite",
+   "scale": "1.0"
+  }
+ ]
+}

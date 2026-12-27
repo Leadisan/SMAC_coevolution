@@ -1,0 +1,119 @@
+{
+  "diagnosis": "Greedy wins rose from 679 to 889, with 1022 iron deliveries and perfect conversion of timely forge arrivals. Wood allocation now limits completion. The warrior-first route won 616/636 times, including 507. In 942 both supplied the miner, whereas 443 retained warrior wood on the same harvest timing. All 60 overlaps lost. Another 50 episodes missed the local harvest. Repeated station collisions appear before harvest in 876 and after it in 550. Bench positioning recorded zero greedy successes, so preserve immediate upgrades. Changed-capability performance remains unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(a==5)-(a==10)",
+        "a>=1 and a<=4 and not near",
+        "(a==7)-(a==6)",
+        "a==0 and near"
+      ],
+      "gate": "role==0 and not win and reqM and not mw and not pick and fw and (wood or (faceL and not cut))",
+      "name": "parallel_stock",
+      "purpose": "Use the forager's confirmed shipment tick to harvest, travel or request iron while preserving warrior stock.",
+      "reward": "where(n_mwQty>1,-1,n_mw*n_wood)",
+      "success": "n_mwQty==1 and n_wood"
+    },
+    {
+      "features": [
+        "min(abs(tx-(a==2)+(a==1))+abs(ty-(a==4)+(a==3)),abs(ux-(a==2)+(a==1))+abs(uy-(a==4)+(a==3)))==0",
+        "((a==1 or a==2) and lx==0) or ((a==3 or a==4) and ly==0)",
+        "(a==3 or a==4) and ly==(a==4)-(a==3) and ((ty==ly and lx*tx>tx*tx) or (uy==ly and lx*ux>ux*ux))",
+        "(a==1 or a==2) and lx==(a==2)-(a==1) and ((tx==lx and ly*ty>ty*ty) or (ux==lx and ly*uy>uy*uy))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not win and not cut and dl>1 and (not reserve or (not wood and fc and not fw))",
+      "name": "tree_clearance",
+      "purpose": "Recognize stations obstructing the local tree and learn when a temporary sideways step is necessary.",
+      "reward": "2*((ly==0 and (ty==0 and lx*tx>tx*tx or uy==0 and lx*ux>ux*ux) or lx==0 and (tx==0 and ly*ty>ty*ty or ux==0 and ly*uy>uy*uy))-(n_ly==0 and (n_ty==0 and n_lx*n_tx>n_tx*n_tx or n_uy==0 and n_lx*n_ux>n_ux*n_ux) or n_lx==0 and (n_tx==0 and n_ly*n_ty>n_ty*n_ty or n_ux==0 and n_ly*n_uy>n_uy*n_uy)))",
+      "success": "n_dl==1"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and tx==ux and abs(tx-(a==2)+(a==1))==1",
+        "(a==3 or a==4) and ty==uy and abs(ty-(a==4)+(a==3))==1",
+        "(a==1 or a==2) and ty==uy and abs(ty)==1",
+        "(a==3 or a==4) and tx==ux and abs(tx)==1",
+        "(a>=1 and a<=4) and (tx==ux and tx==(a==2)-(a==1) or ty==uy and ty==(a==4)-(a==3))"
+      ],
+      "gate": "role==0 and not win and not cut and abs(ly)==1 and abs(lx)==1 and (not reserve or (not wood and fc and not fw))",
+      "name": "harvest_position",
+      "purpose": "Choose an equally short tree approach that leaves the warrior on a usable side of the station pair.",
+      "reward": "-1*(n_dl==1 and (n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))",
+      "success": "n_dl==1 and (n_tx==n_ux and abs(n_tx)==1 or n_ty==n_uy and abs(n_ty)==1)"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 910 wins and fewer than 40 overlaps per 1024 fresh base layouts. Gains may shrink under slowM if supplier hesitation delays upgrade across a movement cooldown.",
+  "priority": [
+    {
+      "score": "where(fw,2-4*(a==10),(a==10)*(slowF or slowM or reserve))",
+      "when": "role==0 and reqM and wood and not mw and not pick and not win"
+    },
+    {
+      "score": "2*(a==10)-1",
+      "when": "role==1 and fw and reqM and not mw and not pick and not win"
+    },
+    {
+      "score": "-2*(a==6)",
+      "when": "role==0 and not win and (fc and not fw or wood and (mw or pick) or reqI and mi)"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and not reqI and not win and (wood or (reqW and fw and (mw or pick))) and (mi or faceM or (pick and t>=8))"
+    },
+    {
+      "score": "-6*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or min(abs(tx-(a==2)+(a==1))+abs(ty-(a==4)+(a==3)),abs(ux-(a==2)+(a==1))+abs(uy-(a==4)+(a==3)))==0)",
+      "when": "role==0 and not win and (not near or (not cut and not reserve))"
+    },
+    {
+      "score": "2*((ly==0 and (a==3 or a==4)) or (lx==0 and (a==1 or a==2)))",
+      "when": "role==0 and not cut and not win and dl>1 and (not reserve or (not wood and fc and not fw)) and (ly==0 and (ty==0 and lx*tx>tx*tx or uy==0 and lx*ux>ux*ux or wleft and lx<0 or wright and lx>0) or lx==0 and (tx==0 and ly*ty>ty*ty or ux==0 and ly*uy>uy*uy or wup and ly<0 or wdown and ly>0))"
+    },
+    {
+      "score": "where(a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))==1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))==1,2,-1*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)))",
+      "when": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)))"
+    },
+    {
+      "score": "2*((tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4)))",
+      "when": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc))) and (tx==0 and ux==0 or ty==0 and uy==0)"
+    },
+    {
+      "score": "-1*(a>=1 and a<=4)",
+      "when": "role==0 and near and not win and (cut or (reserve and (wood or fw or not fc))) and not (wood and iron) and not (fw and wood and reqM and not mw and not pick)"
+    },
+    {
+      "score": "2*(a==11)",
+      "when": "role==2 and slowM and bench and mw and not pick and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw and not mw and not pick,2,1)"
+    },
+    {
+      "name": "retain_timber",
+      "scale": "where(fw,2,1)"
+    },
+    {
+      "name": "hold_forge",
+      "scale": "where(not cut and not wood and fc and not fw,0,2)"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "where(role==0 and fw and not reqI,2,1)"
+    },
+    {
+      "name": "iron_handoff",
+      "scale": "where(role==0 and reqW and fw and not mw and not pick,0,1)"
+    },
+    {
+      "name": "warrior_timber",
+      "scale": "where(min(abs(tx-(a==2)+(a==1))+abs(ty-(a==4)+(a==3)),abs(ux-(a==2)+(a==1))+abs(uy-(a==4)+(a==3)))==0,0,1)"
+    },
+    {
+      "name": "forge_approach",
+      "scale": "where((tx==0 and ux==0 and (a==1 or a==2)) or (ty==0 and uy==0 and (a==3 or a==4)),2,1)"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Round 1 is unmeasured. All 783 greedy wood recipients upgraded, yet neither batch mined. Trace 955 shows post-upgrade waiting, 155 repeated blocked moves, and 759 a workable wood split delayed until upgrade at t=12. The existing navigation skills could unlock mining. Use waiting time for ore positioning, especially with slowM, and prepare simultaneous wood receipt and iron ordering when the warrior supplies the miner first. Keep the existing harvest and execution skills.",
+  "invent": [
+    {
+      "features": [
+        "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))!=1",
+        "a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM",
+      "name": "bench_staging",
+      "purpose": "Move toward ore while awaiting wood without sacrificing immediate upgrade access.",
+      "reward": "0.25*(dm-n_dm)-0.35*(not n_bench)",
+      "success": "n_bench and n_dm<dm"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "role==1 and ((a==1 and -fx>abs(fy) and not fleft) or (a==2 and fx>abs(fy) and not fright) or (a==3 and -fy>abs(fx) and not fup) or (a==4 and fy>abs(fx) and not fdown))",
+        "role==2 and ((a==1 and -mx>abs(my) and not mleft) or (a==2 and mx>abs(my) and not mright) or (a==3 and -my>abs(mx) and not mup) or (a==4 and my>abs(mx) and not mdown))",
+        "role==0 and ((a==1 and -lx>abs(ly) and not wleft) or (a==2 and lx>abs(ly) and not wright) or (a==3 and -ly>abs(lx) and not wup) or (a==4 and ly>abs(lx) and not wdown))"
+      ],
+      "gate": "(role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1) or (role==0 and not wood and not cut and not reserve and dl>1)",
+      "name": "route_recovery",
+      "purpose": "Favor progress along the longer remaining axis and avoid immediately undoing detours around obstacles.",
+      "reward": "-0.18*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "(role==0 and n_dl<dl) or (role==1 and n_df<df) or (role==2 and n_dm<dm)"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw",
+        "a==7 and pick and dm<=3",
+        "a==7 and mi",
+        "a==7 and near"
+      ],
+      "gate": "role==0 and not iron and not reqI and (mw or pick) and (wood or (reqW and fw))",
+      "name": "iron_call",
+      "purpose": "Order iron as mining approaches completion, including the tick replacement wood arrives from the forager.",
+      "reward": "where(a==7,where(n_wood,0.35*n_reqI,-0.6),-0.25*mi)",
+      "success": "n_reqI and n_wood and not reqI"
+    }
+  ],
+  "prediction": "After round 2, at least 150 of 1024 fresh greedy episodes will mine iron by t=14, against zero in round 0.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (not wood or not iron)",
+      "name": "warrior_orders",
+      "reward": "where(a==6,where(not wood and (cut or reserve) and (fw or not fc) and (not reqI or n_iron),0.5,-0.65),where(a==7,where(not iron and (pick or n_pick) and (n_wood or (not cut and not reserve) or (fc and not fw)),0.55,-0.65),0))"
+    },
+    {
+      "gate": "(role==1 and fw) or (role==0 and wood and reqM and not mw and not pick)",
+      "name": "wood_allocation",
+      "reward": "where(a==10,where(n_mwQty>1,-1,n_mw-mw),where(a==8,where(mw or pick,n_wood-wood,-0.6),-0.25*(reqM and not mw and not pick and (role==1 or not fw))))"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy won 203/1024. In 384 and 729 suppliers repeatedly hit walls. In 16 the forager ignores an open horizontal route. Train detours and ordinary approaches together, including commitment after a sidestep. For immediate execution, preserve 49's local harvest and 357's overlapping requests. In 325 the warrior could request stone on the wood delivery tick and finish one tick earlier.",
+  "invent": [
+    {
+      "features": [
+        "where(faceF,a == do,((a == left and not fleft and prev != right) or (a == right and not fright and prev != left) or (a == up and not fup and prev != down) or (a == down and not fdown and prev != up)) and ((a == left and fx < 0) or (a == right and fx > 0) or (a == up and fy < 0) or (a == down and fy > 0) or ((fx == 0 or where(fx < 0,fleft,fright)) and (fy == 0 or where(fy < 0,fup,fdown)))))"
+      ],
+      "gate": "role == 1 and not win and not wood and not fw",
+      "name": "forager_committed_route",
+      "purpose": "Share a preference for harvesting, open approaches and nonreversing detours when every direct approach is blocked.",
+      "reward": "-0.5*(n_df > df and ((fx != 0 and not where(fx < 0,fleft,fright)) or (fy != 0 and not where(fy < 0,fup,fdown))))",
+      "success": "n_df < df and ((fx < 0 and fleft) or (fx > 0 and fright) or (fy < 0 and fup) or (fy > 0 and fdown))"
+    },
+    {
+      "features": [
+        "where(faceM,a == do,((a == left and not mleft and prev != right) or (a == right and not mright and prev != left) or (a == up and not mup and prev != down) or (a == down and not mdown and prev != up)) and ((a == left and mx < 0) or (a == right and mx > 0) or (a == up and my < 0) or (a == down and my > 0) or ((mx == 0 or where(mx < 0,mleft,mright)) and (my == 0 or where(my < 0,mup,mdown)))))"
+      ],
+      "gate": "role == 2 and not win and not stone and not ms",
+      "name": "miner_committed_route",
+      "purpose": "Apply the same routing preference to stone, allowing necessary detours without rewarding repeated wandering.",
+      "reward": "-0.5*(n_dm > dm and ((mx != 0 and not where(mx < 0,mleft,mright)) or (my != 0 and not where(my < 0,mup,mdown))))",
+      "success": "n_dm < dm and ((mx < 0 and mleft) or (mx > 0 and mright) or (my < 0 and mup) or (my > 0 and mdown))"
+    },
+    {
+      "features": [
+        "where(wood or (reqW and fw),a == askS,where(faceL and not cut,a == do,a == askW))",
+        "((reqW and fw and not wood) or (reqS and ms and not stone)) and ((a == askS and reqW) or (a == askW and reqS) or (a == do and faceL and not cut and not wood))",
+        "t == 7 and ((a == askS and not stone and not reqS) or (a == askW and not wood and not reqW))"
+      ],
+      "gate": "role == 0 and not win and t <= 7 and ((not stone and not reqS and (wood or (reqW and fw))) or (not wood and not reqW and (stone or (reqS and ms)) and (fw or faceF or faceL or near or t == 7)))",
+      "name": "secure_second_material",
+      "purpose": "Use the first delivery tick to arrange the remaining material. Preserve immediate local harvesting and penalize leaving the second material unrequested.",
+      "reward": "-0.65*((not n_wood and not n_reqW) or (not n_stone and not n_reqS))",
+      "success": "(not wood and n_wood and (n_stone or n_reqS)) or (not stone and n_stone and (n_wood or n_reqW))"
+    }
+  ],
+  "prediction": "After round 4, greedy play will craft at least 370 swords in 1024 fresh layouts, with at least 400 episodes securing both materials by tick nine.",
+  "revise": []
+}

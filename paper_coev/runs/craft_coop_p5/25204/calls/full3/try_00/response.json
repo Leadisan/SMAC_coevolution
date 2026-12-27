@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Greedy wins rose from 562 to 773. All 1024 miners upgraded and 993 delivered iron, exposing wood allocation as the largest remaining loss. All 143 double donations failed, including 771 and 475. The previous priority rule failed because warriors still donated on every eligible tick. Exploit that reliability instead. The warrior-first replacement route won 623 of 659 games, including 598. Preserve the forager-first route seen in 481. Address blocked approaches in 347 and 947. Bench positioning achieved zero upgrades closer to iron, so reduce unnecessary pre-upgrade movement.",
+  "invent": [
+    {
+      "features": [
+        "where((fw and wood) or (not fw and faceL and not wood),1,-1)*((a==0)-(a==5 or a==10))",
+        "a==10 and wood",
+        "a==10 and not wood",
+        "a==0 and fw and wood",
+        "a==0 and faceF and faceL and not wood",
+        "a==5 and (wood or not faceL)"
+      ],
+      "gate": "role==1 and fReady and reqM and not mw and not pick and (fw or (faceF and not fc))",
+      "name": "forager_supply_order",
+      "purpose": "Let the warrior supply when both hold wood. Otherwise send immediately. Stagger simultaneous harvests by one tick when the warrior is ready, preserving replacement wood without delaying the upgrade.",
+      "reward": "where(fw,where(wood,where(a==10,-1,n_mwQty==1 and n_fw),where(a==10 and n_mwQty==1,1,-1)),where(faceL and not wood,where(n_fc,-1,n_cut and n_faceF),where(n_fc,1,-1)))",
+      "success": "not mw and n_mwQty==1 and (n_fw or n_wood or not n_fc)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a==1 or a==2) and lx==0 and ((tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)) or where(ly<0,wup,wdown))",
+        "(a==3 or a==4) and ly==0 and ((ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)) or where(lx<0,wleft,wright))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==0 and not cut and dl>1 and (not reserve or not wood and fc and not fw)",
+      "name": "tree_clearance",
+      "purpose": "Teach the warrior to pass around a station blocking the tree, even when already near the forge. Preserve ordinary harvesting and reserve shortcuts.",
+      "reward": "((lx==0)-(n_lx==0))*((tx==lx and ty*(ly-ty)>0) or (ux==lx and uy*(ly-uy)>0))+((ly==0)-(n_ly==0))*((ty==ly and tx*(lx-tx)>0) or (uy==ly and ux*(lx-ux)>0))-(a>=1 and a<=4 and n_lx==lx and n_ly==ly)",
+      "success": "n_cut==0 and n_dl<dl and n_faceL"
+    },
+    {
+      "features": [
+        "(a==1 or a==2) and mx==0 and where(my<0,mup,mdown)",
+        "(a==3 or a==4) and my==0 and where(mx<0,mleft,mright)",
+        "(a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown)",
+        "a>=1 and a<=4 and not pick and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3))",
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)"
+      ],
+      "gate": "role==2 and not mi and not iron and dm>1 and mMove and (pick or (bench and reqM and not mw))",
+      "name": "miner_detour",
+      "purpose": "Use waiting time to sidestep a wall within bench range. After upgrade, spend available moves escaping blocked lines to iron, especially with cooldowns.",
+      "reward": "((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright)))-((n_mx==0 and where(n_my<0,n_mup,n_mdown)) or (n_my==0 and where(n_mx<0,n_mleft,n_mright)))-(a>=1 and a<=4 and n_mx==mx and n_my==my)",
+      "success": "((mx==0 and where(my<0,mup,mdown)) or (my==0 and where(mx<0,mleft,mright))) and n_mx!=0 and n_my!=0 and (pick or n_bench)"
+    }
+  ],
+  "prediction": "After three batches, fresh greedy evaluation on 1024 comparable layouts will exceed 825 swords with fewer than 80 double donations.",
+  "revise": [
+    {
+      "gate": "role==1 and reqM and not mw and not pick and fw and not wood",
+      "name": "keep_warrior_wood",
+      "reward": "where(a==10,1,-1)"
+    },
+    {
+      "gate": "role==0 and wood and reqM and not mw and not pick and not fw",
+      "name": "wood_dispatch",
+      "reward": "where(a==10,1,-1)"
+    },
+    {
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_position",
+      "reward": "where(n_pick,1,where(not reqM and not mw,0-(a!=6),where(db>0,db-n_db,0-(mw or not n_bench or n_dm>dm))))"
+    }
+  ]
+}

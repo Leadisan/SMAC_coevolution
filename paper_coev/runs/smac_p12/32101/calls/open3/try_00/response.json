@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Baseline loses forward units before linkup and drops 4 of 10 Wave-2 4+ games. Standing gates overlap wounded_kite with colossus_counter, create a whp dead zone, and suppress attacks when Colossus is out of range.",
+  "prediction": "Tighter pullback and role-aware kiting should raise W2 4+ survival across far and zealot strata, while clean W2 partitioning and action-aware routing should cut splash deaths, boost Colossus focus, and raise W2 conversion.",
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and ecol == 0 and t < 13 and (friends < 3 or (zealot == 1 and ax < -0.25) or ax < -0.28)",
+      "name": "vanguard_pullback"
+    },
+    {
+      "gate": "foes > 0 and not (lead == 1 and ecol == 0 and t < 13 and (friends < 3 or (zealot == 1 and ax < -0.25) or ax < -0.28))",
+      "name": "focus_engage"
+    },
+    {
+      "gate": "foes > 0 and friends >= 2 and dist < 0.72 and (fx < 0.20 or dist < 0.35) and ((ecol == 0 and shield < 0.15 and ((zealot == 1 and hp < 0.55) or (zealot == 0 and hp < 0.72)) and (hp + shield <= whp or (lead == 1 and friends >= 3 and hp < 0.55 and fx < 0.12))) or (ecol > 0 and shield < 0.10 and hp < 0.42 and hp + shield <= whp)) and not (lead == 1 and ecol == 0 and t < 13 and (friends < 3 or (zealot == 1 and ax < -0.25) or ax < -0.28))",
+      "name": "wounded_kite"
+    },
+    {
+      "gate": "ecol > 0 and foes > 0 and not (friends >= 2 and shield < 0.10 and hp < 0.42 and dist < 0.72 and (fx < 0.20 or dist < 0.35) and hp + shield <= whp)",
+      "name": "colossus_counter"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_pullback",
+      "scale": "where(friends < 2, 1.4, where(friends < 3 or ax < -0.42, 1.2, 1.0))"
+    },
+    {
+      "name": "wounded_kite",
+      "scale": "where(ecol > 0, 1.1, where(hp < 0.45, 1.2, 1.0))"
+    },
+    {
+      "name": "colossus_counter",
+      "scale": "where(clump >= 2, where(atk > 0 and th + ts < 0.35, 0.7, 1.3), where(tcol > 0, where(weak < 0.30, 1.0, 1.45), where(atk > 0, where(weak < 0.35, 0.35, 0.4), 1.0)))"
+    },
+    {
+      "name": "focus_engage",
+      "scale": "where(friends >= 2 and dist < 0.72 and (fx < 0.20 or dist < 0.35) and ((ecol == 0 and shield < 0.15 and ((zealot == 1 and hp < 0.55) or (zealot == 0 and hp < 0.72)) and (hp + shield <= whp or (lead == 1 and friends >= 3 and hp < 0.55 and fx < 0.12))) or (ecol > 0 and shield < 0.10 and hp < 0.42 and hp + shield <= whp)), where(atk > 0 and th + ts <= 0.22, 0.3, 0.0), where(ecol > 0, where(clump >= 2, where(atk > 0 and th + ts < 0.35, 0.7, 0.2), where(tcol > 0, 0.2, where(weak < 0.35, 0.75, 0.55))), where(shoot > 0, 1.15, 1.0)))"
+    }
+  ]
+}

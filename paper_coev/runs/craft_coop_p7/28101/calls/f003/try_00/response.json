@@ -1,0 +1,98 @@
+{
+  "diagnosis": "Greedy wins rose 221\u2192484\u2192718. All 1024 miners now upgrade and all 718 warriors reaching both stations with materials forge. Reliable harvesting exposes a costly race. Both suppliers sent in 145 episodes with zero wins, as in 922 and 437. Successful 114 and 311 show that sequential replacement works. Another 79 stop after upgrading. Repeated blocked moves in 968, 264 and 330 expose missing detours. Preserve harvesting and ordinary trades, specialize simultaneous handoffs and obstacle recovery. Capability-specific gains remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(a==7)-(a==10)",
+        "where(near,a==0,(a==1 and min(tx,ux)<-1) or (a==2 and max(tx,ux)>1) or (a==3 and min(ty,uy)<-1) or (a==4 and max(ty,uy)>1))-(a==10)"
+      ],
+      "gate": "role==0 and fw and not iron and ((reqM and wood and not mw and not pick) or (reqW and not wood and (mw or pick)))",
+      "name": "concurrent_handoff",
+      "purpose": "Let the warrior retain wood during simultaneous supply and request iron during an incoming wood transfer.",
+      "reward": "(not wood and a==7 and n_wood and n_reqI)",
+      "success": "n_wood and not n_fw and ((wood and n_mwQty==1) or (not wood and n_reqI))"
+    },
+    {
+      "features": [
+        "(a==0)-((a==1 and mx>=0) or (a==2 and mx<=0) or (a==3 and my>=0) or (a==4 and my<=0))",
+        "dm==1 and not faceM and mx==(a==2)-(a==1) and my==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and (dm<i_dm or dm==1)",
+      "name": "retain_head_start",
+      "purpose": "Keep useful pre-upgrade gains and face adjacent ore while waiting for wood, especially before movement cooldowns.",
+      "reward": "0",
+      "success": "n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+    },
+    {
+      "features": [
+        "where(a<1 or a>4 or (a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)),-1,1)",
+        "((a==1 or a==2) and mx==0) or ((a==3 or a==4) and my==0)"
+      ],
+      "gate": "role==2 and pick and not mi and mMove and dm>1 and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown) or (abs(bx)+abs(by)==1 and bx*mx+by*my>0))",
+      "name": "ore_detour",
+      "purpose": "Learn to spend a movement opportunity on an open sidestep when the direct ore approach is obstructed.",
+      "reward": "0-(n_dm==dm)",
+      "success": "n_dm!=dm and (n_mx!=mx or n_my!=my)"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft and prev>=3) or (a==2 and not wright and prev>=3) or (a==3 and not wup and prev<=2) or (a==4 and not wdown and prev<=2)",
+        "(a==prev)-(a==5 and faceL and not cut)"
+      ],
+      "gate": "role==0 and not win and (not near or (not cut and not reserve)) and prev>=1 and prev<=4 and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or (tx==(prev==2)-(prev==1) and ty==(prev==4)-(prev==3)) or (ux==(prev==2)-(prev==1) and uy==(prev==4)-(prev==3)))",
+      "name": "warrior_sidestep",
+      "purpose": "Break repeated collisions during local harvesting or travel to the forge without disturbing productive turns toward the tree.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and (n_tx!=tx or n_ty!=ty) and ((a<=2)!=(prev<=2))"
+    }
+  ],
+  "prediction": "With both interventions I predict at least 780 greedy wins per 1024 on comparable fresh layouts after round 3. Regression is plausible if premature iron requests displace replacement wood when the forager is delayed.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)-1",
+      "when": "role==1 and fw and reqM and wood and not mw and not pick"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and reqW and fw and not wood and not iron and (mw or pick) and (mi or (pick and (dm<=3 or t>=8)))"
+    },
+    {
+      "score": "(a==0)-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "when": "role==2 and bench and reqM and not mw and not pick and dm<i_dm"
+    },
+    {
+      "score": "where(a<1 or a>4 or (a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)),-2,1+(((a==2)-(a==1))*mx+((a==4)-(a==3))*my>=0))",
+      "when": "role==2 and pick and not mi and mMove and dm>1 and ((mx<0 and mleft) or (mx>0 and mright) or (my<0 and mup) or (my>0 and mdown) or (abs(bx)+abs(by)==1 and bx*mx+by*my>0))"
+    },
+    {
+      "score": "where(a==prev,-2,(a==1 and not wleft and prev>=3) or (a==2 and not wright and prev>=3) or (a==3 and not wup and prev<=2) or (a==4 and not wdown and prev<=2))",
+      "when": "role==0 and not win and (not near or (not cut and not reserve)) and prev>=1 and prev<=4 and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or (tx==(prev==2)-(prev==1) and ty==(prev==4)-(prev==3)) or (ux==(prev==2)-(prev==1) and uy==(prev==4)-(prev==3)))"
+    }
+  ],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "trade_handover",
+      "scale": "where(a==7 and reqW and fw and not wood and (mi or (pick and (dm<=3 or t>=8))),0,1)"
+    },
+    {
+      "name": "warrior_obstacles",
+      "scale": "where(a==prev,2,1)"
+    },
+    {
+      "name": "bench_head_start",
+      "scale": "where(slowM and dm>=i_dm,2,1)"
+    }
+  ]
+}

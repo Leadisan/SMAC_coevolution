@@ -1,0 +1,102 @@
+{
+  "second": {
+    "diagnosis": "Warm greedy delivers 839 irons but makes 369 swords. All 127 double sends lose, including 557. In 863, direct forager supply frees the warrior to harvest and travel. A should make this parallel route more dependable. Exploit the resulting supply window to position the newly trainable miner before upgrading. Address station collisions like 873 as well.",
+    "invent": [
+      {
+        "features": [
+          "a==6",
+          "a==11",
+          "a==0 and bench and reqM and not mw",
+          "(not bench)*(((a==2)-(a==1))*sign(bx)+((a==4)-(a==3))*sign(by))",
+          "(bench and not mw and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))==1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+          "a>=1 and a<=4 and max(abs(bx-(a==2)+(a==1)),abs(by-(a==4)+(a==3)))!=1 and bench",
+          "a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown"
+        ],
+        "gate": "role==2 and not pick and not win",
+        "name": "B_bench",
+        "purpose": "Request early and approach the deposit while remaining able to upgrade immediately.",
+        "reward": "4e-1*(db-n_db)+3e-1*(n_bench-bench)+2e-1*(dm-n_dm)+2e-1*(n_faceM-faceM)+3e-1*(not mw and n_mw and n_bench)+5e-1*n_pick",
+        "success": "not pick and n_pick and dm<=3"
+      },
+      {
+        "features": [
+          "where(faceM,a==5,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+          "a==1 and mleft or a==2 and mright or a==3 and mup or a==4 and mdown",
+          "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)",
+          "a==1 and prev==2 or a==2 and prev==1 or a==3 and prev==4 or a==4 and prev==3"
+        ],
+        "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+        "name": "B_mine",
+        "purpose": "Spend scarce movement ticks approaching iron, turn into the deposit and mine even on cooldown.",
+        "reward": "3e-1*(dm-n_dm)+3e-1*(n_faceM-faceM)+6e-1*n_mi-3e-1*(a>=1 and a<=4 and n_mx==mx and n_my==my and not n_faceM)",
+        "success": "not mi and n_mi and t<=13"
+      },
+      {
+        "features": [
+          "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ty-(a==4)+(a==3)))==1 and max(abs(ux-(a==2)+(a==1)),abs(uy-(a==4)+(a==3)))==1",
+          "(a==1 or a==2) and tx==0 and ux==0 or (a==3 or a==4) and ty==0 and uy==0",
+          "(a==1 or a==2) and tx==ux and tx==(a==2)-(a==1) and abs(ty-uy)==1 or (a==3 or a==4) and ty==uy and ty==(a==4)-(a==3) and abs(tx-ux)==1"
+        ],
+        "gate": "role==0 and (cut or reserve) and not near and not win",
+        "name": "B_forge_access",
+        "purpose": "Recognize legal finishing moves and sidestep aligned stations that obstruct the direct route.",
+        "reward": "0",
+        "success": "not near and n_near"
+      }
+    ],
+    "prediction": "On matched fresh slowM=1 layouts, the fraction mined by t=13 will exceed round 1.",
+    "revise": [
+      {
+        "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+        "name": "A_split_wood",
+        "reward": "where(n_mwQty>1,-1,(n_mwQty==1)*where(n_wood,8e-1,3e-1))"
+      }
+    ]
+  },
+  "third": {
+    "diagnosis": "Prospectively, earlier mining makes the warrior's request timing more important. In 334 the final-tick iron request is too late. In 771 the warrior requests iron during the wood transfer and wins at t=9. Preserve both supply routes and learn when delayed foraging, miner cooldowns or spare wood justify an immediate warrior donation.",
+    "invent": [
+      {
+        "features": [
+          "a==7 and reqW and fw and not wood and not iron",
+          "a==6 and reqI and mi and not wood and not iron and (fw or not fc)",
+          "a==7 and not iron and (mi or (pick and (faceM or dm<=2))) and not fw and not wood",
+          "a==6 and reqI and not iron and not mi",
+          "a==7 and reqW and not fw and not wood and not mi and dm>2"
+        ],
+        "gate": "role==0 and not win and (mw or pick or mi) and (not iron or not wood)",
+        "name": "C_exchange",
+        "purpose": "Overlap receipt with the next request and collect early iron while replacement wood is still growing available.",
+        "reward": "3e-1*((a==7 and reqW and fw and not wood and n_wood and n_reqI) or (a==6 and reqI and mi and not iron and n_iron and n_reqW))",
+        "success": "(a==7 and reqW and fw and not wood and n_wood and n_reqI) or (a==6 and reqI and mi and not iron and n_iron and n_reqW)"
+      },
+      {
+        "features": [
+          "a==10 and reserve",
+          "a==10 and (not fReady or df>=3)",
+          "a==10 and slowM and not faceF",
+          "a==10 and not reserve and fReady and df<=2 and dt>=3",
+          "(fReady and df<=2 and not reserve)*(a==1 and min(tx,ux)<-1 or a==2 and max(tx,ux)>1 or a==3 and min(ty,uy)<-1 or a==4 and max(ty,uy)>1)"
+        ],
+        "gate": "role==0 and reqM and wood and not mw and not pick and not fw and not win",
+        "name": "C_supply",
+        "purpose": "Choose between immediate donation and continued travel using the forager's remaining work, miner speed and reserve.",
+        "reward": "0",
+        "success": "a==10 and n_mwQty==1 and (reserve or not fReady or slowM)"
+      }
+    ],
+    "prediction": "On matched fresh layouts, the fraction of episodes mined by t=14 that finish with a sword will exceed round 2.",
+    "revise": [
+      {
+        "gate": "role==0 and not win and (mw or pick or mi) and (not iron or not wood)",
+        "name": "A_trade_order",
+        "reward": "(not mi and n_mi)*where(n_reqI,5e-1,-2e-1)+4e-1*(not wood and n_wood and fw and not n_fw)+5e-1*(not iron and n_iron)-1e-1*(a==6 or a==7)-2e-1*(mi and not n_iron and not n_reqI)"
+      },
+      {
+        "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+        "name": "A_split_wood",
+        "reward": "where(n_mwQty>1,-1,(n_mwQty==1)*where(n_wood,7e-1,where(reserve or not fReady or slowM,6e-1,3e-1)))"
+      }
+    ]
+  }
+}

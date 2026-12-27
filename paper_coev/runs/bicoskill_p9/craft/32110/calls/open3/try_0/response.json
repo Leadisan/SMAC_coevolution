@@ -1,0 +1,84 @@
+{
+  "diagnosis": "Iron reached the warrior in 856 episodes, yet 548 stalled there. All 308 teams ready at both stations won. Episode 166 ordered iron during travel. Episode 152 lacked replacement wood, and all 133 double deliveries failed.",
+  "invent": [
+    {
+      "features": [
+        "(tx==0 and ux==0)*(a==left or a==right)+(ty==0 and uy==0)*(a==up or a==down)",
+        "(tx==ux and abs(tx)==1 and tx==1*(a==right)-(a==left)) or (ty==uy and abs(ty)==1 and ty==1*(a==down)-(a==up))",
+        "(a==left)*(prev==right)+(a==right)*(prev==left)+(a==up)*(prev==down)+(a==down)*(prev==up)",
+        "a==wait"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "forge_flank",
+      "purpose": "Approach beside aligned stations and escape blocked approaches.",
+      "reward": "-0.08*(not n_near)-0.55*(a>=left and a<=down and tx==n_tx and ty==n_ty)+0.35*((tx==0 and ux==0) or (ty==0 and uy==0))-0.35*((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "a==askI",
+        "(a==askI)*(mi or faceM)",
+        "(a==askI)*slowM*(dm<=4)",
+        "(a==wait)*(not reqI)"
+      ],
+      "gate": "role==0 and not iron and (pick or mi) and (wood or (fc and not fw))",
+      "name": "iron_window",
+      "purpose": "Time iron orders around mining progress and remaining wood supply.",
+      "reward": "0.8*n_iron-0.3*(mi and not reqI)",
+      "success": "n_iron and not iron"
+    }
+  ],
+  "prediction": "Expect more than 308 swords and fewer than 133 double deliveries per 1024 fresh episodes. When both suppliers are stocked, warrior donations should decline, at the cost of occasional extra delivery ticks when the forager hesitates.",
+  "priority": [
+    {
+      "score": "-2.55*((a==left)*wleft+(a==right)*wright+(a==up)*wup+(a==down)*wdown+(tx+(a==left)-(a==right)==0 and ty+(a==up)-(a==down)==0)+(ux+(a==left)-(a==right)==0 and uy+(a==up)-(a==down)==0))",
+      "when": "role==0 and not win"
+    },
+    {
+      "score": "0.7*((a==right)*sign(lx)-(a==left)*sign(lx)+(a==down)*sign(ly)-(a==up)*sign(ly))+0.85*(a==do)",
+      "when": "role==0 and not cut and not reserve"
+    },
+    {
+      "score": "0.75*((a==right)*(max(tx,ux)>1)+(a==left)*(min(tx,ux)<-1)+(a==down)*(max(ty,uy)>1)+(a==up)*(min(ty,uy)<-1)+(tx==0 and ux==0)*(a==left or a==right)+(ty==0 and uy==0)*(a==up or a==down))-0.65*(a==wait)",
+      "when": "role==0 and (cut or reserve) and not near"
+    },
+    {
+      "score": "0.85*(a==forge)-0.85*(a>=left and a<=down)",
+      "when": "role==0 and near and (cut or reserve)"
+    },
+    {
+      "score": "where(fw,0.85-1.7*(a==giveM),0.85*(a==giveM))",
+      "when": "role==0 and wood and reqM and not mw and not pick"
+    },
+    {
+      "score": "1.7*(a==giveM)-0.85",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "0.85*(a==askW)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not reqW"
+    },
+    {
+      "score": "0.85*(a==giveW)",
+      "when": "role==1 and fw and reqW and (mw or pick) and not wood"
+    },
+    {
+      "score": "-0.85*(a==askW)",
+      "when": "role==0 and fc and not fw"
+    },
+    {
+      "score": "0.85*(a==askI)",
+      "when": "role==0 and (wood or (fc and not fw)) and not iron and not reqI and (mi or (pick and dm<=4))"
+    },
+    {
+      "score": "-0.85*((a==left)*mleft+(a==right)*mright+(a==up)*mup+(a==down)*mdown+(bx+(a==left)-(a==right)==0 and by+(a==up)-(a==down)==0))+0.85*(a==do)",
+      "when": "role==2 and pick and not mi and not iron and (mMove or faceM)"
+    },
+    {
+      "score": "-0.85*((a==left)*fleft+(a==right)*fright+(a==up)*fup+(a==down)*fdown)+0.85*(a==do)",
+      "when": "role==1 and fReady and not fc"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

@@ -1,0 +1,76 @@
+{
+  "diagnosis": "A upgrades reliably (1017/1024 greedy) but mines only 540, with 477 failures after upgrade. Exploring drops to 379 mines. Early wood delivery buys this wandering miner time. Preserve the successful warrior-first relay in 70 and 240, eliminate simultaneous donations (116 overlaps, zero wins), and fix blocked approaches and forge returns. Only 194 of 453 deliveries became swords.",
+  "invent": [
+    {
+      "features": [
+        "(a==1)*where(role==0,wleft,fleft)+(a==2)*where(role==0,wright,fright)+(a==3)*where(role==0,wup,fup)+(a==4)*where(role==0,wdown,fdown)",
+        "role==0 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy))"
+      ],
+      "gate": "(role!=2) and (not win and (role==0 and (not near or not cut and not reserve) or role==1 and fReady and not fc))",
+      "name": "A_unblock",
+      "purpose": "Escape repeated wall and station collisions such as 421 and 194 while preserving turns toward trees.",
+      "reward": "-(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and (cut or not n_faceL),n_fx==fx and n_fy==fy and not n_faceF))",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,n_fx!=fx or n_fy!=fy)"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(where(role==0,lx,fx))+((a==4)-(a==3))*sign(where(role==0,ly,fy))",
+        "a==5"
+      ],
+      "gate": "(role!=2) and (not win and (role==0 and not cut and (not reserve or not wood and fc and not fw) or role==1 and fReady and not fc))",
+      "name": "A_first_log",
+      "purpose": "Harvest promptly with either available supplier. Spare wood permits skipping the warrior tree unless both donations stranded the stock.",
+      "reward": "where(role==0,where(n_cut,1,dl-n_dl+n_faceL-faceL),where(n_fc,1,df-n_df+n_faceF-faceF))",
+      "success": "where(role==0,n_cut and not cut,n_fc and not fc)"
+    },
+    {
+      "features": [
+        "a==10 and not fw",
+        "a==10 and fw",
+        "a==6 or a==8"
+      ],
+      "gate": "(role!=2) and (not win and not mw and not pick and (role==0 or role==1 and fw))",
+      "name": "A_early_supply",
+      "purpose": "Give immediately from the first stocked supplier, including the warrior during forager delay. Give the forager priority when both hold wood.",
+      "reward": "where(n_mwQty>1,-1,n_mw-(not n_mw and reqM and (wood or fw)))",
+      "success": "mwQty==0 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "a==6 or a==8",
+        "a==7 and not fw"
+      ],
+      "gate": "(role!=2) and (not win and (mw or pick) and not wood and (cut or reserve) and (fw or not fc) and (role==0 or role==1 and fw and reqW))",
+      "name": "A_replacement",
+      "purpose": "After a warrior donation, secure the forager's wood and keep its request live until transfer.",
+      "reward": "n_wood-(not n_wood and (not n_reqW or fw and reqW))",
+      "success": "fw and not n_fw and n_wood"
+    },
+    {
+      "features": [
+        "a==7 and (mi or pick and faceM or t>=6 and (near or dm<=3))",
+        "a==6",
+        "a==7 and reqW and fw"
+      ],
+      "gate": "(role!=2) and (role==0 and not win and not iron and (mw or pick) and (wood or reqW and fw or not cut and not reserve))",
+      "name": "A_iron_window",
+      "purpose": "Request iron close to mining or inside the final ten-tick window. Allow replacement of the wood request on its transfer tick.",
+      "reward": "n_iron-(n_mi and not n_reqI)-(reqI and a==6)",
+      "success": "not iron and n_iron"
+    },
+    {
+      "features": [
+        "dt-max(0,max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))-1)-max(0,max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))-1)",
+        "near and a==0 and not iron",
+        "a==9"
+      ],
+      "gate": "(role!=2) and (role==0 and not win and (cut or reserve and (wood or not fc or fw)))",
+      "name": "A_forge_return",
+      "purpose": "Travel toward the intersection of both station neighborhoods while mining proceeds. Hold position for delivery and preserve the reliable forge action.",
+      "reward": "dt-n_dt-(not near and a==0)",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "With A's miner frozen, I predict the A package beats transferred B by about 2 percentage points on fresh sword success, primarily through earlier upgrades on long mining routes.",
+  "revise": []
+}

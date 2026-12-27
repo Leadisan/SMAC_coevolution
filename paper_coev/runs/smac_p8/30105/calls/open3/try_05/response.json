@@ -1,0 +1,67 @@
+{
+  "diagnosis": "Only Round 0 baseline evidence is provided (latest_measured_round=0, so no skill_profiles or skill_loo measurements are yet available for the 5 existing library skills). Baseline dev results show a stark near-vs-far gap: 8/16 wins on near (stalker_near 4/8, zealot_near 4/8) vs 0/16 wins on far (stalker_far 0/8, zealot_far 0/8). Traces reveal four root causes: (1) far vanguards never pull west (stalker_far lead shoots/stops/walks east, dying by tick 12 in 7/8 games with 0.493 mean HP at link; zealot_far lead charges east to x=51, linking at 0.309 HP; rear Zealots even walk west on tick 0), pushing mean first kill to ticks 20.9-28.5; (2) on near, losses stem from post-link Stalker eastward suicide/DPS waste (e.g., Stalker 0 choosing east while shoot>0 across ticks 12-28 in both stalker_near and zealot_near losses, and low-shield lead Stalker walking east at tick 6 in stalker_near) plus split fire (maxSameTarget 1-2). Auditing the 5 library skills and standing_tactics exposes three critical structural defects: (a) rear_reinforce activates on every Stalker weapon-cooldown tick (shoot==0 and foes>0 and dist<=0.60), pushing Stalkers into melee and conflicting with stalker_kite_survive on 0.60<dist<0.70; (b) stalker_kite_survive and team_focus_discipline lack standing_tactics gate/route control, and stalker_kite_survive does not cover free cooldown stutter-stepping (shoot==0 and dist<0.58); (c) vanguard_pullback's standing gate (t<10, friends<4) and unconditional west priority risk over-retreating on near strata and ignoring vertical alignment when horizontally close. Because Round 3 is the final 6144-step training round and the 5 trained skills already span all phases, we invent 0 new skills and deploy a strictly disjoint, near-vs-far-calibrated revise_gate/route/priority plan across all 5 skills.",
+  "invent": [],
+  "prediction": "After Round 3 training with the revised disjoint gates, near-vs-far pullback routing, cooldown Stalker stutter-stepping, and full 5-skill routing: (1) total dev wins will rise from 8/32 to >=20/32, with far strata climbing from 0/16 to >=8/16 (both stalker_far and zealot_far >=4/8) and near strata improving from 8/16 to >=12/16 (both stalker_near and zealot_near >=6/8); (2) far link rate will reach >=15/16 with mean_lead_hp_at_link >=0.70 on stalker_far and >=0.65 on zealot_far, while lead_dead_by_12 drops from 7/8 to <=2/8 on stalker_far and from 3/8 to <=1/8 on stalker_near and zealot_far; (3) eliminating Stalker cooldown east-charging and post-link east DPS waste will reduce mean_first_kill_tick below 19 on stalker_far, below 16 on zealot_far, and below 14 on both near strata.",
+  "priority": [
+    {
+      "score": "0.50 * (dx == -1) * (friends == 0 or ax < -0.35) + 0.35 * (dy * sign(ay) > 0) * (friends > 0 and abs(ay) > 0.22) - 0.55 * (dx == 1) - 0.30 * (a == 1) - 0.30 * atk * (friends == 0)",
+      "when": "lead == 1 and t < 9 and x > 0.22 and (friends < 2 or (friends < 3 and ax < -0.38) or ax < -0.48 or abs(ay) > 0.38)"
+    },
+    {
+      "score": "0.45 * (dx == 1) + 0.20 * (dy * sign(ay) > 0) * (friends > 0 and abs(ay) > 0.25) - 0.45 * ((dx == -1) or (a == 1))",
+      "when": "lead == 0 and t < 11 and foes == 0 and shoot == 0"
+    },
+    {
+      "score": "0.30 * atk * (th + ts <= weak + 0.04) * (weak < 1.95) + 0.20 * atk * (th + ts < 0.45) * (th + ts <= weak + 0.04) - 0.35 * (a == 1) - 0.35 * (stalker == 1 and dx == 1)",
+      "when": "shoot > 0 and (lead == 0 or t >= 9 or x <= 0.22 or (friends >= 2 and (friends >= 3 or ax >= -0.38) and ax >= -0.48 and abs(ay) <= 0.38))"
+    },
+    {
+      "score": "0.35 * ((dx * sign(ex) < 0) or (abs(ey) > abs(ex) and dy * sign(ey) < 0)) + 0.15 * (dx == -1) - 0.40 * ((dx * sign(ex) > 0 and abs(ex) > 0.08) or (a == 1))",
+      "when": "stalker == 1 and shoot == 0 and foes > 0 and dist < 0.58 and x > 0.12 and (lead == 0 or t >= 9 or x <= 0.22 or (friends >= 2 and (friends >= 3 or ax >= -0.38) and ax >= -0.48 and abs(ay) <= 0.38))"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "lead == 1 and t < 9 and x > 0.22 and (friends < 2 or (friends < 3 and ax < -0.38) or ax < -0.48 or abs(ay) > 0.38)",
+      "name": "vanguard_pullback"
+    },
+    {
+      "gate": "shoot == 0 and (foes > 0 or (lead == 0 and t < 12)) and (zealot == 1 or foes == 0 or dist > 0.60) and (lead == 0 or t >= 9 or x <= 0.22 or (friends >= 2 and (friends >= 3 or ax >= -0.38) and ax >= -0.48 and abs(ay) <= 0.38))",
+      "name": "rear_reinforce"
+    },
+    {
+      "gate": "shoot > 0 and (lead == 0 or t >= 9 or x <= 0.22 or (friends >= 2 and (friends >= 3 or ax >= -0.38) and ax >= -0.48 and abs(ay) <= 0.38))",
+      "name": "focus_fire_combat"
+    },
+    {
+      "gate": "stalker == 1 and foes > 0 and x > 0.12 and ((shoot == 0 and dist < 0.58) or (shoot > 0 and friends > 0 and (dist < 0.32 or (shield < 0.35 and dist < 0.55) or (hp < 0.55 and shield < 0.10 and dist < 0.65)))) and (lead == 0 or t >= 9 or x <= 0.22 or (friends >= 2 and (friends >= 3 or ax >= -0.38) and ax >= -0.48 and abs(ay) <= 0.38))",
+      "name": "stalker_kite_survive"
+    },
+    {
+      "gate": "shoot > 0 and (lead == 0 or t >= 9 or x <= 0.22 or (friends >= 2 and (friends >= 3 or ax >= -0.38) and ax >= -0.48 and abs(ay) <= 0.38))",
+      "name": "team_focus_discipline"
+    }
+  ],
+  "route": [
+    {
+      "name": "vanguard_pullback",
+      "scale": "where(friends == 0 or ax < -0.58, 1.35, where(friends < 2 or abs(ay) > 0.42, 1.10, 0.75))"
+    },
+    {
+      "name": "rear_reinforce",
+      "scale": "where(lead == 0 and t < 12 and foes == 0, 1.15, 1.0)"
+    },
+    {
+      "name": "focus_fire_combat",
+      "scale": "where(stalker == 1 and friends > 0 and weak >= 0.40 and (dist < 0.30 or (shield < 0.30 and dist < 0.55) or (hp < 0.55 and shield < 0.10)), 0.65, 1.10)"
+    },
+    {
+      "name": "stalker_kite_survive",
+      "scale": "where(shoot == 0, 1.30, where(weak < 0.40, 0.55, where(dist < 0.26 or (hp < 0.55 and shield < 0.10), 1.25, 0.85)))"
+    },
+    {
+      "name": "team_focus_discipline",
+      "scale": "where(weak < 0.45, 1.30, where(stalker == 1 and friends > 0 and (dist < 0.30 or (shield < 0.30 and dist < 0.55) or (hp < 0.55 and shield < 0.10)), 0.65, 1.15))"
+    }
+  ]
+}

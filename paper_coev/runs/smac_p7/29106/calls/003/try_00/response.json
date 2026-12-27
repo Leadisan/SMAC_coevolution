@@ -1,0 +1,96 @@
+{
+  "diagnosis": "Round 2 won 6/16 despite 16 links and 15 joint attacks. Near Stalker teams won 4/4 in every evaluation. Far Stalker results fluctuated from 2 to 3 to 1 wins. Zealot leads still charge east, exhaust shields before support arrives and often die before the first kill. Even the near Zealot win lost its lead at tick 13. Preserve rear convergence and shared targeting. The main opportunity is to draw the opening fight west, then commit healthy allies quickly. Excessive retreat could surrender damage and let the eastern reinforcements catch up.",
+  "invent": [
+    {
+      "features": [
+        "dx*where(friends==0 or ax< -0.36,-1,1)",
+        "atk*where(friends>=2 and ax>= -0.36,1,-1)",
+        "dy*sign(ay)*(abs(ay)>0.18)",
+        "(a==1)*(prev==5)*(shoot==0)",
+        "(a==5)*(prev>=6)*(friends==0 or ax< -0.45)",
+        "(a==4)*(prev==5)*(friends>=2)*(ax>= -0.25)"
+      ],
+      "gate": "lead and zealot and t<10 and x>0.27",
+      "name": "MeetTheLine",
+      "purpose": "Learn when a Zealot vanguard should reverse from withdrawal into engagement as its local support arrives, including vertically offset formations.",
+      "reward": "where(t==3 and x>0.4 and (friends==0 or ax< -0.45),-0.8*(a==4 or atk),0)"
+    },
+    {
+      "features": [
+        "atk*(prev<6)",
+        "atk*(a==prev)",
+        "atk*(ax>0.08)",
+        "atk*(dist>0.45)",
+        "atk*(td<=close+0.06)*(th+ts<=weak+0.15)",
+        "(prev>=6)*(dx*ex+dy*ey)"
+      ],
+      "gate": "stalker and friends>0 and shoot>0 and shield>0.4",
+      "name": "CoverFire",
+      "purpose": "Let healthy Stalkers exploit their first firing opportunity while melee allies approach, learning when maintaining fire is preferable to another reposition.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "3*(dx*ax+dy*ay)",
+        "-3*(dx*ex+dy*ey)",
+        "atk*(weak<0.45)",
+        "atk*(a==prev)*(weak<0.8)",
+        "(prev>=6)*(dx*sign(ax)+dy*sign(ay))",
+        "atk*(abs(ax)+abs(ay)<0.2)"
+      ],
+      "gate": "zealot and friends>=2 and foes>0 and shield<0.15 and hp<0.75 and dist<0.48",
+      "name": "FrontRotation",
+      "purpose": "Allow any depleted frontline Zealot to yield ground toward nearby teammates after contact while retaining the option to finish a vulnerable opponent. Avoid encouraging automatic retreat from melee.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 on 16 fresh equally stratified layouts, I forecast 9 wins, roughly 6 with Stalker leads and 3 with Zealot leads. I expect at most one far Zealot lead death by tick 12 and at least one far Zealot win. The largest uncertainty is whether the opening preference can overcome the learned eastward charge.",
+  "priority": [
+    {
+      "score": "where(a==5,1.25,where(a==4 or atk,-1.25,-0.55+0.4*dy*sign(ay)))",
+      "when": "lead and zealot and t<7 and x>0.31 and weak>0.4 and (t<2 or friends==0 or ax< -0.36)"
+    },
+    {
+      "score": "0.45*(a==1)+0.4*dy*sign(ay)-0.65*(a==4)",
+      "when": "lead and zealot and t<8 and x<=0.31 and shoot==0 and (friends==0 or ax< -0.36)"
+    },
+    {
+      "score": "-0.75*dx-0.3*atk",
+      "when": "lead and stalker and t<7 and friends==0 and shield<0.9 and weak>0.6"
+    },
+    {
+      "score": "0.45*where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))+0.35*(dx*ex+dy*ey)",
+      "when": "zealot and lead==0 and t<15 and foes>0 and shoot==0 and dist>0.24"
+    },
+    {
+      "score": "0.55*atk",
+      "when": "lead and zealot and t>=2 and t<14 and friends>=2 and ax>= -0.32 and shoot>0"
+    },
+    {
+      "score": "0.45*atk",
+      "when": "lead==0 and t<16 and friends>=2 and shoot>0 and shield>0.5"
+    },
+    {
+      "score": "atk*(0.45*(th+ts<=weak+0.06)+0.14*(a==prev)*(th+ts<=weak+0.12)-0.22*(th+ts-weak))",
+      "when": "shoot>=2"
+    }
+  ],
+  "route": [
+    {
+      "name": "ZealotRally",
+      "scale": "where(t>=2 and friends>=2 and ax>= -0.36,0.4,1)"
+    },
+    {
+      "name": "MeleeIntercept",
+      "scale": "where(lead and t<7 and x>0.31 and (friends==0 or ax< -0.36),0,1)"
+    },
+    {
+      "name": "FinishTogether",
+      "scale": "1"
+    },
+    {
+      "name": "CoveredStep",
+      "scale": "1"
+    }
+  ]
+}

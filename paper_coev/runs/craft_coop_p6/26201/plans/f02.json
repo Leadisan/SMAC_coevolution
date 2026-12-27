@@ -1,0 +1,65 @@
+{
+  "diagnosis": "Warm greedy converts 427/884 iron deliveries. Traces 511 and 822 oscillate beside the forge with materials, while 504 loses both logs to the miner. Successful 892 and 269 support both supply routes. If round 1 improved allocation, the next opportunity is coordinating replacement wood with iron requests while the warrior secures forge access. Earlier miner positioning also makes facing iron before upgrading useful. No round 1 outcomes are available.",
+  "invent": [
+    {
+      "features": [
+        "2*where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),where(ty==0 and uy==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)))-(a>=1 and a<=4)",
+        "near and wood and reqI and a==0",
+        "near and wood and iron and a==9"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or not fc or fw)))",
+      "name": "forge_lane",
+      "purpose": "Choose an unobstructed approach to the shared station neighborhood and hold it during remote delivery.",
+      "reward": "where(n_win,1,0-(near and not n_near))",
+      "success": "n_near and n_wood and n_iron and not (near and wood and iron)"
+    },
+    {
+      "features": [
+        "where(role==0,((a==1)-(a==2)+tx==0 and (a==3)-(a==4)+ty==0) or ((a==1)-(a==2)+ux==0 and (a==3)-(a==4)+uy==0),(a==1)-(a==2)+bx==0 and (a==3)-(a==4)+by==0)"
+      ],
+      "gate": "not win and ((role==0 and (abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)) or (role==2 and not mi and not iron and abs(bx)+abs(by)==1 and (not pick or mMove)))",
+      "name": "station_collision",
+      "purpose": "Recognize moves into occupied stations that ordinary wall indicators miss.",
+      "reward": "0",
+      "success": "a>=1 and a<=4 and where(role==0,tx!=n_tx or ty!=n_ty,bx!=n_bx or by!=n_by)"
+    },
+    {
+      "features": [
+        "a==6 and not reqW and (fw or not mi or reqI)",
+        "a==7 and reqW and fw and not iron",
+        "a==7 and not fw and mi",
+        "a==7 and reqW and not fw and not mi"
+      ],
+      "gate": "role==0 and not win and not wood and (cut or reserve) and (mw or pick) and (fw or not fc)",
+      "name": "replacement_window",
+      "purpose": "After donating, secure replacement wood and switch to iron on the same tick the forager sends wood. Allow iron collection first when the forager is delayed.",
+      "reward": "where(n_wood,1,0-(n_fw and not n_reqW and not n_iron))",
+      "success": "n_wood and (n_reqI or n_iron)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))==1 and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "dm==1 and not faceM and (a==1)-(a==2)+mx==0 and (a==3)-(a==4)+my==0",
+        "a==0 and faceM"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_safe_step",
+      "purpose": "Spend the delivery interval approaching or facing iron without losing upgrade eligibility, especially when later movement is limited.",
+      "reward": "0-(n_mw and not n_bench)",
+      "success": "n_mw and n_bench and (n_dm<i_dm or n_faceM)"
+    }
+  ],
+  "prediction": "After round 2, at least 60% of greedy iron deliveries will become swords, versus 48.3% initially. The main risk is that delayed foragers leave insufficient time to switch requests and receive iron.",
+  "revise": [
+    {
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_position",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)"
+    },
+    {
+      "gate": "not win and (role==0 or (role==1 and fReady and not fc) or (role==2 and not mi and not iron and (not pick or mMove)))",
+      "name": "clear_path",
+      "reward": "0-((a>=1 and a<=4) and where(role==0,ty==n_ty and tx==n_tx and (cut or faceL or not n_faceL),where(role==1,fy==n_fy and fx==n_fx and (faceF or not n_faceF),my==n_my and mx==n_mx and (faceM or not n_faceM))))"
+    }
+  ]
+}

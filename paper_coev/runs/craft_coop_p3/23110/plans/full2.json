@@ -1,0 +1,40 @@
+{
+  "diagnosis": "Greedy wins reached 763/1024. All four shown greedy failures involve repeated wall collisions. In 120, 45 and 614 the warrior gets both materials but never reaches the table. In 123 the forager pushes right into a wall while the warrior alternates requests. Immediately sidestep blocked approaches, then resume progress. Preserve the overlapping deliveries in 498 and local harvest in 352 and 402. For PPO, distinguish useful sideways moves from collisions and discourage premature request switches.",
+  "invent": [
+    {
+      "features": [
+        "where((abs(ty)<=1 and ((a==3 and not wup) or (a==4 and not wdown))) or (abs(tx)<=1 and ((a==1 and not wleft) or (a==2 and not wright))),1,where(a<=4,-1,0))",
+        "(a==1 and tx== -1 and not wleft) or (a==2 and tx==1 and not wright) or (a==3 and ty== -1 and not wup) or (a==4 and ty==1 and not wdown)"
+      ],
+      "gate": "role==0 and not win and not near and ((abs(ty)<=1 and ((tx>1 and wright) or (tx< -1 and wleft))) or (abs(tx)<=1 and ((ty>1 and wdown) or (ty< -1 and wup))))",
+      "name": "table_detour",
+      "purpose": "Step sideways around a blocked approach to the table, favoring the side that preserves or improves alignment.",
+      "reward": "-0.5*(a<=4 and n_ty==ty and n_tx==tx)",
+      "success": "n_near or (n_dt<=dt and (n_ty!=ty or n_tx!=tx))"
+    },
+    {
+      "features": [
+        "where(role==1,fy==0 and ((fx<0 and fleft) or (fx>0 and fright)),my==0 and ((mx<0 and mleft) or (mx>0 and mright)))*where((a==3 and not where(role==1,fup,mup)) or (a==4 and not where(role==1,fdown,mdown)),1,-1)",
+        "where(role==1,fx==0 and ((fy<0 and fup) or (fy>0 and fdown)),mx==0 and ((my<0 and mup) or (my>0 and mdown)))*where((a==1 and not where(role==1,fleft,mleft)) or (a==2 and not where(role==1,fright,mright)),1,-1)"
+      ],
+      "gate": "not win and ((role==1 and not wood and not fw and df>1) or (role==2 and not stone and not ms and dm>1))",
+      "name": "supplier_detour",
+      "purpose": "Leave a blocked straight approach even when the first sideways step increases distance. Reinforce escaping the obstruction and penalize returning to it.",
+      "reward": "0.85*where(role==1,((fy==0 and ((fx<0 and fleft) or (fx>0 and fright))) or (fx==0 and ((fy<0 and fup) or (fy>0 and fdown))))-((n_fy==0 and ((n_fx<0 and n_fleft) or (n_fx>0 and n_fright))) or (n_fx==0 and ((n_fy<0 and n_fup) or (n_fy>0 and n_fdown)))),((my==0 and ((mx<0 and mleft) or (mx>0 and mright))) or (mx==0 and ((my<0 and mup) or (my>0 and mdown))))-((n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright))) or (n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown)))))",
+      "success": "where(role==1,((fy==0 and ((fx<0 and fleft) or (fx>0 and fright))) or (fx==0 and ((fy<0 and fup) or (fy>0 and fdown)))) and n_fx!=0 and n_fy!=0,((my==0 and ((mx<0 and mleft) or (mx>0 and mright))) or (mx==0 and ((my<0 and mup) or (my>0 and mdown)))) and n_mx!=0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "where(a==6 or a==7 or a==0,-1,1)",
+        "a==5 and faceL"
+      ],
+      "gate": "role==0 and not win and not near and not wood and not stone and (reqW or reqS) and not fw and not ms and not faceF and not faceM",
+      "name": "travel_between_requests",
+      "purpose": "Use the time before either supplier can harvest to approach the table or collect local wood. Keep the outstanding request until a timely switch becomes useful.",
+      "reward": "-0.35*(a==6 or a==7 or a==0)",
+      "success": "n_dt<dt or n_wood"
+    }
+  ],
+  "prediction": "After three more PPO batches, greedy wins on fresh layouts will exceed 820/1024, with fewer than 55 cases holding both materials by tick nine without crafting, down from 85.",
+  "revise": []
+}

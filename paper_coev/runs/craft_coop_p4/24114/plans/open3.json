@@ -1,0 +1,49 @@
+{
+  "diagnosis": "Greedy upgraded 715/1024 times but never mined. Trace 111 wasted six ticks after upgrading. Exploring trace 97 mined after the iron request expired, with no forge wood remaining. Earlier skills now support coordinated supply and harvesting, opening opportunities to position before upgrade, detour around obstacles and overlap requests with deliveries. These gains remain unmeasured. Retain the existing supply and finishing skills.",
+  "invent": [
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(min(bx+1,max(bx-1,mx)))+((a==4)-(a==3))*sign(min(by+1,max(by-1,my)))",
+        "2*where(faceM,a==0,where(dm==1,(a==2)-(a==1)==mx and (a==4)-(a==3)==my,a==0 and (mx==0 or bx+sign(mx)==0) and (my==0 or by+sign(my)==0)))-1",
+        "a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))>1"
+      ],
+      "gate": "role==2 and not pick and not mw and reqM and bench and not win",
+      "name": "bench_position",
+      "purpose": "Approach iron within bench reach while waiting for wood. Turn toward adjacent iron before upgrading and preserve scarce slow-miner moves.",
+      "reward": "where(n_bench,n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "2*where(where(role==0,lx,where(role==1,fx,mx))==0,a==1 or a==2,a==3 or a==4)-1",
+        "(a==1 and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and where(role==0,wright,where(role==1,fright,mright))) or (a==3 and where(role==0,wup,where(role==1,fup,mup))) or (a==4 and where(role==0,wdown,where(role==1,fdown,mdown)))"
+      ],
+      "gate": "not win and ((role==0 and not reserve and not cut and dl>1 and (lx==0 or ly==0) and ((tx==sign(lx) and ty==sign(ly)) or (ux==sign(lx) and uy==sign(ly)) or where(lx==0,where(ly<0,wup,wdown),where(lx<0,wleft,wright)))) or (role==1 and fReady and not fc and df>1 and (fx==0 or fy==0) and where(fx==0,where(fy<0,fup,fdown),where(fx<0,fleft,fright))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and (mx==0 or my==0) and ((bx==sign(mx) and by==sign(my)) or where(mx==0,where(my<0,mup,mdown),where(mx<0,mleft,mright)))))",
+      "name": "resource_detour",
+      "purpose": "When the direct route is blocked, step sideways into an open tile despite the temporary increase in harvest distance.",
+      "reward": "-1*(a<=4 and where(role==0,n_lx==0 or n_ly==0,where(role==1,n_fx==0 or n_fy==0,n_mx==0 or n_my==0)))",
+      "success": "where(role==0,n_lx!=0 and n_ly!=0,where(role==1,n_fx!=0 and n_fy!=0,n_mx!=0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*((max(tx,ux)>1)-(min(tx,ux)< -1))+((a==4)-(a==3))*((max(ty,uy)>1)-(min(ty,uy)< -1))",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(ty==0 and uy==0 and (a==3 or a==4)) or (tx==0 and ux==0 and (a==1 or a==2))",
+        "near and a>=1 and a<=4"
+      ],
+      "gate": "role==0 and not win and (cut or reserve) and (not near or not wood or not iron)",
+      "name": "forge_position",
+      "purpose": "Reach a free square beside both stations while deliveries are pending. Approach from the side when the stations obstruct a straight route and stay ready to forge.",
+      "reward": "dt-n_dt+((ty==0 and uy==0) or (tx==0 and ux==0))-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0))",
+      "success": "not near and n_near"
+    }
+  ],
+  "prediction": "After round 3, at least 100 of 1024 greedy dev episodes will forge a sword by tick 17, up from zero at baseline.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick) and ((not iron and not reqI and (wood or (reqW and fw) or (mi and not fw))) or ((cut or reserve) and not wood and not reqW and (iron or fw or mi==reqI)))",
+      "name": "order_materials",
+      "reward": "(a==7 and n_reqI and (n_wood or mi)) or (a==6 and n_reqW and n_iron)"
+    }
+  ]
+}

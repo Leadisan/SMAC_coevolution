@@ -1,0 +1,24 @@
+{
+  "diagnosis": "Greedy won 1003/1024. Of 21 failures, 20 had both materials. In 230, 617 and 95 the warrior repeatedly walked into its uncut tree along the only axis reducing table distance. The existing route rewards that direction despite the obstruction. Immediately sidestep toward the table\u2019s centerline, then resume approach. Preserve the delivery handoff and immediate craft seen in 14. Train obstacle-aware movement on ordinary approaches too, so rare detours share a useful coefficient.",
+  "invent": [
+    {
+      "features": [
+        "where(abs(tx)>1,where(where(tx<0,wleft,wright) or (not cut and dl==1 and tx*lx>1),where((a==3 and not wup and (ty<=0 or wdown)) or (a==4 and not wdown and (ty>=0 or wup)),1,-1),where(a==where(tx<0,1,2),1,-1)),where(where(ty<0,wup,wdown) or (not cut and dl==1 and ty*ly>1),where((a==1 and not wleft and (tx<=0 or wright)) or (a==2 and not wright and (tx>=0 or wleft)),1,-1),where(a==where(ty<0,3,4),1,-1)))",
+        "where(not cut and dl==1 and a==where(lx<0,1,where(lx>0,2,where(ly<0,3,4))),-1,0)"
+      ],
+      "gate": "role==0 and not win and not near and wood and (stone or reqS) and min(abs(tx),abs(ty))<=1",
+      "name": "clear_table_approach",
+      "purpose": "Once wood is secured, advance along the remaining table axis when clear. When blocked, take an open perpendicular step, favoring the table centerline.",
+      "reward": "where(n_tx==tx and n_ty==ty,-0.9,0)",
+      "success": "not cut and dl==1 and (tx*lx>1 or ty*ly>1) and n_dt==dt and n_dl>dl"
+    }
+  ],
+  "prediction": "After three more PPO batches, fewer than 14 of 1024 fresh greedy episodes will end with both materials but no sword, and wins will exceed 1003.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and not (wood and not near and min(abs(tx),abs(ty))<=1 and ((not cut and dl==1 and (tx*lx>1 or ty*ly>1)) or where(abs(tx)>1,where(tx<0,wleft,wright),where(ty<0,wup,wdown)))) and not (not wood and not cut and not fw and dl==1 and (faceL or df>=3) and t+dt+2-faceL+where(stone or reqS,0,1)<=9) and ((wood and stone and not near) or (reqW and not wood and (stone or (not fw and not ms and (faceF or not faceM)))) or (reqS and not stone and (wood or (not fw and not ms and (faceM or not faceF)))))",
+      "name": "table_while_waiting",
+      "reward": "where(a==5 and not cut and n_cut and n_wood,1,where(near,where(n_near,0,-0.6),where(ty==n_ty and tx==n_tx,-0.75,0.35*(dt-n_dt))))"
+    }
+  ]
+}

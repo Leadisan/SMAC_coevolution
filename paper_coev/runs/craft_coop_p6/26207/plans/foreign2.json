@@ -1,0 +1,79 @@
+{
+  "diagnosis": "Greedy improved from 262 to 704 wins. All 1024 miners upgraded, 986 delivered iron and all 704 forge-ready warriors won. The biggest remaining loss is simultaneous wood supply, with 157 overlaps and zero wins. Trace 774 wastes both logs, while 748 successfully replaces the warrior's donation. Reliable upgrades now make parallel forge travel and timely request switching valuable. Traces 471 and 284 also expose repeated blocked moves.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-(a==10)",
+        "(a==8)-(a==10)",
+        "(a!=10)-(a==10)"
+      ],
+      "gate": "role==1 and fw and wood and reqM and not mw and not pick",
+      "name": "yield_wood",
+      "purpose": "Have the forager preserve the forge log when both suppliers are ready, including when the warrior has a reserve.",
+      "reward": "where(a==10,-1,n_mw and (n_fw or n_wood))",
+      "success": "n_mwQty==1 and (n_fw or n_wood)"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft and (tx==ux and tx==0 or min(tx,ux)<-1 and (ty!=0 or uy!=0))) or (a==2 and not wright and (tx==ux and tx==0 or max(tx,ux)>1 and (ty!=0 or uy!=0))) or (a==3 and not wup and (ty==uy and ty==0 or min(ty,uy)<-1 and (tx!=0 or ux!=0))) or (a==4 and not wdown and (ty==uy and ty==0 or max(ty,uy)>1 and (tx!=0 or ux!=0)))",
+        "(a>=1 and a<=4 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and (ty!=uy or ty!=(a==4)-(a==3)) and (tx!=ux or tx!=(a==2)-(a==1)))",
+        "(a==1 and not wleft and tx+ux<0 and (wup or wdown)) or (a==2 and not wright and tx+ux>0 and (wup or wdown)) or (a==3 and not wup and ty+uy<0 and (wleft or wright)) or (a==4 and not wdown and ty+uy>0 and (wleft or wright))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Choose an unobstructed approach to both stations and move off their shared axis before reaching a blocked station.",
+      "reward": "0",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "2*(a==prev)-1",
+        "(prev<=2 and (a==3 or a==4)) or (prev>=3 and (a==1 or a==2))",
+        "(a==5)-(a==prev)"
+      ],
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown) or faceT or (faceL and not cut) or (uy==(prev==4)-(prev==3) and ux==(prev==2)-(prev==1)))) or (role==1 and fReady and not fc and (faceF or (prev==1 and fleft) or (prev==2 and fright) or (prev==3 and fup) or (prev==4 and fdown))) or (role==2 and pick and mMove and not mi and not iron and (faceM or (prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown) or (by==(prev==4)-(prev==3) and bx==(prev==2)-(prev==1)))))",
+      "name": "blocked_turn",
+      "purpose": "Break repeated collisions and distinguish harvesting a faced resource from pushing into it again.",
+      "reward": "where(a==prev,-1,0)",
+      "success": "a==5 or (a>=1 and a<=4 and where(role==0,ty!=n_ty or tx!=n_tx,where(role==1,fy!=n_fy or fx!=n_fx,my!=n_my or mx!=n_mx)))"
+    },
+    {
+      "features": [
+        "(a==6 and not reqW and (not reqI or mi))",
+        "(a==7 and reqW and (mi or (pick and dm<=3)))",
+        "(a==7 and not reqW and not mi)",
+        "(a==6 and reqI and mi)"
+      ],
+      "gate": "role==0 and not win and not wood and fw and (cut or reserve) and (mw or pick)",
+      "name": "replacement_request",
+      "purpose": "Recover the warrior's donated wood as soon as the forager is ready and switch to iron during the replacement transfer when mining is close.",
+      "reward": "where(n_wood and not n_fw and (n_reqI or n_iron),1,0)",
+      "success": "n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))*(by!=(a==4)-(a==3) or bx!=(a==2)-(a==1))*(pick or (abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1))",
+        "slowM*(not pick)*(abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1)*(((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "pick*faceM*(2*(a==5)-1)"
+      ],
+      "gate": "role==2 and not mi and not iron and mMove and (pick or (bench and reqM and not mw))",
+      "name": "miner_clear_path",
+      "purpose": "Use safe bench positioning before upgrade and spend scarce movement ticks approaching iron without hitting the table.",
+      "reward": "0",
+      "success": "n_mi or (n_dm<dm and (pick or n_bench))"
+    }
+  ],
+  "prediction": "After round 2, greedy play will win at least 790 of 1024 comparable fresh layouts. The main expected gain is preserving the second log. The main risk is delayed supply if the forager yields and the warrior hesitates.",
+  "revise": [
+    {
+      "gate": "(role==0 and wood and reqM and not mw and not pick) or (role==1 and fw)",
+      "name": "single_supplier",
+      "reward": "where(n_mwQty>1,where(role==1,-1,0),where(a==10 and n_mw,role==0 or not wood,a==8 and not n_fw))"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_approach",
+      "reward": "where(n_win,1,where(a>=1 and a<=4,where(ty==n_ty and tx==n_tx,-1,where(near,-1,sign(dt+((ty==0 and uy==0) or (tx==0 and ux==0))-n_dt-((n_ty==0 and n_uy==0) or (n_tx==0 and n_ux==0))))),0))"
+    }
+  ]
+}

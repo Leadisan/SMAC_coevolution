@@ -1,0 +1,51 @@
+{
+  "diagnosis": "Greedy completion rose from 399 to 729. All 1024 upgrade and all 953 mined irons reach the warrior, making wood conservation the largest opportunity. All 169 overlapping donations lose, as in 488. Wins 116 and 861 validate both single-donor orders. Improved delivery also exposes warriors waiting outside forge reach in 823 and 189, and miner reversals around obstacles in 689. Preserve harvesting, upgrades and request timing. Use observed possession to arbitrate donations even when the forager is delayed. The risk is suppressing the warrior's transfer when it is the only timely supply.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*((a==10)-(a>=1 and a<=4))",
+        "fw*((a==0 or a==7)-(a==10))",
+        "fw and a==10",
+        "fw*((a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown))"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick",
+      "name": "warrior_handoff",
+      "purpose": "Send immediately when alone, but leave the miner to a loaded forager and begin forge travel on ties.",
+      "reward": "0",
+      "success": "n_mwQty==1 and (not fw or n_wood)"
+    },
+    {
+      "features": [
+        "((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown))*(abs((tx+ux+2*(a==1)-2*(a==2))*(ty+uy+2*(a==3)-2*(a==4)))==2)-(a==0)",
+        "(ty==0 and uy==0)*((a==3 and not wup)+(a==4 and not wdown)-(a==1 or a==2))+(tx==0 and ux==0)*((a==1 and not wleft)+(a==2 and not wright)-(a==3 or a==4))",
+        "wood and iron and a==0",
+        "(a==1 and tx+ux<-2 and not wleft) or (a==2 and tx+ux>2 and not wright) or (a==3 and ty+uy<-2 and not wup) or (a==4 and ty+uy>2 and not wdown)"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc))) and (mw or pick or fw or not wood)",
+      "name": "forge_sidestep",
+      "purpose": "Leave the station line, take an unobstructed final step and eliminate idle ticks outside forge reach.",
+      "reward": "0-(a==0)",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)*(abs(mx)>1)+((a==4)-(a==3))*sign(my)*(abs(my)>1)",
+        "((a==1 or a==2)-(a==3 or a==4))*sign(abs(mx)-abs(my))",
+        "(a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and ((abs(mx)==1 and ((my<-1 and not mup and (by!=-1 or bx!=0)) or (my>1 and not mdown and (by!=1 or bx!=0)))) or (abs(my)==1 and ((mx<-1 and not mleft and (bx!=-1 or by!=0)) or (mx>1 and not mright and (bx!=1 or by!=0)))))",
+      "name": "iron_flank",
+      "purpose": "After a sidestep, advance along the clear longer axis before returning to the deposit line. Facing retains this cue across movement cooldowns.",
+      "reward": "0-(n_dm<dm and (n_mx==0 or n_my==0))",
+      "success": "max(abs(n_mx),abs(n_my))<max(abs(mx),abs(my))"
+    }
+  ],
+  "prediction": "Greedy sword completion will exceed 800/1024 on comparable fresh layouts, primarily through fewer simultaneous donations.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "where(role==1 or not fw,where(a==10,n_mwQty==1,-1),where(a==10,-1,n_mw))"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "diagnosis": "Greedy wins 995/1024. In 629 the suppliers harvest on tick 7, leaving two deliveries and a craft. In 398, 158 and 137 both start seven steps away, so their earliest harvest is tick 8 and remote supply alone cannot win. In 158, askS, down, left, do, right, right would secure local wood and table access by tick 6. Separately, 371 repeatedly walks into a wall despite receiving both materials. Preserve immediate transfers and crafting. Train a shared movement feature so ordinary approaches also teach these rarer decisions.",
+  "invent": [
+    {
+      "features": [
+        "where(min(i_df,i_dm) >= 7 and not wood and not cut,where(faceL,a == do,(a == left and lx < 0 and not wleft) or (a == right and lx > 0 and not wright) or (a == up and ly < 0 and not wup) or (a == down and ly > 0 and not wdown)),(a == left and tx <= 0 and not wleft and (tx < -1 or where(ty < 0,wup,wdown))) or (a == right and tx >= 0 and not wright and (tx > 1 or where(ty < 0,wup,wdown))) or (a == up and ty <= 0 and not wup and (ty < -1 or where(tx < 0,wleft,wright))) or (a == down and ty >= 0 and not wdown and (ty > 1 or where(tx < 0,wleft,wright))))",
+        "(a == left and wleft) or (a == right and wright) or (a == up and wup) or (a == down and wdown)",
+        "min(i_df,i_dm) >= 7 and not wood and not cut and a == askS and not reqS and not stone"
+      ],
+      "gate": "role == 0 and not win and (not near or (min(i_df,i_dm) >= 7 and not wood and not cut))",
+      "name": "deadline_route",
+      "purpose": "When both suppliers need at least eight ticks to harvest, approach and chop the local tree while stone is requested. Otherwise approach the table, taking an open sideways step when the direct axis is blocked. Share the movement coefficient across both objectives.",
+      "reward": "where(min(i_df,i_dm) >= 7 and not wood and not cut,where(n_cut,1,0.75*(dl-n_dl+n_faceL-faceL)-0.75*(a != askS and dl == n_dl and faceL == n_faceL)),-0.9*(a >= left and a <= down and n_tx == tx and n_ty == ty and (cut or wood or faceL or not n_faceL)))",
+      "success": "(min(i_df,i_dm) >= 7 and not cut and n_cut and n_wood and t+1+n_dt <= 9) or (not near and n_dt == dt and (n_tx != tx or n_ty != ty) and ((abs(tx) > 1 and where(tx < 0,wleft,wright)) or (abs(ty) > 1 and where(ty < 0,wup,wdown))))"
+    }
+  ],
+  "prediction": "After the final three PPO batches, greedy play will craft at least 1000 swords in 1024 fresh layouts.",
+  "revise": [
+    {
+      "gate": "role == 0 and not win and not (near and wood and stone) and (min(i_df,i_dm) < 7 or wood or cut)",
+      "name": "schedule_final_approach",
+      "reward": "0.45*(max(dt,1-wood*stone)-max(n_dt,1-n_wood*n_stone)+max(n_wood,n_reqW)-max(wood,reqW)+max(n_stone,n_reqS)-max(stone,reqS))"
+    },
+    {
+      "gate": "role == 0 and not win and not (near and wood and stone) and (min(i_df,i_dm) < 7 or wood or cut or faceL)",
+      "name": "table_and_local_wood",
+      "reward": "0.5*(not cut and n_cut and not wood) - 0.5*(near and not n_near)"
+    }
+  ]
+}

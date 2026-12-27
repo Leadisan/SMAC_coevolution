@@ -1,0 +1,81 @@
+{
+  "diagnosis": "374 wins followed 886 iron deliveries. All 124 overlapping donations failed. Winning layout 266 used sequential transfers and returned to forge. Failures 366 and 695 repeated blocked moves. Better supply should make forge access and productive miner waiting increasingly valuable.",
+  "invent": [
+    {
+      "features": [
+        "a>=left and a<=down and ((tx==(a==right)-(a==left) and ty==(a==down)-(a==up)) or (ux==(a==right)-(a==left) and uy==(a==down)-(a==up)))",
+        "(tx==0 and ux==0 and (a==left or a==right)) or (ty==0 and uy==0 and (a==up or a==down))",
+        "near and ((a==left and max(tx,ux)==1) or (a==right and min(tx,ux)==-1) or (a==up and max(ty,uy)==1) or (a==down and min(ty,uy)==-1))",
+        "a>=left and a<=down and not cut and lx==(a==right)-(a==left) and ly==(a==down)-(a==up)"
+      ],
+      "gate": "role==0 and (cut or reserve) and not win",
+      "name": "forge_lane",
+      "purpose": "Approach the accessible side of both stations and stay within forging range.",
+      "reward": "where(n_win,1,dt-n_dt+0.6*((tx==0 and ux==0) or (ty==0 and uy==0))-0.6*((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0)))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==left and mx<0 and bx<=0) or (a==right and mx>0 and bx>=0) or (a==up and my<0 and by<=0) or (a==down and my>0 and by>=0)",
+        "(a==left and bx>0) or (a==right and bx<0) or (a==up and by>0) or (a==down and by<0)",
+        "a>=left and a<=down and bx==(a==right)-(a==left) and by==(a==down)-(a==up)",
+        "a==wait"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_alignment",
+      "purpose": "Use wood delivery time to approach iron while retaining upgrade access.",
+      "reward": "where(n_mw and n_bench,0.35*max(0,i_dm-n_dm),0)",
+      "success": "n_mw and n_bench and n_dm<i_dm"
+    },
+    {
+      "features": [
+        "((a==left or a==right) and where(role==0,lx,where(role==1,fx,mx))==0) or ((a==up or a==down) and where(role==0,ly,where(role==1,fy,my))==0)",
+        "((a==left or a==right)-(a==up or a==down))*sign(where(role==0,abs(lx)-abs(ly),where(role==1,abs(fx)-abs(fy),abs(mx)-abs(my))))",
+        "(prev==left and a==right) or (prev==right and a==left) or (prev==up and a==down) or (prev==down and a==up)",
+        "role==2 and a>=left and a<=down and bx==(a==right)-(a==left) and by==(a==down)-(a==up)"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl>1) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1)",
+      "name": "harvest_detour",
+      "purpose": "Learn perpendicular escapes and avoid immediately reversing around obstacles.",
+      "reward": "0",
+      "success": "where(role==0,n_dl,where(role==1,n_df,n_dm))==1"
+    }
+  ],
+  "prediction": "Next practice should reduce overlapping donations and increase sword completions per iron delivery. Miner positioning should shorten upgrade-to-mine time on long routes, especially with slowM, at the cost of occasional later upgrades.",
+  "priority": [
+    {
+      "score": "where(fw,-0.85,0.8)*(a==giveM)",
+      "when": "role==0 and reqM and wood and not mw and not pick"
+    },
+    {
+      "score": "0.85*((a==giveM)-(a==giveW))",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "0.85*(a==giveW)",
+      "when": "role==1 and fw and reqW and (mw or pick)"
+    },
+    {
+      "score": "0.75*(a==askW)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or (not fc and df<=3 and fReady)) and not reqW"
+    },
+    {
+      "score": "0.8*(a==askI)",
+      "when": "role==0 and not iron and not reqI and (mi or (pick and dm<=4)) and (wood or (fc and not fw) or (fw and reqW))"
+    },
+    {
+      "score": "0.8*((a==askW)+(a==upgrade))",
+      "when": "role==2 and not pick"
+    },
+    {
+      "score": "0.85*(a==giveW)",
+      "when": "role==2 and mi and reqI"
+    },
+    {
+      "score": "0.8*(a==do)",
+      "when": "(role==0 and faceL and not cut and not reserve) or (role==1 and faceF and not fc) or (role==2 and pick and faceM and not mi and not iron)"
+    }
+  ],
+  "revise_gate": [],
+  "route": []
+}

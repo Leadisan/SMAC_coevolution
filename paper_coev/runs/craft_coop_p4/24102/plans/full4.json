@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Greedy wins rose from 751 to 953. All 1024 miners upgraded and all 953 forge-ready teams won. Execution is reliable. The remaining 71 losses include 43 after delivery. Traces 675 and 711 deliver at t=17 after diagonal tree approaches cost a turn. Trace 328 reverses around blocked ore, and 736 waits behind the forge stations. Wins 546 and 959 demonstrate faster logging and concurrent replenishment. Preserve dispatch, ordering and execution. Exploit earlier harvests, clear blocked routes and protect scarce miner moves.",
+  "invent": [
+    {
+      "features": [
+        "2*where(role==0,lx==(a==right)-(a==left) or ly==(a==down)-(a==up),fx==(a==right)-(a==left) or fy==(a==down)-(a==up))-1",
+        "where(role==0,(a==left and lx==-1 and not wleft) or (a==right and lx==1 and not wright) or (a==up and ly==-1 and not wup) or (a==down and ly==1 and not wdown),(a==left and fx==-1 and not fleft) or (a==right and fx==1 and not fright) or (a==up and fy==-1 and not fup) or (a==down and fy==1 and not fdown))"
+      ],
+      "gate": "(role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw)) and not (wood and reqM and not mw and not pick) and min(abs(lx),abs(ly))==1 and dl>=3) or (role==1 and fReady and not fc and min(abs(fx),abs(fy))==1 and df>=3)",
+      "name": "tree_alignment",
+      "purpose": "Finish the short axis first so the final approach faces the tree, accelerating whichever supplier is available.",
+      "reward": "-0.55*where(role==0,dl==3 and abs(n_lx)==1 and abs(n_ly)==1,df==3 and abs(n_fx)==1 and abs(n_fy)==1)",
+      "success": "where(role==0,n_dl==2 and (n_lx==0 or n_ly==0),n_df==2 and (n_fx==0 or n_fy==0))"
+    },
+    {
+      "features": [
+        "where(mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my))),2*((a==left and not mleft and (pick or bx<=0)) or (a==right and not mright and (pick or bx>=0)))-1,0)",
+        "where(my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx))),2*((a==up and not mup and (pick or by<=0)) or (a==down and not mdown and (pick or by>=0)))-1,0)",
+        "where(dm>3 and min(abs(mx),abs(my))==1,((a==right)-(a==left))*sign(mx)*(abs(mx)>1)+((a==down)-(a==up))*sign(my)*(abs(my)>1),0)"
+      ],
+      "gate": "role==2 and dm>1 and not mi and not iron and ((pick and mMove) or (not pick and bench and reqM and not mw))",
+      "name": "ore_clearance",
+      "purpose": "Use the wood wait to sidestep blocked ore approaches within bench reach and discourage returning to blocked lines after cooldowns.",
+      "reward": "-0.9*(n_dm>1 and ((n_mx==0 and ((n_my<0 and n_mup) or (n_my>0 and n_mdown) or (n_bx==0 and n_by==sign(n_my)))) or (n_my==0 and ((n_mx<0 and n_mleft) or (n_mx>0 and n_mright) or (n_by==0 and n_bx==sign(n_mx))))))",
+      "success": "(mx==0 or my==0) and n_mx!=0 and n_my!=0 and (pick or n_bench)"
+    },
+    {
+      "features": [
+        "2*((ty==0 and uy==0 and ((a==up and not wup) or (a==down and not wdown))) or (tx==0 and ux==0 and ((a==left and not wleft) or (a==right and not wright))))-1",
+        "a==wait",
+        "not cut and lx==(a==right)-(a==left) and ly==(a==down)-(a==up)"
+      ],
+      "gate": "role==0 and not near and not win and (cut or reserve) and not (reserve and not cut and not wood and fc and not fw) and ((ty==0 and uy==0) or (tx==0 and ux==0)) and not (wood and reqM and not mw and not pick)",
+      "name": "forge_sidestep",
+      "purpose": "Leave the station pair's occupied line through an open side, especially when waiting would waste a completed delivery.",
+      "reward": "-0.75*(a==wait or (a>=left and a<=down and n_tx==tx and n_ty==ty))",
+      "success": "(n_ty!=0 or n_uy!=0) and (n_tx!=0 or n_ux!=0)"
+    },
+    {
+      "features": [
+        "where(ty==uy,((a==left)-(a==right))*sign(tx+ux),((a==up)-(a==down))*sign(ty+uy))",
+        "where(ty==uy,(a==left and not wleft) or (a==right and not wright),(a==up and not wup) or (a==down and not wdown))"
+      ],
+      "gate": "role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw)) and not (wood and reqM and not mw and not pick) and ((ty==uy and abs(ty)==1 and ly*ty>0 and (tx==0 or ux==0)) or (tx==ux and abs(tx)==1 and lx*tx>0 and (ty==0 or uy==0)))",
+      "name": "logging_bypass",
+      "purpose": "Move around the exposed end of a station pair obstructing the warrior's indispensable tree.",
+      "reward": "-0.55*(a>=left and a<=down and n_lx==lx and n_ly==ly and not n_faceL)",
+      "success": "where(ty==uy,n_tx!=0 and n_ux!=0,n_ty!=0 and n_uy!=0)"
+    }
+  ],
+  "prediction": "After four batches, at least 880 of 1024 fresh greedy episodes will supply the miner by the end of t=4, up from 844.",
+  "revise": [
+    {
+      "gate": "role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw)) and not (wood and reqM and not mw and not pick)",
+      "name": "warrior_tree_route",
+      "reward": "0"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and (mMove or faceM)",
+      "name": "iron_approach",
+      "reward": "where(n_mi,1,where(a==wait and not faceM,-0.85,0.48*(dm-n_dm+n_faceM-faceM)-0.08))"
+    },
+    {
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1 and (dm<=3 or mx==0 or my==0)",
+      "name": "ore_finish",
+      "reward": "-0.48*(dm==3 and abs(n_mx)==1 and abs(n_my)==1)"
+    }
+  ]
+}

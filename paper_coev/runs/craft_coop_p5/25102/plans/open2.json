@@ -1,0 +1,55 @@
+{
+  "diagnosis": "Only round 0 is measured. Greedy loses 286 episodes after upgrade and 438 after delivery, yet converts all 231 timely equipped arrivals. Trace 123 stalls against a wall, 264 loses bench access and 794 duplicates wood. Trace 879 succeeds through warrior donation followed by forager replacement. Retain first-supplier arbitration and forge training. Extend harvesting through replacement and teach the newly eligible miner.",
+  "invent": [
+    {
+      "features": [
+        "where(faceM,2*(a==5)-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "(a==1 and mx<0 and not mleft and (bx!=-1 or by!=0)) or (a==2 and mx>0 and not mright and (bx!=1 or by!=0)) or (a==3 and my<0 and not mup and (by!=-1 or bx!=0)) or (a==4 and my>0 and not mdown and (by!=1 or bx!=0))",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "a>=1 and a<=4 and ((a<=2 and abs(mx)==1 and abs(my)>1) or (a>=3 and abs(my)==1 and abs(mx)>1))"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "C_ore",
+      "purpose": "Spend available miner moves approaching iron, turn into the deposit and mine even during movement cooldown.",
+      "reward": "where(n_mi,1,where(n_dm==dm,2*(n_faceM and not faceM)-1,sign(dm-n_dm)))",
+      "success": "n_mi and not mi and t<=15"
+    },
+    {
+      "features": [
+        "a==6 and not reqM and not mw",
+        "a==11",
+        "((a==2)-(a==1))*sign(bx)*(abs(bx)>1)+((a==4)-(a==3))*sign(by)*(abs(by)>1)",
+        "a>=1 and a<=4 and bench and (abs(bx-(a==2)+(a==1))>1 or abs(by-(a==4)+(a==3))>1)"
+      ],
+      "gate": "role==2 and not pick and not win",
+      "name": "C_pick",
+      "purpose": "Ask immediately, preserve bench access while wood travels and upgrade on receipt.",
+      "reward": "where(mw and bench,2*n_pick-1,where(not mw and not reqM,2*n_reqM-1,where(bench,0-(not n_bench),sign(db-n_db))))",
+      "success": "n_pick and not pick and t<=6"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))",
+        "(a>=1 and a<=2 and lx==0 and ((ly<0 and wup) or (ly>0 and wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (a>=3 and a<=4 and ly==0 and ((lx<0 and wleft) or (lx>0 and wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx))))"
+      ],
+      "gate": "role==0 and not reserve and not cut and not faceL and not win",
+      "name": "C_tree_access",
+      "purpose": "Help the warrior bypass stations and take sideways steps when the direct tree approach is obstructed, as in 194 and 412.",
+      "reward": "0",
+      "success": "n_faceL and not faceL"
+    }
+  ],
+  "prediction": "After round 2, fresh greedy evaluation will exceed 800 mines and 330 native swords per 1024 ordinary layouts. Mining gains should be especially useful under slowM.",
+  "revise": [
+    {
+      "gate": "not win and ((role==0 and not reserve and not cut) or (role==1 and fReady and not fc and (not reserve or not wood or (not mw and not pick))))",
+      "name": "B_fast_harvest",
+      "reward": "where(a<=5,2*where(role==0,n_cut or n_dl<dl or (n_faceL and not faceL),n_fc or n_df<df or (n_faceF and not faceF))-1,0)"
+    },
+    {
+      "gate": "role==0 and (mw or pick or mi or iron) and not win",
+      "name": "B_delivery_window",
+      "reward": "where((a==6 and (wood or (fc and not fw))) or (a==7 and reqW and not fw and not wood and not mi),-1,(n_iron and not iron) or (n_wood and not wood and fw) or (n_mi and not mi and n_reqI))"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Overlap fell from 144 to 3 as wins rose from 705 to 942. Iron arrived in 76 of 82 failures. Unlike successful 697, warriors in 756 and 765 repeatedly hit a wall before harvest. Forge positioning saved 299 episodes versus six losses.",
+  "invent": [
+    {
+      "features": [
+        "(a==left)*(lx<0)*(1-wleft)+(a==right)*(lx>0)*(1-wright)+(a==up)*(ly<0)*(1-wup)+(a==down)*(ly>0)*(1-wdown)",
+        "(lx==0)*((a==left)*(1-wleft)+(a==right)*(1-wright))+(ly==0)*((a==up)*(1-wup)+(a==down)*(1-wdown))",
+        "((a==right)-(a==left))*sign(tx+ux)+((a==down)-(a==up))*sign(ty+uy)",
+        "(a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)"
+      ],
+      "gate": "role==0 and not wood and not cut",
+      "name": "tree_approach",
+      "purpose": "Bypass blocked tree approaches and finish harvesting before returning to the forge.",
+      "reward": "n_cut-0.1",
+      "success": "n_cut and not cut"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my)",
+        "a>=left and a<=down and max(abs(bx-(a==right)+(a==left)),abs(by-(a==down)+(a==up)))<=1",
+        "(a==left)*mleft+(a==right)*mright+(a==up)*mup+(a==down)*mdown",
+        "a>=left and a<=down and bx==(a==right)-(a==left) and by==(a==down)-(a==up)"
+      ],
+      "gate": "role==2 and reqM and bench and not mw and not pick",
+      "name": "bench_position",
+      "purpose": "Use wood-request waiting time to shorten the miner's upgraded journey while retaining bench access.",
+      "reward": "where(n_bench,dm-n_dm+n_faceM-faceM,-1)",
+      "success": "n_mw and n_bench and n_dm<i_dm"
+    }
+  ],
+  "prediction": "Expect more initial warrior moves increasing tree distance, but fewer than 29 uncut trees and more than 942 wins per 1,024 episodes. Miner positioning should advance iron delivery on slowM layouts at the cost of more movement before upgrading.",
+  "priority": [
+    {
+      "score": "where(a==giveM,-0.85,0.85)",
+      "when": "role==0 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "where(a==giveM,0.85,-0.85)",
+      "when": "role==1 and reqM and not mw and not pick and wood and fw"
+    },
+    {
+      "score": "where((a==left and not wleft) or (a==right and not wright),0.85,-0.85)",
+      "when": "role==0 and not wood and not cut and lx==0 and ((ly>1 and wdown) or (ly<-1 and wup))"
+    },
+    {
+      "score": "where((a==up and not wup) or (a==down and not wdown),0.85,-0.85)",
+      "when": "role==0 and not wood and not cut and ly==0 and ((lx>1 and wright) or (lx<-1 and wleft))"
+    },
+    {
+      "score": "-0.7*((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up))",
+      "when": "role==0 and not wood and not cut and lx!=0 and ly!=0"
+    },
+    {
+      "score": "where(a==askI,0.85,-0.25)",
+      "when": "role==0 and wood and (mw or pick) and not iron and not reqI and (t>=6 or mi)"
+    },
+    {
+      "score": "where(a==forge,0.85,-0.85*(a>=left and a<=down))",
+      "when": "role==0 and near and wood and pick and (reqI or iron)"
+    }
+  ],
+  "revise_gate": [],
+  "route": [
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    }
+  ]
+}

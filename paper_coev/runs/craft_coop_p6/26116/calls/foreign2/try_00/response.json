@@ -1,0 +1,89 @@
+{
+  "diagnosis": "Greedy upgrades reached 1024/1024, opening reliable time for positioning before mining. Yet 345 runs stopped after upgrading. Trace 758 oscillates and 754 repeatedly pushes toward a blocked tree. Existing distance rewards punish necessary detours. All 139 double donations lost, including 368, while 36 and 906 demonstrate complementary supply routes. Preserve both routes and specialize the forager's decision when both suppliers are ready. All 495 timely forge arrivals converted, so retain forging. The main risk is weakening direct navigation while teaching detours.",
+  "invent": [
+    {
+      "features": [
+        "where(a<1 or a>4,0,1-2*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3))))",
+        "mx*(abs(mx)>=abs(my))*((a==2)-(a==1))+my*(abs(my)>=abs(mx))*((a==4)-(a==3))",
+        "a==mdir",
+        "(a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3)"
+      ],
+      "gate": "role==2 and pick and mMove and not faceM and not mi and not iron and not win",
+      "name": "miner_detour",
+      "purpose": "Prefer traversable moves, maintain direction through cooldowns and escape blocked approaches.",
+      "reward": "-1*(n_dm==dm and not n_faceM)",
+      "success": "n_faceM or n_dm<dm"
+    },
+    {
+      "features": [
+        "where(a<1 or a>4,0,1-2*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))))",
+        "where(cut or reserve,where(abs(tx+ux)>abs(ty+uy),(tx+ux)*((a==2)-(a==1)),(ty+uy)*((a==4)-(a==3))),where(abs(lx)>abs(ly),lx*((a==2)-(a==1)),ly*((a==4)-(a==3))))",
+        "a==wdir"
+      ],
+      "gate": "role==0 and not win and not (wood and reqM and not mw and not pick) and where(cut or reserve,not near,not faceL)",
+      "name": "warrior_detour",
+      "purpose": "Distinguish open lateral routes from repeated collisions with walls and either station during both journeys.",
+      "reward": "-1*(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not (not cut and n_faceL))",
+      "success": "where(cut or reserve,n_dt<dt,n_dl<dl or n_faceL)"
+    },
+    {
+      "features": [
+        "where(a==0,0,where(a>=1 and a<=4 and max(abs(bx+(a==1)-(a==2)),abs(by+(a==3)-(a==4)))<=1 and (mx*((a==2)-(a==1))+my*((a==4)-(a==3)))>0,1,-1))",
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "a==0 and faceM",
+        "slowM and a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_headstart",
+      "purpose": "Use supply latency to approach or face iron while retaining upgrade access, especially before slow miner movement begins.",
+      "reward": "where(a==0,0,where(n_bench and (n_dm<dm or (n_faceM and not faceM)),1,-1))",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "2*(a==0)-1",
+        "a==10"
+      ],
+      "gate": "role==1 and fw and wood and reqM and not mw and not pick and not win",
+      "name": "forager_hold",
+      "purpose": "Keep the forager's log for the sword when the warrior can supply the miner this tick.",
+      "reward": "where(a==10,-1,n_fw and n_mw)",
+      "success": "n_fw and n_mwQty==1"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "a==7 and mi",
+        "a==7 and slowM"
+      ],
+      "gate": "role==0 and not win and not wood and not iron and reqW and fw and (cut or reserve) and (mi or (pick and dm<=4))",
+      "name": "delivery_handoff",
+      "purpose": "Request iron on the same tick as incoming replacement wood when mining is nearly complete.",
+      "reward": "where(a==7,where(n_wood and n_reqI,1,-1),0)",
+      "success": "n_wood and n_reqI"
+    }
+  ],
+  "prediction": "After round 2, greedy play will forge at least 600 native swords in 1024 fresh layouts from the round-1 evaluation distribution.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_approach",
+      "reward": "where(n_mi or (n_faceM and not faceM),1,-1*faceM)"
+    },
+    {
+      "gate": "role==0 and not reserve and not cut and not win and not (wood and reqM and not mw and not pick)",
+      "name": "local_timber",
+      "reward": "where(n_cut or (n_faceL and not faceL),1,-1*faceL)"
+    },
+    {
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw and not wood))",
+      "name": "single_supplier",
+      "reward": "2*(a==10 and n_mw)-1"
+    },
+    {
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and ((not cut and not reserve and dl>1) or ((cut or reserve) and not near))) or (role==1 and fReady and not fc and df>1) or (role==2 and pick and mMove and not mi and not iron and dm>1))",
+      "name": "avoid_reversal",
+      "reward": "0"
+    }
+  ]
+}

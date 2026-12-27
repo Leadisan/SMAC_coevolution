@@ -1,0 +1,98 @@
+{
+  "diagnosis": "Greedy swords rose from 614 to 808. All 1024 miners upgraded, 1010 delivered iron and all 808 ready warriors forged. Double donation now dominates losses (153/153 failed). Parallel donation succeeded 0/153 times. Trace 992 shows the alternative of letting the forager supply first while the warrior cuts. Traces 435 and 582 expose blocked tree approaches. Only 525 miners upgraded without increasing initial ore distance, a particular risk under slowM. Flagged performance remains unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "(a==0)-where(wood,a==10,a==5)",
+        "(a==7)-where(wood,a==10,a==5)",
+        "wood*((a>=1 and a<=4 and tx*((a==2)-(a==1))+ty*((a==4)-(a==3))>0)-(a==10))"
+      ],
+      "gate": "role==0 and not mw and not pick and ((reqM and wood and fw) or ((reqM or t==0) and not wood and not cut and faceL and not fc and fReady and faceF))",
+      "name": "stagger_cut",
+      "purpose": "Let the forager harvest first on impending ties, then cut during delivery. Retain warrior wood if both already harvested.",
+      "reward": "where(wood,where(n_mwQty>1,-1,n_mw and n_wood and not n_fw),where(n_cut and n_fc,-1,n_fw and n_faceL and not n_cut and (a==0 or a==7)))",
+      "success": "where(wood,n_mwQty==1 and n_wood and not n_fw,n_fw and n_faceL and not n_cut)"
+    },
+    {
+      "features": [
+        "a==prev and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown))",
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4))==0 or abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4))==0,-1,sign(lx*((a==2)-(a==1))+ly*((a==4)-(a==3))))",
+        "near and a>=1 and a<=4 and a!=prev and ((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown))"
+      ],
+      "gate": "role==0 and not cut and not faceL and not reserve and (near or wleft or wright or wup or wdown or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)",
+      "name": "tree_escape",
+      "purpose": "Recover access to essential warrior timber when walls or stations obstruct the direct approach, including while already near the forge.",
+      "reward": "-(a>=1 and a<=4 and n_tx==tx and n_ty==ty and not n_faceL)",
+      "success": "not faceL and n_faceL"
+    },
+    {
+      "features": [
+        "(a==0)-(a>=1 and a<=4 and mx*((a==2)-(a==1))+my*((a==4)-(a==3))<0)",
+        "a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))>1",
+        "a==0 and not ((by!=0 and ((mx<0 and bx<=0 and not mleft) or (mx>0 and bx>=0 and not mright))) or (bx!=0 and ((my<0 and by<=0 and not mup) or (my>0 and by>=0 and not mdown))))"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and (wood or fw)",
+      "name": "receipt_position",
+      "purpose": "Protect ore distance on the expected wood delivery tick while keeping immediate upgrade access.",
+      "reward": "-(n_mw and (not n_bench or n_dm>dm))",
+      "success": "n_mw and n_bench and n_dm<=dm"
+    }
+  ],
+  "prediction": "With both interventions, expect over 880 swords and fewer than 75 double donations per 1024 comparable greedy plays. Gains could regress if harvest staggering disrupts warrior positioning or early iron requests expire during slow mining.",
+  "priority": [
+    {
+      "score": "where(a==0,2,where(a==7,1,-2))",
+      "when": "role==0 and not wood and not cut and faceL and faceF and fReady and not fc and not mw and not pick and (reqM or t==0)"
+    },
+    {
+      "score": "where(a==10,-2,2)",
+      "when": "role==0 and reqM and wood and fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==5)",
+      "when": "role==0 and reqM and fw and not wood and not cut and faceL and not mw and not pick"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and reserve and reqM and wood and not fw and not mw and not pick"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==0 and (reserve or cut) and (mw or pick) and not wood and not reqW and (fw or (not fc and fReady and df<=2)) and (not reqI or mi or iron)"
+    },
+    {
+      "score": "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or abs(tx+(a==1)-(a==2))+abs(ty+(a==3)-(a==4))==0 or abs(ux+(a==1)-(a==2))+abs(uy+(a==3)-(a==4))==0,-2,a>=1 and a<=4)",
+      "when": "role==0 and not reserve and not cut and not faceL and not wood and ((lx<0 and wleft) or (lx>0 and wright) or (ly<0 and wup) or (ly>0 and wdown) or abs(tx)+abs(ty)==1 or abs(ux)+abs(uy)==1)"
+    },
+    {
+      "score": "where(a==0,0,where(a>=1 and a<=4 and max(abs(by+(a==3)-(a==4)),abs(bx+(a==1)-(a==2)))==1 and mx*((a==2)-(a==1))+my*((a==4)-(a==3))>0 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)),2,-1-slowM))",
+      "when": "role==2 and reqM and bench and not mw and not pick"
+    },
+    {
+      "score": "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or abs(bx+(a==1)-(a==2))+abs(by+(a==3)-(a==4))==0,-2,a>=1 and a<=4)",
+      "when": "role==2 and pick and mMove and dm>1 and not mi and not iron"
+    }
+  ],
+  "route": [
+    {
+      "name": "local_timber",
+      "scale": "where(not wood and faceL and faceF and fReady and not fc and not mw and not pick and (reqM or t==0) and a==5,0,1)"
+    },
+    {
+      "name": "single_donor",
+      "scale": "where(fw,2,1)"
+    },
+    {
+      "name": "parallel_donation",
+      "scale": "2"
+    },
+    {
+      "name": "forge_arrival",
+      "scale": "where(reqM and wood and fw and not mw and not pick,2,1)"
+    },
+    {
+      "name": "forge_sides",
+      "scale": "where(reqM and wood and fw and not mw and not pick,2,1)"
+    }
+  ]
+}

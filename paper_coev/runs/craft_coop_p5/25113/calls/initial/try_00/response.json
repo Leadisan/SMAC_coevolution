@@ -1,0 +1,185 @@
+{
+  "A": {
+    "diagnosis": "The miner receives wood in 1020 greedy plays and upgrades in 1018, but mines in only 737. Exploring drops to 505 mined. Early single delivery buys search time. Trace 151 shows an upgraded miner oscillating despite adequate supply. Warrior navigation is the largest accessible loss, with 342 deliveries without swords. Trace 257 converts by returning to both stations in time. All 115 overlapping gifts lose.",
+    "invent": [
+      {
+        "features": [
+          "(a==10)*where(role==0 and fw,-1,1)",
+          "(a==10)*(role==0 and not fw)",
+          "(a==10)*(role==1 and reqW)"
+        ],
+        "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+        "name": "A_first_supply",
+        "purpose": "Send immediately from the first stocked supplier. Give the forager priority when both are stocked so the warrior keeps forge wood.",
+        "reward": "where(n_mwQty>1,-1,0.7*n_mw-0.2*(not n_mw))",
+        "success": "n_mwQty==1"
+      },
+      {
+        "features": [
+          "where(faceL,a==5,(a==1)*(lx<0)*(1-wleft)+(a==2)*(lx>0)*(1-wright)+(a==3)*(ly<0)*(1-wup)+(a==4)*(ly>0)*(1-wdown))",
+          "(a==5)*faceL",
+          "(a==6)*(not mw and not pick)"
+        ],
+        "gate": "role==0 and not cut and not reserve",
+        "name": "A_local_wood",
+        "purpose": "Reach and harvest the mandatory warrior tree early enough to supply the miner or retain the second wood.",
+        "reward": "0.35*(dl-n_dl)+0.25*(n_faceL-faceL)+0.85*n_cut",
+        "success": "n_cut"
+      },
+      {
+        "features": [
+          "where(faceF,a==5,(a==1)*(fx<0)*(1-fleft)+(a==2)*(fx>0)*(1-fright)+(a==3)*(fy<0)*(1-fup)+(a==4)*(fy>0)*(1-fdown))",
+          "(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown"
+        ],
+        "gate": "role==1 and fReady and not fc",
+        "name": "A_forager_path",
+        "purpose": "Accelerate the alternative first shipment and replacement wood when the forager becomes available.",
+        "reward": "0.3*(df-n_df)+0.2*(n_faceF-faceF)+0.65*n_fc",
+        "success": "n_fc"
+      },
+      {
+        "features": [
+          "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+          "a>0 and a<5 and ((ty+(a==3)==(a==4) and tx+(a==1)==(a==2)) or (uy+(a==3)==(a==4) and ux+(a==1)==(a==2)))"
+        ],
+        "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+        "name": "A_blocked_moves",
+        "purpose": "Break repeated collisions with walls and stations on either warrior route.",
+        "reward": "-0.4*(a>0 and a<5 and n_ty==ty and n_tx==tx and not n_faceL)",
+        "success": "a>0 and a<5 and (n_ty!=ty or n_tx!=tx)"
+      },
+      {
+        "features": [
+          "(a==1)*(min(tx,ux)<-1)*(1-wleft)+(a==2)*(max(tx,ux)>1)*(1-wright)+(a==3)*(min(ty,uy)<-1)*(1-wup)+(a==4)*(max(ty,uy)>1)*(1-wdown)",
+          "(tx==0 and ux==0)*((a==1)*(1-wleft)+(a==2)*(1-wright))+(ty==0 and uy==0)*((a==3)*(1-wup)+(a==4)*(1-wdown))",
+          "near and a>0 and a<5",
+          "near and wood and reqI and not iron and a==0"
+        ],
+        "gate": "role==0 and (cut or reserve) and not win",
+        "name": "A_forge_route",
+        "purpose": "Return during mining, sidestep aligned stations and preserve joint adjacency while awaiting delivery.",
+        "reward": "0.4*(dt-n_dt)+0.45*(n_near-near)+0.25*((tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))",
+        "success": "not near and n_near"
+      },
+      {
+        "features": [
+          "a==6 and not reqW",
+          "a==8 and reqW",
+          "a==7 and reqW and not fw"
+        ],
+        "gate": "(mw or pick) and not wood and (cut or reserve) and (fw or not fc) and (role==0 or (role==1 and fw and reqW))",
+        "name": "A_replace_wood",
+        "purpose": "After warrior donation, arrange the remaining forager shipment before switching requests.",
+        "reward": "0.65*n_wood-0.25*(reqW and not n_reqW and not n_wood)",
+        "success": "n_wood"
+      },
+      {
+        "features": [
+          "a==7 and not reqI",
+          "a==6 and reqI",
+          "a==7 and mi"
+        ],
+        "gate": "role==0 and not iron and (mi or (pick and (dm<=2 or t>=7))) and (wood or (reqW and fw) or (fc and not fw and not cut))",
+        "name": "A_iron_window",
+        "purpose": "Maintain an iron request through uncertain mining time, allowing the switch on a simultaneous wood shipment.",
+        "reward": "0.55*n_iron-0.2*(not n_reqI and not n_iron)",
+        "success": "n_iron"
+      }
+    ],
+    "prediction": "I predict A's package beats transferring B's by about 1 percentage point on fresh greedy sword success after three batches. Earlier warrior donations should help most on long or slow miner routes, though navigation gains should transfer well.",
+    "revise": []
+  },
+  "B": {
+    "diagnosis": "The miner upgrades in 1019 greedy plays and mines in 1012, versus 737 for A with nearly identical supply timing. Exploring retains 957 mined. Reliable mining exposes 503 delivered swords left unfinished, including 129 iron-without-wood episodes with zero wins. Trace 103 double-sends wood, while 42 leaves joint adjacency. Trace 830 switches requests during wood receipt and finishes. All 393 timely material-and-position opportunities convert.",
+    "invent": [
+      {
+        "features": [
+          "(a==10)*where(role==0 and (fw or (fReady and faceF and not fc and t<6 and not slowM)),-1,1)",
+          "(a==10)*(role==1 and wood)",
+          "(a==10)*(role==0 and not fw and (not fReady or not faceF or slowM))"
+        ],
+        "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+        "name": "B_preserve_wood",
+        "purpose": "Prefer direct forager supply when ready or about to harvest. Keep immediate warrior supply when the forager is delayed, distant or the miner needs extra time.",
+        "reward": "where(n_mwQty>1,-1,0.45*n_mw+0.4*n_mw*n_wood-0.15*(not n_mw and not n_fw))",
+        "success": "n_mwQty==1 and n_wood"
+      },
+      {
+        "features": [
+          "where(faceL,a==5,(a==1)*(lx<0)*(1-wleft)+(a==2)*(lx>0)*(1-wright)+(a==3)*(ly<0)*(1-wup)+(a==4)*(ly>0)*(1-wdown))",
+          "(a==5)*faceL",
+          "(a==6)*(not mw and not pick)"
+        ],
+        "gate": "role==0 and not cut and not reserve",
+        "name": "B_local_wood",
+        "purpose": "Secure the warrior's forge wood even when the forager supplies the miner. Skip the unnecessary tree route with a reserve.",
+        "reward": "0.35*(dl-n_dl)+0.25*(n_faceL-faceL)+0.85*n_cut",
+        "success": "n_cut"
+      },
+      {
+        "features": [
+          "where(faceF,a==5,(a==1)*(fx<0)*(1-fleft)+(a==2)*(fx>0)*(1-fright)+(a==3)*(fy<0)*(1-fup)+(a==4)*(fy>0)*(1-fdown))",
+          "(a==1)*fleft+(a==2)*fright+(a==3)*fup+(a==4)*fdown"
+        ],
+        "gate": "role==1 and fReady and not fc",
+        "name": "B_forager_path",
+        "purpose": "Make direct supply dependable and shorten the wait for replacement wood.",
+        "reward": "0.3*(df-n_df)+0.2*(n_faceF-faceF)+0.65*n_fc",
+        "success": "n_fc"
+      },
+      {
+        "features": [
+          "(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown",
+          "a>0 and a<5 and ((ty+(a==3)==(a==4) and tx+(a==1)==(a==2)) or (uy+(a==3)==(a==4) and ux+(a==1)==(a==2)))"
+        ],
+        "gate": "role==0 and not win and (not near or (not cut and not reserve))",
+        "name": "B_blocked_moves",
+        "purpose": "Break repeated collisions with walls and stations on either warrior route.",
+        "reward": "-0.4*(a>0 and a<5 and n_ty==ty and n_tx==tx and not n_faceL)",
+        "success": "a>0 and a<5 and (n_ty!=ty or n_tx!=tx)"
+      },
+      {
+        "features": [
+          "(a==1)*(min(tx,ux)<-1)*(1-wleft)+(a==2)*(max(tx,ux)>1)*(1-wright)+(a==3)*(min(ty,uy)<-1)*(1-wup)+(a==4)*(max(ty,uy)>1)*(1-wdown)",
+          "(tx==0 and ux==0)*((a==1)*(1-wleft)+(a==2)*(1-wright))+(ty==0 and uy==0)*((a==3)*(1-wup)+(a==4)*(1-wdown))",
+          "near and a>0 and a<5",
+          "near and wood and reqI and not iron and a==0",
+          "near and wood and iron and a==9"
+        ],
+        "gate": "role==0 and (cut or reserve) and not win",
+        "name": "B_forge_route",
+        "purpose": "Exploit reliable mining by reaching the joint forge position early and staying through the transfer.",
+        "reward": "0.4*(dt-n_dt)+0.55*(n_near-near)+0.25*((tx==0 and ux==0 or ty==0 and uy==0)-(n_tx==0 and n_ux==0 or n_ty==0 and n_uy==0))",
+        "success": "not near and n_near"
+      },
+      {
+        "features": [
+          "a==6 and not reqW",
+          "a==8 and reqW",
+          "a==7 and reqW and not fw",
+          "a==6 and fw"
+        ],
+        "gate": "(mw or pick) and not wood and (cut or reserve) and (fw or not fc) and (role==0 or (role==1 and fw and reqW))",
+        "name": "B_replace_wood",
+        "purpose": "Complete replacement wood delivery promptly when the warrior supplies first. Protect the outstanding wood request until the forager can send.",
+        "reward": "0.8*n_wood-0.35*(reqW and not n_reqW and not n_wood)",
+        "success": "n_wood"
+      },
+      {
+        "features": [
+          "a==7 and not reqI",
+          "a==7 and reqW and fw",
+          "a==6 and reqI",
+          "a==7 and mi"
+        ],
+        "gate": "role==0 and not iron and (mi or (pick and (dm<=3 or t>=7))) and (wood or (reqW and fw) or (fc and not fw and not cut))",
+        "name": "B_iron_window",
+        "purpose": "Prearrange iron delivery during the upgraded miner's approach. Switch on the same tick as the forager's wood transfer when possible.",
+        "reward": "0.6*n_iron-0.25*(not n_reqI and not n_iron)",
+        "success": "n_iron"
+      }
+    ],
+    "prediction": "I predict B's package beats transferring A's by about 2 percentage points on fresh greedy sword success after three batches. Preserving warrior wood when the forager is ready or one action away should reduce stranded iron. Waiting longer would risk losing the mining window.",
+    "revise": []
+  }
+}

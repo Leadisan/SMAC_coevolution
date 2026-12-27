@@ -1,0 +1,56 @@
+{
+  "diagnosis": "Rounds 1\u20132 remain unmeasured. Baseline greedy upgraded 1023/1024 times but mined only four. Trace 14 repeatedly reversed near iron, while 313 mined but stranded both suppliers. Both sampled wins exploited different transfer orders. Trace 397 received iron one tick too late. Earlier extraction training makes iron-first delivery valuable when the forager is delayed. Preserve pick preparation, wood allocation and the existing wood-first overlap. Add obstacle handling and complementary iron-first coordination.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3))",
+        "mx==0 and (where(my<0,mup,mdown) or (bx==0 and by*my>0 and abs(by)<abs(my))) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and (where(mx<0,mleft,mright) or (by==0 and bx*mx>0 and abs(bx)<abs(mx))) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "(mx==bx and by*my>0 and abs(by)<abs(my) and ((a==1 and mx==-1) or (a==2 and mx==1))) or (my==by and bx*mx>0 and abs(bx)<abs(mx) and ((a==3 and my==-1) or (a==4 and my==1)))",
+        "(a==1 and mx<0 and not mleft and prev!=2) or (a==2 and mx>0 and not mright and prev!=1) or (a==3 and my<0 and not mup and prev!=4) or (a==4 and my>0 and not mdown and prev!=3)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1",
+      "name": "miner_detour",
+      "purpose": "Bypass walls and the miner table without repeatedly reversing into the obstruction.",
+      "reward": "0",
+      "success": "n_dm<dm and ((abs(mx)==1 and n_mx==mx) or (abs(my)==1 and n_my==my))"
+    },
+    {
+      "features": [
+        "2*where(reqI,a==6,a==7)-1",
+        "a==7 and reqW and not fc",
+        "a==6 and reqI and fw"
+      ],
+      "gate": "role==0 and not win and mi and not wood and not iron and (cut or reserve) and ((not fc and (cut or dl>2+slowF)) or (reqI and fw))",
+      "name": "iron_first",
+      "purpose": "Collect available iron while replacement wood is delayed, then request wood on the iron transfer tick.",
+      "reward": "where(reqI,where(n_iron and n_reqW,1,where(n_iron,0,-1)),where(n_reqI,1,-1))",
+      "success": "reqI and n_iron and n_reqW"
+    },
+    {
+      "features": [
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "(a==1 and max(tx,ux)<=0 and not wleft) or (a==2 and min(tx,ux)>=0 and not wright) or (a==3 and max(ty,uy)<=0 and not wup) or (a==4 and min(ty,uy)>=0 and not wdown)",
+        "a>=1 and a<=4 and abs(tx-(a==2)+(a==1))<=1 and abs(ty-(a==4)+(a==3))<=1 and abs(ux-(a==2)+(a==1))<=1 and abs(uy-(a==4)+(a==3))<=1"
+      ],
+      "gate": "role==0 and not win and not near and (mw or pick) and ((wood and (iron or reqI)) or (not wood and reqW and not fc and not mi and (cut or reserve)))",
+      "name": "forge_access",
+      "purpose": "Reach both stations around blocked tiles while remote deliveries proceed.",
+      "reward": "0",
+      "success": "n_near and not near"
+    }
+  ],
+  "prediction": "After round 3, at least 32 of 1024 greedy dev episodes will complete a native sword by tick 17, compared with zero at baseline.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and where(wood,(reqM and not mw and not pick) or ((mw or pick) and not iron and not reqI),(mw or pick) and not reqW and (fw or not fc) and (cut or (reserve and (fw or dl>2+slowF))) and (not mi or (fw and not reqI)))",
+      "name": "warrior_orders",
+      "reward": "where((a==10 and n_mwQty==1) or (a==6 and not wood and n_reqW) or (a==7 and wood and n_reqI),1,-1)"
+    },
+    {
+      "gate": "role==0 and not win and where(wood,(not reqM and not mw and not pick) or ((mw or pick) and (iron or reqI)),(mw or pick) and reqW and (cut or reserve) and (fw or not fc) and (iron or not fw) and (not mi or (not cut and dl<=2+slowF)))",
+      "name": "finish_sword",
+      "reward": "where(n_win or n_dt<dt,1,where(near and a==0 and (not wood or not iron),0,where(not near and n_dt==dt and (n_tx!=tx or n_ty!=ty),0,-1)))"
+    }
+  ]
+}

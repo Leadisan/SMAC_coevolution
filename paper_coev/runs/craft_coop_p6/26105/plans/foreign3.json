@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Greedy upgrades reached 1024 and mines 983, opening time for parallel forge travel. Yet 231 iron deliveries ended without swords. All 152 double donations failed, including trace 662. Wins 304 and 243 support preserving both supply routes. The learned single_supplier gate excludes ties, where its signed transfer feature could help most. Traces 352, 696 and 623 also show persistent station or wall collisions. Preserve successful forging and extraction. Earlier miner positioning should help under cooldowns, with delayed pick funding the main risk if both suppliers yield.",
+  "invent": [
+    {
+      "features": [
+        "where(fw,1-2*(a==giveM),2*(a==giveM)-1)",
+        "where(fw,where(near,a==wait,(a==right)*(max(tx,ux)>1)+(a==left)*(min(tx,ux)<-1)+(a==down)*(max(ty,uy)>1)+(a==up)*(min(ty,uy)<-1)),a==giveM)",
+        "fw and a==askI"
+      ],
+      "gate": "role==0 and reqM and wood and not mw and not pick",
+      "name": "retain_log",
+      "purpose": "Train the warrior to donate immediately when alone and start forge travel when the forager can fund the pick.",
+      "reward": "where(n_mwQty==1 and n_wood==fw,1,-1)",
+      "success": "fw and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(ty==0 and uy==0,(a==up or a==down)-(a==left or a==right),where(tx==0 and ux==0,(a==left or a==right)-(a==up or a==down),(a==right)*(max(tx,ux)>1)+(a==left)*(min(tx,ux)<-1)+(a==down)*(max(ty,uy)>1)+(a==up)*(min(ty,uy)<-1)))",
+        "where(a>=left and a<=down,where((a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown) or ((a==right)-(a==left)==tx and (a==down)-(a==up)==ty) or ((a==right)-(a==left)==ux and (a==down)-(a==up)==uy),-1,1),0)",
+        "(a==left or a==right) and abs(ty)==1 and abs(uy)==1",
+        "(a==up or a==down) and abs(tx)==1 and abs(ux)==1"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_approach",
+      "purpose": "Leave the station line before approaching along a free neighboring row or column.",
+      "reward": "where(a>=left and a<=down and n_tx==tx and n_ty==ty,-1,0)",
+      "success": "n_near and t<17"
+    },
+    {
+      "features": [
+        "where(where(role==0,(lx>0 and wright) or (lx<0 and wleft),(mx>0 and mright) or (mx<0 and mleft) or (by==0 and bx==sign(mx) and mx!=0)),(a==up or a==down)-(a==left or a==right),((a==right)-(a==left))*sign(where(role==0,lx,mx)))",
+        "where(where(role==0,(ly>0 and wdown) or (ly<0 and wup),(my>0 and mdown) or (my<0 and mup) or (bx==0 and by==sign(my) and my!=0)),(a==left or a==right)-(a==up or a==down),((a==down)-(a==up))*sign(where(role==0,ly,my)))"
+      ],
+      "gate": "(role==0 and not cut and dl>1 and (not reserve or (not wood and fc and not fw))) or (role==2 and pick and mMove and not mi and not iron and dm>1)",
+      "name": "resource_detour",
+      "purpose": "Redirect blocked tree and iron approaches onto the perpendicular axis. Charge for entering a blocked line to prevent repeated sidestep rewards.",
+      "reward": "2*where(role==0,(ly==0)*((lx>0)*wright+(lx<0)*wleft)+(lx==0)*((ly>0)*wdown+(ly<0)*wup)-(n_ly==0)*((n_lx>0)*n_wright+(n_lx<0)*n_wleft)-(n_lx==0)*((n_ly>0)*n_wdown+(n_ly<0)*n_wup),(my==0)*((mx>0)*mright+(mx<0)*mleft)+(mx==0)*((my>0)*mdown+(my<0)*mup)-(n_my==0)*((n_mx>0)*n_mright+(n_mx<0)*n_mleft)-(n_mx==0)*((n_my>0)*n_mdown+(n_my<0)*n_mup))",
+      "success": "where(role==0,n_dl<dl or n_faceL,n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "where(a>=left and a<=down,where(abs(bx-(a==right)+(a==left))<=1 and abs(by-(a==down)+(a==up))<=1 and not ((a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown) or ((a==right)-(a==left)==bx and (a==down)-(a==up)==by)),((a==right)-(a==left))*sign(mx)+((a==down)-(a==up))*sign(my),-1),0)",
+        "slowM and a==wait",
+        "dm==1 and not faceM and ((a==right)-(a==left))*mx+((a==down)-(a==up))*my==1"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "advance_before_upgrade",
+      "purpose": "Use wood delivery latency to shorten the mining route while retaining bench access, especially before slow miner movement begins.",
+      "reward": "where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1)",
+      "success": "n_bench and (n_dm<dm or n_faceM>faceM)"
+    }
+  ],
+  "prediction": "After round 3, greedy play on 1024 fresh layouts will produce at least 800 swords and fewer than 80 double donations.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_supplier",
+      "reward": "where(role==0 and fw,where(a==giveM,-1,n_mwQty==1),where(a==giveM and n_mwQty==1,1,-1))"
+    }
+  ]
+}

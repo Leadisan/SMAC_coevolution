@@ -1,0 +1,126 @@
+{
+  "diagnosis": "Round 1 won 4/16 versus 6/16 initially. All eight far teams linked and seven coordinated attacks, yet none won. Five far leads died by tick 12. The examples show exposed leads advancing east and dying before the first kill. Near Zealots retained 3/4 wins, while near Stalkers fell to 1/4. Preserve rapid reinforcement and shared finishing. The opening withdrawal and subsequent handoff deserve stronger protection. Round 2 effects are unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex))",
+        "sign(ex*ay-ey*ax)*sign(dx*ey-dy*ex)",
+        "2*(dx*ex+dy*ey)*(ax*ex+ay*ey>0.05)",
+        "(a==prev)*(prev>=2 and prev<=5)",
+        "dx*((prev==5)-(prev==4))+dy*((prev==3)-(prev==2))"
+      ],
+      "gate": "zealot and shoot==0 and foes>0 and friends>=2 and dist<0.85 and shield>0.2",
+      "name": "ApproachLane",
+      "purpose": "Let approaching Zealots choose a direct intercept or pass around clustered allies when the nearest enemy is visible but unreachable.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*melee*(abs(tx-ax)+abs(ty-ay)<0.35)",
+        "atk*melee*(td<0.3)",
+        "atk*ranged*(td<=close+0.12 and th+ts<=weak+0.15)",
+        "atk*melee*(a==prev and td>close+0.2)",
+        "atk*(ts<0.05 and th+ts<=weak+0.15)"
+      ],
+      "gate": "shoot>=2 and friends>0 and weak>0.5",
+      "name": "ThreatSwitch",
+      "purpose": "Learn when an enemy Zealot threatening nearby allies warrants switching targets, or an accessible Stalker is worth attacking instead.",
+      "reward": "0"
+    },
+    {
+      "features": [
+        "atk*(melee-ranged)",
+        "atk*melee*(td<0.32)",
+        "atk*ranged*(shield<0.3)",
+        "-sign(dx*ex+dy*ey)*(friends==0)",
+        "-3*(dx*ex+dy*ey)*(dist<0.32)",
+        "2*(dx*ax+dy*ay)*(friends>0 and shield<0.3)"
+      ],
+      "gate": "stalker and shoot==1 and prev>=6 and weak>0.5 and dist<0.5",
+      "name": "StalkerDuel",
+      "purpose": "Distinguish close melee pursuit from ranged exchanges when only one target is legal. Learn whether to step away after an attack order or keep firing.",
+      "reward": "0"
+    }
+  ],
+  "prediction": "For round 3 I forecast 6/16 wins on a fresh balanced sample, including 1/8 far wins and 5/8 near wins, with at most four far leads dead by tick 12. The main risks are excessive withdrawal delaying damage and Stalkers moving when another shot would secure a kill.",
+  "priority": [
+    {
+      "score": "-1.25*dx-where(friends==0,1.2,0.8)*atk-0.5*(a==1)+0.45*dy*ay",
+      "when": "lead and t<6 and x>0.33 and (friends==0 or ax< -0.48 or (zealot and t==0)) and (foes==0 or ex>0) and weak>0.5 and (zealot or shoot==0 or t>0)"
+    },
+    {
+      "score": "0.65*atk-0.5*(a==4)",
+      "when": "lead and stalker and t==0 and shoot>0"
+    },
+    {
+      "score": "1.1*dx-0.5*(a==1)+0.35*dy*ay",
+      "when": "not lead and t<10 and foes==0 and x<0.5"
+    },
+    {
+      "score": "1.1*(dx*ex+dy*ey)+0.3*(dx*sign(ex)*(abs(ex)>=abs(ey))+dy*sign(ey)*(abs(ey)>abs(ex)))-0.4*(a==1)",
+      "when": "shoot==0 and foes>0 and (not lead or t>=6 or (t>0 and friends>0 and ax>= -0.48)) and (shield>=0.25 or hp>=0.75 or friends==0)"
+    },
+    {
+      "score": "atk*(0.28+0.22*zealot+0.2*(prev<6))-0.4*(a==1)",
+      "when": "shoot>0 and (not lead or t>=6 or (t>0 and friends>0 and ax>= -0.48) or weak<=0.5)"
+    },
+    {
+      "score": "-1.05*(a==4)",
+      "when": "lead and t<14 and foes>0 and ex>0 and (shoot>0 or (prev==5 and shield<0.28 and friends>0))"
+    },
+    {
+      "score": "atk*(0.3*(th+ts<=weak+0.04)-0.9*min(1,th+ts-weak)-0.38*tx-0.28*(td-close)+0.07*(a==prev))",
+      "when": "shoot>=2"
+    },
+    {
+      "score": "0.6*atk*(th+ts<=weak+0.04)",
+      "when": "weak<=0.5"
+    },
+    {
+      "score": "-1.25*dx+0.65*dy*ay-0.95*atk",
+      "when": "friends>0 and foes>0 and ax< -0.12 and ex>0 and shield<0.28 and weak>0.5 and prev>=6 and (stalker or hp<0.7 or (lead and t<14))"
+    },
+    {
+      "score": "-1.8*(dx*ex+dy*ey)+atk*(0.3*ranged-0.75*melee)",
+      "when": "t>=14 and stalker and shoot==1 and close<0.32 and prev>=6 and weak>0.5 and (friends==0 or ax>= -0.12 or ex<=0)"
+    }
+  ],
+  "route": [
+    {
+      "name": "DrawWest",
+      "scale": "where(friends==0,1.2,1)"
+    },
+    {
+      "name": "RapidApproach",
+      "scale": "where(foes>0 and shield<0.25 and ax< -0.12,0.6,1)"
+    },
+    {
+      "name": "ContactCommit",
+      "scale": "where(shield<0.28 and ax< -0.12 and weak>0.5,0.55,1)"
+    },
+    {
+      "name": "SharedFinish",
+      "scale": "1"
+    },
+    {
+      "name": "FrontRotation",
+      "scale": "where(weak<=0.5,0.3,1)"
+    },
+    {
+      "name": "StalkerSpacing",
+      "scale": "where(weak<=0.5,0.3,1)"
+    },
+    {
+      "name": "RallyTurn",
+      "scale": "1"
+    },
+    {
+      "name": "CommonReach",
+      "scale": "where(weak<=0.5,0.7,1)"
+    },
+    {
+      "name": "ScreenExchange",
+      "scale": "where(lead and t<6 and (friends==0 or ax< -0.48),0.5,1)"
+    }
+  ]
+}

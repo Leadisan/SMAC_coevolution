@@ -1,0 +1,71 @@
+{
+  "diagnosis": "Greedy wins rose from 344 to 762. All 1024 miners upgraded and all 972 mined irons arrived, but overlap rose from 132 to 171 with zero wins. Trace 300 preserves the replacement log, while 222 loses both. Reliable supply now makes forager priority on ties attractive, freeing the warrior to travel immediately. Trace 318 wastes requests after the forager supplies the miner, and 79 repeatedly walks into a wall. These failures favor stock-conditioned routing and deliberate detours. The main risk is both suppliers deferring during the priority change.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0 and fw,1,-1)*(1-2*(a==10))",
+        "role==0 and fw and a==10",
+        "role==0 and fw and a>=1 and a<=4",
+        "role==0 and fw and near and a==0"
+      ],
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "Forager priority",
+      "purpose": "Send from the forager whenever ready. Otherwise send warrior wood immediately, including reserve or delayed-forager starts. Learn the same dispatch rule from contested and uncontested transfers.",
+      "reward": "where(role==0 and fw,where(a==10,-1,n_mw),where(a==10 and n_mw,1,-1))",
+      "success": "n_mwQty==1 and where(role==0 and fw,a!=10,a==10)"
+    },
+    {
+      "features": [
+        "a==6 or a==0",
+        "a==5",
+        "where((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)),-1,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and fc and not fw",
+      "name": "Recover local wood",
+      "purpose": "Once the forager has spent its log, concentrate on the remaining warrior tree and suppress futile wood requests. Recover even after a reserve-funded double transfer.",
+      "reward": "where(n_cut,1,-1*(a==6 or a==0))",
+      "success": "n_cut and n_wood"
+    },
+    {
+      "features": [
+        "2*where(where(role==0,lx,mx)==0,a==1 or a==2,a==3 or a==4)-1",
+        "((a==2)-(a==1))*where(role==0,wleft-wright,mleft-mright)+((a==4)-(a==3))*where(role==0,wup-wdown,mup-mdown)"
+      ],
+      "gate": "not win and ((role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx)))))) or (role==0 and not cut and not wood and (not reserve or (fc and not fw)) and dl>1 and ((lx==0 and (where(ly>0,wdown,wup) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))) or (ly==0 and (where(lx>0,wright,wleft) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))))))",
+      "name": "Step around barriers",
+      "purpose": "Leave a blocked straight approach sideways. Offset the existing distance penalty for the necessary first detour and distinguish open sides from walls.",
+      "reward": "where(where(role==0,n_lx*n_ly!=0,n_mx*n_my!=0),1,-1*(a<=4))",
+      "success": "where(role==0,n_lx*n_ly!=0,n_mx*n_my!=0)"
+    },
+    {
+      "features": [
+        "where((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (bx==(a==2)-(a==1) and by==(a==4)-(a==3)),-1,((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my))",
+        "a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7)",
+        "slowM and not pick and a>=1 and a<=4 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1 and (((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0)"
+      ],
+      "gate": "role==2 and not win and not mi and not iron and mMove and dm>1 and (pick or (bench and reqM and not mw))",
+      "name": "Open mining route",
+      "purpose": "Use available movement ticks efficiently, including bench-safe positioning before a slow upgrade. Prefer unobstructed progress and avoid immediately undoing a sidestep.",
+      "reward": "-1*(a>=1 and a<=4 and prev>=1 and prev<=4 and (a+prev==3 or a+prev==7) and not n_faceM)",
+      "success": "n_dm<dm and (pick or n_bench)"
+    }
+  ],
+  "prediction": "Round 3 greedy play will have fewer than 110 overlapping wood deliveries per 1024 fresh layouts under the round 2 flags, versus 171 previously.",
+  "revise": [
+    {
+      "gate": "not win and reqM and not mw and not pick and ((role==0 and wood and not fw) or (role==1 and fw and not wood))",
+      "name": "Single wood supplier",
+      "reward": "where(a==10 and n_mwQty==1,1,-1)"
+    },
+    {
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "Forge positioning",
+      "reward": "where(n_win,1,where(near,-1*(not n_near),sign(dt-n_dt)))"
+    },
+    {
+      "gate": "not win and ((role==0 and not cut and (not reserve or (not wood and not fw and (fc or faceL or (dl==1 and not fReady))))) or (role==1 and fReady and not fc) or (role==2 and pick and not mi and not iron and (mMove or faceM)))",
+      "name": "Resource approach",
+      "reward": "where(role==0,where(n_cut,1,sign(dl-n_dl)),where(role==1,where(n_fc,1,sign(df-n_df)),where(n_mi,1,sign(dm-n_dm))))"
+    }
+  ]
+}

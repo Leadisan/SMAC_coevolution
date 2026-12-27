@@ -1,0 +1,79 @@
+{
+  "diagnosis": "Greedy mining rose from 483 to 1018/1024, opening a larger opportunity in wood allocation. Of 256 losses, 249 followed iron delivery. All 172 double donations failed, as did all 132 sampled overlaps. Traces 576 and 343 waste both logs, while 505 and 616 successfully replenish warrior wood. Traces 189 and 797 expose remaining navigation stalls. Preserve both supply routes and learned mining, but distinguish simultaneous availability from solo dispatch. Flag-specific gains remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "1-2*(a==10)",
+        "2*(a<=4)-1",
+        "where(near,a==0,(a>=1 and a<=4))-(a==10)",
+        "(a==7)-(a==10)"
+      ],
+      "gate": "role==0 and reqM and not mw and not pick and wood and fw",
+      "name": "yield_to_forager",
+      "purpose": "When both suppliers hold wood, let the forager supply the miner while the warrior retains forging stock and positions.",
+      "reward": "where(n_mwQty>1,-1,n_mwQty==1 and n_wood)",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "2*(a==0 or a==7)-1",
+        "(a==7)-(a==5)",
+        "(a==0)-(a==5)"
+      ],
+      "gate": "role==0 and not reserve and not wood and not cut and faceL and fReady and faceF and not fc and not fw and reqM and not mw and not pick",
+      "name": "stagger_harvest",
+      "purpose": "Break simultaneous harvest ties by allowing the warrior to retain facing while the ready forager collects first. Harvest during the subsequent transfer.",
+      "reward": "where(n_fw and n_cut,-1,n_fw and n_faceL and not n_cut)",
+      "success": "n_fw and n_faceL and not n_cut"
+    },
+    {
+      "features": [
+        "2*(a==10)-1",
+        "(a==10)*(reserve or slowF or slowM)",
+        "(a==10)*(not fReady or df>1)"
+      ],
+      "gate": "role==0 and reqM and wood and not fw and not mw and not pick and not win",
+      "name": "solo_dispatch",
+      "purpose": "Protect immediate warrior dispatch when the forager lacks wood, exploiting reserve stock and reducing exposure to delayed harvesting or miner cooldowns.",
+      "reward": "where(n_mwQty==1,1,-1)",
+      "success": "a==10 and n_mwQty==1"
+    },
+    {
+      "features": [
+        "2*where(tx==ux,where(tx==0,(a==1 and not wleft) or (a==2 and not wright),(a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)),where(ty==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright)))-1",
+        "(tx==ux and abs(tx)==1 and tx==(a==2)-(a==1)) or (ty==uy and abs(ty)==1 and ty==(a==4)-(a==3))",
+        "a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))"
+      ],
+      "gate": "role==0 and not win and not near and (cut or reserve) and ((tx==ux and abs(tx)<=1) or (ty==uy and abs(ty)<=1))",
+      "name": "station_flank",
+      "purpose": "Approach aligned forge stations from a parallel neighboring row or column, avoiding repeated moves into either station.",
+      "reward": "((tx==0 and ux==0) or (ty==0 and uy==0))-((n_tx==0 and n_ux==0) or (n_ty==0 and n_uy==0))",
+      "success": "n_near or ((tx==0 and ux==0 and abs(n_tx)==1) or (ty==0 and uy==0 and abs(n_ty)==1))"
+    },
+    {
+      "features": [
+        "1-2*(a==prev)",
+        "2*where(prev<=2,a==3 or a==4,a==1 or a==2)-1",
+        "(a==1 and not where(role==0,wleft,where(role==1,fleft,mleft))) or (a==2 and not where(role==0,wright,where(role==1,fright,mright))) or (a==3 and not where(role==0,wup,where(role==1,fup,mup))) or (a==4 and not where(role==0,wdown,where(role==1,fdown,mdown)))"
+      ],
+      "gate": "not win and prev>=1 and prev<=4 and ((role==0 and where(cut or reserve,not near,not faceL) and ((prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown))) or (role==1 and fReady and not fc and not faceF and ((prev==1 and fleft) or (prev==2 and fright) or (prev==3 and fup) or (prev==4 and fdown))) or (role==2 and pick and mMove and not mi and not iron and not faceM and ((prev==1 and mleft) or (prev==2 and mright) or (prev==3 and mup) or (prev==4 and mdown))))",
+      "name": "blocked_retry",
+      "purpose": "Escape repeated wall-directed movement on unfamiliar layouts while keeping harvest and delivery actions available.",
+      "reward": "-(a==prev)",
+      "success": "where(role==0,n_tx!=tx or n_ty!=ty,where(role==1,n_fx!=fx or n_fy!=fy,n_mx!=mx or n_my!=my))"
+    },
+    {
+      "features": [
+        "2*where(reqW,a==7,a==6)-1",
+        "(a==7)-(a==6)"
+      ],
+      "gate": "role==0 and not win and not iron and not wood and (cut or reserve) and (mw or pick) and fw and (near or mi or t>=7 or (pick and dm<=2))",
+      "name": "handoff_request",
+      "purpose": "Request replacement wood first, then switch to iron on the actual wood delivery tick to overlap remote transfers with late mining.",
+      "reward": "where(reqW,(n_wood and n_reqI)-(n_reqI and not n_wood),-(not n_reqW))",
+      "success": "n_wood and n_reqI"
+    }
+  ],
+  "prediction": "Round 3 greedy completion will reach at least 840/1024 through fewer double donations and better forge access. The main risk is delaying solo warrior supply when the forager is slow, especially with miner cooldowns.",
+  "revise": []
+}

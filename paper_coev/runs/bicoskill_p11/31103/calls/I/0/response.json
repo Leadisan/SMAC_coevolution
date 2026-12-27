@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "dx * ex",
+        "dy * ey",
+        "where(abs(ex) >= abs(ey), dx * sign(ex), dy * sign(ey))",
+        "where(backup >= 2, -dx * ax - dy * ay, 0)"
+      ],
+      "gate": "zealot and not lead and foes > 0 and shoot == 0",
+      "name": "CutIn",
+      "purpose": "Rear Zealots approaching visible opponents close the largest remaining coordinate gap to bring additional melee weapons into range before casualties.",
+      "reward": "0.5 * (dx * ex + dy * ey - 0.6 * max(abs(ex), abs(ey)))",
+      "success": "dx * ex + dy * ey >= max(abs(ex), abs(ey))"
+    },
+    {
+      "features": [
+        "atk * (prev < 6)",
+        "atk * (beside > 0)",
+        "atk * (td >= 0.48)",
+        "where(prev < 6, dx * ex + dy * ey, 0)"
+      ],
+      "gate": "stalker and friends >= 1 and shoot == 1",
+      "name": "Plant",
+      "purpose": "Stalkers gaining a sole legal target after movement issue an immediate attack order to begin dealing damage while melee allies approach.",
+      "reward": "where(atk, where(prev < 6, 0.2, 0), -0.25)",
+      "success": "atk and prev < 6"
+    },
+    {
+      "features": [
+        "-dy * sign(ay) * (ax <= 0)",
+        "abs(dy) * (backup >= 2)",
+        "dx * (ax > 0)",
+        "-dy * sign(ay) * (prev == 4)"
+      ],
+      "gate": "stalker and not lead and foes == 0 and friends >= 2 and backup >= 1 and abs(ay) > 0.025 and t < 2 and (prev == -1 or prev == 4)",
+      "name": "Split",
+      "purpose": "Crowded rear Stalkers starting ahead of their formation take one outward step to leave a central approach lane for Zealots.",
+      "reward": "where(ax <= 0 and dy * ay < 0, 0.3, where(a == 4, 0, -0.2))",
+      "success": "ax <= 0 and dy * ay < 0"
+    }
+  ],
+  "counterexample": "Direct pursuit can jam melee lanes. Immediate attack orders can waste cooldown steps. Opening separation can strand an outside Stalker. These observational associations leave the ranking uncertain, especially given 16/16 Stalker wins.",
+  "dependency": "Withdrawal buys reunion opportunity. Concentrated fire exploits damage. Predict more five-attacker rear contacts and intact first kills. Test each addition against unchanged deployment on paired fresh layouts, weighting win-rate differences equally across strata.",
+  "diagnosis": "Zealot-far went 0/8 despite seven intact rear arrivals and six shared targets. All 23 winners entered the first kill tick intact. Loss 3 had three legal attackers at rear versus five in win 5."
+}

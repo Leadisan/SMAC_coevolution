@@ -1,0 +1,91 @@
+{
+  "diagnosis": "Greedy mining rose from 5 to 970 and wins reached 755. All 755 teams reaching both stations with materials forged. The largest loss is now between mining and delivery (177). Both supply routes work in 115 and 987, but all 65 simultaneous donations lose. Traces 247 and 192 show blocked tree approaches, 86 repeats a miner reversal, and 82 oscillates with both materials. Learned directional preferences now need obstacle handling. Preserve immediate interactions and condition wood allocation on actual teammate readiness.",
+  "invent": [
+    {
+      "features": [
+        "(1-2*fw)*(2*(a==10)-1)",
+        "fw*(1-2*(a==10))",
+        "fw*((a==0 or (a>=1 and a<=4))-(a==10))"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick and not win",
+      "name": "Single donor",
+      "purpose": "Let the forager supply the miner whenever already carrying wood. Otherwise release warrior wood immediately, including reserves during forager delay.",
+      "reward": "where(fw,where(a==10,-1,where(n_mw and n_wood,1,0)),where(a==10 and n_mw,1,-1))",
+      "success": "fw and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "2*(a>=1 and a<=4 and where(role==1,not ((a==1 and fleft) or (a==2 and fright) or (a==3 and fup) or (a==4 and fdown)),not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))-1",
+        "2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))-1",
+        "where(role==1,sign(abs(fx)-abs(fy)),sign(abs(lx)-abs(ly)))*((a==1 or a==2)-(a==3 or a==4))",
+        "where(role==1,((fx==0)*(a==1 or a==2)+(fy==0)*(a==3 or a==4)),((lx==0)*(a==1 or a==2)+(ly==0)*(a==3 or a==4)))"
+      ],
+      "gate": "(role==1 and fReady and not fc and df>1) or (role==0 and not cut and dl>1 and (not reserve or (fc and not fw and not wood)))",
+      "name": "Tree detours",
+      "purpose": "Walk around walls and warrior stations, then continue past the obstruction without immediately retracing the sidestep.",
+      "reward": "where(a>=1 and a<=4,where(where(role==1,n_faceF,n_faceL),0,where(where(role==1,n_df==df,n_dl==dl),-1,where((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3),-2,0))),0)",
+      "success": "where(role==1,n_df<df,n_dl<dl) and ((a==1 or a==2) and (prev==3 or prev==4) or (a==3 or a==4) and (prev==1 or prev==2))"
+    },
+    {
+      "features": [
+        "2*(a>=1 and a<=4 and (dm==1 or (abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1)) and ((a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "(a==0)-(a>=1 and a<=4 and (abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1))",
+        "dm==1 and mx==(a==2)-(a==1) and my==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not faceM",
+      "name": "Bench head start",
+      "purpose": "Use wood transit time to shorten the later mining route while retaining upgrade access. This saves scarce movement ticks for slow miners.",
+      "reward": "0",
+      "success": "n_bench and (n_dm<dm or n_faceM)"
+    },
+    {
+      "features": [
+        "2*(a>=1 and a<=4 and not ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "2*((a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3))-1",
+        "2*(((a==1 and mx<0 and not mleft and mdir!=2) or (a==2 and mx>0 and not mright and mdir!=1) or (a==3 and my<0 and not mup and mdir!=4) or (a==4 and my>0 and not mdown and mdir!=3)) and (bx!=(a==2)-(a==1) or by!=(a==4)-(a==3)))-1",
+        "(mx==0)*(a==1 or a==2)+(my==0)*(a==3 or a==4)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1 and not win",
+      "name": "Miner detours",
+      "purpose": "Escape blocked deposit approaches and carry the sidestep direction through movement cooldowns.",
+      "reward": "where(n_faceM,0,where(n_dm<dm and ((a==1 and mdir==2) or (a==2 and mdir==1) or (a==3 and mdir==4) or (a==4 and mdir==3)),-2,where(n_dm>dm and ((mx==0 and ((my<0 and mup) or (my>0 and mdown))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright)))),1,0)))",
+      "success": "n_dm<dm and ((a==1 or a==2) and (mdir==3 or mdir==4) or (a==3 or a==4) and (mdir==1 or mdir==2))"
+    },
+    {
+      "features": [
+        "2*(a>=1 and a<=4 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)) and (tx!=(a==2)-(a==1) or ty!=(a==4)-(a==3)) and (ux!=(a==2)-(a==1) or uy!=(a==4)-(a==3)))-1",
+        "2*((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))-1",
+        "((a==2)-(a==1))*where(tx==ux,sign(tx)*(abs(tx)>1),sign(tx+ux)*(tx*ux>0))+((a==4)-(a==3))*where(ty==uy,sign(ty)*(abs(ty)>1),sign(ty+uy)*(ty*uy>0))",
+        "2*(a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1 and not ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)))-1"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "Forge access",
+      "purpose": "Choose an open approach to the shared station neighborhood and avoid oscillating beside a blocked route while supplies travel.",
+      "reward": "where(not n_near and ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)),-2,0)",
+      "success": "n_near and (wood or reqW)"
+    }
+  ],
+  "prediction": "After four batches, simultaneous wood donations will fall from 65 to fewer than 20 per 1024 fresh greedy plays.",
+  "revise": [
+    {
+      "gate": "(role==1 and fReady and not fc and (df==1 or (fx<0 and not fleft and prev!=2) or (fx>0 and not fright and prev!=1) or (fy<0 and not fup and prev!=4) or (fy>0 and not fdown and prev!=3))) or (role==0 and not cut and (not reserve or (fc and not fw and not wood)) and (dl==1 or (lx<0 and not wleft and prev!=2 and (tx!=-1 or ty!=0) and (ux!=-1 or uy!=0)) or (lx>0 and not wright and prev!=1 and (tx!=1 or ty!=0) and (ux!=1 or uy!=0)) or (ly<0 and not wup and prev!=4 and (ty!=-1 or tx!=0) and (uy!=-1 or ux!=0)) or (ly>0 and not wdown and prev!=3 and (ty!=1 or tx!=0) and (uy!=1 or ux!=0))))",
+      "name": "Tree alignment",
+      "reward": "0"
+    },
+    {
+      "gate": "role==2 and pick and not mi and not iron and not faceM and mMove and not win and (dm==1 or (mx<0 and not mleft and mdir!=2 and (bx!=-1 or by!=0)) or (mx>0 and not mright and mdir!=1 and (bx!=1 or by!=0)) or (my<0 and not mup and mdir!=4 and (by!=-1 or bx!=0)) or (my>0 and not mdown and mdir!=3 and (by!=1 or bx!=0)))",
+      "name": "Deposit navigation",
+      "reward": "0"
+    },
+    {
+      "gate": "role==0 and not cut and (not reserve or (fc and not fw and not wood))",
+      "name": "Warrior timber",
+      "reward": "where(n_cut,1,where(faceL,-1,where(n_faceL,1,where(a>=1 and a<=4 and n_dl==dl,-1,where(n_dl>dl and (lx==0 or ly==0),0,dl-n_dl)))))"
+    },
+    {
+      "gate": "role==1 and fReady and (not fc or fw)",
+      "name": "Forager dispatch",
+      "reward": "where(n_fc>fc,1,where(fw,where(a==10,where(not mw and not pick and n_mw,1,-1),where(a==8,where((mw or pick) and n_wood,1,-1),0)),where(faceF,-1,where(n_faceF,1,where(a>=1 and a<=4 and n_df==df,-1,where(n_df>df and (fx==0 or fy==0),0,df-n_df))))))"
+    }
+  ]
+}

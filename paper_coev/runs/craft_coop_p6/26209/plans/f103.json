@@ -1,0 +1,66 @@
+{
+  "diagnosis": "Round 1 reached 634 swords and 1024 upgrades. All 634 timely arrivals with materials won, but 349 deliveries went unfinished. Trace 130 replaces donated wood successfully, 195 loses both logs, and 203 stalls against a station. Round 2 may have reduced those failures, but its results are unavailable. Reliable upgrades open time for miner positioning and concurrent replacement requests. Reinforce exclusive supply and clear approaches while preserving finishing. The main risk is deferring to a forager whose delivery is delayed.",
+  "invent": [
+    {
+      "features": [
+        "where(role==0,(a==1 and lx<0 and not wleft) or (a==2 and lx>0 and not wright) or (a==3 and ly<0 and not wup) or (a==4 and ly>0 and not wdown),(a==1 and mx<0 and not mleft) or (a==2 and mx>0 and not mright) or (a==3 and my<0 and not mup) or (a==4 and my>0 and not mdown))",
+        "a>=1 and a<=4 and where(role==0,(ty==(a==4)-(a==3) and tx==(a==2)-(a==1)) or (uy==(a==4)-(a==3) and ux==(a==2)-(a==1)),by==(a==4)-(a==3) and bx==(a==2)-(a==1))",
+        "where(role==0,faceL,faceM)*((a==5)-(a!=5))",
+        "role==0 and ((a==1 and lx<0 and max(tx,ux)<0) or (a==2 and lx>0 and min(tx,ux)>0) or (a==3 and ly<0 and max(ty,uy)<0) or (a==4 and ly>0 and min(ty,uy)>0))"
+      ],
+      "gate": "(role==0 and not cut and not reserve and not wood) or (role==2 and pick and mMove and not mi and not iron)",
+      "name": "ClearHarvestStep",
+      "purpose": "Choose an unobstructed approach to the remaining local resource and preserve useful facing turns.",
+      "reward": "0",
+      "success": "where(role==0,n_cut or (not faceL and n_faceL),n_mi or (not faceM and n_faceM))"
+    },
+    {
+      "features": [
+        "where(tx==0 and ux==0,(a==1 and not wleft) or (a==2 and not wright),where(ty==0 and uy==0,(a==3 and not wup) or (a==4 and not wdown),(a==1 and min(tx,ux)<-1 and not wleft) or (a==2 and max(tx,ux)>1 and not wright) or (a==3 and min(ty,uy)<-1 and not wup) or (a==4 and max(ty,uy)>1 and not wdown)))",
+        "((a==1 and not wleft) or (a==2 and not wright) or (a==3 and not wup) or (a==4 and not wdown)) and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1 and (ty!=(a==4)-(a==3) or tx!=(a==2)-(a==1)) and (uy!=(a==4)-(a==3) or ux!=(a==2)-(a==1))",
+        "not cut and a>=1 and a<=4 and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)"
+      ],
+      "gate": "role==0 and not near and not win and (cut or reserve or (wood and (mw or pick)))",
+      "name": "ForgeEntry",
+      "purpose": "Step off the station line before approaching its blocked end and recognize reachable finishing squares.",
+      "reward": "0",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "((a==1 and mx<0 and bx<1 and not mleft) or (a==2 and mx>0 and bx>-1 and not mright) or (a==3 and my<0 and by<1 and not mup) or (a==4 and my>0 and by>-1 and not mdown)) and (by!=(a==4)-(a==3) or bx!=(a==2)-(a==1))",
+        "a>=1 and a<=4 and my==(a==4)-(a==3) and mx==(a==2)-(a==1) and not faceM",
+        "(a==0)*faceM",
+        "(a==1 and bx==1) or (a==2 and bx==-1) or (a==3 and by==1) or (a==4 and by==-1)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "BenchLead",
+      "purpose": "Use wood transit time to approach or face iron without losing upgrade access, saving later cooldown moves.",
+      "reward": "where(n_bench,sign(dm-n_dm+n_faceM-faceM),-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "(a==6 and not wood and (cut or reserve) and (fw or not fc) and not reqW and (not reqI or mi))",
+        "a==7 and reqW and fw and (mi or (pick and dm<=where(slowM,3,5)))",
+        "a==6 and reqI and mi and not wood and (fw or not fc)",
+        "a==6 and fc and not fw",
+        "a==7 and reqW and not wood and not fw and not fc and not mi",
+        "a==7 and not reqI and (mi or (pick and dm<=3 and (wood or (fc and not fw))))"
+      ],
+      "gate": "role==0 and (mw or pick) and not win and not (wood and iron)",
+      "name": "RequestHandoff",
+      "purpose": "Secure replacement wood after donation and use the transfer tick to switch requests when the next material is approaching.",
+      "reward": "(a==7 and reqW and fw and n_wood and n_reqI and (mi or (pick and dm<=5)))+(a==6 and reqI and mi and n_iron and not wood and (fw or not fc))-(a==6 and fc and not fw)-(a==7 and reqW and not wood and not fw and not fc and not mi)",
+      "success": "(reqW and fw and n_wood and n_reqI and not n_fw) or (reqI and mi and n_iron and n_reqW)"
+    }
+  ],
+  "prediction": "Round 3 will produce at least 800 swords in 1024 fresh greedy plays under the measured capability settings.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "SingleSupplier",
+      "reward": "where(role==0 and fw,(a!=10 and n_mwQty==1 and n_wood)-(a==10),(a==10)-(a!=10))"
+    }
+  ]
+}

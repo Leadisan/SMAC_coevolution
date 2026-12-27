@@ -1,0 +1,101 @@
+{
+  "diagnosis": "Round 0 is the only measurement. Greedy mined 1013 times, delivered 882 and forged 467. All 123 double donations failed, while both single-supplier arrangements won (887, 28). Every timely arrival with materials won. Round 1 targets allocation and positioning, potentially exposing wall detours, station collisions and scarce post-upgrade moves as the next constraints. Trace 529 repeats blocked moves and 1011 reaches the forge one tick late. Preserve productive trades and specialize movement.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 or a==2)*where(role==0,lx==0 and where(ly<0,wup,wdown),fx==0 and where(fy<0,fup,fdown))",
+        "(a==3 or a==4)*where(role==0,ly==0 and where(lx<0,wleft,wright),fy==0 and where(fx<0,fleft,fright))",
+        "(a==1)*(prev==2)+(a==2)*(prev==1)+(a==3)*(prev==4)+(a==4)*(prev==3)"
+      ],
+      "gate": "(role==0 and not reserve and not cut and dl>1) or (role==1 and fReady and not fc and df>1)",
+      "name": "tree_detour",
+      "purpose": "Learn perpendicular escapes from blocked direct approaches and avoid immediately undoing detours.",
+      "reward": "-0.5*(a>=1 and a<=4)*where(role==0,n_ly==ly and n_lx==lx,n_fy==fy and n_fx==fx)",
+      "success": "where(role==0,n_dl==1,n_df==1)"
+    },
+    {
+      "features": [
+        "(a==1)*(ty==0 and tx==-1 or uy==0 and ux==-1)+(a==2)*(ty==0 and tx==1 or uy==0 and ux==1)+(a==3)*(tx==0 and ty==-1 or ux==0 and uy==-1)+(a==4)*(tx==0 and ty==1 or ux==0 and uy==1)",
+        "(a==1 or a==2)*(tx==0 and ux==0)+(a==3 or a==4)*(ty==0 and uy==0)",
+        "(a==1)*(max(tx,ux)>=1)+(a==2)*(min(tx,ux)<=-1)+(a==3)*(max(ty,uy)>=1)+(a==4)*(min(ty,uy)<=-1)",
+        "(not cut)*((a==1)*(ly==0 and lx==-1)+(a==2)*(ly==0 and lx==1)+(a==3)*(lx==0 and ly==-1)+(a==4)*(lx==0 and ly==1))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win",
+      "name": "station_clearance",
+      "purpose": "Reach the shared station neighborhood around impassable stations, including reserve routes past the uncut tree.",
+      "reward": "-0.5*(a>=1 and a<=4)*(n_tx==tx and n_ty==ty)",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "((a==2)-(a==1))*sign(mx)+((a==4)-(a==3))*sign(my)",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==1)*(by==0 and bx==-1)+(a==2)*(by==0 and bx==1)+(a==3)*(bx==0 and by==-1)+(a==4)*(bx==0 and by==1)",
+        "(a==5)*faceM",
+        "(a==0)*mMove*(1-faceM)"
+      ],
+      "gate": "role==2 and pick and not mi and not iron and not win and (mMove or faceM)",
+      "name": "ore_stride",
+      "purpose": "Convert better bench positioning into efficient available moves, facing and mining even during movement cooldown.",
+      "reward": "0.15*(dm-n_dm)+0.2*(n_faceM-faceM)+0.5*n_mi-0.25*mMove*(not faceM)*(n_dm==dm)*(not n_faceM)",
+      "success": "n_mi and not mi"
+    }
+  ],
+  "prediction": "With both interventions, I predict over 550 greedy wins per 1024 fresh standard layouts after round 2, with fewer than 60 overlaps. Excessive pre-upgrade repositioning could instead delay upgrades and reduce wins under slowM.",
+  "priority": [
+    {
+      "score": "1.25*where(role==1,(a==10)-(a==8),-(a==10))",
+      "when": "reqM and not mw and not pick and fw and (role==1 or (role==0 and wood))"
+    },
+    {
+      "score": "1.1*(a==10)",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick and (reserve or slowF)"
+    },
+    {
+      "score": "-0.9*(a==6)",
+      "when": "role==0 and not reserve and not cut and not wood and (mw or pick or fw or (fReady and df<=dl))"
+    },
+    {
+      "score": "0.9*(a==6)",
+      "when": "role==0 and not wood and (cut or reserve) and (mw or pick) and (fw or not fc) and not reqW and not (reqI and mi)"
+    },
+    {
+      "score": "1.1*((a==7)-(a==6))",
+      "when": "role==0 and not iron and (mi or (pick and (faceM or t>=9))) and (wood or (reqW and fw) or (fc and not fw) or (not cut and not reserve))"
+    },
+    {
+      "score": "-1.15*((a==1)*(bx==1)+(a==2)*(bx==-1)+(a==3)*(by==1)+(a==4)*(by==-1))",
+      "when": "role==2 and bench and reqM and not mw and not pick"
+    },
+    {
+      "score": "1.2*(a==9)-0.65*(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or reserve) and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "tree_approach",
+      "scale": "1"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,1.5,1)"
+    },
+    {
+      "name": "replace_wood",
+      "scale": "where(fw,1.3,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near and a==0 and (iron and wood or mi and not reqI or fw and not wood and not reqW),0,1)"
+    },
+    {
+      "name": "iron_request_window",
+      "scale": "where(mi or faceM,1.3,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "where(slowM,1.3,1)"
+    }
+  ]
+}

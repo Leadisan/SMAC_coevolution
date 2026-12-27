@@ -1,0 +1,105 @@
+{
+  "diagnosis": "Warm-start greedy reached 1013 upgrades but only 469 mines, 434 deliveries and 137 swords. All 137 timely arrivals with materials forged. Trace 545 oscillates after upgrade, 978 oscillates with both materials, and 212 repeatedly walks into walls. Successful 305 holds at the forge during delivery. Double supply lost all 126 overlaps. Exploring shows similar bottlenecks. Round-one learning is unmeasured. Its pursuit and positioning skills could make pre-upgrade staging, obstacle escape and overlapping requests increasingly valuable.",
+  "invent": [
+    {
+      "features": [
+        "2*(((a==2)-(a==1))*mx+((a==4)-(a==3))*my>0 and abs(bx+(a==1)-(a==2))<=1 and abs(by+(a==3)-(a==4))<=1)-1",
+        "(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown",
+        "(a==11)-(a==0)"
+      ],
+      "gate": "role==2 and bench and not pick and ((reqM and not mw) or (mw and slowM and (t==1 or t==4 or t==7 or t==10 or t==13)))",
+      "name": "bench_staging",
+      "purpose": "Miner uses wood transit time and impending cooldowns to shorten the iron route without losing upgrade access.",
+      "reward": "where(n_pick,0,where(n_bench,dm-n_dm+n_faceM-faceM,-1))",
+      "success": "n_bench and not n_pick and (n_dm<dm or n_faceM>faceM)"
+    },
+    {
+      "features": [
+        "2*where(where(role==0,lx,where(role==1,fx,mx))==0,a==1 or a==2,a==3 or a==4)-1",
+        "(a==1 or a==3)-(a==2 or a==4)"
+      ],
+      "gate": "(role==0 and not cut and not wood and (not reserve or (fc and not fw)) and dl>1 and ((lx==0 and where(ly>0,wdown,wup)) or (ly==0 and where(lx>0,wright,wleft)))) or (role==1 and fReady and not fc and df>1 and ((fx==0 and where(fy>0,fdown,fup)) or (fy==0 and where(fx>0,fright,fleft)))) or (role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and (where(my>0,mdown,mup) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx>0,mright,mleft) or (by==0 and bx==sign(mx))))))",
+      "name": "blocked_approach",
+      "purpose": "Cutters and upgraded miner learn to step sideways when the direct harvest line is obstructed.",
+      "reward": "-1*(a<=4 and where(role==0,n_dl==dl,where(role==1,n_df==df,n_dm==dm)))",
+      "success": "where(role==0,lx*n_ly!=ly*n_lx,where(role==1,fx*n_fy!=fy*n_fx,mx*n_my!=my*n_mx))"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4) and max(abs(tx+(a==1)-(a==2)),abs(ux+(a==1)-(a==2)))<=1 and max(abs(ty+(a==3)-(a==4)),abs(uy+(a==3)-(a==4)))<=1",
+        "(a>=1 and a<=4) and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy))",
+        "near*(a==0)"
+      ],
+      "gate": "role==0 and not win and dt<=2 and (cut or wood or (reserve and (fw or not fc)))",
+      "name": "forge_entry",
+      "purpose": "Warrior distinguishes joint-adjacency landing squares from station collisions and learns to preserve a usable forge position.",
+      "reward": "-1*(a>=1 and a<=4 and ((near and not n_near) or (tx==n_tx and ty==n_ty)))",
+      "success": "not near and n_near"
+    },
+    {
+      "features": [
+        "(a==7)*reqW*fw",
+        "(a==6)*reqI*mi",
+        "(a==7)*mi*(not fw)"
+      ],
+      "gate": "role==0 and not wood and not iron and (cut or reserve) and (fw or not fc) and (mi or (pick and reqW and fw and (dm<=3 or t>=7)))",
+      "name": "request_handoff",
+      "purpose": "Warrior learns to request the second material on the first transfer tick and accept iron first when wood is delayed.",
+      "reward": "(n_iron and n_reqW) or (n_wood and n_reqI)",
+      "success": "(n_iron and n_reqW) or (n_wood and n_reqI)"
+    }
+  ],
+  "prediction": "After round two, predict over 220 swords and 550 mines per 1024 fresh greedy episodes. Regression is plausible if stronger directional preferences suppress necessary detours or premature request replacement strands wood, especially with delayed teammates.",
+  "priority": [
+    {
+      "score": "(a==6)+(a==11)-(abs(bx+(a==1)-(a==2))>1 or abs(by+(a==3)-(a==4))>1)",
+      "when": "role==2 and bench and not pick"
+    },
+    {
+      "score": "where(role==1,(a==10)-(a==8),1-2*(a==10))",
+      "when": "reqM and not mw and not pick and wood and fw and role!=2"
+    },
+    {
+      "score": "a==10",
+      "when": "role==0 and reqM and wood and not fw and not mw and not pick"
+    },
+    {
+      "score": "a==8",
+      "when": "role==1 and fw and reqW and not wood and (mw or pick)"
+    },
+    {
+      "score": "a==7",
+      "when": "role==0 and not iron and not reqI and ((mi and (wood or not fw or reqW)) or (pick and (dm<=3 or t>=7) and (wood or (reqW and fw))))"
+    },
+    {
+      "score": "a==6",
+      "when": "role==0 and not wood and not reqW and (cut or reserve) and (fw or not fc) and (iron or (reqI and mi) or (not mi and not reqI))"
+    },
+    {
+      "score": "(a==9)-(a>=1 and a<=4)",
+      "when": "role==0 and near and (cut or wood or reserve) and not win"
+    }
+  ],
+  "route": [
+    {
+      "name": "iron_pursuit",
+      "scale": "where(faceM or slowM,2,1)"
+    },
+    {
+      "name": "forge_position",
+      "scale": "where(near or (wood and iron),2,1)"
+    },
+    {
+      "name": "tree_access",
+      "scale": "where((role==1 and faceF) or (role==0 and faceL),2,1)"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(wood and fw,2,1)"
+    },
+    {
+      "name": "request_sequence",
+      "scale": "where(not wood and not iron and ((mi and (not fw or reqI)) or (reqW and fw and pick and (dm<=3 or t>=7))),0,1)"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "diagnosis": "Only warm-start outcomes are measured. Greedy lost 394 episodes after upgrading and 292 after iron delivery, yet all 260 timely forge arrivals won. Traces 128 and 850 show repeated movement failures. Wins 57 and 791 establish both supply routes, while all 115 overlapping donations failed. Earlier routing and trading skills should open opportunities to save final approach ticks, position before slow miner cooldowns and finish requests while parked. Preserve supplier priority and both routes. The main risk is penalizing necessary backtracking around obstacles.",
+  "invent": [
+    {
+      "features": [
+        "mx==0 and bx==0 and by==sign(my) and ((a==left and not mleft) or (a==right and not mright))",
+        "my==0 and by==0 and bx==sign(mx) and ((a==up and not mup) or (a==down and not mdown))",
+        "a==wait and bx+sign(mx-bx)==0 and by+sign(my-by)==0",
+        "max(abs(bx-(a==right)+(a==left)),abs(by-(a==down)+(a==up)))==1 and bx+sign(mx-bx)==(a==right)-(a==left) and by+sign(my-by)==(a==down)-(a==up)"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick",
+      "name": "bench_flank",
+      "purpose": "Use the delivery interval to move around a bench blocking the direct iron route, including before slow miner cooldowns begin.",
+      "reward": "0",
+      "success": "n_bench and ((mx==0 and bx==0 and by==sign(my) and n_mx!=0) or (my==0 and by==0 and bx==sign(mx) and n_my!=0))"
+    },
+    {
+      "features": [
+        "abs(where(role==0,lx,where(role==1,fx,mx)))==1 and abs(where(role==0,ly,where(role==1,fy,my)))>1 and (a==right)-(a==left)==where(role==0,lx,where(role==1,fx,mx))",
+        "abs(where(role==0,ly,where(role==1,fy,my)))==1 and abs(where(role==0,lx,where(role==1,fx,mx)))>1 and (a==down)-(a==up)==where(role==0,ly,where(role==1,fy,my))",
+        "where(role==0,dl==1 and not faceL,where(role==1,df==1 and not faceF,dm==1 and not faceM)) and (a==right)-(a==left)==where(role==0,lx,where(role==1,fx,mx)) and (a==down)-(a==up)==where(role==0,ly,where(role==1,fy,my))"
+      ],
+      "gate": "(role==0 and not cut and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and not fc) or (role==2 and pick and mMove and not mi and not iron)",
+      "name": "straight_finish",
+      "purpose": "Resolve the short axis first so the last approach step also faces the harvest target, saving a separate turn.",
+      "reward": "where(where(role==0,dl==3 and n_dl==2 and abs(n_lx)==1,where(role==1,df==3 and n_df==2 and abs(n_fx)==1,dm==3 and n_dm==2 and abs(n_mx)==1)),-1,0)",
+      "success": "where(role==0,dl==2 and n_faceL,where(role==1,df==2 and n_faceF,dm==2 and n_faceM))"
+    },
+    {
+      "features": [
+        "(a==up or a==down) and where(role==0,(lx>0 and wright) or (lx<0 and wleft) or (lx!=0 and ((ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))),(fx>0 and fright) or (fx<0 and fleft))",
+        "(a==left or a==right) and where(role==0,(ly>0 and wdown) or (ly<0 and wup) or (ly!=0 and ((tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))),(fy>0 and fdown) or (fy<0 and fup))",
+        "where(role==0,(a==left and lx<0 and not wleft) or (a==right and lx>0 and not wright) or (a==up and ly<0 and not wup) or (a==down and ly>0 and not wdown),(a==left and fx<0 and not fleft) or (a==right and fx>0 and not fright) or (a==up and fy<0 and not fup) or (a==down and fy>0 and not fdown))"
+      ],
+      "gate": "(role==0 and not cut and not faceL and (not reserve or (not wood and fc and not fw))) or (role==1 and fReady and not fc and not faceF)",
+      "name": "tree_detour",
+      "purpose": "Keep wood supply moving around walls and forge stations when the nearest tree direction is blocked.",
+      "reward": "0",
+      "success": "where(role==0,n_faceL and not faceL,n_faceF and not faceF)"
+    },
+    {
+      "features": [
+        "ty==uy and abs(ty)==1 and ((a==right and max(tx,ux)>1 and not wright) or (a==left and min(tx,ux)<-1 and not wleft))",
+        "tx==ux and abs(tx)==1 and ((a==down and max(ty,uy)>1 and not wdown) or (a==up and min(ty,uy)<-1 and not wup))",
+        "ty==uy and abs(ty)==1 and ((max(tx,ux)>1 and wright) or (min(tx,ux)<-1 and wleft)) and (a==up)-(a==down)==ty",
+        "tx==ux and abs(tx)==1 and ((max(ty,uy)>1 and wdown) or (min(ty,uy)<-1 and wup)) and (a==left)-(a==right)==tx",
+        "not cut and (a==right)-(a==left)==lx and (a==down)-(a==up)==ly"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "forge_lane",
+      "purpose": "Follow the accessible side of the station pair and get around a wall blocking that side, including when reserve wood permits skipping the tree.",
+      "reward": "0",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "a==askW and not wood and (mw or pick) and (fw or not fc) and not reqW",
+        "a==askI and not iron and not reqI and (mi or (pick and (t>=7 or dm<=2))) and (wood or (reqW and fw))",
+        "a==wait and near and not (wood and iron) and (wood or reqW) and (iron or reqI or (not mi and t<7 and dm>2)) and not (reqM and wood and not mw and not pick and not fw)",
+        "near and wood and iron and a==forge",
+        "near and a>=left and a<=down"
+      ],
+      "gate": "role==0 and not win and (cut or (reserve and (wood or fw or not fc)))",
+      "name": "finish_orders",
+      "purpose": "Use time at the forge to secure outstanding deliveries, retain position and forge immediately. Allow an iron request on the incoming wood tick.",
+      "reward": "where(n_win,1,where(near and not n_near,-1,where(a==askW and (wood or (fc and not fw)),-1,0)))",
+      "success": "near and n_near and n_wood and n_iron and not (wood and iron) and t<17"
+    }
+  ],
+  "prediction": "After round 3, greedy play will forge at least 500 swords in 1024 fresh layouts.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick",
+      "name": "bench_ready",
+      "reward": "where(n_pick,1,where((mw and bench) or (not n_mw and not n_reqM) or (bench and not n_bench),-1,where(bench,sign(dm-n_dm+n_faceM-faceM+2*((mx==0 and bx==0 and by==sign(my)) or (my==0 and by==0 and bx==sign(mx)))-2*((n_mx==0 and n_bx==0 and n_by==sign(n_my)) or (n_my==0 and n_by==0 and n_bx==sign(n_mx)))),sign(db-n_db))))"
+    },
+    {
+      "gate": "(role==0 and not win) or (role==1 and fReady and not fc) or (role==2 and mMove and not mi and not iron)",
+      "name": "clear_path",
+      "reward": "where(a>=left and a<=down and where(role==0,n_tx==tx and n_ty==ty and n_faceL<=faceL,where(role==1,n_fx==fx and n_fy==fy and n_faceF<=faceF,n_mx==mx and n_my==my and n_faceM<=faceM)),-1,where(((a==left and prev==right) or (a==right and prev==left) or (a==up and prev==down) or (a==down and prev==up)) and where(role==0,not n_near and not n_faceL,where(role==1,not n_faceF,not n_faceM and (pick or not n_bench))),-1,0))"
+    }
+  ]
+}

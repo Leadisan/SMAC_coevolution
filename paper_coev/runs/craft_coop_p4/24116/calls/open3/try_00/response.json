@@ -1,0 +1,69 @@
+{
+  "diagnosis": "Rounds 1\u20132 remain unmeasured. Initially, 1021 greedy plays upgraded but only 6 mined. Trace 14 oscillated after upgrading, and 208 repeatedly walked into a wall. Both sampled wins used warrior donation and forager replenishment. Faster mining and harvesting could now make overlapping deliveries valuable. Trace 143 lost time replacing requests, while 169 received iron without replacement wood. Preserve the opening and teach obstacle recovery, coordinated request switching and precise forge entry.",
+  "invent": [
+    {
+      "features": [
+        "2*((mx==0 and ((a==1 and not mleft) or (a==2 and not mright))) or (my==0 and ((a==3 and not mup) or (a==4 and not mdown))))-1",
+        "a>=1 and a<=4 and bx==(a==2)-(a==1) and by==(a==4)-(a==3)"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1 and ((mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my)))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx)))))",
+      "name": "ore_bypass",
+      "purpose": "Step sideways when the bench or a wall blocks the only direct approach to iron.",
+      "reward": "where((mx==0 and n_mx!=0) or (my==0 and n_my!=0),1,0)",
+      "success": "(mx==0 and n_mx!=0) or (my==0 and n_my!=0)"
+    },
+    {
+      "features": [
+        "(a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3)",
+        "a==prev"
+      ],
+      "gate": "prev>=1 and prev<=4 and ((role==2 and pick and mMove and not mi and not iron and dm>1) or (role==1 and fReady and not fc and df>1))",
+      "name": "avoid_reversal",
+      "purpose": "Continue around obstacles instead of immediately undoing a sidestep.",
+      "reward": "0-((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))",
+      "success": "(role==2 and n_dm<dm or role==1 and n_df<df) and not ((a==1 and prev==2) or (a==2 and prev==1) or (a==3 and prev==4) or (a==4 and prev==3))"
+    },
+    {
+      "features": [
+        "2*((reqW and a==7) or (reqI and a==6))-1",
+        "reqI and a==6",
+        "reqW and a==7"
+      ],
+      "gate": "role==0 and not wood and not iron and fw and (reserve or cut) and ((reqW and (mi or (pick and dm<=3))) or (reqI and mi))",
+      "name": "chain_orders",
+      "purpose": "Request the other material on the same tick a ready supplier fulfills the current order.",
+      "reward": "(a==7 and n_wood and n_reqI) or (a==6 and n_iron and n_reqW)",
+      "success": "(a==7 and n_wood and n_reqI) or (a==6 and n_iron and n_reqW)"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))<=1 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))<=1 and abs(ty-(a==4)+(a==3))+abs(tx-(a==2)+(a==1))>0 and abs(uy-(a==4)+(a==3))+abs(ux-(a==2)+(a==1))>0",
+        "(a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown)",
+        "not cut and a>=1 and a<=4 and ly==(a==4)-(a==3) and lx==(a==2)-(a==1)"
+      ],
+      "gate": "role==0 and not near and dt==1 and (reserve or cut)",
+      "name": "forge_entry",
+      "purpose": "Recognize a free move directly into both station neighborhoods.",
+      "reward": "0",
+      "success": "n_near"
+    }
+  ],
+  "prediction": "After round 3, at least 64 of 1024 fresh greedy plays will forge by t=17, compared with zero initially.",
+  "revise": [
+    {
+      "gate": "role==2 and pick and not mi and not iron and not win and mMove and not faceM",
+      "name": "ore_route",
+      "reward": "where(n_faceM,1,where(n_dm<dm,0,-1))"
+    },
+    {
+      "gate": "role==0 and not wood and not reqW and (reserve or cut) and (mw or pick) and (fw or not fc) and (iron or (fw and reqI and mi) or (not mi and not reqI and (fw or (fReady and df<=3))) or (fw and reqI and not mi and dm>2))",
+      "name": "order_wood",
+      "reward": "n_reqW-1"
+    },
+    {
+      "gate": "role==0 and ((reqI and not iron and (wood or not fw or (not mi and dm<=2))) or (reqW and not wood and not mi and not (fw and pick and dm<=3)))",
+      "name": "keep_order",
+      "reward": "0-(a==6 or a==7)"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "diagnosis": "Prospective. Faster mining and better forge positioning should expose request timing and final approach efficiency as remaining constraints. Trace 1020 delivers on the last tick, while 549 wins on it. Earlier iron availability makes simultaneous wood receipt and request switching more valuable. Slow mining increases the cost of an extra facing move, and delayed foraging makes preserving the wood request more important.",
+  "invent": [
+    {
+      "features": [
+        "role==0 and (((a==2)-(a==1)==lx and abs(lx)==1 and abs(ly)>1) or ((a==4)-(a==3)==ly and abs(ly)==1 and abs(lx)>1))",
+        "role==1 and (((a==2)-(a==1)==fx and abs(fx)==1 and abs(fy)>1) or ((a==4)-(a==3)==fy and abs(fy)==1 and abs(fx)>1))",
+        "role==2 and (((a==2)-(a==1)==mx and abs(mx)==1 and abs(my)>1) or ((a==4)-(a==3)==my and abs(my)==1 and abs(mx)>1))",
+        "a>=1 and a<=4 and where(role==0,abs(lx)==1 and abs(ly)==1,where(role==1,abs(fx)==1 and abs(fy)==1,abs(mx)==1 and abs(my)==1)) and a==prev"
+      ],
+      "gate": "not win and ((role==0 and not cut and not reserve and dl>=2) or (role==1 and fReady and not fc and df>=2) or (role==2 and pick and mMove and not mi and not iron and dm>=2))",
+      "name": "facing_approach",
+      "purpose": "Teach all harvesters to clear a one-tile lateral offset early so the final advance also establishes facing. Reuse the existing obstacle and direction features.",
+      "reward": "0-where(role==0,n_dl==1 and not n_faceL,where(role==1,n_df==1 and not n_faceF,n_dm==1 and not n_faceM))",
+      "success": "where(role==0,n_faceL,where(role==1,n_faceF,n_faceM))"
+    },
+    {
+      "features": [
+        "a==7 and reqW and fw and not wood",
+        "a==7 and wood and (mi or faceM or t>=6)",
+        "a==7 and slowM and t<6 and not mi and not faceM",
+        "a==7 and reqW and not wood and not fw and not fc",
+        "a==6 and not wood and not fc and (not fReady or df>1)",
+        "a==0 and near and not wood and reqW and not fw",
+        "a==7 and not reqI and mi and (wood or (fw and reqW))"
+      ],
+      "gate": "role==0 and not win and (mw or pick) and (cut or reserve or wood) and not iron",
+      "name": "request_window",
+      "purpose": "Exploit predictable mining readiness. Switch requests during actual wood delivery, preserve pending resupply during delays, and time iron requests to cover the last useful transfer tick.",
+      "reward": "(n_reqI and n_wood and ((n_mi and not mi) or (reqW and not wood)))-(mi and wood and not reqI and not n_reqI)",
+      "success": "n_reqI and n_wood and ((n_mi and not mi) or (reqW and not wood))"
+    }
+  ],
+  "prediction": "On matched fresh slowM=1 layouts, round 3 greedy sword completion will exceed round 2 by at least 2 percentage points.",
+  "revise": [
+    {
+      "gate": "role==2 and not pick and not win",
+      "name": "bench_setup",
+      "reward": "where(n_pick,1,where(n_bench,dm-n_dm,0-(n_mw or n_db>=db)))"
+    }
+  ]
+}

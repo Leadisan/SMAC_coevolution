@@ -1,0 +1,64 @@
+{
+  "diagnosis": "Greedy won 135/1024. Foragers harvested 655 times but delivered only 129 times. In 511 the warrior stayed beside the table with stone while the stocked forager waited. In 289, asking for stone during wood delivery enabled consecutive transfers. Immediately reuse that overlap. Train PPO to recognize the opportunity, complete supplier approaches and preserve table access. Exploring won only 9/1024, so reinforce intermediate transitions too.",
+  "invent": [
+    {
+      "features": [
+        "a==askW or a==askS",
+        "(a==askW and fw) or (a==askS and ms)",
+        "(a==askW and (stone or (reqS and ms))) or (a==askS and (wood or (reqW and fw)))",
+        "(a==askW and faceF) or (a==askS and faceM)",
+        "a==askS and not fw"
+      ],
+      "gate": "role==0 and not win and ((not wood and not reqW and (not reqS or stone or fw or ms)) or (not stone and not reqS and (not reqW or wood or fw or ms)))",
+      "name": "ChainRequests",
+      "purpose": "Open a request early, favor available stock and request the other material during delivery. Preserve an unfinished request when neither supplier is ready.",
+      "reward": "0.3*(not reqW and not reqS and (a==askW or a==askS))+0.25*(not reqW and not reqS and ((a==askW and n_fw) or (a==askS and n_ms)))+0.6*((a==askW and n_stone) or (a==askS and n_wood))",
+      "success": "(a==askW and n_reqW and not stone and n_stone) or (a==askS and n_reqS and not wood and n_wood)"
+    },
+    {
+      "features": [
+        "where(fw,a==give,where(faceF,a==do,(a==left and fx<0 and not fleft) or (a==right and fx>0 and not fright) or (a==up and fy<0 and not fup) or (a==down and fy>0 and not fdown)))",
+        "a==do or a==give",
+        "df==1 and not faceF and ((a==left and fx<0) or (a==right and fx>0) or (a==up and fy<0) or (a==down and fy>0))",
+        "(a==left and fleft) or (a==right and fright) or (a==up and fup) or (a==down and fdown)",
+        "(fx==0 and ((fy<0 and fup) or (fy>0 and fdown)) and ((a==left and not fleft) or (a==right and not fright))) or (fy==0 and ((fx<0 and fleft) or (fx>0 and fright)) and ((a==up and not fup) or (a==down and not fdown)))"
+      ],
+      "gate": "role==1 and not win and not wood and (not fw or reqW)",
+      "name": "ForagerService",
+      "purpose": "Approach along open axes, turn into the adjacent tree, harvest and give promptly. Learn a sideways escape when the direct route is blocked, as in 15.",
+      "reward": "0.35*(n_faceF-faceF)+0.5*(a==do and n_fw)+0.4*(a==give and n_wood)",
+      "success": "a==give and n_wood"
+    },
+    {
+      "features": [
+        "where(ms,a==give,where(faceM,a==do,(a==left and mx<0 and not mleft) or (a==right and mx>0 and not mright) or (a==up and my<0 and not mup) or (a==down and my>0 and not mdown)))",
+        "a==do or a==give",
+        "dm==1 and not faceM and ((a==left and mx<0) or (a==right and mx>0) or (a==up and my<0) or (a==down and my>0))",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "(mx==0 and ((my<0 and mup) or (my>0 and mdown)) and ((a==left and not mleft) or (a==right and not mright))) or (my==0 and ((mx<0 and mleft) or (mx>0 and mright)) and ((a==up and not mup) or (a==down and not mdown)))"
+      ],
+      "gate": "role==2 and not win and not stone and (not ms or reqS)",
+      "name": "MinerService",
+      "purpose": "Finish the stone route efficiently, including the final facing turn and earliest requested transfer.",
+      "reward": "0.35*(n_faceM-faceM)+0.5*(a==do and n_ms)+0.4*(a==give and n_stone)",
+      "success": "a==give and n_stone"
+    },
+    {
+      "features": [
+        "(a==left and tx< -1 and not wleft) or (a==right and tx>1 and not wright) or (a==up and ty< -1 and not wup) or (a==down and ty>1 and not wdown)",
+        "(a==left and wleft) or (a==right and wright) or (a==up and wup) or (a==down and wdown)",
+        "a==do and faceL and not cut and not wood and not (reqW and fw)",
+        "a==wait and near and ((wood and reqS and not stone) or (stone and reqW and not wood))",
+        "near and ((a==left and tx==1) or (a==right and tx== -1) or (a==up and ty==1) or (a==down and ty== -1))",
+        "a==craft and near and wood and stone"
+      ],
+      "gate": "role==0 and not win",
+      "name": "TableFinish",
+      "purpose": "Travel during supplier work, retain opportunistic local harvests such as 935, stay beside the table during final delivery and craft immediately when ready.",
+      "reward": "0.6*n_win-0.3*(near and not n_near and not n_win)-0.5*(near and wood and stone and not n_win)",
+      "success": "a==craft and n_win"
+    }
+  ],
+  "prediction": "After three batches, greedy wood deliveries will exceed 250/1024 on fresh layouts and sword wins will exceed 200/1024.",
+  "revise": []
+}

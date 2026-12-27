@@ -1,0 +1,46 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "dy*sign(ey-0.17*sign(ay))",
+        "4*dx*(ex-0.10-abs(ey-0.17*sign(ay)))",
+        "-dy*sign(ay)*min(1,0.5*backup)",
+        "dy*sign(ey-0.17*sign(ay))*(ax>0)"
+      ],
+      "gate": "lead==0 and zealot and t<16 and foes>0 and shoot==0 and backup>0 and ex>0.30 and abs(ay)>0.02",
+      "name": "Shoulder",
+      "purpose": "When allies bunch, approaching Zealots take the enemy shoulder opposite their ally centroid. Expect simultaneous melee access. Moving enemies could escape the detour.",
+      "reward": "where(dx*(ex-0.10)+dy*(ey-0.17*sign(ay))==max(ex-0.10,abs(ey-0.17*sign(ay))),0.25*(dx*ex+dy*ey<max(ex,abs(ey))),-0.40)",
+      "success": "dx*(ex-0.10)+dy*(ey-0.17*sign(ay))==max(ex-0.10,abs(ey-0.17*sign(ay))) and dx*ex+dy*ey<max(ex,abs(ey))"
+    },
+    {
+      "features": [
+        "repeat*(fragile<1.40)",
+        "atk*min(1,2*allygap)",
+        "(dx*ex+dy*ey)*max(0,hp+shield-fragile)",
+        "where(abs(ex)>=abs(ey),dx*sign(ex),dy*sign(ey))*(backup>=2)"
+      ],
+      "gate": "lead==0 and stalker and t<22 and prev>=6 and shoot==1 and dist>0.42 and backup>0 and shield>=0.70 and fragile<1.80",
+      "name": "Stride",
+      "purpose": "After an attack command near wounded allies, shielded rear Stalkers step inside maximum range. Expect additional legal targets. A ready weapon could lose fire.",
+      "reward": "where(dx*ex+dy*ey==max(abs(ex),abs(ey)),0.30,where(atk,-0.10,-0.60))",
+      "success": "dx*ex+dy*ey==max(abs(ex),abs(ey)) and a>=2 and a<=5"
+    },
+    {
+      "features": [
+        "atk*(th+ts<=weak+0.04)*(beside>0)",
+        "atk*(th+ts<=weak+0.04)*(allygap>0.35)",
+        "repeat*min(1,0.5*beside)",
+        "atk*(th+ts>weak+0.04)*min(1,2*allygap)"
+      ],
+      "gate": "stalker and friends>0 and shoot>1 and weak<=0.22",
+      "name": "Handoff",
+      "purpose": "With multiple targets available, Stalkers leave nearly defeated enemies to adjacent allies. Expect fewer redundant attacks. Occupied allies could miss the kill.",
+      "reward": "where(atk,where(th+ts<=weak+0.04,where(beside>0,-0.50,0.45*(repeat==0)),where(repeat,-0.15,0)),-0.75)",
+      "success": "atk and prev>=6 and repeat==0 and th+ts>weak+0.04"
+    }
+  ],
+  "counterexample": "Layout 15 won despite losing a unit first. Layout 1 killed first and lost. Existing skills saved three paired games and lost six. Earlier simultaneous attacks remain an uncertain predictor of victory.",
+  "dependency": "Reinforce closes distance and FirstKill prioritizes wounded targets. Preserve deployment. Screen ranked additions for legal alternatives and independent feature variation. After 6144 steps, compare paired fresh-layout wins with the addition toggled, weighting strata equally.",
+  "diagnosis": "All 32 teams reached rear contact intact. Far won 2/16 versus near 9/16. All five survived until the first kill tick in 0/16 far versus 10/16 near. Uneven access to combat may explain this gap."
+}

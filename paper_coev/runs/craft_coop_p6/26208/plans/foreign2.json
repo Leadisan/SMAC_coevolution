@@ -1,0 +1,61 @@
+{
+  "diagnosis": "Greedy wins rose from 271 to 634. All 1024 miners upgraded, opening time for parallel forge travel, yet 349 episodes stopped after iron delivery. Both donation routes work, but all 154 overlapping donations failed. Trace 195 loses both wood units. Traces 203 and 317 repeatedly walk into stations, while 280 never reaches the remaining tree. Preserve successful upgrades and deliveries. Give stocked warriors donation priority and teach lateral approaches. The main risk is a forager waiting when the warrior delays giving.",
+  "invent": [
+    {
+      "features": [
+        "where(wood,1,-1)*where(a==10,-1,1)",
+        "wood*((a==0)-(a==10))",
+        "wood and reqW and a==8"
+      ],
+      "gate": "role==1 and fw and reqM and not mw and not pick",
+      "name": "donor_priority",
+      "purpose": "Let the forager supply an empty-handed warrior's miner immediately, but preserve the second wood when the warrior can donate, including reserve starts.",
+      "reward": "0",
+      "success": "n_mwQty==1 and ((wood and a!=10) or (not wood and a==10))"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where(where(tx==ux,abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1,1,-1)",
+        "(tx==ux and abs(tx)==1)*sign(ty+uy)*((a==4)-(a==3))+(ty==uy and abs(ty)==1)*sign(tx+ux)*((a==2)-(a==1))",
+        "a>=1 and a<=4 and min(abs(ty+(a==3)-(a==4))+abs(tx+(a==1)-(a==2)),abs(uy+(a==3)-(a==4))+abs(ux+(a==1)-(a==2)))==0"
+      ],
+      "gate": "role==0 and not win and not near and (cut or (reserve and (wood or fw or not fc))) and ((tx==ux and abs(tx)<=1) or (ty==uy and abs(ty)<=1))",
+      "name": "forge_lane",
+      "purpose": "Step sideways off the station axis and approach along a free neighboring row or column while teammates finish mining and trading.",
+      "reward": "-1*(a<=4 and n_dt==dt)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a>=1 and a<=4)*where(where(role==0,(a==1)*wleft+(a==2)*wright+(a==3)*wup+(a==4)*wdown,(a==1)*mleft+(a==2)*mright+(a==3)*mup+(a==4)*mdown),-1,1)",
+        "((a==1 or a==2)-(a==3 or a==4))*where(role==0,wup+wdown-wleft-wright,mup+mdown-mleft-mright)",
+        "a==prev and a>=1 and a<=4"
+      ],
+      "gate": "not win and ((role==0 and (wleft or wright or wup or wdown) and (not near or (not cut and (not reserve or (fc and not fw and not wood))))) or (role==2 and pick and mMove and not mi and not iron and not faceM and (mleft or mright or mup or mdown)))",
+      "name": "wall_detour",
+      "purpose": "Learn open perpendicular moves when a wall obstructs the warrior or upgraded miner. Conserve scarce movement opportunities under miner cooldown.",
+      "reward": "-1*(a>=1 and a<=4 and where(role==0,n_tx==tx and n_ty==ty and not (n_faceL and not faceL and not cut),n_mx==mx and n_my==my and not n_faceM))",
+      "success": "a>=1 and a<=4 and where(role==0,n_tx!=tx or n_ty!=ty,n_mx!=mx or n_my!=my)"
+    },
+    {
+      "features": [
+        "a==6",
+        "a==7 and (mi or faceM or (pick and dm<=3))",
+        "where(a==5,1,((a==2)-(a==1))*sign(lx)+((a==4)-(a==3))*sign(ly))"
+      ],
+      "gate": "role==0 and not win and not cut and not wood and fc and not fw",
+      "name": "last_tree",
+      "purpose": "Commit the warrior to the remaining tree after the forager's wood is spent. Eliminate futile wood requests while allowing timely iron requests.",
+      "reward": "n_cut-(a==6)-(a==0)",
+      "success": "n_cut and n_wood"
+    }
+  ],
+  "prediction": "After round 2, greedy play will forge at least 710 swords in 1024 fresh layouts under the measured capability settings.",
+  "revise": [
+    {
+      "gate": "reqM and not mw and not pick and ((role==0 and wood) or (role==1 and fw))",
+      "name": "single_donor",
+      "reward": "where(role==1 and wood,where(a==10,-1,n_mwQty==1),where(a==10,n_mwQty==1,-1))"
+    }
+  ]
+}

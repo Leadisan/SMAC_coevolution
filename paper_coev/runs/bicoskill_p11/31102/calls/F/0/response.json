@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "features": [
+        "sign(dy * ex - dx * ey) * sign(ey * ax - ex * ay) * (dx * ex + dy * ey > 0)",
+        "dx * ax + dy * ay",
+        "(a == prev) * (backup >= 2)",
+        "(dx * ex + dy * ey >= 0.8 * max(abs(ex), abs(ey))) * (dist < 0.5)"
+      ],
+      "gate": "zealot and not lead and t < 23 and shoot == 0 and foes > 0 and friends >= 2 and backup > 0 and dist < 0.78 and abs(ex) > 0.07 and abs(ey) > 0.07",
+      "name": "Fork",
+      "purpose": "Rear Zealots approaching diagonally beside teammates choose the less crowded forward axis. Expect earlier melee legality unless the detour sacrifices direct contact.",
+      "reward": "where(dx * ex + dy * ey < 0.5 * max(abs(ex), abs(ey)), -0.14, where((dy * ex - dx * ey) * (ey * ax - ex * ay) > 0, 0.10, 0))",
+      "success": "dx * ex + dy * ey >= 0.5 * max(abs(ex), abs(ey)) and (dy * ex - dx * ey) * (ey * ax - ex * ay) > 0"
+    },
+    {
+      "features": [
+        "(dx * ax + dy * ay) * (dx * ex + dy * ey > 0)",
+        "(dx * ex + dy * ey) * (close > 0.50)",
+        "repeat * (allygap > 0.42)",
+        "atk * min(1, 0.5 * support)"
+      ],
+      "gate": "stalker and not lead and t < 25 and prev >= 6 and shoot == 1 and foes >= 2 and pressure == 0 and friends >= 2 and weak > 0.55 and ax * ex + ay * ey > 0.015",
+      "name": "Depth",
+      "purpose": "After attacking with additional enemies visible, rear Stalkers advance toward allied cover to acquire a second legal target, risking exposure or missed fire.",
+      "reward": "where(dx * ex + dy * ey > 0.18 and dx * ax + dy * ay > 0, 0.09, where(atk, -0.025, -0.12))",
+      "success": "dx * ex + dy * ey > 0.18 and dx * ax + dy * ay > 0"
+    },
+    {
+      "features": [
+        "atk * (th + ts <= 0.25) * min(1, beside)",
+        "repeat * (beside >= 1) * (th + ts <= 0.25)",
+        "ranged * (beside == 0) * (th + ts > 0.25)",
+        "atk * (th + ts <= 0.25) * (allygap > 0.32)"
+      ],
+      "gate": "stalker and prev >= 6 and shoot >= 2 and friends >= 2 and weak <= 0.25",
+      "name": "Cede",
+      "purpose": "Stalkers leave nearly dead opponents beside allies for uncovered ranged threats. Expect fewer redundant attacks, risking an escaped kill when allies cannot finish.",
+      "reward": "where(atk, where(th + ts <= 0.25, where(beside == 0, 0.12, -0.06), where(ranged and beside == 0 and not repeat, 0.025, 0)), -0.12)",
+      "success": "atk and not repeat and ranged and beside == 0 and th + ts > 0.25"
+    }
+  ],
+  "counterexample": "Plant replaced movement with attacks in win 11 and loss 31. First kills shifted 17\u219218 and 17\u219219 respectively. Pair fresh layouts within each stratum, toggle the trained head at fixed deployment and compare whole-game wins.",
+  "dependency": "Plant flipped 6/360 ticks, saving one game and losing one. Ablation yielded 28 shares and 14 wins, implicating shared PPO as a possible source of increased sharing. Without Plant, expect slightly fewer blocked approaches and similar wins.",
+  "deploy": {
+    "gate": "stalker and not lead and t < 19 and shoot > 0 and pressure == 0 and friends > 0 and (shoot >= 2 or foes < 5)",
+    "name": "Plant",
+    "reason": "Preserve layout 11\u2019s multi-target opening while freeing movement in 31\u2019s crowded single-target situation. Reduced opening damage remains a risk.",
+    "scale": "where(shoot == 1 and foes >= 3, 0.5, 1.0)"
+  },
+  "diagnosis": "All 32 reached rear intact both rounds, with zero earlier kills. Sharing rose 23\u219227, yet wins fell 15\u219214 (near 12\u219212, far 3\u21922). Only 12 retained five at first kill onset. Crowding may delay melee participation."
+}

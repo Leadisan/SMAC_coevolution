@@ -1,0 +1,59 @@
+{
+  "diagnosis": "Only warm-start evidence is available. Greedy play upgraded 1010 miners but mined just 434. Of 410 iron deliveries, 155 became swords. Trace 777 shows successful parallel preparation, 123 misses forge positioning, and 507 loses both logs to duplicate supply. Round 1 should improve supply and directed travel, opening opportunities to position before upgrading, navigate around stations and overlap requests with deliveries. The main risk is replacing a wood request before the forager actually sends.",
+  "invent": [
+    {
+      "features": [
+        "where(faceM,2*(a==0)-1,where(dm==1,mx*((a==2)-(a==1))+my*((a==4)-(a==3)),2*((a==1 and mx<0 and bx<=0 and by!=0 and not mleft) or (a==2 and mx>0 and bx>=0 and by!=0 and not mright) or (a==3 and my<0 and by<=0 and bx!=0 and not mup) or (a==4 and my>0 and by>=0 and bx!=0 and not mdown))-1))",
+        "faceM and a==0"
+      ],
+      "gate": "role==2 and bench and reqM and not mw and not pick and not win",
+      "name": "bench_staging",
+      "purpose": "Spend wood delivery latency approaching or facing iron without losing bench access, especially before miner cooldowns begin.",
+      "reward": "where(n_bench,n_faceM-faceM,-1)",
+      "success": "n_bench and (n_dm<dm or (n_faceM and not faceM))"
+    },
+    {
+      "features": [
+        "2*(((a==1 and not mleft) or (a==2 and not mright) or (a==3 and not mup) or (a==4 and not mdown)) and not (bx==(a==2)-(a==1) and by==(a==4)-(a==3)))-1",
+        "where(mx==bx and by*(my-by)>0,(bx==0)-(bx==(a==2)-(a==1)),where(my==by and bx*(mx-bx)>0,(by==0)-(by==(a==4)-(a==3)),0))",
+        "where(mx==0,(a==1 and not mleft) or (a==2 and not mright),where(my==0,(a==3 and not mup) or (a==4 and not mdown),0))"
+      ],
+      "gate": "role==2 and pick and mMove and dm>1 and not mi and not iron and not win",
+      "name": "ore_detour",
+      "purpose": "Escape blocked straight approaches and avoid returning to the bench axis before passing it.",
+      "reward": "((mx==0 and (where(my<0,mup,mdown) or (bx==0 and by==sign(my)))) or (my==0 and (where(mx<0,mleft,mright) or (by==0 and bx==sign(mx)))))-(n_dm>1 and ((n_mx==0 and (where(n_my<0,n_mup,n_mdown) or (n_bx==0 and n_by==sign(n_my)))) or (n_my==0 and (where(n_mx<0,n_mleft,n_mright) or (n_by==0 and n_bx==sign(n_mx))))))",
+      "success": "n_dm>dm and ((mx==0 and n_mx!=0) or (my==0 and n_my!=0))"
+    },
+    {
+      "features": [
+        "where(ty==uy,abs(abs(ty)-1)-abs(abs(ty+(a==3)-(a==4))-1),abs(abs(tx)-1)-abs(abs(tx+(a==1)-(a==2))-1))",
+        "where(ty==uy,ty==0 and ((a==3 and not wup) or (a==4 and not wdown)),tx==0 and ((a==1 and not wleft) or (a==2 and not wright)))"
+      ],
+      "gate": "role==0 and (cut or reserve) and not near and not win and (ty==uy or tx==ux) and not (wood and reqM and not mw and not pick)",
+      "name": "forge_flank",
+      "purpose": "Approach the legal side of the station pair while mining proceeds. Correct the distance estimate when the direct route ends inside a station.",
+      "reward": "where(ty==uy,(ty==0)-(n_ty==0),(tx==0)-(n_tx==0))",
+      "success": "n_near and not near"
+    },
+    {
+      "features": [
+        "2*(a==7)-1",
+        "reqW and fw and a==7",
+        "mi and not fc and a==7"
+      ],
+      "gate": "role==0 and (cut or reserve) and not wood and not iron and not reqI and not win and ((reqW and fw and (mi or (pick and dm<=5))) or (mi and not fc))",
+      "name": "early_iron",
+      "purpose": "Queue iron on the expected wood delivery tick or collect available iron while a delayed forager is still harvesting.",
+      "reward": "where(n_wood or not fc,2*n_reqI-1,where(a==7,-1,0))",
+      "success": "n_reqI and (n_wood or (mi and not fc))"
+    }
+  ],
+  "prediction": "After round 2, greedy play will complete at least 270 native swords in 1024 fresh layouts from the warm-start evaluation distribution.",
+  "revise": [
+    {
+      "gate": "role==0 and not win and (mw or pick) and (cut or reserve) and ((not wood and (fw or not fc) and not reqW and not (mi and (not fw or reqI))) or (wood and not iron and not reqI and (mi or (pick and dm<=5))))",
+      "name": "request_sequence",
+      "reward": "2*where(wood,n_reqI,n_reqW)-1"
+    }
+  ]
+}

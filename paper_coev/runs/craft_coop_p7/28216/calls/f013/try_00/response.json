@@ -1,0 +1,105 @@
+{
+  "diagnosis": "Greedy wins rose 318\u2192596\u2192828. Mining now succeeds in 1024/1024 and iron delivery in 1023, opening time for coordinated wood allocation. All 143 simultaneous donations lost, accounting for 73% of failures. The existing yield skill succeeded 0/143 greedy and 0/155 sampled. Exclusive warrior supply won 639/660, so preserve it. Trace 544 shows the simultaneous loss, 768 the successful replenishment sequence, and 753 and 57 repeated blocked approaches. Delayed teammates and reserves warrant conditional timing changes, with no measured subgroup outcomes available.",
+  "invent": [
+    {
+      "features": [
+        "a==7 and not reqI",
+        "a==0 and faceL and faceF",
+        "a==5 and faceF",
+        "a>=1 and a<=4 and not faceL and reqI"
+      ],
+      "gate": "role==0 and not reserve and not cut and not fc and not wood and not fw and fReady and dl<=3 and dl+(max(abs(lx),abs(ly))==1 and not faceL)==df+(max(abs(fx),abs(fy))==1 and not faceF)",
+      "name": "harvest_offset",
+      "purpose": "Break predicted harvest ties before the saturated simultaneous donation decision. Let the warrior use one spare tick to request iron while the forager finishes first.",
+      "reward": "where(n_fc,where(n_cut,-1,n_faceL and n_reqM),-1*(n_faceL and n_faceF))",
+      "success": "n_fc and not n_cut and n_faceL and n_reqM"
+    },
+    {
+      "features": [
+        "prev<=2 and ly*((a==4)-(a==3))>0",
+        "prev>=3 and lx*((a==2)-(a==1))>0",
+        "a==where(prev<=2,3-prev,7-prev)",
+        "a==prev"
+      ],
+      "gate": "role==0 and not reserve and not cut and dl>1 and prev>=1 and prev<=4 and lx*((prev==2)-(prev==1))+ly*((prev==4)-(prev==3))==-1",
+      "name": "finish_bypass",
+      "purpose": "Continue around a blocked tree approach after a lateral step instead of immediately returning to the obstructed line.",
+      "reward": "-1*(a==where(prev<=2,3-prev,7-prev))",
+      "success": "n_dl<dl and a!=where(prev<=2,3-prev,7-prev)"
+    },
+    {
+      "features": [
+        "(a==7 and not reqI)-(a==6 and not reqI)",
+        "a==6 and mi and reqI",
+        "a==6 and reqI and not mi",
+        "a==5 and reserve and not cut and faceL"
+      ],
+      "gate": "role==0 and not wood and (cut or reserve) and not fc and not iron and (mi or (pick and faceM))",
+      "name": "early_iron_exchange",
+      "purpose": "Collect iron during a long replacement wood wait and reopen the wood request on the iron transfer tick, especially with a delayed forager or spare starting wood.",
+      "reward": "n_iron-(reqI and not n_reqI and not n_iron and not n_fc)",
+      "success": "n_iron and (n_reqW or n_wood)"
+    }
+  ],
+  "prediction": "With both interventions, predict over 880 greedy wins and fewer than 80 overlapping donations per comparable 1024 fresh plays. Regression is plausible if premature iron orders expire or harvest staggering delays warriors whose foragers encounter obstacles.",
+  "priority": [
+    {
+      "score": "2-4*(a==10)",
+      "when": "role==0 and wood and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "4*(a==10)-2",
+      "when": "role==1 and fw and reqM and not mw and not pick"
+    },
+    {
+      "score": "3*(a==7)+2*(a==0)-1-2*(a==5)",
+      "when": "role==0 and not reserve and not cut and not wood and not fc and not fw and fReady and ((faceL and faceF) or (not reqI and not reqW and not faceL and not faceF and dl==df and max(abs(lx),abs(ly))==1 and max(abs(fx),abs(fy))==1))"
+    },
+    {
+      "score": "2*(a==6)",
+      "when": "role==2 and not reqM and not mw and not pick and (reserve or slowM or wood or fw or faceL or (fReady and faceF))"
+    },
+    {
+      "score": "2*(a==10)",
+      "when": "role==0 and wood and not fw and reqM and not mw and not pick and (reserve or slowF or slowM)"
+    },
+    {
+      "score": "2*(a==7 and not reqI)+2*(a==6 and mi and reqI)-2*(a==6 and not mi)",
+      "when": "role==0 and not wood and (cut or reserve) and not fc and not iron and (mi or (pick and faceM))"
+    },
+    {
+      "score": "-2*(wleft*(a==1)+wright*(a==2)+wup*(a==3)+wdown*(a==4) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3)))))",
+      "when": "role==0 and not win and (not near or (not cut and not reserve))"
+    },
+    {
+      "score": "-1*(a==where(prev<=2,3-prev,7-prev))",
+      "when": "role==0 and not cut and not reserve and dl>1 and prev>=1 and prev<=4"
+    },
+    {
+      "score": "2*(a>=1 and a<=4 and max(abs(tx+(a==1)-(a==2)),abs(ty+(a==3)-(a==4)))==1 and max(abs(ux+(a==1)-(a==2)),abs(uy+(a==3)-(a==4)))==1 and not (wleft*(a==1)+wright*(a==2)+wup*(a==3)+wdown*(a==4)))",
+      "when": "role==0 and (cut or reserve) and not near and dt<=1"
+    }
+  ],
+  "route": [
+    {
+      "name": "yield_to_forager",
+      "scale": "2"
+    },
+    {
+      "name": "single_supplier",
+      "scale": "where(role==0 and fw,2,1)"
+    },
+    {
+      "name": "local_timber",
+      "scale": "where(faceL and faceF and fReady and not fc and not fw and not wood,0,where(dl>1 and (wleft*(a==1)+wright*(a==2)+wup*(a==3)+wdown*(a==4) or (a>=1 and a<=4 and ((tx==(a==2)-(a==1) and ty==(a==4)-(a==3)) or (ux==(a==2)-(a==1) and uy==(a==4)-(a==3))))),0,1))"
+    },
+    {
+      "name": "wood_replenishment",
+      "scale": "where(not fc and not iron and (mi or (pick and faceM)),0,1)"
+    },
+    {
+      "name": "iron_access",
+      "scale": "where(slowM and mMove,2,1)"
+    }
+  ]
+}

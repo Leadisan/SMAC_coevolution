@@ -1,0 +1,112 @@
+{
+  "diagnosis": "Greedy wins rose from 183 to 417. All 1024 miners upgrade, opening reliable practice of ore navigation, but 386 stop before mining. Trace 344 repeatedly walks into a wall. Another 208 receive iron without finishing. All 144 double donations lose, while 930 and 216 show that either supplier alone works. Preserve both routes, resolve simultaneous supply and improve obstacle bypass and station entry. Forging itself succeeds in all 417 ready states.",
+  "invent": [
+    {
+      "features": [
+        "(a==1 and mx<0 and not mleft and (bx!=-1 or by!=0)) or (a==2 and mx>0 and not mright and (bx!=1 or by!=0)) or (a==3 and my<0 and not mup and (by!=-1 or bx!=0)) or (a==4 and my>0 and not mdown and (by!=1 or bx!=0))",
+        "mx==0 and ((my<0 and mup) or (my>0 and mdown) or (bx==0 and by==sign(my))) and ((a==1 and not mleft) or (a==2 and not mright))",
+        "my==0 and ((mx<0 and mleft) or (mx>0 and mright) or (by==0 and bx==sign(mx))) and ((a==3 and not mup) or (a==4 and not mdown))",
+        "((a==2)-(a==1))*sign(mx)*(abs(my)==1 and abs(mx)>1)+((a==4)-(a==3))*sign(my)*(abs(mx)==1 and abs(my)>1)",
+        "(a==3 or a==4) and my-i_my==(a==4)-(a==3) and ((i_mright and i_mx>1 and mx>=i_mx) or (i_mleft and i_mx< -1 and mx<=i_mx))",
+        "(a==1 or a==2) and mx-i_mx==(a==2)-(a==1) and ((i_mdown and i_my>1 and my>=i_my) or (i_mup and i_my< -1 and my<=i_my))"
+      ],
+      "gate": "role==2 and pick and mMove and not mi and not iron and dm>1",
+      "name": "ore_bypass",
+      "purpose": "Learn lateral escape from blocked ore approaches and continue past the obstacle before realigning.",
+      "reward": "0-0.15*(n_dm>=dm)",
+      "success": "n_dm==1"
+    },
+    {
+      "features": [
+        "fw*(a==10)",
+        "fw*(a==7 and not reqI)",
+        "fw*(a>=1 and a<=4 and not near)",
+        "fw*(a==0 and near)"
+      ],
+      "gate": "role==0 and wood and reqM and not mw and not pick and not win",
+      "name": "single_supplier",
+      "purpose": "Let an already loaded forager supply the miner while the warrior keeps forge wood. Learn a useful concurrent warrior action.",
+      "reward": "where(n_mwQty>1,-1,fw and n_mwQty==1 and n_wood)",
+      "success": "fw and n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and max(abs(tx-(a==2)+(a==1)),abs(ux-(a==2)+(a==1)))==1 and max(abs(ty-(a==4)+(a==3)),abs(uy-(a==4)+(a==3)))==1",
+        "ty==uy and abs(ty)==1 and ((a==1 and max(tx,ux)<0) or (a==2 and min(tx,ux)>0))",
+        "tx==ux and abs(tx)==1 and ((a==3 and max(ty,uy)<0) or (a==4 and min(ty,uy)>0))",
+        "(ty==uy and abs(ty)==1 and (a==4)-(a==3)==ty) or (tx==ux and abs(tx)==1 and (a==2)-(a==1)==tx)",
+        "(ty==uy and ty==0 and ((a==3 and not wup) or (a==4 and not wdown))) or (tx==ux and tx==0 and ((a==1 and not wleft) or (a==2 and not wright)))"
+      ],
+      "gate": "role==0 and not near and not win and (cut or (reserve and (wood or fw or not slowF or i_dl>3)))",
+      "name": "station_lane",
+      "purpose": "Approach alongside aligned stations and recognize a move into their shared usable neighborhood.",
+      "reward": "0-0.12*(not n_near and n_dt>=dt)",
+      "success": "n_near"
+    },
+    {
+      "features": [
+        "(a==1 and not wleft and ly!=0 and lx==0) or (a==2 and not wright and ly!=0 and lx==0) or (a==3 and not wup and lx!=0 and ly==0) or (a==4 and not wdown and lx!=0 and ly==0)",
+        "((a==2)-(a==1))*sign(lx)*(abs(ly)==1 and abs(lx)>1)+((a==4)-(a==3))*sign(ly)*(abs(lx)==1 and abs(ly)>1)",
+        "a==wdir and a>=1 and a<=4 and ((a<=2 and lx!=0) or (a>=3 and ly!=0))"
+      ],
+      "gate": "role==0 and not cut and dl>1 and (not reserve or (slowF and i_dl<=3 and not fc))",
+      "name": "tree_bypass",
+      "purpose": "Recover required warrior harvests when direct pursuit stalls against a wall or station.",
+      "reward": "0-0.15*(n_dl>=dl)",
+      "success": "n_dl==1"
+    }
+  ],
+  "prediction": "With both interventions, next-round greedy wins should exceed 500/1024 and double donations fall below 70. Regression is plausible if warriors defer to hesitant foragers or detours consume scarce movement ticks under slowM.",
+  "priority": [
+    {
+      "score": "1.25*where(role==1,(a==10)-(a==8 or a==0),(a==7 or (near and a==0) or (not near and a>=1 and a<=4))-(a==10))",
+      "when": "reqM and wood and fw and not mw and not pick and (role==0 or role==1)"
+    },
+    {
+      "score": "where(not wood and (cut or reserve) and (fw or not fc),0.95*(a==6 and not reqW)-0.9*(a==7 and reqW and not fw and not mi),1.1*(a==7 and not reqI and (mi or (pick and (dm<=3 or t>=7))))-1.2*(a==6))",
+      "when": "role==0 and not iron and (mw or pick)"
+    },
+    {
+      "score": "0-0.85*(a==6)",
+      "when": "role==0 and not cut and not reserve and not mw and not pick"
+    },
+    {
+      "score": "0-1.25*((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and (a==2)-(a==1)==bx and (a==4)-(a==3)==by))",
+      "when": "role==2 and pick and mMove and dm>1 and not mi and not iron"
+    },
+    {
+      "score": "0-1.25*((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy))))",
+      "when": "role==0 and not win and (not near or (not cut and not reserve))"
+    }
+  ],
+  "route": [
+    {
+      "name": "wood_split",
+      "scale": "where(reqM and wood and fw and not mw and not pick,0,1)"
+    },
+    {
+      "name": "ore_contact",
+      "scale": "where(dm>1 and ((a==1 and mleft) or (a==2 and mright) or (a==3 and mup) or (a==4 and mdown) or (a>=1 and a<=4 and (a==2)-(a==1)==bx and (a==4)-(a==3)==by)),0,1)"
+    },
+    {
+      "name": "clear_steps",
+      "scale": "where((role==2 and pick) or role==0,1.65,1)"
+    },
+    {
+      "name": "tree_contact",
+      "scale": "where(role==0 and dl>1 and ((a==1 and wleft) or (a==2 and wright) or (a==3 and wup) or (a==4 and wdown) or (a>=1 and a<=4 and (((a==2)-(a==1)==tx and (a==4)-(a==3)==ty) or ((a==2)-(a==1)==ux and (a==4)-(a==3)==uy)))),0,1)"
+    },
+    {
+      "name": "forge_approach",
+      "scale": "where(near,1.35,1)"
+    },
+    {
+      "name": "bench_position",
+      "scale": "1"
+    },
+    {
+      "name": "supply_requests",
+      "scale": "1"
+    }
+  ]
+}

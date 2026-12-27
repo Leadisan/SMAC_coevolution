@@ -1,0 +1,45 @@
+{
+  "diagnosis": "Greedy miners harvested 724 times but delivered only 223. In 436 and 14 both suppliers stocked up while the warrior repeatedly pushed into obstacles without requesting anything. Winning 615 could finish even earlier. Keeping its miner trajectory, the warrior can askS, left, do, down, left, craft for a tick-6 win instead of tick 10. Execute that parallel plan immediately when geometry permits. Train opening requests, inexpensive local wood and recovery from blocked movement. Retain existing handoff and finishing skills. Only round-0 outcomes are available.",
+  "invent": [
+    {
+      "features": [
+        "2*(a==6 or a==7)-1",
+        "2*(a==where((dl==1 and df>dt+(not faceL)) or dm+(dm==1 and not faceM)+(abs(mx)==1 and abs(my)==1)<=df+(df==1 and not faceF)+(abs(fx)==1 and abs(fy)==1),7,6))-1",
+        "(a==7)-(a==6)",
+        "a==7 and dl==1"
+      ],
+      "gate": "role==0 and t==0 and not win and not wood and not stone and not reqW and not reqS",
+      "name": "opening_request",
+      "purpose": "Start a remote order immediately. Favor the earlier predicted harvest, breaking ties toward stone and prioritizing stone when adjacent local wood is economical.",
+      "reward": "0-(a<5)",
+      "success": "(a==7 and n_reqS) or (a==6 and n_reqW)"
+    },
+    {
+      "features": [
+        "2*where(not stone and not reqS,a==7,where(faceL,a==5,(a==1 and lx<0) or (a==2 and lx>0) or (a==3 and ly<0) or (a==4 and ly>0)))-1",
+        "2*(a==5 and faceL)-1",
+        "a==7 and not reqS and not stone"
+      ],
+      "gate": "role==0 and not win and not wood and not cut and not fw and not reqW and dl==1 and df>dt+(not faceL) and t+dt+(not faceL)+(not stone and not reqS)+2<=10",
+      "name": "adjacent_local_supply",
+      "purpose": "Use an adjacent tree during stone supply when turning, harvesting and reaching the table can beat remote wood. Include trees outside the shortest table route.",
+      "reward": "where(a==5 and n_cut and n_wood,1,0)",
+      "success": "n_cut and n_wood and (stone or reqS)"
+    },
+    {
+      "features": [
+        "2*(a==prev)-1",
+        "2*(a==9 or (a==7 and not stone and not reqS and (wood or not reqW or fw)) or (a==6 and not wood and not reqW and (stone or not reqS or ms)))-1",
+        "(a==1 and tx<0-1 and not wleft) or (a==2 and tx>1 and not wright) or (a==3 and ty<0-1 and not wup) or (a==4 and ty>1 and not wdown)",
+        "2*(a==9)-1"
+      ],
+      "gate": "role==0 and not win and prev>=1 and prev<=4 and ((faceT and wdir==prev) or (prev==1 and wleft) or (prev==2 and wright) or (prev==3 and wup) or (prev==4 and wdown))",
+      "name": "blocked_warrior_recovery",
+      "purpose": "Break repeated table and wall collisions by learning to substitute a useful request, immediate craft or unobstructed approach.",
+      "reward": "0",
+      "success": "n_win or n_dt<dt or (a==7 and not reqS and n_reqS) or (a==6 and not reqW and n_reqW)"
+    }
+  ],
+  "prediction": "After the final three PPO batches, at least 300 of 1024 fresh greedy episodes will craft by tick 10, versus 88 at baseline.",
+  "revise": []
+}

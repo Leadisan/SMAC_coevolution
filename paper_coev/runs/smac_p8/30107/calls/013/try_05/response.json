@@ -1,0 +1,80 @@
+{
+  "diagnosis": "Round 2 reached 18/32 wins (stalker_near 8/8, stalker_far 6/8, zealot_near 2/8, zealot_far 2/8), exposing a stark 14/16 Stalker vs 4/16 Zealot split plus clear LOO/profile signals: (1) Lead Zealot suicidal eastward charge is the primary bottleneck on both zealot_near and zealot_far: in all 4 Zealot traces the lead Zealot walks east at t=0 (leadX 44-47 -> 51-52) and stands 1v2 attacking until dying at t=12-13 (mean_alive_at_first_kill=4.0 on both; zealot_near mean_lead_hp_at_link stuck at 0.684 across Rounds 0-2). skill_profiles explain why: vanguard_pullback had flips=0 on zealot_near and flips=1 on zealot_far (LOO=0) because its single -dx feature (+1.36..-1.39) cannot overpower the base Zealot melee-charge prior and its atk feature learned the wrong positive sign (+0.208/+0.247) for Zealots. (2) Clear near-vs-far LOO offsets: coordinated_focus_fire shows delta_far=+2 vs delta_near=-1 (saved=4, lost=3) because its gate leaked onto lead Zealots early (ax >= -0.42), its +1.25..+1.45 atk logit overrode Stalker kiting, and it clashed with focus_fire_combat during full-HP grouped near-stratum openings; rear_rally_advance (delta_far=+5, delta_near=0, saved=7, lost=2) and focus_fire_combat (delta_far=+4, delta_near=0, saved=5, lost=1) are core winners. (3) zealot_melee_engage is strictly harmful on both near and far (delta_total=-2, delta_near=-1, delta_far=-1, saved=0, lost=2) by double-stacking redundant movement logits on Zealots. (4) stalker_threat_kite is net zero (saved=1, lost=1) while suppressing atk by -0.53..-0.86 even on healthy full-HP Stalkers or kill-confirm shots. (5) On stalker_far (6/8), lead Stalker still stood at x=45 shooting 1v2 until t=4 (losing 43% shield before retreating) because vanguard_pullback had atk=-0.019 on stalker_far.",
+  "invent": [
+    {
+      "features": [
+        "where(friends == 0 or ax < -0.22, -dx, 0)",
+        "where(friends > 0 and abs(ay) > 0.12, dy * sign(ay), 0)",
+        "-atk",
+        "where(friends > 0 and abs(ay) > 0.18 and (ax >= -0.22 or abs(ay) > abs(ax)), where(dy * sign(ay) > 0, 1, where(atk == 1 or dx > 0, -1, 0)), where(dx < 0, 1, where(atk == 1 or dx > 0, -1, 0)))"
+      ],
+      "gate": "lead == 1 and zealot == 1 and t < 12 and x > 0.14 and (friends < 2 or ax < -0.22 or abs(ay) > 0.35)",
+      "name": "zealot_vanguard_pullback",
+      "purpose": "Force isolated lead Zealots to retreat west and vertically align toward approaching rear allies while suppressing premature 1v2 eastward charges and melee attack lock until linked up.",
+      "reward": "where(friends > 0 and abs(ay) > 0.18 and (ax >= -0.22 or abs(ay) > abs(ax)), where(dy * sign(ay) > 0, 0.7, where(atk == 1 or dx > 0, -0.7, -0.1)), where(dx < 0, 0.7, where(dx > 0, -0.8, where(atk == 1, -0.7, -0.1))))"
+    }
+  ],
+  "prediction": "Silencing zealot_melee_engage recovers +2 baseline wins immediately, while combining vanguard_pullback (scale 2.0 on Zealot), the isolated lead-Zealot pullback priority, and the new zealot_vanguard_pullback skill flips the lead Zealot west at t=0 so both Zealot strata link up healthy before the first loss. In Round 3 dev eval: stalker_near holds 8/8; stalker_far rises to 7-8/8 with mean_lead_hp_at_link >= 0.72 (up from 0.606) due to earlier post-t=0 pullback when friends==0; zealot_near rises from 2/8 to >= 5/8 with mean_lead_hp_at_link >= 0.85 (up from 0.684) and mean_alive_at_first_kill >= 4.5 (up from 4.0); zealot_far rises from 2/8 to >= 5/8 with lead_dead_by_12 <= 1 (down from 3) and mean_lead_hp_at_link >= 0.55 (up from 0.265); overall dev wins >= 25/32.",
+  "priority": [
+    {
+      "score": "where(friends > 0 and abs(ay) > 0.18 and (ax >= -0.22 or abs(ay) > abs(ax)), where(dy * sign(ay) > 0, 0.85, where(dx > 0 or atk == 1, -0.85, where(dx < 0, 0.30, -0.50))), where(dx < 0, 0.85, where(dx > 0 or atk == 1, -0.85, -0.20)))",
+      "when": "lead == 1 and zealot == 1 and t < 12 and x > 0.14 and (friends < 2 or ax < -0.22 or abs(ay) > 0.35)"
+    },
+    {
+      "score": "where(dx < 0, 0.70, where(dx > 0 or atk == 1, -0.65, -0.15))",
+      "when": "lead == 1 and stalker == 1 and friends == 0 and t >= 1 and t < 9 and x > 0.15"
+    }
+  ],
+  "revise_gate": [
+    {
+      "gate": "0",
+      "name": "zealot_melee_engage"
+    },
+    {
+      "gate": "lead == 1 and x > 0.12 and where(zealot == 1, t < 12 and (friends < 2 or ax < -0.22), t < 14 and (friends < 2 or ax < -0.25))",
+      "name": "vanguard_pullback"
+    },
+    {
+      "gate": "shoot == 0 and (lead == 0 or where(zealot == 1, t >= 12 or x <= 0.14 or (friends >= 2 and ax >= -0.22 and abs(ay) <= 0.35), t >= 14 or x <= 0.12 or (friends >= 2 and ax >= -0.25)))",
+      "name": "rear_rally_advance"
+    },
+    {
+      "gate": "shoot > 0 and (lead == 0 or where(zealot == 1, t >= 12 or x <= 0.14 or (friends >= 2 and ax >= -0.22 and abs(ay) <= 0.35), t >= 14 or x <= 0.12 or (friends >= 2 and ax >= -0.25)))",
+      "name": "focus_fire_combat"
+    },
+    {
+      "gate": "shoot > 1 and not (stalker == 1 and shield < 0.15 and hp < 0.80 and dist < 0.30 and weak > 0.35) and (lead == 0 or where(zealot == 1, t >= 12 or x <= 0.14 or (friends >= 2 and ax >= -0.22 and abs(ay) <= 0.35), t >= 14 or x <= 0.12 or (friends >= 2 and ax >= -0.25)))",
+      "name": "coordinated_focus_fire"
+    },
+    {
+      "gate": "stalker == 1 and shield < 0.15 and hp < 0.80 and foes > 0 and dist < 0.30 and weak > 0.35 and (lead == 0 or t >= 14 or x <= 0.12 or (friends >= 2 and ax >= -0.25))",
+      "name": "stalker_threat_kite"
+    }
+  ],
+  "route": [
+    {
+      "name": "zealot_melee_engage",
+      "scale": "0"
+    },
+    {
+      "name": "vanguard_pullback",
+      "scale": "where(zealot == 1, 2.0, where(friends == 0 and t >= 1, 1.45, 1.0))"
+    },
+    {
+      "name": "rear_rally_advance",
+      "scale": "where(lead == 0 and foes == 0 and t < 12, 1.25, 1.0)"
+    },
+    {
+      "name": "focus_fire_combat",
+      "scale": "1.0"
+    },
+    {
+      "name": "coordinated_focus_fire",
+      "scale": "where(weak < 1.75 or friends < 3 or ax < -0.22, 1.1, 0.45)"
+    },
+    {
+      "name": "stalker_threat_kite",
+      "scale": "0.85"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "diagnosis": "Only baseline outcomes are available. Greedy upgrades reached 1015/1024 but extraction reached 4. Existing skills target that gap. Faster mining would expose forge stalls like 956 and make holding position valuable. Wins 101 and 201 support both supply routes. Without a reserve, warrior harvesting becomes indispensable. Transfer frequent warrior movement and interaction learning to that task. Prevent alignment from immediately undoing obstacle detours.",
+  "invent": [
+    {
+      "features": [
+        "2*((a==1 and not wleft and where(not reserve and not cut,lx<0,min(tx,ux)<-1)) or (a==2 and not wright and where(not reserve and not cut,lx>0,max(tx,ux)>1)) or (a==3 and not wup and where(not reserve and not cut,ly<0,min(ty,uy)<-1)) or (a==4 and not wdown and where(not reserve and not cut,ly>0,max(ty,uy)>1)))-1",
+        "(a==1 and ((ty==0 and tx==-1) or (uy==0 and ux==-1))) or (a==2 and ((ty==0 and tx==1) or (uy==0 and ux==1))) or (a==3 and ((tx==0 and ty==-1) or (ux==0 and uy==-1))) or (a==4 and ((tx==0 and ty==1) or (ux==0 and uy==1)))"
+      ],
+      "gate": "role==0 and not win and not (wood and reqM and not mw and not pick and not fw) and ((not reserve and not cut and not faceL) or ((reserve or cut) and not near and (cut or dl>1) and not (tx==0 and ux==0) and not (ty==0 and uy==0)))",
+      "name": "warrior_navigation",
+      "purpose": "Share directional learning between ordinary forge travel and mandatory local wood collection.",
+      "reward": "-(a>=1 and a<=4 and n_ty==ty and n_tx==tx and not (n_faceL and not faceL and not cut))",
+      "success": "where(not reserve and not cut,n_dl-n_faceL<dl-faceL,n_dt<dt)"
+    },
+    {
+      "features": [
+        "2*(a==where(near and wood and iron,9,where(wood and reqM and not mw and not pick and not fw,10,5)))-1"
+      ],
+      "gate": "role==0 and not win and ((near and wood and iron) or (wood and reqM and not mw and not pick and not fw) or (faceL and not cut and not wood and (not reserve or not fw)))",
+      "name": "warrior_interaction",
+      "purpose": "Use frequent successful donations to train decisive harvesting and immediate forging under changed supply conditions.",
+      "reward": "where(n_win or (a==5 and n_cut and not cut) or (a==10 and n_mwQty==1),1,-1)",
+      "success": "n_win or (not cut and n_cut) or (a==10 and not mw and n_mwQty==1)"
+    },
+    {
+      "features": [
+        "(a==1 and max(tx,ux)>0) or (a==2 and min(tx,ux)<0) or (a==3 and max(ty,uy)>0) or (a==4 and min(ty,uy)<0)",
+        "a==0"
+      ],
+      "gate": "role==0 and near and not win and (reserve or cut) and (not wood or not iron)",
+      "name": "hold_forge",
+      "purpose": "Keep both stations accessible while waiting for delayed supplies, leaving requests and transfers available.",
+      "reward": "-(not n_near)",
+      "success": "n_near and ((not wood and n_wood) or (not iron and n_iron))"
+    },
+    {
+      "features": [
+        "a>=1 and a<=4 and (a+prev==3 or a+prev==7)"
+      ],
+      "gate": "not win and prev>=1 and prev<=4 and ((role==1 and fReady and not fc and fx!=0 and fy!=0 and not where(fx<0,fleft,fright) and not where(fy<0,fup,fdown)) or (role==2 and pick and mMove and not mi and not iron and mx!=0 and my!=0 and not where(mx<0,mleft,mright) and not where(my<0,mup,mdown) and not (by==0 and bx==sign(mx)) and not (bx==0 and by==sign(my))) or (role==0 and not reserve and not cut and lx!=0 and ly!=0 and not where(lx<0,wleft,wright) and not where(ly<0,wup,wdown)))",
+      "name": "avoid_return",
+      "purpose": "Discourage retracing a sidestep when another approach direction is open.",
+      "reward": "-(a>=1 and a<=4 and (a+prev==3 or a+prev==7))",
+      "success": "a>=1 and a<=4 and a+prev!=3 and a+prev!=7 and where(role==1,n_df<df,where(role==2,n_dm<dm,n_dl<dl))"
+    }
+  ],
+  "prediction": "After round four, at least 256 of 1024 fresh greedy episodes will forge by t=17, versus 1 at baseline.",
+  "revise": [
+    {
+      "gate": "not win and ((role==1 and fReady and not fc and ((abs(fx)==1 and abs(fy)>1 and not where(fx<0,fleft,fright) and prev!=where(fx<0,2,1)) or (abs(fy)==1 and abs(fx)>1 and not where(fy<0,fup,fdown) and prev!=where(fy<0,4,3)))) or (role==0 and not cut and (not reserve or (fc and not wood and not fw)) and ((abs(lx)==1 and abs(ly)>1 and not where(lx<0,wleft,wright) and prev!=where(lx<0,2,1)) or (abs(ly)==1 and abs(lx)>1 and not where(ly<0,wup,wdown) and prev!=where(ly<0,4,3)))))",
+      "name": "tree_alignment",
+      "reward": "where(a>=6,0,where(role==1,n_fx==0 or n_fy==0,n_lx==0 or n_ly==0))"
+    },
+    {
+      "gate": "not win and ((role==1 and fReady and not fc and df>1 and ((fy==0 and where(fx<0,fleft,fright)) or (fx==0 and where(fy<0,fup,fdown)))) or (role==0 and not cut and (not reserve or (fc and not wood and not fw)) and dl>1 and ((ly==0 and (where(lx<0,wleft,wright) or (ty==0 and tx==sign(lx)) or (uy==0 and ux==sign(lx)))) or (lx==0 and (where(ly<0,wup,wdown) or (tx==0 and ty==sign(ly)) or (ux==0 and uy==sign(ly)))))))",
+      "name": "tree_bypass",
+      "reward": "where(role==1,where(fy==0,n_fy!=fy,n_fx!=fx),where(ly==0,n_ly!=ly,n_lx!=lx))"
+    }
+  ]
+}

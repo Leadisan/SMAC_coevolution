@@ -1,0 +1,46 @@
+{
+  "diagnosis": "Greedy wins rose from 401 to 737 with all 1024 upgrades. Faster harvest now exposes costly ties. All 131 double donations failed, including 19 and 479. Preserve the replacement sequence that won 475 and 953. The warrior should yield only when the forager already holds wood. Repeated blocked moves strand miner 622 and warriors 421 and 626. Sampled trace 806 also loses upgrade access. Capability shifts remain unmeasured.",
+  "invent": [
+    {
+      "features": [
+        "where(a==giveM,-1,1)",
+        "(1<=a<=4)-(a==giveM and not near)",
+        "(a==askI)-(a==giveM and not reqI)",
+        "near and a==wait"
+      ],
+      "gate": "role==0 and reqM and wood and fw and not mw and not pick",
+      "name": "yield_wood_tie",
+      "purpose": "Let the forager supply the miner on ties while the warrior keeps forge wood. Preserve immediate warrior supply during forager delay.",
+      "reward": "0",
+      "success": "n_mwQty==1 and n_wood and not n_fw"
+    },
+    {
+      "features": [
+        "where(a==where(role==0,wdir,where(role==1,fdir,mdir)),-1,1)",
+        "1<=a<=4 and (a<=2)!=(where(role==0,wdir,where(role==1,fdir,mdir))<=2)",
+        "(a==left and where(role==0,wleft,where(role==1,fleft,mleft))) or (a==right and where(role==0,wright,where(role==1,fright,mright))) or (a==up and where(role==0,wup,where(role==1,fup,mup))) or (a==down and where(role==0,wdown,where(role==1,fdown,mdown)))",
+        "a==wait"
+      ],
+      "gate": "(role==0 and not win and ((not cut and not reserve and not faceL) or ((cut or reserve) and not near)) and ((wdir==left and wleft) or (wdir==right and wright) or (wdir==up and wup) or (wdir==down and wdown) or faceT or (uy==(wdir==down)-(wdir==up) and ux==(wdir==right)-(wdir==left)))) or (role==1 and fReady and not fc and not faceF and ((fdir==left and fleft) or (fdir==right and fright) or (fdir==up and fup) or (fdir==down and fdown))) or (role==2 and pick and mMove and not faceM and not mi and not iron and not win and ((mdir==left and mleft) or (mdir==right and mright) or (mdir==up and mup) or (mdir==down and mdown) or (by==(mdir==down)-(mdir==up) and bx==(mdir==right)-(mdir==left))))",
+      "name": "escape_obstacle",
+      "purpose": "Learn sideways exits when facing a wall or solid station. Facing persists through miner cooldowns. Existing navigation rewards penalize collisions.",
+      "reward": "0",
+      "success": "1<=a<=4 and where(role==0,n_ty!=ty or n_tx!=tx,where(role==1,n_fy!=fy or n_fx!=fx,n_my!=my or n_mx!=mx))"
+    },
+    {
+      "features": [
+        "((a==right)-(a==left))*sign(bx)*(abs(bx)>1)+((a==down)-(a==up))*sign(by)*(abs(by)>1)",
+        "1<=a<=4 and max(abs(by+(a==up)-(a==down)),abs(bx+(a==left)-(a==right)))==1",
+        "(a==left and mleft) or (a==right and mright) or (a==up and mup) or (a==down and mdown)",
+        "a==wait"
+      ],
+      "gate": "role==2 and not pick and not bench and (reqM or mw)",
+      "name": "recover_bench",
+      "purpose": "Recover upgrade access after exploratory departures, especially during extended supply waits. Leave successful bench positioning unchanged.",
+      "reward": "where(n_bench,0,where(n_db>=db,-0.6,0))",
+      "success": "n_bench and n_mw"
+    }
+  ],
+  "prediction": "After three batches, greedy sword completion will exceed 800 of 1024 comparable fresh layouts.",
+  "revise": []
+}
